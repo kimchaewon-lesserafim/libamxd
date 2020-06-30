@@ -1,0 +1,270 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+
+## Release 0.4.5 - 2020-06-30(07:45:20 +0000)
+
+### Changes
+
+- Scrubs Component.* files
+
+## Release 0.4.4 - 2020-06-29(16:22:07 +0000)
+
+### New
+
+- Support for legacy SAH build system
+
+## Release 0.4.3 - 2020-06-26(17:14:56 +0000)
+
+### Changes
+
+- Data model events can be triggered (immediate execution of callbacks)
+- Install libraries into target specific output directory
+
+### New
+
+- Copybara file
+- Document about usp support (tr369 + tr106)
+
+## Release 0.4.2 - 2020-06-22(10:43:31 +0000)
+
+### Changes
+
+- Provide base objects (base_singleton & base_template)
+- Derive all objects from base objects
+
+## Release 0.4.1 - 2020-06-20(18:50:37 +0000)
+
+### Fixes
+
+- Attributes can not be set on mib objects
+- Check for function duplicates
+- Segfault when fetching root of mib-object
+- object_add_mib & object_remove_mib returns not_found when mib was not found
+
+### Changes
+
+- Split function amxd_dm_action_invoke
+
+## Release 0.4.0 - 2020-06-19(14:12:17 +0000)
+
+### New
+
+- Date time type (timestamp) support for parameters, function return, function arguments
+- Support for data model MIBs (object extentions)
+
+### Changes
+
+- Move private object functions in separate c-file.
+
+## Release 0.3.3 - 2020-06-16(11:02:31 +0000)
+
+### Changes
+
+- Make it possible to use MAC addresses as object name or key, changed name validation
+
+## Release 0.3.2 - 2020-06-15(18:05:36 +0000)
+
+### Fixes
+
+- Automatic instance counters are not correctly initialized after start up
+- It must be possible to add multiple cb functions for each action
+
+### New
+
+- Adds object changed event
+- Adds signals app:start & app:stop to data model, instance counters connect to app:start
+
+### Changed
+
+- update license to BSD+patent
+- Improves describe and list actions and adds tests
+- Uses attribute max, easier maintenance when adding attributes
+
+## Release 0.3.1 - 2020-06-09(07:07:19 +0000)
+
+### New
+
+- Default parameter value validation actions and tests
+
+## Release 0.3.0 - 2020-06-04(12:42:38 +0000)
+
+### New
+
+- Adds parameter action tests
+- Adds automatic instance counter testing
+- Adds describe action (objects & parameters) and describe function for methods
+- Adds default describe method
+- Adds default parameter actions
+- Creates unit tests results text file (for ELK)
+
+## Release 0.2.8 - 2020-05-27(08:37:52 +0000)
+
+### Fixes
+
+- Fixes typo in define: AMXD_OJBECT_REGEXP vs AMXD_OBJECT_REGEXP
+
+## Release 0.2.7 - 2020-05-27(08:07:15 +0000)
+
+### New
+
+- Automatic instance counter parameter (function amxd_object_set_counter)
+- Relative path (function amxd_object_get_rel_path)
+- Extra flag for path generation (AMXD_OJBECT_REGEXP), escapes all special regexp chars in path
+
+## Release 0.2.6 - 2020-05-19(09:29:10 +0000)
+
+### Fixes
+
+- Fixes copy of template parameters to instances, 
+
+### New
+
+- Adds function to change data model method implementation
+
+## Release 0.2.5 - 2020-05-18(07:37:21 +0000)
+
+### Fixes
+
+- Fixes delete notifications
+
+## Release 0.2.4 - 2020-05-18(05:54:13 +0000)
+
+### New
+
+- Adds parameter_get_type function to retrieve parameter type
+- Adds function_get_type function to retrieve function return type
+- Adds function to get error string from status
+
+### Fixes
+
+- Fixes memory leak
+
+## Release 0.2.3 - 2020-05-14(14:37:09 +0000)
+
+### Fixes
+
+- Fixes delete event when changing parameter values
+
+## Release 0.2.2 - 2020-05-13(08:19:48 +0000)
+
+### New
+
+- Transactions
+  - Select object, set, add instance and delete instance
+  - Validates changed objects
+  - Auto revert when one action fails
+
+### Fixes
+
+- Removes add and del functions from read-only template objects
+- Private instances can only be deleted when private flag is set
+- Adds action object tree definition
+- Fixes recursive actions
+
+### Changes
+
+- Emitting of signals is done in transactions, removed from object functions
+- Emits signals bottom to top when deleting objects
+- Default functions using transactions
+- Defines default actions
+
+## Release 0.2.1 - 2020-05-07(11:32:43 +0000)
+
+### New 
+
+- Protects against recursive actions
+
+## Release 0.2.0 - 2020-05-06(13:26:18 +0000)
+
+### New
+
+- object actions: 'instance add', 'instance delete', 'object destroy'
+- default data model functions 'add' and 'delete' for template objects
+
+### Changes
+
+- re-organization of header files
+- renamed some functions
+
+## Release 0.1.0 - 2020-05-01(13:21:17 +0000)
+
+### New
+
+- Data model parameters
+- Object actions "action_object_list", "action_object_read", "action_object_write"
+- Added tests: parameters, actions
+
+## Release 0.0.9 - 2020-04-01(18:02:36 +0000)
+
+### New
+
+- Adds object signal emit
+
+### Fixes
+
+- Finding instance objects
+
+## Release 0.0.8 - 2020-03-31(08:53:03 +0000)
+
+### Fixes
+
+- Emits correct signal when removing instance object
+
+## Release 0.0.7 - 2020-03-23(10:34:04 +0000)
+
+### New
+
+- Doxygen documentation for part of the API
+- Amxp signal emit when adding and deleting objects
+- Status codes and modified functions to return correct status codes
+- More unit tests
+
+### Fixes
+
+- Fixes issues detected by unit tests
+
+## Release 0.0.6 - 2020-03-18(20:59:05 +0000)
+
+### Changed
+
+- Adds more checks and verifications when invoking functions
+
+## Release 0.0.5 - 2020-03-18(11:52:16 +0000)
+
+### Changed
+
+- Provide depth in walk callback functions
+
+## Release 0.0.4 - 2020-03-16(20:40:08 +0000)
+
+### New
+
+- Data model functions 
+
+## Release 0.0.3 - 2020-03-10(10:30:29 +0000)
+
+### New
+
+- More tests object and object hierarchy
+- Walk the data model function (with filtering)
+
+## Release 0.0.2 - 2020-03-09(07:20:59 +0000)
+
+### Add
+
+- Tests for object hierarchy
+
+### New
+
+- Debian package creation
+
+## Release 0.0.1 - 2020-03-06(17:00:00 +0000)
+
+- Initial version - Data Model Object Hierarchy

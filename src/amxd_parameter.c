@@ -1,0 +1,342 @@
+/****************************************************************************
+**
+** Copyright (c) 2020 SoftAtHome
+**
+** Redistribution and use in source and binary forms, with or
+** without modification, are permitted provided that the following
+** conditions are met:
+**
+** 1. Redistributions of source code must retain the above copyright
+** notice, this list of conditions and the following disclaimer.
+**
+** 2. Redistributions in binary form must reproduce the above
+** copyright notice, this list of conditions and the following
+** disclaimer in the documentation and/or other materials provided
+** with the distribution.
+**
+** Subject to the terms and conditions of this license, each
+** copyright holder and contributor hereby grants to those receiving
+** rights under this license a perpetual, worldwide, non-exclusive,
+** no-charge, royalty-free, irrevocable (except for failure to
+** satisfy the conditions of this license) patent license to make,
+** have made, use, offer to sell, sell, import, and otherwise
+** transfer this software, where such license applies only to those
+** patent claims, already acquired or hereafter acquired, licensable
+** by such copyright holder or contributor that are necessarily
+** infringed by:
+**
+** (a) their Contribution(s) (the licensed copyrights of copyright
+** holders and non-copyrightable additions of contributors, in
+** source or binary form) alone; or
+**
+** (b) combination of their Contribution(s) with the work of
+** authorship to which such Contribution(s) was added by such
+** copyright holder or contributor, if, at the time the Contribution
+** is added, such addition causes such combination to be necessarily
+** infringed. The patent license shall not apply to any other
+** combinations which include the Contribution.
+**
+** Except as expressly stated above, no rights or licenses from any
+** copyright holder or contributor is granted under this license,
+** whether expressly, by implication, estoppel or otherwise.
+**
+** DISCLAIMER
+**
+** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+** CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+** INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+** MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+** DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR
+** CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+** SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+** LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+** USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+** AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+** LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+** ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+** POSSIBILITY OF SUCH DAMAGE.
+**
+****************************************************************************/
+
+#define _GNU_SOURCE
+#include <stdlib.h>
+#include <string.h>
+
+#include <amxc/amxc.h>
+#include <amxp/amxp_signal.h>
+#include <amxp/amxp_slot.h>
+
+#include <amxd/amxd_common.h>
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_object.h>
+
+#include "amxd_priv.h"
+#include "amxd_assert.h"
+
+static void amxd_param_free_cb_it(amxc_llist_it_t *it) {
+    amxd_dm_cb_t *cb = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);
+    free(cb);
+}
+
+static bool amxd_param_type_is_valid(const uint32_t type) {
+    return (type != AMXC_VAR_ID_LIST &&
+            type != AMXC_VAR_ID_HTABLE &&
+            type != AMXC_VAR_ID_FD);
+}
+
+static int amxd_param_init(amxd_param_t * const param,
+                           const char *name,
+                           uint32_t type) {
+    int retval = -1;
+
+    amxc_llist_it_init(&param->it);
+
+    param->attr.template = 0;
+    param->attr.instance = 0;
+    param->attr.priv = 0;
+    param->attr.read_only = 0;
+    param->attr.persistent = 0;
+    param->attr.variable = 0;
+
+    amxc_var_init(&param->value);
+    if(amxc_var_get_type(type) != NULL) {
+        param->name = strdup(name);
+        when_null(param->name, exit);
+        amxc_var_set_type(&param->value, type);
+        retval = 0;
+    }
+
+exit:
+    return retval;
+}
+
+static int amxd_param_clean(amxd_param_t * const param) {
+    amxc_llist_it_take(&param->it);
+    amxc_llist_clean(&param->cb_fns, amxd_param_free_cb_it);
+
+    amxc_var_clean(&param->value);
+    free(param->name);
+    param->name = NULL;
+
+    return 0;
+}
+
+static void amxd_param_set_attributes(amxd_param_t * const param,
+                                      const uint32_t attr) {
+    bool was_counter = param->attr.counter == 1 ? true : false;
+    bool is_counter = false;
+    param->attr.template = amxd_bit_map_is_set(attr, amxd_fattr_template);
+    param->attr.instance = amxd_bit_map_is_set(attr, amxd_fattr_instance);
+    param->attr.priv = amxd_bit_map_is_set(attr, amxd_fattr_private);
+    param->attr.read_only = amxd_bit_map_is_set(attr, amxd_pattr_read_only);
+    param->attr.persistent = amxd_bit_map_is_set(attr, amxd_pattr_persistent);
+    param->attr.variable = amxd_bit_map_is_set(attr, amxd_pattr_variable);
+    param->attr.counter = amxd_bit_map_is_set(attr, amxd_pattr_counter);
+
+    is_counter = param->attr.counter == 1 ? true : false;
+    if(was_counter && !is_counter) {
+        amxd_dm_t *dm = amxd_object_get_dm(amxd_param_get_owner(param));
+        amxp_slot_disconnect_with_priv(&dm->sigmngr,
+                                       amxd_param_counter_slot,
+                                       param);
+        free(param->priv);
+        param->priv = NULL;
+        amxd_param_remove_action_cb(param,
+                                    action_param_destroy,
+                                    amxd_param_counter_destoy);
+    }
+}
+
+void AMXD_PRIVATE amxd_param_counter_slot(const char * const sig_name,
+                                          AMXD_UNUSED const amxc_var_t * const data,
+                                          void * const priv) {
+    amxd_param_t *counter = (amxd_param_t *) priv;
+    amxd_object_t *owner = amxd_param_get_owner(counter);
+    amxd_dm_t *dm = amxd_object_get_dm(owner);
+    amxd_object_t *counted = NULL;
+
+    when_null(dm, exit);
+    when_null(counter, exit);
+
+    if(strcmp(sig_name, "dm:object-removed") == 0) {
+        amxd_param_destroy(&counter);
+    } else {
+        amxc_var_t count;
+        const char *template_path = (const char *) counter->priv;
+        counted = amxd_object_findf(owner, "%s", template_path);
+        when_null(counted, exit);
+        amxc_var_init(&count);
+        amxc_var_set(uint32_t, &count, amxd_object_get_instance_count(counted));
+        amxd_param_set_value(counter, &count);
+        amxc_var_clean(&count);
+        // TODO: emit changed event on owner of counter
+    }
+
+exit:
+    return;
+}
+
+amxd_status_t amxd_param_new(amxd_param_t **param,
+                             const char *name,
+                             const uint32_t type) {
+
+    amxd_status_t retval = amxd_status_unknown_error;
+    when_null(param, exit);
+    when_true_status(!amxd_name_is_valid(name),
+                     exit,
+                     retval = amxd_status_invalid_name);
+
+    when_true_status(!amxd_param_type_is_valid(type),
+                     exit,
+                     retval = amxd_status_invalid_type);
+
+    *param = calloc(1, sizeof(amxd_param_t));
+    when_null((*param), exit);
+
+    retval = amxd_param_init(*param, name, type);
+
+exit:
+    if((retval != 0) && (param != NULL)) {
+        free(*param);
+        *param = NULL;
+    }
+    return retval;
+}
+
+void amxd_param_delete(amxd_param_t **param) {
+    when_null(param, exit);
+    when_null((*param), exit);
+
+    amxd_param_clean((*param));
+    free(*param);
+    *param = NULL;
+
+exit:
+    return;
+}
+
+amxd_status_t amxd_param_copy(amxd_param_t **dest,
+                              const amxd_param_t * const source) {
+    amxd_status_t retval = amxd_status_unknown_error;
+    when_null(dest, exit);
+    when_null(source, exit);
+
+    *dest = calloc(1, sizeof(amxd_param_t));
+    when_null((*dest), exit);
+
+    when_failed(amxd_param_init(*dest,
+                                source->name,
+                                amxc_var_type_of(&source->value)),
+                exit);
+    (*dest)->attr = source->attr;
+    amxc_var_copy(&(*dest)->value, &source->value);
+
+    retval = amxd_status_ok;
+
+exit:
+    if((retval != amxd_status_ok) && (dest != NULL) && (*dest != NULL)) {
+        amxd_param_clean(*dest);
+        free(*dest);
+        *dest = NULL;
+    }
+    return retval;
+}
+
+amxd_object_t *amxd_param_get_owner(const amxd_param_t * const param) {
+    amxd_object_t *object = NULL;
+    when_null(param, exit);
+    when_null(param->it.llist, exit);
+
+    object = amxd_container_of(param->it.llist, amxd_object_t, parameters);
+
+exit:
+    return object;
+}
+
+const char *amxd_param_get_name(const amxd_param_t * const param) {
+    return param == NULL ? NULL : param->name;
+}
+
+amxd_status_t amxd_param_set_attr(amxd_param_t *param,
+                                  const amxd_pattr_id_t attr,
+                                  const bool enable) {
+    amxd_status_t retval = amxd_status_unknown_error;
+    uint32_t flags = 0;
+    when_null(param, exit);
+    when_true_status(attr < 0 || attr > amxd_pattr_max,
+                     exit,
+                     retval = amxd_status_invalid_attr);
+
+    flags = amxd_param_get_attrs(param);
+
+    if(enable) {
+        flags |= (1 << attr);
+    } else {
+        flags &= ~(1 << attr);
+    }
+
+    amxd_param_set_attributes(param, flags);
+
+    retval = amxd_status_ok;
+
+exit:
+    return retval;
+}
+
+amxd_status_t amxd_param_set_attrs(amxd_param_t *param,
+                                   const uint32_t bitmask,
+                                   bool enable) {
+    amxd_status_t retval = amxd_status_unknown_error;
+    uint32_t flags = 0;
+    uint32_t all = 0;
+    for(int i = 0; i <= amxd_pattr_max; i++) {
+        all |= amxd_bit_map(i);
+    }
+
+    when_null(param, exit);
+    when_true_status(bitmask > all, exit, retval = amxd_status_invalid_attr);
+
+    flags = amxd_param_get_attrs(param);
+
+    if(enable) {
+        flags |= bitmask;
+    } else {
+        flags &= ~bitmask;
+    }
+
+    amxd_param_set_attributes(param, flags);
+    retval = amxd_status_ok;
+
+exit:
+    return retval;
+}
+
+uint32_t amxd_param_get_attrs(const amxd_param_t * const param) {
+    uint32_t attributes = 0;
+    when_null(param, exit);
+
+    attributes |= param->attr.template << amxd_pattr_template;
+    attributes |= param->attr.instance << amxd_pattr_instance;
+    attributes |= param->attr.priv << amxd_pattr_private;
+    attributes |= param->attr.read_only << amxd_pattr_read_only;
+    attributes |= param->attr.persistent << amxd_pattr_persistent;
+    attributes |= param->attr.variable << amxd_pattr_variable;
+    attributes |= param->attr.counter << amxd_pattr_counter;
+
+exit:
+    return attributes;
+}
+
+bool amxd_param_is_attr_set(const amxd_param_t * const param,
+                            const amxd_pattr_id_t attr) {
+    uint32_t flags = 0;
+    bool retval = false;
+    when_null(param, exit);
+    when_true(attr < 0 || attr > amxd_pattr_max, exit);
+
+    flags = amxd_param_get_attrs(param);
+    retval = (flags & (1 << attr)) != 0 ? true : false;
+
+exit:
+    return retval;
+}

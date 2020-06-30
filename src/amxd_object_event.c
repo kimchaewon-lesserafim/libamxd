@@ -1,0 +1,227 @@
+/****************************************************************************
+**
+** Copyright (c) 2020 SoftAtHome
+**
+** Redistribution and use in source and binary forms, with or
+** without modification, are permitted provided that the following
+** conditions are met:
+**
+** 1. Redistributions of source code must retain the above copyright
+** notice, this list of conditions and the following disclaimer.
+**
+** 2. Redistributions in binary form must reproduce the above
+** copyright notice, this list of conditions and the following
+** disclaimer in the documentation and/or other materials provided
+** with the distribution.
+**
+** Subject to the terms and conditions of this license, each
+** copyright holder and contributor hereby grants to those receiving
+** rights under this license a perpetual, worldwide, non-exclusive,
+** no-charge, royalty-free, irrevocable (except for failure to
+** satisfy the conditions of this license) patent license to make,
+** have made, use, offer to sell, sell, import, and otherwise
+** transfer this software, where such license applies only to those
+** patent claims, already acquired or hereafter acquired, licensable
+** by such copyright holder or contributor that are necessarily
+** infringed by:
+**
+** (a) their Contribution(s) (the licensed copyrights of copyright
+** holders and non-copyrightable additions of contributors, in
+** source or binary form) alone; or
+**
+** (b) combination of their Contribution(s) with the work of
+** authorship to which such Contribution(s) was added by such
+** copyright holder or contributor, if, at the time the Contribution
+** is added, such addition causes such combination to be necessarily
+** infringed. The patent license shall not apply to any other
+** combinations which include the Contribution.
+**
+** Except as expressly stated above, no rights or licenses from any
+** copyright holder or contributor is granted under this license,
+** whether expressly, by implication, estoppel or otherwise.
+**
+** DISCLAIMER
+**
+** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+** CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+** INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+** MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+** DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR
+** CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+** SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+** LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+** USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+** AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+** LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+** ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+** POSSIBILITY OF SUCH DAMAGE.
+**
+****************************************************************************/
+
+#define _GNU_SOURCE
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <amxc/amxc.h>
+#include <amxp/amxp_signal.h>
+#include <amxp/amxp_slot.h>
+
+#include <amxd/amxd_types.h>
+#include <amxd/amxd_object.h>
+#include <amxd/amxd_dm_functions.h>
+
+#include "amxd_priv.h"
+#include "amxd_dm_priv.h"
+#include "amxd_assert.h"
+
+static void amxd_object_instance_sig_data(amxd_object_t *object,
+                                          amxc_var_t *data) {
+    amxc_var_init(data);
+    amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, data, "index", object->index);
+    amxc_var_add_key(cstring_t, data, "name", object->name);
+}
+
+static void amxd_object_send_event_add(amxd_object_t * const object,
+                                       AMXD_UNUSED int32_t depth,
+                                       void *priv) {
+    bool *trigger = (bool *) priv;
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        amxc_var_t data;
+        amxd_object_t *templ = amxd_object_get_parent(object);
+        amxd_object_instance_sig_data(object, &data);
+        amxd_dm_event("dm:instance-added", templ, &data, *trigger);
+        amxc_var_clean(&data);
+    } else {
+        amxd_dm_event("dm:object-added", object, NULL, *trigger);
+    }
+}
+
+static void amxd_object_send_event_del(amxd_object_t * const object,
+                                       AMXD_UNUSED int32_t depth,
+                                       void *priv) {
+    bool *trigger = (bool *) priv;
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        amxc_var_t data;
+        amxd_object_t *templ = amxd_object_get_parent(object);
+        amxd_object_instance_sig_data(object, &data);
+        amxd_dm_event("dm:instance-removed", templ, &data, *trigger);
+        amxc_var_clean(&data);
+    } else {
+        amxd_dm_event("dm:object-removed", object, NULL, *trigger);
+    }
+}
+
+static void amxd_build_param_changed(amxd_object_t *object,
+                                     const char *name,
+                                     amxc_var_t *params_desc,
+                                     amxc_var_t *data,
+                                     amxc_var_t *ovalue) {
+    amxc_var_t *new_value = NULL;
+    amxc_var_t *old_value = NULL;
+    amxc_var_t *attribute = NULL;
+    amxc_var_t *data_param = NULL;
+    int result = 0;
+
+    attribute = amxc_var_get_pathf(params_desc,
+                                   AMXC_VAR_FLAG_DEFAULT,
+                                   "%s.attributes.volatile",
+                                   name);
+    when_null(attribute, exit);
+    when_true(amxc_var_dyncast(bool, attribute), exit);
+
+    data_param = amxc_var_add_new_key(data, name);
+    amxc_var_set_type(data_param, AMXC_VAR_ID_HTABLE);
+    old_value = amxc_var_add_new_key(data_param, "from");
+    amxc_var_copy(old_value, ovalue);
+    new_value = amxc_var_add_new_key(data_param, "to");
+    amxd_object_get_param(object, name, new_value);
+    // when no change in value, remove from event data
+    amxc_var_compare(old_value, new_value, &result);
+    if(result == 0) {
+        amxc_var_delete(&data_param);
+    }
+
+exit:
+    return;
+}
+
+void amxd_object_send_signal(const amxd_object_t * const object,
+                             const char *name,
+                             amxc_var_t * const data,
+                             bool trigger) {
+
+    when_null(object, exit);
+    when_str_empty(name, exit);
+
+    amxd_dm_event(name, object, data, trigger);
+exit:
+    return;
+}
+
+void amxd_object_send_add_inst(amxd_object_t *instance, bool trigger) {
+    when_null(instance, exit);
+    when_true(amxd_object_get_type(instance) != amxd_object_instance, exit);
+
+    amxd_object_hierarchy_walk(instance,
+                               amxd_direction_down,
+                               NULL,
+                               amxd_object_send_event_add,
+                               INT32_MAX,
+                               &trigger);
+
+exit:
+    return;
+}
+
+void amxd_object_send_del_inst(amxd_object_t *instance, bool trigger) {
+    when_null(instance, exit);
+    when_true(amxd_object_get_type(instance) != amxd_object_instance, exit);
+
+    amxd_object_hierarchy_walk(instance,
+                               amxd_direction_down_reverse,
+                               NULL,
+                               amxd_object_send_event_del,
+                               INT32_MAX,
+                               &trigger);
+
+exit:
+    return;
+}
+
+void amxd_object_send_changed(amxd_object_t *object,
+                              amxc_var_t *params,
+                              bool trigger) {
+    const amxc_htable_t *tparams = NULL;
+    amxc_var_t data;
+    amxc_var_t params_desc;
+    amxc_var_init(&data);
+    amxc_var_init(&params_desc);
+
+    when_null(object, exit);
+    when_null(params, exit);
+    when_true(amxc_var_type_of(params) != AMXC_VAR_ID_HTABLE, exit);
+
+    amxd_object_describe_params(object, false, &params_desc);
+
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    tparams = amxc_var_constcast(amxc_htable_t, params);
+    amxc_htable_for_each(hit, tparams) {
+        const char *name = amxc_htable_it_get_key(hit);
+        amxc_var_t *ovalue = amxc_var_from_htable_it(hit);
+        amxd_build_param_changed(object, name, &params_desc, &data, ovalue);
+    }
+
+    tparams = amxc_var_constcast(amxc_htable_t, &data);
+
+    if(!amxc_htable_is_empty(tparams)) {
+        amxd_dm_event("dm:object-changed", object, &data, trigger);
+    }
+
+exit:
+    amxc_var_clean(&params_desc);
+    amxc_var_clean(&data);
+    return;
+}
+

@@ -1,0 +1,200 @@
+/****************************************************************************
+**
+** Copyright (c) 2020 SoftAtHome
+**
+** Redistribution and use in source and binary forms, with or
+** without modification, are permitted provided that the following
+** conditions are met:
+**
+** 1. Redistributions of source code must retain the above copyright
+** notice, this list of conditions and the following disclaimer.
+**
+** 2. Redistributions in binary form must reproduce the above
+** copyright notice, this list of conditions and the following
+** disclaimer in the documentation and/or other materials provided
+** with the distribution.
+**
+** Subject to the terms and conditions of this license, each
+** copyright holder and contributor hereby grants to those receiving
+** rights under this license a perpetual, worldwide, non-exclusive,
+** no-charge, royalty-free, irrevocable (except for failure to
+** satisfy the conditions of this license) patent license to make,
+** have made, use, offer to sell, sell, import, and otherwise
+** transfer this software, where such license applies only to those
+** patent claims, already acquired or hereafter acquired, licensable
+** by such copyright holder or contributor that are necessarily
+** infringed by:
+**
+** (a) their Contribution(s) (the licensed copyrights of copyright
+** holders and non-copyrightable additions of contributors, in
+** source or binary form) alone; or
+**
+** (b) combination of their Contribution(s) with the work of
+** authorship to which such Contribution(s) was added by such
+** copyright holder or contributor, if, at the time the Contribution
+** is added, such addition causes such combination to be necessarily
+** infringed. The patent license shall not apply to any other
+** combinations which include the Contribution.
+**
+** Except as expressly stated above, no rights or licenses from any
+** copyright holder or contributor is granted under this license,
+** whether expressly, by implication, estoppel or otherwise.
+**
+** DISCLAIMER
+**
+** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+** CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+** INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+** MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+** DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR
+** CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+** SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+** LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+** USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+** AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+** LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+** ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+** POSSIBILITY OF SUCH DAMAGE.
+**
+****************************************************************************/
+
+#include <amxc/amxc.h>
+#include <amxp/amxp_signal.h>
+
+#include <amxd/amxd_types.h>
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_action.h>
+#include <amxd/amxd_object.h>
+
+#include "amxd_priv.h"
+#include "amxd_assert.h"
+
+static amxd_status_t amxd_can_set_parameter(const amxd_object_t * const object,
+                                            const amxd_param_t * const param,
+                                            bool include_priv,
+                                            bool set_read_only) {
+    amxd_status_t status = amxd_status_ok;
+    when_true_status(amxd_param_is_attr_set(param, amxd_pattr_private) &&
+                     !include_priv,
+                     exit,
+                     status = amxd_status_parameter_not_found);
+    when_true_status(object->type == amxd_object_instance &&
+                     !amxd_param_is_attr_set(param, amxd_pattr_instance),
+                     exit,
+                     status = amxd_status_parameter_not_found);
+    when_true_status(object->type == amxd_object_template &&
+                     !amxd_param_is_attr_set(param, amxd_pattr_template),
+                     exit,
+                     status = amxd_status_parameter_not_found);
+    when_true_status(amxd_param_is_attr_set(param, amxd_pattr_read_only) &&
+                     !set_read_only,
+                     exit,
+                     status = amxd_status_read_only);
+
+exit:
+    return status;
+}
+
+amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t * const object,
+                                                  bool priv,
+                                                  bool ro,
+                                                  const amxc_htable_t *params) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_htable_for_each(it, params) {
+        const char *name = amxc_htable_it_get_key(it);
+        amxc_var_t *value = amxc_var_from_htable_it(it);
+        if(amxc_var_type_of(value) == AMXC_VAR_ID_HTABLE) {
+            amxd_object_t *instance = NULL;
+            const amxc_htable_t *inst_params = NULL;
+            when_true_status(amxd_object_get_type(object) != amxd_object_template,
+                             exit,
+                             status = amxd_status_object_not_found);
+            instance = amxd_object_get_instance(object, name, 0);
+            when_null_status(instance, exit, status = amxd_status_object_not_found);
+            inst_params = amxc_var_constcast(amxc_htable_t, value);
+            status = amxd_action_set_values(instance, priv, ro, inst_params);
+            when_failed(status, exit);
+        } else {
+            amxd_param_t *param = NULL;
+            param = amxd_object_get_param_def(object, name);
+            when_null_status(param,
+                             exit,
+                             status = amxd_status_parameter_not_found);
+            status = amxd_can_set_parameter(object, param, priv, ro);
+            when_failed(status, exit);
+            status = amxd_param_set_value(param, value);
+            when_failed(status, exit);
+        }
+    }
+    status = amxd_status_ok;
+
+exit:
+    return status;
+}
+
+amxd_status_t amxd_action_object_write(amxd_object_t * const object,
+                                       AMXD_UNUSED amxd_param_t * const p,
+                                       amxd_action_t reason,
+                                       const amxc_var_t * const args,
+                                       amxc_var_t * const retval,
+                                       AMXD_UNUSED void *priv) {
+    amxd_status_t status = amxd_status_unknown_error;
+    const amxc_htable_t *params = NULL;
+    bool include_priv = false;
+    bool set_read_only = false;
+    amxc_var_t *temp = NULL;
+
+    when_null(object, exit);
+    when_true_status(reason != action_object_write,
+                     exit,
+                     status = amxd_status_function_not_implemented);
+
+    when_true_status(!amxc_var_is_null(args) &&
+                     amxc_var_type_of(args) != AMXC_VAR_ID_HTABLE,
+                     exit,
+                     status = amxd_status_invalid_function_argument);
+
+    temp = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
+    when_true_status(!amxc_var_is_null(temp) &&
+                     amxc_var_type_of(temp) != AMXC_VAR_ID_HTABLE,
+                     exit,
+                     status = amxd_status_invalid_function_argument);
+    params = amxc_var_is_null(temp) ? NULL : amxc_var_constcast(amxc_htable_t, temp);
+    temp = amxc_var_get_key(args, "set_priv", AMXC_VAR_FLAG_DEFAULT);
+    include_priv = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
+    temp = amxc_var_get_key(args, "set_read_only", AMXC_VAR_FLAG_DEFAULT);
+    set_read_only = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
+
+    status = amxd_action_set_values(object, include_priv, set_read_only, params);
+
+exit:
+    amxc_var_clean(retval);
+    return status;
+}
+
+amxd_status_t amxd_object_set_params(amxd_object_t * const object,
+                                     amxc_var_t * const values) {
+
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t args;
+
+    amxc_var_init(&args);
+    when_null(object, exit);
+    when_true(amxc_var_is_null(values) ||
+              amxc_var_type_of(values) != AMXC_VAR_ID_HTABLE,
+              exit);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_set_key(&args, "parameters", values, AMXC_VAR_FLAG_COPY);
+    amxc_var_add_key(bool, &args, "set_priv", true);
+    amxc_var_add_key(bool, &args, "set_read_only", true);
+    status = amxd_dm_invoke_action(object,
+                                   NULL,
+                                   action_object_write,
+                                   &args,
+                                   NULL);
+
+exit:
+    amxc_var_clean(&args);
+    return status;
+}
