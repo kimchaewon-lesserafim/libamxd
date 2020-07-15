@@ -228,11 +228,27 @@ static amxd_param_t *amxd_create_counter_param(amxd_object_t * const counter,
 
 exit:
     if(status != amxd_status_ok) {
-        amxd_param_delete(&param);
+        amxd_param_free(&param);
         param = NULL;
     }
     amxc_var_clean(&count);
     return param;
+}
+
+void amxd_object_free(amxd_object_t **object) {
+    when_null(object, exit);
+    when_null((*object), exit);
+
+    amxd_object_clean((*object));
+
+    if(amxc_llist_is_empty(&(*object)->derived_objects)) {
+        free((*object));
+    }
+
+    *object = NULL;
+
+exit:
+    return;
 }
 
 amxd_status_t amxd_object_new(amxd_object_t **object,
@@ -296,22 +312,6 @@ exit:
         }
     }
     return retval;
-}
-
-void amxd_object_delete(amxd_object_t **object) {
-    when_null(object, exit);
-    when_null((*object), exit);
-
-    amxd_object_clean((*object));
-
-    if(amxc_llist_is_empty(&(*object)->derived_objects)) {
-        free((*object));
-    }
-
-    *object = NULL;
-
-exit:
-    return;
 }
 
 amxd_status_t amxd_object_add_object(amxd_object_t * const parent,
@@ -474,11 +474,10 @@ amxd_status_t amxd_object_set_counter(amxd_object_t * const object,
     amxd_dm_t *dm = NULL;
     char *path = NULL;
     amxd_param_t *param = NULL;
-    amxc_var_t filter;
+    amxc_string_t expression;
     amxd_object_t *container = NULL;
 
-    amxc_var_init(&filter);
-    amxc_var_set_type(&filter, AMXC_VAR_ID_HTABLE);
+    amxc_string_init(&expression, 0);
 
     container = amxd_object_get_parent(object);
     while(container &&
@@ -492,13 +491,10 @@ amxd_status_t amxd_object_set_counter(amxd_object_t * const object,
     dm = amxd_object_get_dm(container);
     when_null(dm, exit);
     path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_REGEXP);
-    amxc_var_add_key(cstring_t,
-                     &filter,
-                     "object",
-                     path);
+    amxc_string_appendf(&expression, "object matches \"%s\"", path);
     amxp_slot_connect_filtered(&dm->sigmngr,
                                "dm:instance-.*|dm:object-removed|app:start",
-                               &filter,
+                               amxc_string_get(&expression, 0),
                                amxd_param_counter_slot,
                                param);
 
@@ -506,9 +502,9 @@ amxd_status_t amxd_object_set_counter(amxd_object_t * const object,
 
 exit:
     if(status != amxd_status_ok) {
-        amxd_param_delete(&param);
+        amxd_param_free(&param);
     }
     free(path);
-    amxc_var_clean(&filter);
+    amxc_string_clean(&expression);
     return status;
 }

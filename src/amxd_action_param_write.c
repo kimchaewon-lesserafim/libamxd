@@ -95,7 +95,7 @@ exit:
 }
 
 amxd_status_t amxd_param_set_value(amxd_param_t * const param,
-                                   amxc_var_t * const value) {
+                                   const amxc_var_t * const value) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t backup;
     amxd_object_t *object = NULL;

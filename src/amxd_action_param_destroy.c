@@ -121,7 +121,7 @@ exit:
     return status;
 }
 
-void amxd_param_destroy(amxd_param_t **param) {
+void amxd_param_delete(amxd_param_t **param) {
     amxd_object_t *object = NULL;
 
     when_null(param, exit);

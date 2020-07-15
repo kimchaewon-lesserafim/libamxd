@@ -8,6 +8,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.5.3 - 2020-07-14(12:44:12 +0000)
+
+### Fixes
+
+- Added missing consts in `amxd_parameter_set_value` and `amxd_param_validate` functions
+
+## Release 0.5.2 - 2020-07-13(05:28:37 +0000)
+
+### Changes
+
+- Update makefiles for SAH legacy build systems
+- Uses new string split API of libamxc
+- Periodic inform events on data model objects
+- Update README.md
+
+### Fixes
+
+- Sends change event when auto instance counter has been chaned
+
+### New
+
+- Documentation (WIP) actions,transactions and events
+
+## Release 0.5.1 - 2020-07-06(07:37:25 +0000)
+
+### Changes
+
+- Add and delete events contain parameters and their values (expression filtering)
+
+## Release 0.5.0 - 2020-07-05(15:21:32 +0000)
+
+### Changes 
+
+- Uses new api for slot filtering (lib_amxp)
+- Parameter validation functions must be adapted due to amxc_var_compare issue
+- All (node) names must be according to tr-106 specifications
+
 ## Release 0.4.5 - 2020-06-30(07:45:20 +0000)
 
 ### Changes

@@ -80,12 +80,12 @@
 
 static void amxd_object_free_object_it(amxc_llist_it_t *it) {
     amxd_object_t *object = amxc_llist_it_get_data(it, amxd_object_t, it);
-    amxd_object_destroy(&object);
+    amxd_object_delete(&object);
 }
 
 static void amxd_object_free_param_it(amxc_llist_it_t *it) {
     amxd_param_t *param = amxc_llist_it_get_data(it, amxd_param_t, it);
-    amxd_param_destroy(&param);
+    amxd_param_delete(&param);
 }
 
 static void amxd_object_free_cb_it(amxc_llist_it_t *it) {
@@ -134,7 +134,7 @@ void AMXD_PRIVATE amxd_object_clean(amxd_object_t * const object) {
         amxc_llist_it_take(&object->derived_from);
         if(amxc_llist_is_empty(&super->derived_objects) &&
            ( super->it.llist == NULL)) {
-            amxd_object_delete(&super);
+            amxd_object_free(&super);
         }
     }
 
@@ -148,11 +148,12 @@ void AMXD_PRIVATE amxd_object_clean(amxd_object_t * const object) {
 
 amxd_object_t *AMXD_PRIVATE amxd_object_find_internal(amxd_object_t * const object,
                                                       const amxc_string_t * const path) {
-    amxc_llist_t *parts = NULL;
+    amxc_llist_t parts;
     amxd_object_t *result = object;
 
-    parts = amxc_string_split_llist(path, ".");
-    amxc_llist_for_each(it, parts) {
+    amxc_llist_init(&parts);
+    amxc_string_split_to_llist(path, &parts, '.');
+    amxc_llist_for_each(it, (&parts)) {
         amxc_string_t *name = amxc_string_from_llist_it(it);
         char *str_name = NULL;
         amxc_string_trim(name, NULL);
@@ -185,7 +186,7 @@ amxd_object_t *AMXD_PRIVATE amxd_object_find_internal(amxd_object_t * const obje
     }
 
 exit:
-    amxc_llist_delete(&parts, amxc_string_list_it_free);
+    amxc_llist_clean(&parts, amxc_string_list_it_free);
     return result;
 }
 

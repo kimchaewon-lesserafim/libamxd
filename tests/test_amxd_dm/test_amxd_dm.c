@@ -172,8 +172,8 @@ void test_amxd_dm_root_object_signals(UNUSED void **state) {
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
-    amxp_slot_connect(&dm.sigmngr, "dm:root-added", test_amxd_root_signals, NULL);
-    amxp_slot_connect(&dm.sigmngr, "dm:root-removed", test_amxd_root_signals, NULL);
+    amxp_slot_connect(&dm.sigmngr, "dm:root-added", NULL, test_amxd_root_signals, NULL);
+    amxp_slot_connect(&dm.sigmngr, "dm:root-removed", NULL, test_amxd_root_signals, NULL);
 
     expected_signal = "dm:root-added";
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "test_object"), 0);

@@ -106,26 +106,18 @@ amxd_dm_cb_t *AMXD_PRIVATE amxd_get_action(const amxc_llist_t * const cb_fns,
 
 bool amxd_name_is_valid(const char *name) {
     bool retval = false;
-    bool is_allnum = true;
     when_str_empty(name, exit);
-    when_true(isalpha(name[0]) == 0, exit);
+    when_true(isalpha(name[0]) == 0 && name[0] != '_', exit);
 
     for(int i = 0; name[i] != 0; i++) {
-        if(isalpha(name[i]) != 0) {
-            is_allnum = false;
-        } else {
-            if(isdigit(name[i]) == 0) {
-                is_allnum = false;
-                if((name[i] != '_') &&
-                   (name[i] != '-') &&
-                   (name[i] != ':')) {
-                    goto exit;
-                }
+        if(isalnum(name[i]) == 0) {
+            if((name[i] != '_') && (name[i] != '-')) {
+                goto exit;
             }
         }
     }
 
-    retval = is_allnum ? false : true;
+    retval = true;
 
 exit:
     return retval;

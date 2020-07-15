@@ -79,6 +79,8 @@
 #include <amxd/amxd_function.h>
 #include <amxd/amxd_action.h>
 
+#include "amxd_priv.h"
+#include "amxd_object_priv.h"
 #include "test_amxd_object_action.h"
 
 #define UNUSED __attribute__((unused))
@@ -112,7 +114,7 @@ static amxd_status_t amxd_action_dummy_cb(amxd_object_t *object,
     assert_int_equal(status, 0);
 
     if(reason == action_object_destroy) {
-        amxd_object_delete(&object);
+        amxd_object_free(&object);
     }
 
     return status;
@@ -133,7 +135,7 @@ static amxd_status_t amxd_action_invalid_cb(amxd_object_t *object,
     assert_int_not_equal(status, 0);
 
     if(reason == action_object_destroy) {
-        amxd_object_delete(&object);
+        amxd_object_free(&object);
     }
 
     return status;

@@ -63,9 +63,11 @@
 
 #include <amxc/amxc.h>
 #include <amxp/amxp_signal.h>
+#include <amxp/amxp_timer.h>
 
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_object_event.h>
 #include <amxd/amxd_transaction.h>
 
 #include "amxd_priv.h"
@@ -252,14 +254,18 @@ static void amxd_trans_action_start(amxd_trans_t *trans,
     }
 }
 
-static void amxd_trans_action_end(amxd_trans_t *trans,
-                                  amxd_trans_action_t *action,
-                                  amxd_trans_t *rollback,
-                                  amxc_var_t *retval) {
+static amxd_status_t amxd_trans_action_end(amxd_trans_t *trans,
+                                           amxd_trans_action_t *action,
+                                           amxd_trans_t *rollback,
+                                           amxc_var_t *retval) {
+    amxd_status_t status = amxd_status_ok;
     if(action->action == action_object_add_inst) {
         trans->current = amxd_trans_select_instance(trans->current,
                                                     rollback,
                                                     retval);
+        when_null_status(trans->current,
+                         exit,
+                         status = amxd_status_object_not_found);
         if(rollback != NULL) {
             amxd_trans_add_validate(trans, trans->current, action->action, NULL);
         }
@@ -270,6 +276,9 @@ static void amxd_trans_action_end(amxd_trans_t *trans,
         amxd_trans_add_garbage(trans, &action->data);
         amxd_trans_add_validate(trans, inst, action->action, NULL);
     }
+
+exit:
+    return status;
 }
 
 static amxd_status_t amxd_trans_invoke_action(amxd_trans_t *trans,
@@ -296,7 +305,7 @@ static amxd_status_t amxd_trans_invoke_action(amxd_trans_t *trans,
                                        &action->data,
                                        retval);
         when_failed(status, exit);
-        amxd_trans_action_end(trans, action, rollback, retval);
+        status = amxd_trans_action_end(trans, action, rollback, retval);
     }
 
 exit:
@@ -367,22 +376,25 @@ exit:
 static void amxd_trans_dump_action(amxd_trans_action_t *action, int fd) {
     switch(action->action) {
     case action_any:
-        write(fd, "SELECT - \n", 10);
+        when_true(write(fd, "SELECT - \n", 10) == -1, exit);
         break;
     case action_object_write:
-        write(fd, "SET - \n", 7);
+        when_true(write(fd, "SET - \n", 7) == -1, exit);
         break;
     case action_object_add_inst:
-        write(fd, "ADD - \n", 7);
+        when_true(write(fd, "ADD - \n", 7) == -1, exit);
         break;
     case action_object_del_inst:
-        write(fd, "DEL - \n", 7);
+        when_true(write(fd, "DEL - \n", 7) == -1, exit);
         break;
     default:
         break;
     }
     amxc_var_dump(&action->data, fd);
-    write(fd, "\n", 1);
+    when_true(write(fd, "\n", 1) == -1, exit);
+
+exit:
+    return;
 }
 
 amxd_status_t amxd_trans_init(amxd_trans_t * const trans) {

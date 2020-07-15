@@ -162,7 +162,7 @@ void test_amxd_object_del(UNUSED void **state) {
     assert_int_equal(amxd_action_object_del_inst(template, NULL, action_object_del_inst, &args, &retval, NULL), 0);
     instance = amxd_object_get_instance(template, "TestInst1", 0);
     assert_ptr_not_equal(instance, NULL);
-    amxd_object_destroy(&instance);
+    amxd_object_delete(&instance);
     assert_ptr_equal(instance, NULL);
     instance = amxd_object_get_instance(template, "TestInst1", 0);
     assert_ptr_equal(instance, NULL);
@@ -181,7 +181,7 @@ void test_amxd_object_del(UNUSED void **state) {
     assert_int_equal(amxd_action_object_del_inst(template, NULL, action_object_del_inst, &args, &retval, NULL), 0);
     instance = amxd_object_get_instance(template, NULL, 3);
     assert_ptr_not_equal(instance, NULL);
-    amxd_object_destroy(&instance);
+    amxd_object_delete(&instance);
     instance = amxd_object_get_instance(template, NULL, 3);
     assert_ptr_equal(instance, NULL);
 
@@ -200,7 +200,7 @@ void test_amxd_object_del(UNUSED void **state) {
     assert_int_equal(amxd_action_object_del_inst(template, NULL, action_object_del_inst, &args, NULL, NULL), 0);
     instance = amxd_object_get_instance(template, NULL, 10);
     assert_ptr_not_equal(instance, NULL);
-    amxd_object_destroy(&instance);
+    amxd_object_delete(&instance);
     instance = amxd_object_get_instance(template, NULL, 10);
     assert_ptr_equal(instance, NULL);
 

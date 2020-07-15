@@ -120,7 +120,7 @@ static amxd_object_t *test_build_dm(void) {
     return template;
 }
 
-void test_amxd_param_destroy(UNUSED void **state) {
+void test_amxd_param_delete(UNUSED void **state) {
     amxd_object_t *template = NULL;
     amxd_object_t *instance = NULL;
     amxd_object_t *object = NULL;

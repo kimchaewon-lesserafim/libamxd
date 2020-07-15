@@ -89,7 +89,7 @@ exit:
     return status;
 }
 
-void amxd_object_destroy(amxd_object_t **object) {
+void amxd_object_delete(amxd_object_t **object) {
     when_null(object, exit);
     when_null(*object, exit);
 

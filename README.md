@@ -1,4 +1,4 @@
-# C Generic Data Containers
+# Data Model Manager
 
 - [Introduction](#introduction)
   - [Why libamxd?](#why-libamxd)

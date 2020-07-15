@@ -61,6 +61,6 @@
 #ifndef __TEST_AMXD_ACTION_PARAM_DESTROY_H__
 #define __TEST_AMXD_ACTION_PARAM_DESTROY_H__
 
-void test_amxd_param_destroy(void **state);
+void test_amxd_param_delete(void **state);
 
 #endif // __TEST_AMXD_ACTION_PARAM_DESTROY_H__

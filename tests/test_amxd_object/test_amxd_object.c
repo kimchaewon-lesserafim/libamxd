@@ -102,6 +102,11 @@ void test_amxd_object_new_singleton(UNUSED void **state) {
     assert_ptr_equal(object->it.llist, NULL);
     amxd_object_delete(&object);
     assert_ptr_equal(object, NULL);
+
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "_test-object2"), 0);
+    assert_ptr_not_equal(object, NULL);
+    amxd_object_delete(&object);
+    assert_ptr_equal(object, NULL);
 }
 
 void test_amxd_object_new_template(UNUSED void **state) {
@@ -122,6 +127,11 @@ void test_amxd_object_new_template(UNUSED void **state) {
     assert_true(amxc_llist_is_empty(&object->derived_objects));
     assert_ptr_not_equal(object->derived_from.llist, NULL);
     assert_ptr_equal(object->it.llist, NULL);
+    amxd_object_delete(&object);
+    assert_ptr_equal(object, NULL);
+
+    assert_int_equal(amxd_object_new(&object, amxd_object_template, "_test-object2"), 0);
+    assert_ptr_not_equal(object, NULL);
     amxd_object_delete(&object);
     assert_ptr_equal(object, NULL);
 }
@@ -164,8 +174,6 @@ void test_amxd_object_new_invalid_name(UNUSED void **state) {
     assert_ptr_equal(object, NULL);
     assert_int_not_equal(amxd_object_new(&object, amxd_object_template, "test&object"), 0);
     assert_ptr_equal(object, NULL);
-    assert_int_not_equal(amxd_object_new(&object, amxd_object_template, "_test_object"), 0);
-    assert_ptr_equal(object, NULL);
     assert_int_not_equal(amxd_object_new(&object, amxd_object_template, "-test_object"), 0);
     assert_ptr_equal(object, NULL);
     assert_int_not_equal(amxd_object_new(&object, amxd_object_template, ""), 0);
@@ -195,6 +203,7 @@ void test_amxd_object_new_instance(UNUSED void **state) {
     assert_true(amxc_llist_is_empty(&object->derived_objects));
     assert_ptr_equal(object->derived_from.llist, NULL);
     assert_ptr_equal(object->it.llist, &template->instances);
+    amxd_object_delete(&template);
 
     amxd_object_delete(&template);
 }

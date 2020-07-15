@@ -75,10 +75,7 @@ amxd_status_t amxd_mib_new(amxd_object_t **object,
     return amxd_object_new(object, amxd_object_mib, name);
 }
 
-static inline
-void amxd_mib_delete(amxd_object_t **object) {
-    amxd_object_delete(object);
-}
+void amxd_mib_delete(amxd_object_t **object);
 
 #ifdef __cplusplus
 }

@@ -88,7 +88,7 @@ static amxd_status_t amxd_param_check_minimum(amxd_param_t *param,
     } else {
         int result = 0;
         amxc_var_compare(data, value, &result);
-        if(result < 0) {
+        if(result > 0) {
             status = amxd_status_invalid_value;
         }
     }
@@ -112,7 +112,7 @@ static amxd_status_t amxd_param_check_maximum(amxd_param_t *param,
     } else {
         int result = 0;
         amxc_var_compare(data, value, &result);
-        if(result > 0) {
+        if(result < 0) {
             status = amxd_status_invalid_value;
         }
     }
@@ -260,7 +260,7 @@ exit:
 }
 
 amxd_status_t amxd_param_validate(amxd_param_t * const param,
-                                  amxc_var_t * const value) {
+                                  const amxc_var_t * const value) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxd_object_t *object = NULL;
     when_null(param, exit);

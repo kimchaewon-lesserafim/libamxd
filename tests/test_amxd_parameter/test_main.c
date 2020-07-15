@@ -77,7 +77,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_param_get_value),
         cmocka_unit_test(test_amxd_param_set_value),
         cmocka_unit_test(test_amxd_param_validate),
-        cmocka_unit_test(test_amxd_param_destroy),
+        cmocka_unit_test(test_amxd_param_delete),
         cmocka_unit_test(test_amxd_param_describe),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

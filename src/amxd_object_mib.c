@@ -71,6 +71,7 @@
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_dm_functions.h>
+#include <amxd/amxd_mib.h>
 
 #include "amxd_priv.h"
 #include "amxd_object_priv.h"
@@ -85,7 +86,7 @@ static void amxd_object_remove_mib_params(amxd_object_t * const object,
         if(obj_param == NULL) {
             continue;
         }
-        amxd_param_delete(&obj_param);
+        amxd_param_free(&obj_param);
     }
 }
 
@@ -111,7 +112,7 @@ static void amxd_object_remove_mib_objects(amxd_object_t * const object,
         if(obj_child == NULL) {
             continue;
         }
-        amxd_object_delete(&obj_child);
+        amxd_object_free(&obj_child);
     }
 }
 
@@ -231,4 +232,16 @@ amxd_status_t amxd_object_remove_mib(amxd_object_t * const object,
     status = amxd_status_ok;
 exit:
     return status;
+}
+
+void amxd_mib_delete(amxd_object_t **mib) {
+    when_null(mib, exit);
+    when_null(*mib, exit);
+
+    when_true(amxd_object_get_type(*mib) != amxd_object_mib, exit);
+
+    amxd_object_free(mib);
+
+exit:
+    return;
 }

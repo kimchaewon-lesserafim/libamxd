@@ -337,17 +337,17 @@ void test_amxd_param_validate(UNUSED void **state) {
     amxc_var_clean(&value);
 }
 
-void test_amxd_param_destroy(UNUSED void **state) {
+void test_amxd_param_delete(UNUSED void **state) {
     amxd_param_t *param = NULL;
 
     assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
     assert_ptr_not_equal(param, NULL);
 
-    amxd_param_destroy(&param);
+    amxd_param_delete(&param);
     assert_ptr_equal(param, NULL);
-    amxd_param_destroy(&param);
+    amxd_param_delete(&param);
 
-    amxd_param_destroy(NULL);
+    amxd_param_delete(NULL);
 
     amxd_param_delete(&param);
 }

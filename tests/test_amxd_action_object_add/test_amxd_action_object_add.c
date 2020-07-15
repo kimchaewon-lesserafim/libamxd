@@ -78,6 +78,7 @@
 #include <amxd/amxd_parameter.h>
 #include <amxd/amxd_function.h>
 #include <amxd/amxd_action.h>
+#include <amxd/amxd_transaction.h>
 
 #include "test_amxd_action_object_add.h"
 
@@ -116,6 +117,29 @@ static amxd_object_t *test_build_dm(void) {
     assert_int_equal(amxd_object_add_param(object, param), 0);
 
     return template;
+}
+
+static amxd_status_t misbehaving_add_instance_action(amxd_object_t *object,
+                                                     UNUSED amxd_param_t *param,
+                                                     amxd_action_t reason,
+                                                     UNUSED const amxc_var_t * const args,
+                                                     UNUSED amxc_var_t * const retval,
+                                                     UNUSED void *priv) {
+
+    amxd_status_t status = amxd_status_unknown_error;
+    if(!object) {
+        goto exit;
+    }
+
+    if(reason != action_object_add_inst) {
+        status = amxd_status_function_not_implemented;
+        goto exit;
+    }
+
+    status = amxd_status_ok;
+
+exit:
+    return status;
 }
 
 void test_amxd_object_add(UNUSED void **state) {
@@ -170,7 +194,7 @@ void test_amxd_object_add(UNUSED void **state) {
     amxd_object_set_attr(template, amxd_oattr_read_only, false);
     amxd_object_set_attr(template, amxd_oattr_private, true);
     assert_int_not_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
-    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_NULL);
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
@@ -200,9 +224,25 @@ void test_amxd_object_add(UNUSED void **state) {
     amxc_var_add_key(bool, &args, "set_read_only", false);
     assert_int_not_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
     instance = amxd_object_get_instance(template, "MyTestInst3", 0);
-    assert_ptr_equal(instance, NULL);
+    assert_ptr_not_equal(instance, NULL);
 
     amxc_var_clean(&args);
     amxc_var_clean(&retval);
+    amxd_dm_clean(&dm);
+}
+
+void test_does_not_segfault_when_add_inst_action_is_misbehaving(UNUSED void **state) {
+    amxd_object_t *template = NULL;
+    amxd_trans_t transaction;
+
+    template = test_build_dm();
+    amxd_object_add_action_cb(template, action_object_add_inst, misbehaving_add_instance_action, NULL);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_object(&transaction, template);
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
+
+    amxd_trans_clean(&transaction);
     amxd_dm_clean(&dm);
 }

@@ -68,6 +68,7 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_amxd_object_add),
+        cmocka_unit_test(test_does_not_segfault_when_add_inst_action_is_misbehaving),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

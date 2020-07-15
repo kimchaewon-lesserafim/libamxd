@@ -66,21 +66,70 @@
 #include <amxc/amxc.h>
 #include <amxp/amxp_signal.h>
 #include <amxp/amxp_slot.h>
+#include <amxp/amxp_timer.h>
 
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_object_event.h>
+#include <amxd/amxd_dm.h>
 #include <amxd/amxd_dm_functions.h>
 
 #include "amxd_priv.h"
 #include "amxd_dm_priv.h"
 #include "amxd_assert.h"
 
+static amxd_status_t amxd_object_delete_timer(amxd_object_t *object,
+                                              AMXD_UNUSED amxd_param_t * const p,
+                                              amxd_action_t reason,
+                                              AMXD_UNUSED const amxc_var_t * const args,
+                                              amxc_var_t * const retval,
+                                              void *priv) {
+    amxd_status_t status = amxd_status_ok;
+    amxp_timer_t *timer = (amxp_timer_t *) priv;
+
+    when_null(object, exit);
+    when_null(timer, exit);
+
+    when_true_status(reason != action_object_destroy,
+                     exit,
+                     status = amxd_status_function_not_implemented);
+
+
+    amxp_timer_delete(&timer);
+
+    amxc_var_clean(retval);
+
+exit:
+    return status;
+}
+
+static void amxd_periodic_inform(AMXD_UNUSED amxp_timer_t *timer, void *priv) {
+    amxd_object_t *object = (amxd_object_t *) priv;
+    amxc_var_t data;
+    amxc_var_t *parameters = NULL;
+
+    amxc_var_init(&data);
+    when_null(object, exit);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+
+    parameters = amxc_var_add_key(amxc_htable_t, &data, "parameters", NULL);
+    amxd_object_get_params(object, false, parameters);
+    amxd_dm_event("dm:periodic-inform", object, &data, false);
+
+exit:
+    amxc_var_clean(&data);
+    return;
+}
+
 static void amxd_object_instance_sig_data(amxd_object_t *object,
                                           amxc_var_t *data) {
+    amxc_var_t *params = NULL;
     amxc_var_init(data);
     amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, data, "index", object->index);
     amxc_var_add_key(cstring_t, data, "name", object->name);
+    params = amxc_var_add_key(amxc_htable_t, data, "parameters", NULL);
+    amxd_object_get_params(object, false, params);
 }
 
 static void amxd_object_send_event_add(amxd_object_t * const object,
@@ -147,7 +196,7 @@ exit:
     return;
 }
 
-void amxd_object_send_signal(const amxd_object_t * const object,
+void amxd_object_send_signal(amxd_object_t * const object,
                              const char *name,
                              amxc_var_t * const data,
                              bool trigger) {
@@ -196,6 +245,7 @@ void amxd_object_send_changed(amxd_object_t *object,
     const amxc_htable_t *tparams = NULL;
     amxc_var_t data;
     amxc_var_t params_desc;
+    amxc_var_t *parameters = NULL;
     amxc_var_init(&data);
     amxc_var_init(&params_desc);
 
@@ -206,14 +256,15 @@ void amxd_object_send_changed(amxd_object_t *object,
     amxd_object_describe_params(object, false, &params_desc);
 
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    parameters = amxc_var_add_key(amxc_htable_t, &data, "parameters", NULL);
     tparams = amxc_var_constcast(amxc_htable_t, params);
     amxc_htable_for_each(hit, tparams) {
         const char *name = amxc_htable_it_get_key(hit);
         amxc_var_t *ovalue = amxc_var_from_htable_it(hit);
-        amxd_build_param_changed(object, name, &params_desc, &data, ovalue);
+        amxd_build_param_changed(object, name, &params_desc, parameters, ovalue);
     }
 
-    tparams = amxc_var_constcast(amxc_htable_t, &data);
+    tparams = amxc_var_constcast(amxc_htable_t, parameters);
 
     if(!amxc_htable_is_empty(tparams)) {
         amxd_dm_event("dm:object-changed", object, &data, trigger);
@@ -225,3 +276,49 @@ exit:
     return;
 }
 
+amxd_status_t amxd_object_new_pi(amxd_object_t *object,
+                                 uint32_t sec) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxp_timer_t *timer = NULL;
+
+    when_null(object, exit);
+    when_true(sec == 0, exit);
+    when_true(object->type == amxd_object_root, exit);
+    when_true(amxd_object_has_action_cb(object,
+                                        action_object_destroy,
+                                        amxd_object_delete_timer), exit);
+
+    amxp_timer_new(&timer, amxd_periodic_inform, object);
+    when_null(timer, exit);
+
+    amxp_timer_set_interval(timer, sec * 1000);
+    amxp_timer_start(timer, sec * 1000);
+
+    status = amxd_object_add_action_cb(object,
+                                       action_object_destroy,
+                                       amxd_object_delete_timer,
+                                       timer);
+exit:
+    return status;
+}
+
+amxd_status_t amxd_object_delete_pi(amxd_object_t *object) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxp_timer_t *timer = NULL;
+
+    when_null(object, exit);
+    when_true(object->type == amxd_object_root, exit);
+
+    timer = amxd_object_get_action_cb_data(object,
+                                           action_object_destroy,
+                                           amxd_object_delete_timer);
+    when_null(timer, exit);
+    amxp_timer_delete(&timer);
+    status = amxd_object_remove_action_cb(object,
+                                          action_object_destroy,
+                                          amxd_object_delete_timer);
+
+exit:
+    return status;
+
+}

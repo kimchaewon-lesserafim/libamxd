@@ -90,23 +90,20 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t * const template,
                      exit,
                      status = amxd_status_invalid_action);
 
+    amxc_var_clean(retval);
     status = amxd_object_new_instance(&instance, template, name, index);
     when_failed(status, exit);
+    index = amxd_object_get_index(instance);
+    name = amxd_object_get_name(instance, AMXD_OBJECT_NAMED);
+    amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, retval, "index", index);
+    amxc_var_add_key(cstring_t, retval, "name", name);
+
     // when adding a new instance, read-only parameters can be set
     status = amxd_action_set_values(instance, set_priv, true, params);
     when_failed(status, exit);
 
 exit:
-    if(status != amxd_status_ok) {
-        amxd_object_delete(&instance);
-        amxc_var_clean(retval);
-    } else {
-        index = amxd_object_get_index(instance);
-        name = amxd_object_get_name(instance, AMXD_OBJECT_NAMED);
-        amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
-        amxc_var_add_key(uint32_t, retval, "index", index);
-        amxc_var_add_key(cstring_t, retval, "name", name);
-    }
     return status;
 }
 

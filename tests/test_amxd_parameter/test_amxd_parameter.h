@@ -71,7 +71,7 @@ void test_amxd_param_attributes(void **state);
 void test_amxd_param_get_value(void **state);
 void test_amxd_param_set_value(void **state);
 void test_amxd_param_validate(void **state);
-void test_amxd_param_destroy(void **state);
+void test_amxd_param_delete(void **state);
 void test_amxd_param_describe(void **state);
 void test_amxd_param_describe(void **state);
 

@@ -67,8 +67,8 @@
 
 int main(void) {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_amxd_object_destroy),
-        cmocka_unit_test(test_amxd_object_destroy_with_cb),
+        cmocka_unit_test(test_amxd_object_delete),
+        cmocka_unit_test(test_amxd_object_delete_with_cb),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

@@ -73,6 +73,8 @@ amxd_status_t AMXD_PRIVATE amxd_object_init(amxd_object_t * const object,
 
 void AMXD_PRIVATE amxd_object_clean(amxd_object_t * const object);
 
+void AMXD_PRIVATE amxd_object_free(amxd_object_t **object);
+
 amxd_object_t *AMXD_PRIVATE amxd_object_find_internal(amxd_object_t * const object,
                                                       const amxc_string_t * const path);
 

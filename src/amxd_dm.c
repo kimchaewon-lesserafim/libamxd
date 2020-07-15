@@ -93,7 +93,7 @@ static amxd_action_fn_t default_actions[] = {
 
 static void amxd_dm_free_mib_object_it(amxc_llist_it_t *it) {
     amxd_object_t *object = amxc_llist_it_get_data(it, amxd_object_t, it);
-    amxd_object_delete(&object);
+    amxd_object_free(&object);
 }
 
 static amxd_status_t amxd_dm_invoke_action_impl(amxc_llist_t *fns,
@@ -217,22 +217,74 @@ static amxd_status_t amxd_dm_invoke_default(amxd_object_t * const object,
     return status;
 }
 
-static void amxd_dm_invoke_action_end(amxd_object_t *object,
-                                      amxd_param_t *param,
-                                      amxd_status_t status,
-                                      amxd_action_t reason) {
+static amxd_status_t amxd_dm_check_add_inst_retval(amxc_var_t *retval) {
+    amxd_status_t status = amxd_status_ok;
+    amxc_var_t *tmp = NULL;
+
+    tmp = amxc_var_get_path(retval, "index", AMXC_VAR_FLAG_DEFAULT);
+    when_true_status(amxc_var_is_null(tmp),
+                     exit,
+                     status = amxd_status_invalid_name);
+
+    tmp = amxc_var_get_path(retval, "name", AMXC_VAR_FLAG_DEFAULT);
+    when_true_status(amxc_var_is_null(tmp),
+                     exit,
+                     status = amxd_status_invalid_name);
+
+exit:
+    return status;
+}
+
+static void amxd_dm_cleanup_add_inst(amxd_object_t *object,
+                                     amxc_var_t *retval) {
+    uint32_t index = 0;
+    amxd_object_t *inst = NULL;
+    amxc_var_t *var_index = NULL;
+    when_true(amxc_var_is_null(retval), exit);
+
+    var_index = amxc_var_get_path(retval, "index", AMXC_VAR_FLAG_DEFAULT);
+    index = amxc_var_dyncast(uint32_t, var_index);
+    when_true(index == 0, exit);
+
+    inst = amxd_object_get_instance(object, NULL, index);
+    amxd_object_free(&inst);
+
+exit:
+    return;
+}
+
+static amxd_status_t amxd_dm_invoke_action_end(amxd_object_t *object,
+                                               amxd_param_t *param,
+                                               amxd_status_t status,
+                                               amxd_action_t reason,
+                                               amxc_var_t *retval) {
+    amxd_status_t new_status = status;
     if(status == amxd_status_ok) {
         switch(reason) {
         case action_object_destroy:
-            amxd_object_delete(&object);
+            amxd_object_free(&object);
             break;
         case action_param_destroy:
-            amxd_param_delete(&param);
+            amxd_param_free(&param);
+            break;
+        case action_object_add_inst:
+            new_status = amxd_dm_check_add_inst_retval(retval);
             break;
         default:
             break;
         }
+    } else {
+        switch(reason) {
+        case action_object_add_inst: {
+            amxd_dm_cleanup_add_inst(object, retval);
+        }
+        break;
+        default:
+            break;
+        }
     }
+
+    return new_status;
 }
 
 amxd_status_t amxd_dm_new(amxd_dm_t **dm) {
@@ -279,6 +331,7 @@ amxd_status_t amxd_dm_init(amxd_dm_t *dm) {
     when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "dm:instance-added"), exit);
     when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "dm:instance-removed"), exit);
     when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "dm:object-changed"), exit);
+    when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "dm:periodic-inform"), exit);
     when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "app:start"), exit);
     when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "app:stop"), exit);
 
@@ -482,7 +535,7 @@ amxd_status_t amxd_dm_invoke_action(amxd_object_t *object,
         status = amxd_dm_invoke_default(object, param, reason, args, retval);
     }
     (*counter)--;
-    amxd_dm_invoke_action_end(object, param, status, reason);
+    status = amxd_dm_invoke_action_end(object, param, status, reason, retval);
 
     current = temp;
 

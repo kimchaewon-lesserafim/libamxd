@@ -69,6 +69,7 @@
 #include <amxd/amxd_common.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_object_event.h>
 
 #include "amxd_priv.h"
 #include "amxd_assert.h"
@@ -159,17 +160,26 @@ void AMXD_PRIVATE amxd_param_counter_slot(const char * const sig_name,
     when_null(counter, exit);
 
     if(strcmp(sig_name, "dm:object-removed") == 0) {
-        amxd_param_destroy(&counter);
+        amxd_param_delete(&counter);
     } else {
         amxc_var_t count;
+        amxc_var_t old_values;
+        amxc_var_t *old_value = NULL;
         const char *template_path = (const char *) counter->priv;
         counted = amxd_object_findf(owner, "%s", template_path);
         when_null(counted, exit);
         amxc_var_init(&count);
+        amxc_var_init(&old_values);
+        amxc_var_set_type(&old_values, AMXC_VAR_ID_HTABLE);
+        old_value = amxc_var_add_key(uint32_t,
+                                     &old_values,
+                                     amxd_param_get_name(counter), 0);
+        amxd_param_get_value(counter, old_value);
         amxc_var_set(uint32_t, &count, amxd_object_get_instance_count(counted));
         amxd_param_set_value(counter, &count);
+        amxd_object_send_changed(owner, &old_values, false);
         amxc_var_clean(&count);
-        // TODO: emit changed event on owner of counter
+        amxc_var_clean(&old_values);
     }
 
 exit:
@@ -203,7 +213,7 @@ exit:
     return retval;
 }
 
-void amxd_param_delete(amxd_param_t **param) {
+void amxd_param_free(amxd_param_t **param) {
     when_null(param, exit);
     when_null((*param), exit);
 

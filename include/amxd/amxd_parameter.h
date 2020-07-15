@@ -75,7 +75,6 @@ amxd_status_t amxd_param_new(amxd_param_t **param,    // dm parameter definition
                              const uint32_t type);    // parameter type (is one of available amxc_var types)
 
 void amxd_param_delete(amxd_param_t **param);
-void amxd_param_destroy(amxd_param_t **param);
 
 amxd_status_t amxd_param_copy(amxd_param_t **dest,
                               const amxd_param_t * const source);
@@ -103,13 +102,13 @@ bool amxd_param_is_attr_set(const amxd_param_t * const param,
                             const amxd_pattr_id_t attr);
 
 amxd_status_t amxd_param_set_value(amxd_param_t * const param,
-                                   amxc_var_t * const value);
+                                   const amxc_var_t * const value);
 
 amxd_status_t amxd_param_get_value(amxd_param_t * const param,
                                    amxc_var_t * const value);
 
 amxd_status_t amxd_param_validate(amxd_param_t * const param,
-                                  amxc_var_t * const value);
+                                  const amxc_var_t * const value);
 
 amxd_status_t amxd_param_describe(amxd_param_t * const param,
                                   amxc_var_t * const value);

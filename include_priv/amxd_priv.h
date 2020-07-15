@@ -98,6 +98,9 @@ amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t * const object,
                                                   bool ro,
                                                   const amxc_htable_t *params);
 
+void AMXD_PRIVATE amxd_param_free(amxd_param_t **param);
+
+
 void AMXD_PRIVATE amxd_param_counter_slot(const char * const sig_name,
                                           const amxc_var_t * const data,
                                           void * const priv);

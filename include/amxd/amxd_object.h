@@ -239,8 +239,6 @@ amxd_status_t amxd_object_new_instance(amxd_object_t **object,
  */
 void amxd_object_delete(amxd_object_t **object);
 
-void amxd_object_destroy(amxd_object_t **object);
-
 static inline
 amxc_llist_it_t *amxd_object_first_function(const amxd_object_t * const object) {
     return object == NULL ? NULL : amxc_llist_get_first(&object->functions);
@@ -364,65 +362,6 @@ uint32_t amxd_object_get_attrs(const amxd_object_t * const object);
  */
 bool amxd_object_is_attr_set(const amxd_object_t * const object,
                              const amxd_oattr_id_t attr);
-
-void amxd_object_send_signal(const amxd_object_t * const object,
-                             const char *name,
-                             amxc_var_t * const data,
-                             bool trigger);
-
-AMXD_INLINE
-void amxd_object_emit_signal(const amxd_object_t * const object,
-                             const char *name,
-                             amxc_var_t * const data) {
-    amxd_object_send_signal(object, name, data, false);
-}
-
-AMXD_INLINE
-void amxd_object_trigger_signal(const amxd_object_t * const object,
-                                const char *name,
-                                amxc_var_t * const data) {
-    amxd_object_send_signal(object, name, data, true);
-}
-
-void amxd_object_send_add_inst(amxd_object_t *instance, bool trigger);
-
-AMXD_INLINE
-void amxd_object_emit_add_inst(amxd_object_t *instance) {
-    amxd_object_send_add_inst(instance, false);
-}
-
-AMXD_INLINE
-void amxd_object_trigger_add_inst(amxd_object_t *instance) {
-    amxd_object_send_add_inst(instance, true);
-}
-
-void amxd_object_send_del_inst(amxd_object_t *instance, bool trigger);
-
-AMXD_INLINE
-void amxd_object_emit_del_inst(amxd_object_t *instance) {
-    amxd_object_send_del_inst(instance, false);
-}
-
-AMXD_INLINE
-void amxd_object_trigger_del_inst(amxd_object_t *instance) {
-    amxd_object_send_del_inst(instance, true);
-}
-
-void amxd_object_send_changed(amxd_object_t *object,
-                              amxc_var_t *params,
-                              bool trigger);
-
-AMXD_INLINE
-void amxd_object_emit_changed(amxd_object_t *object,
-                              amxc_var_t *params) {
-    amxd_object_send_changed(object, params, false);
-}
-
-AMXD_INLINE
-void amxd_object_trigger_changed(amxd_object_t *object,
-                                 amxc_var_t *params) {
-    amxd_object_send_changed(object, params, true);
-}
 
 bool amxd_object_has_mib(amxd_object_t *object,
                          const char *mib_name);
