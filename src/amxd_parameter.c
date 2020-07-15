@@ -122,10 +122,43 @@ static int amxd_param_clean(amxd_param_t * const param) {
     return 0;
 }
 
-static void amxd_param_set_attributes(amxd_param_t * const param,
-                                      const uint32_t attr) {
+static amxd_status_t amxd_param_check_key_attr(amxd_param_t * const param,
+                                               const uint32_t attr) {
+    amxd_status_t status = amxd_status_ok;
+    amxd_object_t *owner = amxd_param_get_owner(param);
+
+    if(param->attr.key == 1) {
+        if(!amxd_bit_map_is_set(attr, amxd_pattr_key)) {
+            status = amxd_status_invalid_attr;
+            goto exit;
+        }
+    }
+
+    when_true(!amxd_bit_map_is_set(attr, amxd_pattr_key), exit);
+
+    if(owner != NULL) {
+        if(((amxd_object_get_type(owner) == amxd_object_template) &&
+            !amxc_llist_is_empty(&owner->instances)) ||
+           (amxd_object_get_type(owner) == amxd_object_instance) ||
+           ( amxd_object_get_type(owner) == amxd_object_mib) ||
+           ( amxd_object_get_type(owner) == amxd_object_singleton)) {
+            status = amxd_status_invalid_attr;
+        }
+    }
+
+exit:
+    return status;
+}
+
+static amxd_status_t amxd_param_set_attributes(amxd_param_t * const param,
+                                               const uint32_t attr) {
+    amxd_status_t status = amxd_status_ok;
     bool was_counter = param->attr.counter == 1 ? true : false;
     bool is_counter = false;
+
+    status = amxd_param_check_key_attr(param, attr);
+    when_failed(status, exit);
+
     param->attr.template = amxd_bit_map_is_set(attr, amxd_fattr_template);
     param->attr.instance = amxd_bit_map_is_set(attr, amxd_fattr_instance);
     param->attr.priv = amxd_bit_map_is_set(attr, amxd_fattr_private);
@@ -133,6 +166,7 @@ static void amxd_param_set_attributes(amxd_param_t * const param,
     param->attr.persistent = amxd_bit_map_is_set(attr, amxd_pattr_persistent);
     param->attr.variable = amxd_bit_map_is_set(attr, amxd_pattr_variable);
     param->attr.counter = amxd_bit_map_is_set(attr, amxd_pattr_counter);
+    param->attr.key = amxd_bit_map_is_set(attr, amxd_pattr_key);
 
     is_counter = param->attr.counter == 1 ? true : false;
     if(was_counter && !is_counter) {
@@ -146,6 +180,9 @@ static void amxd_param_set_attributes(amxd_param_t * const param,
                                     action_param_destroy,
                                     amxd_param_counter_destoy);
     }
+
+exit:
+    return status;
 }
 
 void AMXD_PRIVATE amxd_param_counter_slot(const char * const sig_name,
@@ -285,9 +322,7 @@ amxd_status_t amxd_param_set_attr(amxd_param_t *param,
         flags &= ~(1 << attr);
     }
 
-    amxd_param_set_attributes(param, flags);
-
-    retval = amxd_status_ok;
+    retval = amxd_param_set_attributes(param, flags);
 
 exit:
     return retval;
@@ -314,8 +349,7 @@ amxd_status_t amxd_param_set_attrs(amxd_param_t *param,
         flags &= ~bitmask;
     }
 
-    amxd_param_set_attributes(param, flags);
-    retval = amxd_status_ok;
+    retval = amxd_param_set_attributes(param, flags);
 
 exit:
     return retval;
@@ -332,6 +366,7 @@ uint32_t amxd_param_get_attrs(const amxd_param_t * const param) {
     attributes |= param->attr.persistent << amxd_pattr_persistent;
     attributes |= param->attr.variable << amxd_pattr_variable;
     attributes |= param->attr.counter << amxd_pattr_counter;
+    attributes |= param->attr.key << amxd_pattr_key;
 
 exit:
     return attributes;

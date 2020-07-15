@@ -58,7 +58,7 @@
 **
 ****************************************************************************/
 
-#ifndef __TEST_AMXD_OBJECT_EEVENT_H__
+#ifndef __TEST_AMXD_OBJECT_EVENT_H__
 #define __TEST_AMXD_OBJECT_EVENT_H__
 
 int test_object_event_setup(void **state);

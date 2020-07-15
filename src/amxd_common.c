@@ -85,6 +85,7 @@ static const char *amxd_error_str[] = {
     "invalid type",
     "operation deferred",
     "is read only",
+    "missing key value",
     "last",
 };
 

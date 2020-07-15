@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.5.4 - 2020-07-16(05:59:13 +0000)
+
+### New
+
+- Key parameter support (USP TR-369)
+- `amxd_object_add_instance` API, fully validates key parameters
+
 ## Release 0.5.3 - 2020-07-14(12:44:12 +0000)
 
 ### Fixes
@@ -25,7 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixes
 
-- Sends change event when auto instance counter has been chaned
+- Sends change event when auto instance counter has been changed
 
 ### New
 
@@ -93,8 +100,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### New
 
-- Date time type (timestamp) support for parameters, function return, function arguments
-- Support for data model MIBs (object extentions)
+- Date time type (timestamps) support for parameters, function return, function arguments
+- Support for data model MIBs (object extensions)
 
 ### Changes
 

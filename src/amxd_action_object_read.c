@@ -69,6 +69,29 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
+static bool amxd_can_add_parameter(const amxd_object_t * const object,
+                                   const amxd_param_t * const param,
+                                   bool include_priv) {
+    bool retval = true;
+    if(amxd_param_is_attr_set(param, amxd_pattr_private) &&
+       !include_priv) {
+        retval = false;
+        goto exit;
+    }
+    if((object->type == amxd_object_instance) &&
+       !amxd_param_is_attr_set(param, amxd_pattr_instance)) {
+        retval = false;
+        goto exit;
+    }
+    if((object->type == amxd_object_template) &&
+       !amxd_param_is_attr_set(param, amxd_pattr_template)) {
+        retval = false;
+        goto exit;
+    }
+exit:
+    return retval;
+}
+
 static void amxd_get_values_add_parameters(amxd_object_t * const object,
                                            bool include_priv,
                                            amxc_var_t * const retval) {
@@ -170,29 +193,6 @@ static amxd_status_t amxd_action_get_filter_values(amxd_object_t * const object,
     status = amxd_status_ok;
 exit:
     return status;
-}
-
-bool AMXD_PRIVATE amxd_can_add_parameter(const amxd_object_t * const object,
-                                         const amxd_param_t * const param,
-                                         bool include_priv) {
-    bool retval = true;
-    if(amxd_param_is_attr_set(param, amxd_pattr_private) &&
-       !include_priv) {
-        retval = false;
-        goto exit;
-    }
-    if((object->type == amxd_object_instance) &&
-       !amxd_param_is_attr_set(param, amxd_pattr_instance)) {
-        retval = false;
-        goto exit;
-    }
-    if((object->type == amxd_object_template) &&
-       !amxd_param_is_attr_set(param, amxd_pattr_template)) {
-        retval = false;
-        goto exit;
-    }
-exit:
-    return retval;
 }
 
 amxd_status_t amxd_action_object_read(amxd_object_t * const object,

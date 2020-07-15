@@ -93,6 +93,7 @@ typedef enum _amxd_status {
     amxd_status_duplicate,
     amxd_status_deferred,
     amxd_status_read_only,
+    amxd_status_missing_key,
     amxd_status_last
 } amxd_status_t;
 
@@ -303,7 +304,8 @@ typedef enum _amxd_pattr_id {
     amxd_pattr_persistent,
     amxd_pattr_variable,
     amxd_pattr_counter,
-    amxd_pattr_max = amxd_pattr_counter
+    amxd_pattr_key,
+    amxd_pattr_max = amxd_pattr_key
 } amxd_pattr_id_t;
 
 typedef struct _amxd_param_attr {
@@ -317,6 +319,7 @@ typedef struct _amxd_param_attr {
     uint32_t variable : 1;              // the parameter is volatile, no events are send
                                         // rw funcs must be set
     uint32_t counter : 1;               // the parameter is an instance counter
+    uint32_t key : 1;                   // the parameter is a key parameter
 } amxd_param_attr_t;
 
 typedef struct _amxd_param_rw {

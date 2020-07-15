@@ -85,7 +85,7 @@ static void amxd_object_free_object_it(amxc_llist_it_t *it) {
 
 static void amxd_object_free_param_it(amxc_llist_it_t *it) {
     amxd_param_t *param = amxc_llist_it_get_data(it, amxd_param_t, it);
-    amxd_param_delete(&param);
+    amxd_dm_invoke_action(NULL, param, action_param_destroy, NULL, NULL);
 }
 
 static void amxd_object_free_cb_it(amxc_llist_it_t *it) {

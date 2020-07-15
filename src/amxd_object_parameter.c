@@ -76,6 +76,28 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
+static amxd_status_t amxd_object_check_key_param(amxd_object_t * const object,
+                                                 amxd_param_t * const param) {
+    amxd_status_t retval = amxd_status_ok;
+
+    if(amxd_param_is_attr_set(param, amxd_pattr_key)) {
+        if(((amxd_object_get_type(object) == amxd_object_template) &&
+            !amxc_llist_is_empty(&object->instances)) ||
+           (amxd_object_get_type(object) == amxd_object_instance) ||
+           ( amxd_object_get_type(object) == amxd_object_mib) ||
+           ( amxd_object_get_type(object) == amxd_object_singleton)) {
+            // key parameters can not be added to
+            // - template objects with instances
+            // - instance objects
+            // - mibs
+            // - singletons
+            retval = amxd_status_invalid_attr;
+        }
+    }
+
+    return retval;
+}
+
 amxd_status_t amxd_object_add_param(amxd_object_t * const object,
                                     amxd_param_t * const param) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -85,6 +107,9 @@ amxd_status_t amxd_object_add_param(amxd_object_t * const object,
     when_not_null(param->it.llist, exit);
 
     when_true(amxd_object_is_attr_set(object, amxd_oattr_locked), exit);
+
+    retval = amxd_object_check_key_param(object, param);
+    when_failed(retval, exit);
 
     amxc_llist_for_each(it, (&object->parameters)) {
         object_param = amxc_llist_it_get_data(it, amxd_param_t, it);
@@ -102,8 +127,7 @@ amxd_status_t amxd_object_add_param(amxd_object_t * const object,
         // For other behavior set the attributes before adding the parameter
         // to the object
         if(amxd_object_get_type(object) == amxd_object_template) {
-            if((param->attr.instance == 0) &&
-               ( param->attr.template == 0)) {
+            if((param->attr.instance == 0) && (param->attr.template == 0)) {
                 param->attr.instance = 1;
             }
         }

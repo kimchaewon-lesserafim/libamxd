@@ -86,6 +86,7 @@ amxd_status_t amxd_action_param_describe(AMXD_UNUSED amxd_object_t *object,
         "persistent",
         "volatile",
         "counter",
+        "key",
     };
 
     when_null(param, exit);
@@ -102,7 +103,7 @@ amxd_status_t amxd_action_param_describe(AMXD_UNUSED amxd_object_t *object,
     amxc_var_add_key(cstring_t, retval, "type_name", amxc_var_type_name_of(value));
     amxc_var_set_key(retval, "value", value, AMXC_VAR_FLAG_COPY);
     attribs = amxc_var_add_key(amxc_htable_t, retval, "attributes", NULL);
-    for(int i = 0; i < amxd_pattr_max; i++) {
+    for(int i = 0; i <= amxd_pattr_max; i++) {
         amxc_var_add_key(bool,
                          attribs,
                          attr_name[i],

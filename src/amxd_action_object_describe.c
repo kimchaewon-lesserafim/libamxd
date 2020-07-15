@@ -92,7 +92,7 @@ static amxd_status_t amxd_descibe_object(amxd_object_t *object,
     amxc_var_add_key(cstring_t, retval, "type_name", type_name[obj_type]);
 
     data = amxc_var_add_key(amxc_htable_t, retval, "attributes", NULL);
-    for(int i = 0; i < amxd_oattr_max; i++) {
+    for(int i = 0; i <= amxd_oattr_max; i++) {
         amxc_var_add_key(bool,
                          data,
                          attr_name[i],
@@ -115,9 +115,11 @@ static amxd_status_t amxd_describe_params(amxd_object_t *object,
         amxd_param_t *param = amxc_llist_it_get_data(it, amxd_param_t, it);
         const char *name = amxd_param_get_name(param);
         amxc_var_t *desc = NULL;
-        if(!amxd_can_add_parameter(object, param, include_priv)) {
+        if(amxd_param_is_attr_set(param, amxd_pattr_private) &&
+           !include_priv) {
             continue;
         }
+
         desc = amxc_var_add_key(amxc_htable_t, data, name, NULL);
         amxd_param_describe(param, desc);
     }

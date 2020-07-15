@@ -74,7 +74,7 @@ amxd_status_t amxd_param_new(amxd_param_t **param,    // dm parameter definition
                              const char *name,        // the parameter name that will be visible in dm
                              const uint32_t type);    // parameter type (is one of available amxc_var types)
 
-void amxd_param_delete(amxd_param_t **param);
+amxd_status_t amxd_param_delete(amxd_param_t **param);
 
 amxd_status_t amxd_param_copy(amxd_param_t **dest,
                               const amxd_param_t * const source);

@@ -72,7 +72,7 @@ extern "C"
     ((type *) (((char *) ptr) - offsetof(type, member)))
 
 #define amxd_bit_map(x) (1 << x)
-#define amxd_bit_map_is_set(b, f) (b & (1 << f)) == 0 ? 0 : 1;
+#define amxd_bit_map_is_set(b, f) (b & (1 << f)) == 0 ? 0 : 1
 
 const char *amxd_status_string(const amxd_status_t status);
 

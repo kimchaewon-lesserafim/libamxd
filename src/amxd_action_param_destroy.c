@@ -121,21 +121,22 @@ exit:
     return status;
 }
 
-void amxd_param_delete(amxd_param_t **param) {
+amxd_status_t amxd_param_delete(amxd_param_t **param) {
+    amxd_status_t status = amxd_status_unknown_error;
     amxd_object_t *object = NULL;
 
     when_null(param, exit);
     when_null(*param, exit);
+    when_true_status(amxd_param_is_attr_set(*param, amxd_pattr_key) &&
+                     amxd_param_get_owner(*param) != NULL,
+                     exit,
+                     status = amxd_status_invalid_attr);
 
     object = amxd_param_get_owner(*param);
-    amxd_dm_invoke_action(object,
-                          *param,
-                          action_param_destroy,
-                          NULL,
-                          NULL);
+    amxd_dm_invoke_action(object, *param, action_param_destroy, NULL, NULL);
 
     *param = NULL;
 
 exit:
-    return;
+    return status;
 }

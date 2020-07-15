@@ -112,10 +112,6 @@ amxd_status_t AMXD_PRIVATE amxd_param_counter_destoy(amxd_object_t * const objec
                                                      amxc_var_t * const retval,
                                                      void *priv);
 
-bool AMXD_PRIVATE amxd_can_add_parameter(const amxd_object_t * const object,
-                                         const amxd_param_t * const param,
-                                         bool include_priv);
-
 bool AMXD_PRIVATE amxd_must_add(const amxc_var_t * const args,
                                 const char *name,
                                 amxd_object_t *object);

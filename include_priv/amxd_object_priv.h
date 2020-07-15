@@ -65,6 +65,8 @@ extern "C"
 {
 #endif
 
+#include <amxp/amxp_expression.h>
+
 void AMXD_PRIVATE amxd_object_free_func_it(amxc_llist_it_t *it);
 
 amxd_status_t AMXD_PRIVATE amxd_object_init(amxd_object_t * const object,
@@ -103,6 +105,9 @@ amxd_status_t AMXD_PRIVATE amxd_object_copy_children(amxd_object_t * const dst,
 amxd_status_t AMXD_PRIVATE amxd_object_derive(amxd_object_t **object,
                                               amxd_object_t * const base);
 
+amxd_status_t AMXD_PRIVATE amxd_object_build_key_expr(amxd_object_t * const template,
+                                                      amxp_expr_t **expr,
+                                                      const amxc_htable_t * const data);
 
 #ifdef __cplusplus
 }

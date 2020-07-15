@@ -82,12 +82,23 @@ amxd_status_t amxd_action_param_write(AMXD_UNUSED amxd_object_t *object,
                      exit,
                      status = amxd_status_function_not_implemented);
 
+    // key parameters are immutable, they can be written once
+    // if the read-only attribute is not set the parameter can be changed,
+    when_true_status((amxd_param_is_attr_set(param, amxd_pattr_key) &&
+                      amxd_param_is_attr_set(param, amxd_pattr_read_only)),
+                     exit,
+                     status = amxd_status_invalid_attr);
+
     when_failed_status(amxc_var_convert(&param->value,
                                         args,
                                         amxc_var_type_of(&param->value)),
                        exit,
                        status = amxd_status_invalid_value);
 
+    // key parameters are immutable, once written they can not be changed
+    if(amxd_param_is_attr_set(param, amxd_pattr_key)) {
+        amxd_param_set_attr(param, amxd_pattr_read_only, true);
+    }
     status = amxd_status_ok;
 
 exit:

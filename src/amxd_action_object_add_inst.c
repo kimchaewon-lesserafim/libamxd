@@ -62,14 +62,26 @@
 
 #include <amxc/amxc.h>
 #include <amxp/amxp_signal.h>
+#include <amxp/amxp_expression.h>
 
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_object_expression.h>
 
 #include "amxd_priv.h"
+#include "amxd_object_priv.h"
 #include "amxd_assert.h"
+
+static void amxd_action_add_inst_build_retval(amxd_object_t *instance,
+                                              amxc_var_t *retval) {
+    uint32_t index = amxd_object_get_index(instance);
+    const char *name = amxd_object_get_name(instance, AMXD_OBJECT_NAMED);
+    amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, retval, "index", index);
+    amxc_var_add_key(cstring_t, retval, "name", name);
+}
 
 static amxd_status_t amxd_action_add_inst(amxd_object_t * const template,
                                           const char *name,
@@ -80,6 +92,7 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t * const template,
                                           amxc_var_t *retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxd_object_t *instance = NULL;
+    amxp_expr_t *expr = NULL;
 
     when_true_status(amxd_object_is_attr_set(template, amxd_oattr_private) &&
                      !set_priv,
@@ -91,19 +104,23 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t * const template,
                      status = amxd_status_invalid_action);
 
     amxc_var_clean(retval);
+
+    status = amxd_object_build_key_expr(template, &expr, params);
+    when_failed(status, exit);
+    when_true_status(amxd_object_has_matching_instances(template, expr),
+                     exit,
+                     status = amxd_status_duplicate);
+
     status = amxd_object_new_instance(&instance, template, name, index);
     when_failed(status, exit);
-    index = amxd_object_get_index(instance);
-    name = amxd_object_get_name(instance, AMXD_OBJECT_NAMED);
-    amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(uint32_t, retval, "index", index);
-    amxc_var_add_key(cstring_t, retval, "name", name);
+    amxd_action_add_inst_build_retval(instance, retval);
 
     // when adding a new instance, read-only parameters can be set
     status = amxd_action_set_values(instance, set_priv, true, params);
     when_failed(status, exit);
 
 exit:
+    amxp_expr_delete(&expr);
     return status;
 }
 
@@ -148,5 +165,50 @@ amxd_status_t amxd_action_object_add_inst(amxd_object_t * const object,
 
 exit:
     free(key);
+    return status;
+}
+
+amxd_status_t amxd_object_add_instance(amxd_object_t *template,
+                                       amxd_object_t **instance,
+                                       const char *name,
+                                       uint32_t index,
+                                       amxc_var_t *values) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t args;
+    amxc_var_t *var_index = NULL;
+    amxc_var_t retval;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+    when_null(template, exit);
+
+    if(instance != NULL) {
+        *instance = NULL;
+    }
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_set_key(&args, "parameters", values, AMXC_VAR_FLAG_COPY);
+    amxc_var_add_key(bool, &args, "set_priv", true);
+    amxc_var_add_key(bool, &args, "set_read_only", true);
+    amxc_var_add_key(uint32_t, &args, "index", index);
+    amxc_var_add_key(cstring_t, &args, "name", name);
+
+    status = amxd_dm_invoke_action(template,
+                                   NULL,
+                                   action_object_add_inst,
+                                   &args,
+                                   &retval);
+    when_failed(status, exit);
+
+    var_index = amxc_var_get_path(&retval, "index", AMXC_VAR_FLAG_DEFAULT);
+    index = amxc_var_dyncast(uint32_t, var_index);
+
+    if(instance != NULL) {
+        *instance = amxd_object_get_instance(template, NULL, index);
+    }
+
+exit:
+    amxc_var_clean(&args);
+    amxc_var_clean(&retval);
     return status;
 }

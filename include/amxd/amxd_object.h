@@ -223,6 +223,12 @@ amxd_status_t amxd_object_new_instance(amxd_object_t **object,
                                        const char *name,
                                        uint32_t index);
 
+amxd_status_t amxd_object_add_instance(amxd_object_t *templ,
+                                       amxd_object_t **object,
+                                       const char *name,
+                                       uint32_t index,
+                                       amxc_var_t *values);
+
 /**
    @ingroup amxd_object
    @brief
