@@ -98,6 +98,7 @@ typedef enum _amxd_status {
     amxd_status_invalid_arg,
     amxd_status_out_of_mem,
     amxd_status_recursion,
+    amxd_status_invalid_path,
     amxd_status_last
 } amxd_status_t;
 
@@ -232,6 +233,7 @@ typedef struct _amxd_dm {
     amxd_object_t object;
     amxp_signal_mngr_t sigmngr;
     amxc_llist_t mibs;
+    amxd_status_t status;
 } amxd_dm_t;
 //-----------------------------------------------------------------------------
 
@@ -309,7 +311,8 @@ typedef enum _amxd_pattr_id {
     amxd_pattr_variable,
     amxd_pattr_counter,
     amxd_pattr_key,
-    amxd_pattr_max = amxd_pattr_key
+    amxd_pattr_unique,
+    amxd_pattr_max = amxd_pattr_unique
 } amxd_pattr_id_t;
 
 typedef struct _amxd_param_attr {
@@ -324,6 +327,7 @@ typedef struct _amxd_param_attr {
                                         // rw funcs must be set
     uint32_t counter : 1;               // the parameter is an instance counter
     uint32_t key : 1;                   // the parameter is a key parameter
+    uint32_t unique : 1;                // Can only be set in combination with the key attribute
 } amxd_param_attr_t;
 
 typedef struct _amxd_param_rw {

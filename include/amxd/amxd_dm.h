@@ -221,6 +221,10 @@ amxd_object_t *amxd_dm_findf(amxd_dm_t * const dm,
                              const char *abs_path,
                              ...) __attribute__ ((format(printf, 2, 3)));
 
+amxd_status_t amxd_dm_resolve_pathf(amxd_dm_t * const dm,
+                                    amxc_llist_t *paths,
+                                    const char *abs_path,
+                                    ...)  __attribute__ ((format(printf, 3, 4)));
 /**
    @ingroup amxd_dm
    @brief
@@ -284,10 +288,10 @@ amxd_status_t amxd_dm_invoke_action(amxd_object_t *object,
                                     amxd_action_t reason,
                                     const amxc_var_t * const args,
                                     amxc_var_t * const retval);
-// TODO
-// int amxd_dm_load(amxd_dm_t *dm, const char *file);
-// int amxd_dm_save(amxd_dm_t *dm, const char *file);
-
+static inline
+amxd_status_t amxd_dm_get_status(amxd_dm_t *dm) {
+    return dm == NULL ? amxd_status_invalid_arg : dm->status;
+}
 
 #ifdef __cplusplus
 }

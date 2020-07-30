@@ -149,7 +149,7 @@ void test_amxd_set_counter(UNUSED void **state) {
     assert_ptr_not_equal(amxd_object_get_param_def(main_obj, "TemplateInstances"), NULL);
 
     template = amxd_dm_findf(&dm, "MainObject4.Template");
-    assert_int_equal(amxd_object_new_instance(&childtemplate, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&childtemplate, template, NULL, 0, NULL), 0);
     main_obj = amxd_dm_findf(&dm, "MainObject4.Template.1.Child");
     assert_ptr_not_equal(amxd_object_get_param_def(main_obj, "TemplateInstances"), NULL);
 
@@ -188,21 +188,21 @@ void test_amxd_counter_has_correct_value(UNUSED void **state) {
     template = test_build_dm();
     main_obj = amxd_object_get_parent(template);
 
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     assert_int_equal(amxd_object_set_counter(template, "TemplateInstances"), 0);
     assert_int_equal(amxd_object_get_value(uint32_t, main_obj, "TemplateInstances", NULL), 2);
 
     template = amxd_dm_findf(&dm, "MainObject4.Template.Child.ChildTemplate");
     main_obj = amxd_object_get_parent(template);
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     assert_int_equal(amxd_object_set_counter(template, "TemplateInstances"), 0);
     assert_int_equal(amxd_object_get_value(uint32_t, main_obj, "TemplateInstances", NULL), 3);
 
     template = amxd_dm_findf(&dm, "MainObject4.Template");
-    assert_int_equal(amxd_object_new_instance(&childtemplate, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&childtemplate, template, NULL, 0, NULL), 0);
     main_obj = amxd_dm_findf(&dm, "MainObject4.Template.1.Child");
     assert_ptr_not_equal(amxd_object_get_param_def(main_obj, "TemplateInstances"), NULL);
     assert_int_equal(amxd_object_get_value(uint32_t, main_obj, "TemplateInstances", NULL), 0);
@@ -243,7 +243,7 @@ void test_amxd_counter_changes(UNUSED void **state) {
     assert_int_equal(amxd_object_set_counter(template, "TemplateInstances"), 0);
 
     template = amxd_dm_findf(&dm, "MainObject4.Template");
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "MainObject4.Template.1.Child.ChildTemplate");

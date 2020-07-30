@@ -90,8 +90,8 @@ void test_amxd_del_function(UNUSED void **state) {
     amxc_var_init(&retval);
 
     template = test_build_dm();
-    amxd_object_new_instance(&instance, template, NULL, 1);
-    amxd_object_new_instance(&instance, template, "test", 2);
+    amxd_object_new_instance(&instance, template, NULL, 1, NULL);
+    amxd_object_new_instance(&instance, template, "test", 2, NULL);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     assert_int_not_equal(amxd_object_invoke_function(template, "del", &args, &retval), 0);
@@ -121,8 +121,8 @@ void test_amxd_del_function_with_cb(UNUSED void **state) {
     amxc_var_init(&retval);
 
     template = test_build_dm();
-    amxd_object_new_instance(&instance, template, NULL, 1);
-    amxd_object_new_instance(&instance, template, "test", 2);
+    amxd_object_new_instance(&instance, template, NULL, 1, NULL);
+    amxd_object_new_instance(&instance, template, "test", 2, NULL);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_del_inst, amxd_action_object_del_inst, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);

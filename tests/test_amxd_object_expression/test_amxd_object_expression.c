@@ -128,20 +128,20 @@ static void test_build_dm(void) {
     assert_int_equal(amxd_param_new(&param, "Param3", AMXC_VAR_ID_UINT32), 0);
     assert_int_equal(amxd_object_add_param(child_object, param), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, child_object, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child_object, NULL, 0, NULL), 0);
     assert_int_equal(amxd_object_set_params(instance, &data), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, child_object, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child_object, NULL, 0, NULL), 0);
     amxc_var_set(cstring_t, str, "Hello");
     amxc_var_set(uint32_t, nmbr, 1234);
     assert_int_equal(amxd_object_set_params(instance, &data), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, child_object, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child_object, NULL, 0, NULL), 0);
     amxc_var_set(cstring_t, str, "World");
     amxc_var_set(uint32_t, nmbr, 2020);
     assert_int_equal(amxd_object_set_params(instance, &data), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, child_object, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child_object, NULL, 0, NULL), 0);
     amxc_var_set(cstring_t, str, "Hello");
     amxc_var_set(uint32_t, nmbr, 2020);
     assert_int_equal(amxd_object_set_params(instance, &data), 0);

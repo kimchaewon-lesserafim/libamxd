@@ -126,7 +126,7 @@ void test_amxd_param_describe(UNUSED void **state) {
     amxc_var_init(&retval);
 
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     param = amxd_object_get_param_def(template, "templ_param");
     assert_int_equal(amxd_action_param_describe(NULL, param, action_param_describe, NULL, &retval, NULL), 0);
@@ -149,7 +149,7 @@ void test_amxd_param_describe_with_cb(UNUSED void **state) {
     amxc_var_init(&retval);
 
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     param = amxd_object_get_param_def(template, "templ_param");
     assert_int_equal(amxd_param_add_action_cb(param, action_param_describe, amxd_action_param_describe, NULL), 0);

@@ -147,6 +147,8 @@ extern "C"
 
 #define AMXD_OBJECT_REGEXP          0x04
 
+#define AMXD_OBJECT_TERMINATE       0x08
+
 /**
    @ingroup amxd_object
    @brief
@@ -213,6 +215,7 @@ amxd_status_t amxd_object_new(amxd_object_t **object,
                with a numeric character, does not contain punctation characters
                or spaces, execept '-' and '_'
    @param index A uinique index or 0
+   @param values
 
    @return
    amxd_status_ok when the object is created, or another status code when
@@ -221,10 +224,11 @@ amxd_status_t amxd_object_new(amxd_object_t **object,
 amxd_status_t amxd_object_new_instance(amxd_object_t **object,
                                        amxd_object_t *templ,
                                        const char *name,
-                                       uint32_t index);
+                                       uint32_t index,
+                                       amxc_var_t *values);
 
-amxd_status_t amxd_object_add_instance(amxd_object_t *templ,
-                                       amxd_object_t **object,
+amxd_status_t amxd_object_add_instance(amxd_object_t **object,
+                                       amxd_object_t *templ,
                                        const char *name,
                                        uint32_t index,
                                        amxc_var_t *values);
@@ -383,6 +387,9 @@ amxd_status_t amxd_object_validate(amxd_object_t * const object,
 
 amxd_status_t amxd_object_set_counter(amxd_object_t * const object,
                                       const char *name);
+
+amxd_status_t amxd_object_set_max_instances(amxd_object_t *object,
+                                            uint32_t max);
 
 amxd_status_t amxd_object_list(amxd_object_t * const object,
                                bool include_priv,

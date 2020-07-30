@@ -98,21 +98,20 @@ exit:
 amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t * const object,
                                                   bool priv,
                                                   bool ro,
-                                                  const amxc_htable_t *params) {
+                                                  const amxc_var_t *values) {
     amxd_status_t status = amxd_status_unknown_error;
+    const amxc_htable_t *params = amxc_var_constcast(amxc_htable_t, values);
     amxc_htable_for_each(it, params) {
         const char *name = amxc_htable_it_get_key(it);
         amxc_var_t *value = amxc_var_from_htable_it(it);
         if(amxc_var_type_of(value) == AMXC_VAR_ID_HTABLE) {
             amxd_object_t *instance = NULL;
-            const amxc_htable_t *inst_params = NULL;
             when_true_status(amxd_object_get_type(object) != amxd_object_template,
                              exit,
                              status = amxd_status_object_not_found);
             instance = amxd_object_get_instance(object, name, 0);
             when_null_status(instance, exit, status = amxd_status_object_not_found);
-            inst_params = amxc_var_constcast(amxc_htable_t, value);
-            status = amxd_action_set_values(instance, priv, ro, inst_params);
+            status = amxd_action_set_values(instance, priv, ro, value);
             when_failed(status, exit);
         } else {
             amxd_param_t *param = NULL;
@@ -139,7 +138,7 @@ amxd_status_t amxd_action_object_write(amxd_object_t * const object,
                                        amxc_var_t * const retval,
                                        AMXD_UNUSED void *priv) {
     amxd_status_t status = amxd_status_unknown_error;
-    const amxc_htable_t *params = NULL;
+    amxc_var_t *params = NULL;
     bool include_priv = false;
     bool set_read_only = false;
     amxc_var_t *temp = NULL;
@@ -154,12 +153,11 @@ amxd_status_t amxd_action_object_write(amxd_object_t * const object,
                      exit,
                      status = amxd_status_invalid_function_argument);
 
-    temp = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
-    when_true_status(!amxc_var_is_null(temp) &&
-                     amxc_var_type_of(temp) != AMXC_VAR_ID_HTABLE,
+    params = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
+    when_true_status(!amxc_var_is_null(params) &&
+                     amxc_var_type_of(params) != AMXC_VAR_ID_HTABLE,
                      exit,
                      status = amxd_status_invalid_function_argument);
-    params = amxc_var_is_null(temp) ? NULL : amxc_var_constcast(amxc_htable_t, temp);
     temp = amxc_var_get_key(args, "set_priv", AMXC_VAR_FLAG_DEFAULT);
     include_priv = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
     temp = amxc_var_get_key(args, "set_read_only", AMXC_VAR_FLAG_DEFAULT);

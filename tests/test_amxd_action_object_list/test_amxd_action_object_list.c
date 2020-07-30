@@ -173,7 +173,7 @@ void test_amxd_object_list(UNUSED void **state) {
     amxc_var_init(&retval);
 
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(bool, &args, "parameters", true);

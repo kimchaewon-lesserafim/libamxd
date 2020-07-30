@@ -87,6 +87,9 @@ typedef struct _list_parts {
     list_part_fn_t fn;
 } list_parts_t;
 
+#define GET_FIELD(var, field) \
+    amxc_var_get_path(var, field, AMXC_VAR_FLAG_DEFAULT)
+
 amxd_dm_cb_t *AMXD_PRIVATE amxd_get_action(const amxc_llist_t * const cb_fns,
                                            const amxd_action_t reason,
                                            amxd_action_fn_t fn);
@@ -96,7 +99,7 @@ void AMXD_PRIVATE amxd_function_arg_clean(amxd_func_arg_t * const arg);
 amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t * const object,
                                                   bool priv,
                                                   bool ro,
-                                                  const amxc_htable_t *params);
+                                                  const amxc_var_t *values);
 
 void AMXD_PRIVATE amxd_param_free(amxd_param_t **param);
 

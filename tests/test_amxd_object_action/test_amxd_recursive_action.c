@@ -176,9 +176,9 @@ void test_amxd_object_recursive_del_inst_valid(UNUSED void **state) {
     assert_int_equal(amxd_object_add_object(template, child), 0);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_del_inst, amxd_action_dummy_cb, NULL), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1, NULL), 0);
     template = amxd_object_get_child(instance, "subtempl");
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1, NULL), 0);
 
     template = amxd_dm_findf(&dm, "parent");
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -205,9 +205,9 @@ void test_amxd_object_recursive_del_inst_invalid(UNUSED void **state) {
     assert_int_equal(amxd_object_add_object(template, child), 0);
     assert_int_equal(amxd_object_add_action_cb(child, action_object_del_inst, amxd_action_invalid_cb, NULL), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1, NULL), 0);
     template = amxd_object_get_child(instance, "subtempl");
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "index", 1);
@@ -233,9 +233,9 @@ void test_amxd_object_recursive_destroy_valid(UNUSED void **state) {
     assert_int_equal(amxd_object_add_object(template, child), 0);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_del_inst, amxd_action_dummy_cb, NULL), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1, NULL), 0);
     template = amxd_object_get_child(instance, "subtempl");
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1, NULL), 0);
 
     template = amxd_dm_findf(&dm, "parent");
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -264,9 +264,9 @@ void test_amxd_object_recursive_destroy_invalid(UNUSED void **state) {
     assert_int_equal(amxd_object_new(&test_parent, amxd_object_singleton, "test_parent"), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, test_parent), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1, NULL), 0);
     template = amxd_object_get_child(instance, "subtempl");
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "index", 1);

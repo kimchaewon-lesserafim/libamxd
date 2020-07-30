@@ -123,7 +123,7 @@ void test_amxd_object_delete(UNUSED void **state) {
 
     template = test_build_dm();
 
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1, NULL), 0);
     assert_ptr_not_equal(instance, NULL);
 
     assert_int_equal(amxd_action_object_destroy(instance, NULL, action_object_destroy, NULL, NULL, NULL), 0);
@@ -131,7 +131,7 @@ void test_amxd_object_delete(UNUSED void **state) {
     assert_ptr_not_equal(instance, NULL);
     amxd_object_delete(&instance);
 
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1, NULL), 0);
     assert_ptr_not_equal(instance, NULL);
 
     amxd_object_delete(&instance);
@@ -152,7 +152,7 @@ void test_amxd_object_delete_with_cb(UNUSED void **state) {
 
     template = test_build_dm();
     amxd_object_add_action_cb(template, action_object_destroy, amxd_action_object_destroy, NULL);
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1, NULL), 0);
     assert_ptr_not_equal(instance, NULL);
 
     amxd_object_delete(&instance);

@@ -78,11 +78,6 @@ static bool amxd_can_add_parameter(const amxd_object_t * const object,
         retval = false;
         goto exit;
     }
-    if((object->type == amxd_object_instance) &&
-       !amxd_param_is_attr_set(param, amxd_pattr_instance)) {
-        retval = false;
-        goto exit;
-    }
     if((object->type == amxd_object_template) &&
        !amxd_param_is_attr_set(param, amxd_pattr_template)) {
         retval = false;
@@ -92,9 +87,11 @@ exit:
     return retval;
 }
 
-static void amxd_get_values_add_parameters(amxd_object_t * const object,
-                                           bool include_priv,
-                                           amxc_var_t * const retval) {
+static amxd_status_t amxd_action_get_values(amxd_object_t * const object,
+                                            bool include_priv,
+                                            amxc_var_t * const retval) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
     amxc_llist_for_each(it, (&object->parameters)) {
         amxd_param_t *param = amxc_llist_it_get_data(it, amxd_param_t, it);
         const char *name = amxd_param_get_name(param);
@@ -105,13 +102,17 @@ static void amxd_get_values_add_parameters(amxd_object_t * const object,
         value = amxc_var_add_new_key(retval, name);
         amxd_param_get_value(param, value);
     }
+
+    status = amxd_status_ok;
+    return status;
 }
 
-static amxd_status_t amxd_get_f_values_add_parameters(amxd_object_t * const object,
-                                                      bool include_priv,
-                                                      const amxc_llist_t *params,
-                                                      amxc_var_t * const retval) {
+static amxd_status_t amxd_action_get_filter_values(amxd_object_t * const object,
+                                                   bool include_priv,
+                                                   const amxc_llist_t *params,
+                                                   amxc_var_t * const retval) {
     amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
     amxc_llist_for_each(it, params) {
         amxd_param_t *param = NULL;
         amxc_var_t *value = NULL;
@@ -130,67 +131,9 @@ static amxd_status_t amxd_get_f_values_add_parameters(amxd_object_t * const obje
         value = amxc_var_add_new_key(retval, name);
         amxd_param_get_value(param, value);
     }
-    status = amxd_status_ok;
-
-exit:
-    return status;
-}
-
-static amxd_status_t amxd_action_get_values(amxd_object_t * const object,
-                                            bool include_priv,
-                                            amxc_var_t * const retval) {
-    amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
-    if(amxd_object_get_type(object) == amxd_object_template) {
-        amxd_get_values_add_parameters(object, include_priv, retval);
-        amxc_llist_for_each(it, (&object->instances)) {
-            amxd_object_t *obj = amxc_llist_it_get_data(it, amxd_object_t, it);
-            const char *name = amxd_object_get_name(obj, AMXD_OBJECT_NAMED);
-            amxc_var_t *inst = amxc_var_add_new_key(retval, name);
-            status = amxd_action_get_values(obj, include_priv, inst);
-            when_failed(status, exit);
-        }
-    } else {
-        amxd_get_values_add_parameters(object, include_priv, retval);
-    }
 
     status = amxd_status_ok;
 
-exit:
-    return status;
-}
-
-static amxd_status_t amxd_action_get_filter_values(amxd_object_t * const object,
-                                                   bool include_priv,
-                                                   const amxc_llist_t *params,
-                                                   amxc_var_t * const retval) {
-    amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
-    if(amxd_object_get_type(object) == amxd_object_template) {
-        status = amxd_get_f_values_add_parameters(object,
-                                                  include_priv,
-                                                  params,
-                                                  retval);
-        when_failed(status, exit);
-        amxc_llist_for_each(it, (&object->instances)) {
-            amxd_object_t *obj = amxc_llist_it_get_data(it, amxd_object_t, it);
-            const char *name = amxd_object_get_name(obj, AMXD_OBJECT_NAMED);
-            amxc_var_t *inst = amxc_var_add_new_key(retval, name);
-            status = amxd_action_get_filter_values(obj, include_priv, params, inst);
-            if(status == amxd_status_parameter_not_found) {
-                continue;
-            }
-            when_failed(status, exit);
-        }
-    } else {
-        status = amxd_get_f_values_add_parameters(object,
-                                                  include_priv,
-                                                  params,
-                                                  retval);
-        when_failed(status, exit);
-    }
-
-    status = amxd_status_ok;
 exit:
     return status;
 }
@@ -226,10 +169,10 @@ amxd_status_t amxd_action_object_read(amxd_object_t * const object,
     temp = amxc_var_get_key(args, "include_priv", AMXC_VAR_FLAG_DEFAULT);
     include_priv = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
 
-    if(params != NULL) {
-        status = amxd_action_get_filter_values(object, include_priv, params, retval);
-    } else {
+    if(amxc_llist_is_empty(params)) {
         status = amxd_action_get_values(object, include_priv, retval);
+    } else {
+        status = amxd_action_get_filter_values(object, include_priv, params, retval);
     }
 
 exit:

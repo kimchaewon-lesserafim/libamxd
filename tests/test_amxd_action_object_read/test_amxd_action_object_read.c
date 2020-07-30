@@ -127,7 +127,7 @@ void test_amxd_object_read(UNUSED void **state) {
     amxc_var_init(&retval);
 
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxd_action_object_read(template, NULL, action_object_read, &args, &retval, NULL), 0);
@@ -160,7 +160,7 @@ void test_amxd_object_read_with_cb(UNUSED void **state) {
 
     template = test_build_dm();
     assert_int_equal(amxd_object_add_action_cb(template, action_object_read, amxd_action_object_read, NULL), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxd_dm_invoke_action(template, NULL, action_object_read, &args, &retval), 0);

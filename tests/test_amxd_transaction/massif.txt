@@ -2678,8 +2678,8 @@ Number of snapshots: 55
 | |   
 | ->00.08% (2B) in 1+ places, all below ms_print's threshold (01.00%)
 | 
-->04.07% (102B) 0x179566: gcov_do_dump (in /home/sah4009/amx_project/lib_amxd/tests/test_amxd_transaction/run_test)
-| ->04.07% (102B) 0x179B6E: __gcov_exit (in /home/sah4009/amx_project/lib_amxd/tests/test_amxd_transaction/run_test)
+->04.07% (102B) 0x179566: gcov_do_dump (in /home/sah4009/amx_project/libamxd/tests/test_amxd_transaction/run_test)
+| ->04.07% (102B) 0x179B6E: __gcov_exit (in /home/sah4009/amx_project/libamxd/tests/test_amxd_transaction/run_test)
 |   ->04.07% (102B) 0x177AF3: _GLOBAL__sub_D_00100_1_test_build_dm (test_amxd_transaction.c:579)
 |     ->04.07% (102B) 0x400F6F4: _dl_fini (dl-fini.c:138)
 |       ->04.07% (102B) 0x48AED8A: __run_exit_handlers (exit.c:108)
@@ -2759,8 +2759,8 @@ Number of snapshots: 55
 | |   
 | ->00.08% (2B) in 1+ places, all below ms_print's threshold (01.00%)
 | 
-->04.07% (102B) 0x179566: gcov_do_dump (in /home/sah4009/amx_project/lib_amxd/tests/test_amxd_transaction/run_test)
-| ->04.07% (102B) 0x179B6E: __gcov_exit (in /home/sah4009/amx_project/lib_amxd/tests/test_amxd_transaction/run_test)
+->04.07% (102B) 0x179566: gcov_do_dump (in /home/sah4009/amx_project/libamxd/tests/test_amxd_transaction/run_test)
+| ->04.07% (102B) 0x179B6E: __gcov_exit (in /home/sah4009/amx_project/libamxd/tests/test_amxd_transaction/run_test)
 |   ->04.07% (102B) 0x177AF3: _GLOBAL__sub_D_00100_1_test_build_dm (test_amxd_transaction.c:579)
 |     ->04.07% (102B) 0x400F6F4: _dl_fini (dl-fini.c:138)
 |       ->04.07% (102B) 0x48AED8A: __run_exit_handlers (exit.c:108)
@@ -2840,8 +2840,8 @@ Number of snapshots: 55
 | |   
 | ->00.08% (2B) in 1+ places, all below ms_print's threshold (01.00%)
 | 
-->04.07% (102B) 0x179566: gcov_do_dump (in /home/sah4009/amx_project/lib_amxd/tests/test_amxd_transaction/run_test)
-| ->04.07% (102B) 0x179B6E: __gcov_exit (in /home/sah4009/amx_project/lib_amxd/tests/test_amxd_transaction/run_test)
+->04.07% (102B) 0x179566: gcov_do_dump (in /home/sah4009/amx_project/libamxd/tests/test_amxd_transaction/run_test)
+| ->04.07% (102B) 0x179B6E: __gcov_exit (in /home/sah4009/amx_project/libamxd/tests/test_amxd_transaction/run_test)
 |   ->04.07% (102B) 0x177AF3: _GLOBAL__sub_D_00100_1_test_build_dm (test_amxd_transaction.c:579)
 |     ->04.07% (102B) 0x400F6F4: _dl_fini (dl-fini.c:138)
 |       ->04.07% (102B) 0x48AED8A: __run_exit_handlers (exit.c:108)

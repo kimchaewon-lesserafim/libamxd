@@ -157,7 +157,7 @@ void test_amxd_param_add_action_cb(UNUSED void **state) {
     template = test_build_dm();
     object = amxd_object_get_child(template, "child");
     param = amxd_object_get_param_def(object, "child_param2");
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     assert_int_equal(amxd_param_add_action_cb(param, action_param_read, amxd_action_param_test_cb, NULL), 0);
     assert_int_not_equal(amxd_param_add_action_cb(param, action_param_read, amxd_action_param_test_cb, NULL), 0);
     assert_int_equal(amxd_param_add_action_cb(param, action_param_write, amxd_action_param_test_cb, NULL), 0);
@@ -199,7 +199,7 @@ void test_amxd_param_remove_action_cb(UNUSED void **state) {
     template = test_build_dm();
     object = amxd_object_get_child(template, "child");
     param = amxd_object_get_param_def(object, "child_param2");
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     assert_int_equal(amxd_param_add_action_cb(param, action_param_read, amxd_action_param_test_cb, NULL), 0);
     assert_int_equal(amxd_param_add_action_cb(param, action_param_write, amxd_action_param_test_cb, NULL), 0);
 

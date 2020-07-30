@@ -149,6 +149,52 @@ static void amxd_path_prepend_instance(const amxd_object_t *object,
     }
 }
 
+static char *amxd_object_build_path(const amxd_object_t *object,
+                                    const amxd_object_t *stop,
+                                    const uint32_t flags) {
+    amxc_string_t path;
+    const amxd_object_t *current = object;
+    const char *sep = NULL;
+    int sep_length = 0;
+
+    amxc_string_init(&path, 64);
+
+    while(current != stop &&
+          amxd_object_get_name(current, flags) != NULL) {
+        const char *name = amxd_object_get_name(current, flags);
+        int length = strlen(name);
+
+        if(sep != 0) {
+            amxc_string_prepend(&path, sep, sep_length);
+        }
+
+        if(amxd_object_get_type(current) == amxd_object_instance) {
+            amxd_path_prepend_instance(current, &path, name, length, flags);
+        } else {
+            amxc_string_prepend(&path, name, length);
+        }
+        current = amxd_object_get_parent(current);
+        if((flags & AMXD_OBJECT_REGEXP) == AMXD_OBJECT_REGEXP) {
+            sep = "\\.";
+            sep_length = 2;
+        } else {
+            sep = ".";
+            sep_length = 1;
+        }
+    }
+
+    if(amxc_string_text_length(&path) == 0) {
+        amxc_string_clean(&path);
+        return NULL;
+    }
+
+    if((flags & AMXD_OBJECT_TERMINATE) == AMXD_OBJECT_TERMINATE) {
+        amxc_string_append(&path, sep, sep_length);
+    }
+
+    return amxc_string_take_buffer(&path);
+}
+
 amxd_object_t *amxd_object_get_parent(const amxd_object_t * const object) {
     amxd_object_t *parent = NULL;
     when_null(object, exit);
@@ -291,45 +337,28 @@ exit:
     return result;
 }
 
-static char *amxd_object_build_path(const amxd_object_t *object,
-                                    const amxd_object_t *stop,
-                                    const uint32_t flags) {
+amxd_status_t amxd_object_resolve_pathf(amxd_object_t *object,
+                                        amxc_llist_t *paths,
+                                        const char *rel_path,
+                                        ...) {
+    amxd_status_t status = amxd_status_unknown_error;
     amxc_string_t path;
-    const amxd_object_t *current = object;
-    const char *sep = NULL;
-    int sep_length = 0;
+    va_list args;
 
     amxc_string_init(&path, 64);
 
-    while(current != stop &&
-          amxd_object_get_name(current, AMXD_OBJECT_NAMED) != NULL) {
-        const char *name = amxd_object_get_name(current, AMXD_OBJECT_NAMED);
-        int length = strlen(name);
+    when_null(object, exit);
+    when_str_empty(rel_path, exit);
 
-        if(sep != 0) {
-            amxc_string_prepend(&path, sep, sep_length);
-        }
+    va_start(args, rel_path);
+    amxc_string_vsetf(&path, rel_path, args);
+    va_end(args);
 
-        if(amxd_object_get_type(current) == amxd_object_instance) {
-            amxd_path_prepend_instance(current, &path, name, length, flags);
-        } else {
-            amxc_string_prepend(&path, name, length);
-        }
-        current = amxd_object_get_parent(current);
-        if((flags & AMXD_OBJECT_REGEXP) == AMXD_OBJECT_REGEXP) {
-            sep = "\\.";
-            sep_length = 2;
-        } else {
-            sep = ".";
-            sep_length = 1;
-        }
-    }
+    status = amxd_object_resolve_internal(object, paths, &path);
 
-    if(amxc_string_text_length(&path) == 0) {
-        amxc_string_clean(&path);
-        return NULL;
-    }
-    return amxc_string_take_buffer(&path);
+exit:
+    amxc_string_clean(&path);
+    return status;
 }
 
 char *amxd_object_get_path(const amxd_object_t *object,

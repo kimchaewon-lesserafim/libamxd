@@ -172,7 +172,7 @@ void test_amxd_object_change_function(UNUSED void **state) {
     assert_int_equal(amxd_object_change_function(object, "test_func", test_func2), 0);
     assert_int_equal(amxd_object_change_function(object, "test_func", test_func), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, object, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, object, NULL, 0, NULL), 0);
     function_inst = amxd_object_get_function(instance, "test_func");
     assert_ptr_not_equal(function_inst, NULL);
     assert_ptr_equal(function_inst->impl, test_func);
@@ -225,7 +225,7 @@ void test_amxd_object_get_function(UNUSED void **state) {
     assert_int_equal(amxd_function_new(&function, "child_func", AMXC_VAR_ID_CSTRING, test_func2), 0);
     assert_int_equal(amxd_object_add_function(object, function), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     function = amxd_object_get_function(instance, "templ_func");
     assert_ptr_not_equal(function, NULL);
     assert_ptr_equal(amxd_function_get_owner(function), template);
@@ -268,7 +268,7 @@ void test_amxd_object_get_function_invalid_args(UNUSED void **state) {
     assert_int_equal(amxd_function_new(&function, "child_func", AMXC_VAR_ID_CSTRING, test_func2), 0);
     assert_int_equal(amxd_object_add_function(object, function), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     function = amxd_object_get_function(instance, "templ_func");
     assert_ptr_not_equal(function, NULL);
     assert_ptr_equal(amxd_function_get_owner(function), template);
@@ -322,7 +322,7 @@ void test_amxd_object_get_functions(UNUSED void **state) {
     assert_int_equal(amxd_function_set_attr(function, amxd_fattr_private, true), 0);
     assert_int_equal(amxd_object_add_function(object, function), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     function = amxd_object_get_function(instance, "templ_func");
     assert_ptr_not_equal(function, NULL);
     assert_ptr_equal(amxd_function_get_owner(function), template);
@@ -384,7 +384,7 @@ void test_amxd_object_invoke_function(UNUSED void **state) {
     assert_int_equal(amxd_object_add_function(object, function), 0);
     assert_int_equal(amxd_function_new(&function, "child_func2", AMXC_VAR_ID_CSTRING, test_func2), 0);
     assert_int_equal(amxd_object_add_function(object, function), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     assert_int_equal(amxd_object_invoke_function(template, "templ_func", &args, &ret), 0);
     assert_int_equal(count1, 1);
@@ -451,7 +451,7 @@ void test_amxd_object_count_functions(UNUSED void **state) {
     assert_int_equal(amxd_function_new(&function, "child_func2", AMXC_VAR_ID_CSTRING, test_func2), 0);
     assert_int_equal(amxd_object_add_function(object, function), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     assert_int_equal(amxd_object_get_function_count(template, false), 1 + TEMPLATE_DEFAULT_FUNCS);
     assert_int_equal(amxd_object_get_function_count(instance, false), 2 + INSTANCE_DEFAULT_FUNCS);

@@ -321,7 +321,7 @@ amxd_status_t amxd_dm_init(amxd_dm_t *dm) {
 
     when_null(dm, exit);
 
-    when_failed(amxd_object_init(&dm->object, amxd_object_root, NULL), exit);
+    when_failed(amxd_object_init(&dm->object, amxd_object_root, NULL, NULL, NULL), exit);
     when_failed(amxp_sigmngr_init(&dm->sigmngr), exit);
     when_failed(amxc_llist_init(&dm->mibs), exit);
 
@@ -466,6 +466,31 @@ exit:
     amxc_string_clean(&path);
     return object;
 }
+
+amxd_status_t amxd_dm_resolve_pathf(amxd_dm_t * const dm,
+                                    amxc_llist_t *paths,
+                                    const char *abs_path,
+                                    ...) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_string_t path;
+    va_list args;
+
+    amxc_string_init(&path, 64);
+
+    when_null(dm, exit);
+    when_str_empty(abs_path, exit);
+
+    va_start(args, abs_path);
+    amxc_string_vsetf(&path, abs_path, args);
+    va_end(args);
+
+    status = amxd_object_resolve_internal(amxd_dm_get_root(dm), paths, &path);
+
+exit:
+    amxc_string_clean(&path);
+    return status;
+}
+
 
 const char *amxd_dm_signal_get_path(amxd_dm_t * const dm,
                                     const amxc_var_t * const signal_data) {

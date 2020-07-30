@@ -69,9 +69,14 @@ extern "C"
 
 void AMXD_PRIVATE amxd_object_free_func_it(amxc_llist_it_t *it);
 
+const char *AMXD_PRIVATE amxd_object_template_get_alias(amxc_var_t *templ_params,
+                                                        amxc_var_t *values);
+
 amxd_status_t AMXD_PRIVATE amxd_object_init(amxd_object_t * const object,
                                             const amxd_object_type_t type,
-                                            const char *name);
+                                            const char *name,
+                                            amxc_var_t *templ_params,
+                                            amxc_var_t *values);
 
 void AMXD_PRIVATE amxd_object_clean(amxd_object_t * const object);
 
@@ -80,6 +85,9 @@ void AMXD_PRIVATE amxd_object_free(amxd_object_t **object);
 amxd_object_t *AMXD_PRIVATE amxd_object_find_internal(amxd_object_t * const object,
                                                       const amxc_string_t * const path);
 
+amxd_status_t amxd_object_resolve_internal(amxd_object_t * const object,
+                                           amxc_llist_t *paths,
+                                           const amxc_string_t * const path);
 
 amxd_status_t AMXD_PRIVATE amxd_object_item(amxd_object_t * const object,
                                             amxd_action_t action,
@@ -105,7 +113,7 @@ amxd_status_t AMXD_PRIVATE amxd_object_copy_children(amxd_object_t * const dst,
 amxd_status_t AMXD_PRIVATE amxd_object_derive(amxd_object_t **object,
                                               amxd_object_t * const base);
 
-amxd_status_t AMXD_PRIVATE amxd_object_build_key_expr(amxd_object_t * const template,
+amxd_status_t AMXD_PRIVATE amxd_object_build_key_expr(amxc_var_t * const templ_params,
                                                       amxp_expr_t **expr,
                                                       const amxc_htable_t * const data);
 

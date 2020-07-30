@@ -62,13 +62,14 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 
 #include <amxc/amxc.h>
-#include <amxp/amxp_signal.h>
-#include <amxp/amxp_slot.h>
+#include <amxp/amxp.h>
 
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_object_expression.h>
 #include <amxd/amxd_dm.h>
 
 #include "amxd_priv.h"
@@ -76,95 +77,12 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static bool amxd_template_has_instance(const amxd_object_t * const templ,
-                                       const char *name) {
-    bool retval = false;
-
-    amxc_llist_for_each(it, (&templ->instances)) {
-        const char *n = NULL;
-        amxd_object_t *result = amxc_llist_it_get_data(it, amxd_object_t, it);
-        n = amxd_object_get_name(result, AMXD_OBJECT_NAMED);
-        if(strcmp(n, name) == 0) {
-            retval = true;
-            break;
-        }
-    }
-
-    return retval;
-}
-
-static bool amxd_template_has_index(const amxd_object_t * const templ,
-                                    uint32_t index) {
-    bool retval = false;
-    when_true(index == 0, exit);
-
-    amxc_llist_for_each(it, (&templ->instances)) {
-        amxd_object_t *result = amxc_llist_it_get_data(it, amxd_object_t, it);
-        if(result->index == index) {
-            retval = true;
-            break;
-        }
-    }
-
-exit:
-    return retval;
-}
-
 static void amxd_object_set_attributes(amxd_object_t * const object,
                                        const uint32_t attr) {
     object->attr.read_only = (attr & (1 << amxd_oattr_read_only)) == 0 ? 0 : 1;
     object->attr.persistent = (attr & (1 << amxd_oattr_persistent)) == 0 ? 0 : 1;
     object->attr.priv = (attr & (1 << amxd_oattr_private)) == 0 ? 0 : 1;
     object->attr.locked = (attr & (1 << amxd_oattr_locked)) == 0 ? 0 : 1;
-}
-
-static amxd_status_t amxd_object_instance_validate_id(amxd_object_t *templ,
-                                                      const char *name,
-                                                      uint32_t index) {
-    amxd_status_t retval = amxd_status_ok;
-    if((name != NULL) && (name[0] != 0)) {
-        when_true_status(!amxd_name_is_valid(name),
-                         exit,
-                         retval = amxd_status_invalid_name);
-        when_true_status(amxd_template_has_instance(templ, name),
-                         exit,
-                         retval = amxd_status_duplicate);
-    }
-    if(index != 0) {
-        when_true_status(amxd_template_has_index(templ, index),
-                         exit,
-                         retval = amxd_status_duplicate);
-    }
-
-exit:
-    return retval;
-}
-
-static amxd_status_t amxd_object_instance_set_index_name(amxd_object_t *object,
-                                                         amxd_object_t *templ,
-                                                         const char *name,
-                                                         uint32_t index) {
-    int retval = amxd_status_unknown_error;
-
-    object->index = index == 0 ? templ->last_index + 1 : index;
-
-    int size_needed = snprintf(NULL, 0, "%" PRId32, object->index);
-    object->index_name = calloc(size_needed + 1, sizeof(char));
-    when_null(object->index_name, exit);
-    snprintf(object->index_name, size_needed + 1, "%" PRId32, object->index);
-    if((name == NULL) || (name[0] == 0)) {
-        object->name = strdup(object->index_name);
-        when_null(object->name, exit);
-    }
-
-    if(object->index > templ->last_index) {
-        templ->last_index = object->index;
-    }
-
-    retval = amxd_status_ok;
-
-exit:
-    return retval;
 }
 
 static bool amxd_object_type_is_valid(const amxd_object_type_t type) {
@@ -266,51 +184,10 @@ amxd_status_t amxd_object_new(amxd_object_t **object,
     *object = calloc(1, sizeof(amxd_object_t));
     when_null((*object), exit);
 
-    retval = amxd_object_init(*object, type, name);
+    retval = amxd_object_init(*object, type, name, NULL, NULL);
     when_failed(retval, exit);
 
 exit:
-    return retval;
-}
-
-amxd_status_t amxd_object_new_instance(amxd_object_t **object,
-                                       amxd_object_t *templ,
-                                       const char *name,
-                                       uint32_t index) {
-    amxd_status_t retval = amxd_status_unknown_error;
-    when_null(object, exit);
-    when_null(templ, exit);
-    when_true_status(templ->type != amxd_object_template,
-                     exit,
-                     retval = amxd_status_invalid_type);
-    *object = NULL;
-    retval = amxd_object_instance_validate_id(templ, name, index);
-    when_true(retval != amxd_status_ok, exit);
-    retval = amxd_status_unknown_error;
-
-    *object = calloc(1, sizeof(amxd_object_t));
-    when_null((*object), exit);
-    retval = amxd_object_init(*object, amxd_object_instance, name);
-    when_true(retval != amxd_status_ok, exit);
-    retval = amxd_object_instance_set_index_name((*object), templ, name, index);
-    when_true(retval != amxd_status_ok, exit);
-
-    amxc_llist_append(&templ->instances, &(*object)->it);
-    retval = amxd_object_copy_children((*object), templ);
-    when_failed(retval, exit);
-    retval = amxd_object_copy_params((*object), templ);
-    when_failed(retval, exit);
-    retval = amxd_object_copy_mib_names((*object), templ);
-    when_failed(retval, exit);
-
-exit:
-    if((object != NULL) && (*object != NULL)) {
-        if(retval != amxd_status_ok) {
-            amxd_object_clean(*object);
-            free(*object);
-            *object = NULL;
-        }
-    }
     return retval;
 }
 
@@ -490,7 +367,7 @@ amxd_status_t amxd_object_set_counter(amxd_object_t * const object,
 
     dm = amxd_object_get_dm(container);
     when_null(dm, exit);
-    path = amxd_object_get_path(object, AMXD_OBJECT_NAMED);
+    path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
     amxc_string_appendf(&expression, "object == \"%s\"", path);
     amxp_slot_connect(&dm->sigmngr, "dm:instance-added", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
     amxp_slot_connect(&dm->sigmngr, "dm:instance-removed", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);

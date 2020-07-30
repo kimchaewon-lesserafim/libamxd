@@ -127,10 +127,10 @@ void test_amxd_object_del(UNUSED void **state) {
     amxc_var_init(&retval);
 
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, template, "TestInst1", 2), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, template, "TestInst2", 0), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 10), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, "TestInst1", 2, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, "TestInst2", 0, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 10, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     assert_int_not_equal(amxd_action_object_del_inst(template, NULL, action_object_del_inst, &args, &retval, NULL), 0);
@@ -203,7 +203,7 @@ void test_amxd_object_del(UNUSED void **state) {
     instance = amxd_object_get_instance(template, NULL, 10);
     assert_ptr_equal(instance, NULL);
 
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 1, NULL), 0);
     assert_int_equal(amxd_action_object_destroy(NULL, NULL, action_object_destroy, &args, &retval, NULL), 0);
     assert_int_equal(amxd_action_object_destroy(instance, NULL, action_object_destroy, &args, NULL, NULL), 0);
     assert_int_not_equal(amxd_action_object_destroy(instance, NULL, action_object_read, &args, &retval, NULL), 0);

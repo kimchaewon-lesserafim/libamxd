@@ -64,11 +64,11 @@
 #include <ctype.h>
 
 #include <amxc/amxc.h>
-#include <amxp/amxp_signal.h>
-#include <amxp/amxp_slot.h>
+#include <amxp/amxp.h>
 
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_object_expression.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_dm_functions.h>
 
@@ -77,7 +77,9 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static void amxd_dm_llist_clean(amxc_llist_t * const llist, amxc_llist_it_delete_t func) {
+static
+void amxd_dm_llist_clean(amxc_llist_t * const llist,
+                         amxc_llist_it_delete_t func) {
     amxc_llist_it_t *it = llist != NULL ? llist->head : NULL;
     while(it != NULL) {
         if(func != NULL) {
@@ -87,39 +89,72 @@ static void amxd_dm_llist_clean(amxc_llist_t * const llist, amxc_llist_it_delete
     }
 }
 
-static void amxd_object_free_object_it(amxc_llist_it_t *it) {
+static
+void amxd_object_free_object_it(amxc_llist_it_t *it) {
     amxd_object_t *object = amxc_llist_it_get_data(it, amxd_object_t, it);
     amxd_object_delete(&object);
 }
 
-static void amxd_object_free_param_it(amxc_llist_it_t *it) {
+static
+void amxd_object_free_param_it(amxc_llist_it_t *it) {
     amxd_param_t *param = amxc_llist_it_get_data(it, amxd_param_t, it);
     amxd_object_t *owner = amxd_param_get_owner(param);
     amxd_dm_invoke_action(owner, param, action_param_destroy, NULL, NULL);
 }
 
-static void amxd_object_free_cb_it(amxc_llist_it_t *it) {
+static
+void amxd_object_free_cb_it(amxc_llist_it_t *it) {
     amxd_dm_cb_t *cb = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);
     free(cb);
 }
 
-void AMXD_PRIVATE amxd_object_free_func_it(amxc_llist_it_t *it) {
+void amxd_object_free_func_it(amxc_llist_it_t *it) {
     amxd_function_t *func = amxc_llist_it_get_data(it, amxd_function_t, it);
     amxd_function_delete(&func);
 }
 
-amxd_status_t AMXD_PRIVATE amxd_object_init(amxd_object_t * const object,
-                                            const amxd_object_type_t type,
-                                            const char *name) {
+const char *amxd_object_template_get_alias(amxc_var_t *templ_params,
+                                           amxc_var_t *values) {
+    amxc_var_t *alias_def = GET_FIELD(templ_params, "Alias");
+    amxc_var_t *alias_val = GET_FIELD(values, "Alias");
+    const char *alias_name = NULL;
+
+    when_null(alias_def, exit);
+    when_true(!amxc_var_constcast(bool,
+                                  GET_FIELD(alias_def, "attributes.key")),
+              exit);
+    when_true(!amxc_var_constcast(bool,
+                                  GET_FIELD(alias_def, "attributes.unique")),
+              exit);
+
+    alias_name = amxc_var_constcast(cstring_t, alias_val);
+
+exit:
+    return alias_name;
+}
+
+amxd_status_t amxd_object_init(amxd_object_t * const object,
+                               const amxd_object_type_t type,
+                               const char *name,
+                               amxc_var_t *templ_params,
+                               amxc_var_t *values) {
     int retval = amxd_status_unknown_error;
 
     amxd_object_init_base(object, type);
 
-    if((name != NULL) && (name[0] != 0)) {
-        object->name = strdup(name);
-        when_null(object->name, exit);
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        const char *alias = amxd_object_template_get_alias(templ_params, values);
+        if((alias != NULL) && (alias[0] != 0)) {
+            object->name = strdup(alias);
+            when_null(object->name, exit);
+        }
     }
-
+    if(object->name == NULL) {
+        if((name != NULL) && (name[0] != 0)) {
+            object->name = strdup(name);
+            when_null(object->name, exit);
+        }
+    }
     amxd_dm_set_derived_from(object);
 
     retval = amxd_status_ok;
@@ -128,7 +163,7 @@ exit:
     return retval;
 }
 
-void AMXD_PRIVATE amxd_object_clean(amxd_object_t * const object) {
+void amxd_object_clean(amxd_object_t * const object) {
     amxd_dm_llist_clean(&object->instances, amxd_object_free_object_it);
     amxd_dm_llist_clean(&object->parameters, amxd_object_free_param_it);
     amxc_llist_it_take(&object->it);
@@ -156,55 +191,11 @@ void AMXD_PRIVATE amxd_object_clean(amxd_object_t * const object) {
     object->name = NULL;
 }
 
-amxd_object_t *AMXD_PRIVATE amxd_object_find_internal(amxd_object_t * const object,
-                                                      const amxc_string_t * const path) {
-    amxc_llist_t parts;
-    amxd_object_t *result = object;
-
-    amxc_llist_init(&parts);
-    amxc_string_split_to_llist(path, &parts, '.');
-    amxc_llist_for_each(it, (&parts)) {
-        amxc_string_t *name = amxc_string_from_llist_it(it);
-        char *str_name = NULL;
-        amxc_string_trim(name, NULL);
-        size_t length = amxc_string_text_length(name);
-        if(length == 0) {
-            continue;
-        }
-        str_name = amxc_string_take_buffer(name);
-        if(str_name[0] == '[') {
-            str_name[length - 1] = 0;
-            if(isdigit(str_name[1]) == 0) {
-                result = amxd_object_get_instance(result, str_name + 1, 0);
-            } else {
-                result = amxd_object_get_instance(result, NULL, atoi(str_name + 1));
-            }
-        } else {
-            amxd_object_t *child = amxd_object_get_child(result, str_name);
-            if(child != NULL) {
-                result = child;
-            } else {
-                if(isdigit(str_name[0]) == 0) {
-                    result = amxd_object_get_instance(result, str_name, 0);
-                } else {
-                    result = amxd_object_get_instance(result, NULL, atoi(str_name));
-                }
-            }
-        }
-        free(str_name);
-        when_null(result, exit);
-    }
-
-exit:
-    amxc_llist_clean(&parts, amxc_string_list_it_free);
-    return result;
-}
-
-amxd_status_t AMXD_PRIVATE amxd_object_item(amxd_object_t * const object,
-                                            amxd_action_t action,
-                                            bool include_priv,
-                                            const char *item,
-                                            amxc_var_t * const data) {
+amxd_status_t amxd_object_item(amxd_object_t * const object,
+                               amxd_action_t action,
+                               bool include_priv,
+                               const char *item,
+                               amxc_var_t * const data) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t args;
     amxc_var_t obj_data;
@@ -225,7 +216,24 @@ amxd_status_t AMXD_PRIVATE amxd_object_item(amxd_object_t * const object,
         amxc_var_t *item_data = amxc_var_get_path(&obj_data,
                                                   item,
                                                   AMXC_VAR_FLAG_DEFAULT);
-        amxc_var_copy(data, item_data);
+
+        if(amxc_var_type_of(item_data) == AMXC_VAR_ID_LIST) {
+            const amxc_llist_t *src_list = amxc_var_constcast(amxc_llist_t, item_data);
+            amxc_var_set_type(data, AMXC_VAR_ID_LIST);
+            amxc_llist_for_each(it, src_list) {
+                amxc_llist_append(&data->data.vl, it);
+            }
+
+        } else if(amxc_var_type_of(item_data) == AMXC_VAR_ID_HTABLE) {
+            const amxc_htable_t *src_table = amxc_var_constcast(amxc_htable_t, item_data);
+            amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
+            amxc_htable_it_t *it = amxc_htable_get_first(src_table);
+            while(it) {
+                const char *key = amxc_htable_it_get_key(it);
+                amxc_htable_insert(&data->data.vm, key, it);
+                it = amxc_htable_get_first(src_table);
+            }
+        }
     }
 
     amxc_var_clean(&args);
@@ -249,8 +257,8 @@ amxd_function_t *amxd_object_get_self_func(const amxd_object_t * const object,
     return func;
 }
 
-amxd_status_t AMXD_PRIVATE amxd_object_copy_params(amxd_object_t * const dst,
-                                                   const amxd_object_t * const src) {
+amxd_status_t amxd_object_copy_params(amxd_object_t * const dst,
+                                      const amxd_object_t * const src) {
     amxd_status_t retval = amxd_status_unknown_error;
     bool dst_is_inst = (amxd_object_get_type(dst) == amxd_object_instance);
     amxc_llist_for_each(it, (&src->parameters)) {
@@ -275,8 +283,8 @@ exit:
     return retval;
 }
 
-amxd_status_t AMXD_PRIVATE amxd_object_copy_funcs(amxd_object_t * const dst,
-                                                  const amxd_object_t * const src) {
+amxd_status_t amxd_object_copy_funcs(amxd_object_t * const dst,
+                                     const amxd_object_t * const src) {
     amxd_status_t retval = amxd_status_unknown_error;
     bool dst_is_inst = (amxd_object_get_type(dst) == amxd_object_instance);
     amxc_llist_for_each(it, (&src->functions)) {
@@ -295,8 +303,8 @@ exit:
     return retval;
 }
 
-amxd_status_t AMXD_PRIVATE amxd_object_copy_mib_names(amxd_object_t * const dst,
-                                                      const amxd_object_t * const src) {
+amxd_status_t amxd_object_copy_mib_names(amxd_object_t * const dst,
+                                         const amxd_object_t * const src) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_array_it_t *ait = amxc_array_get_first(&src->mib_names);
     while(ait != NULL) {
@@ -311,8 +319,8 @@ amxd_status_t AMXD_PRIVATE amxd_object_copy_mib_names(amxd_object_t * const dst,
     return retval;
 }
 
-amxd_status_t AMXD_PRIVATE amxd_object_copy_children(amxd_object_t * const dst,
-                                                     const amxd_object_t * const src) {
+amxd_status_t amxd_object_copy_children(amxd_object_t * const dst,
+                                        const amxd_object_t * const src) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_llist_for_each(it, (&src->objects)) {
         amxd_object_t *base = amxc_llist_it_get_data(it, amxd_object_t, it);
@@ -331,8 +339,8 @@ exit:
     return retval;
 }
 
-amxd_status_t AMXD_PRIVATE amxd_object_derive(amxd_object_t **object,
-                                              amxd_object_t * const base) {
+amxd_status_t amxd_object_derive(amxd_object_t **object,
+                                 amxd_object_t * const base) {
     amxd_status_t retval = amxd_status_unknown_error;
 
     *object = calloc(1, sizeof(amxd_object_t));

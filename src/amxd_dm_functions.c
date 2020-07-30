@@ -58,6 +58,8 @@
 **
 ****************************************************************************/
 
+#include <string.h>
+
 #include <amxc/amxc.h>
 #include <amxp/amxp_signal.h>
 
@@ -86,6 +88,28 @@ static void amxd_def_funcs_remove_args(amxc_var_t *args) {
     }
 }
 
+static bool amxd_def_funcs_split_path(const char *full_path,
+                                      const char **object_path,
+                                      const char **parameter) {
+    size_t length = strlen(full_path);
+    bool has_dot = false;
+    *object_path = full_path;
+    for(size_t i = length - 1; i > 0; i--) {
+        if(full_path[i] == '.') {
+            *parameter = full_path + i + 1;
+            ((char *) full_path)[i] = 0;
+            has_dot = true;
+            break;
+        }
+    }
+
+    if(!has_dot && (full_path[0] == '.')) {
+        has_dot = true;
+    }
+
+    return has_dot;
+}
+
 amxd_status_t amxd_object_func_list(amxd_object_t *object,
                                     AMXD_UNUSED amxd_function_t *func,
                                     amxc_var_t *args,
@@ -107,14 +131,46 @@ amxd_status_t amxd_object_func_get(amxd_object_t *object,
                                    amxc_var_t *args,
                                    amxc_var_t *ret) {
     amxd_status_t retval = amxd_status_unknown_error;
+    amxd_dm_t *dm = amxd_object_get_dm(object);
+    amxc_var_t *rel_path = amxc_var_get_key(args, "rel_path", AMXC_VAR_FLAG_DEFAULT);
+    amxc_var_t *params = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
+    const char *str_rel_path = amxc_var_constcast(cstring_t, rel_path);
+    const char *object_path = NULL;
+    const char *parameter = NULL;
+    amxc_llist_t paths;
+
+    amxc_llist_init(&paths);
+    amxc_htable_it_take(&rel_path->hit);
     amxd_def_funcs_remove_args(args);
+    if(!amxd_def_funcs_split_path(str_rel_path, &object_path, &parameter)) {
+        retval = amxd_status_invalid_path;
+        goto exit;
+    }
+    if((parameter != NULL) && (parameter[0] != 0)) {
+        amxc_var_add(cstring_t, params, parameter);
+    }
+    amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
+    retval = amxd_object_resolve_pathf(object, &paths, "%s", object_path);
+    amxc_llist_for_each(it, (&paths)) {
+        amxc_string_t *real_path = amxc_string_from_llist_it(it);
+        const char *str_rp = amxc_string_get(real_path, 0);
+        amxc_var_t *resolved = amxc_var_add_key(amxc_htable_t, ret, str_rp, NULL);
+        object = amxd_dm_findf(dm, "%s", str_rp);
+        retval = amxd_dm_invoke_action(object,
+                                       NULL,
+                                       action_object_read,
+                                       args,
+                                       resolved);
+        when_failed(retval, exit);
+    }
 
-    retval = amxd_dm_invoke_action(object,
-                                   NULL,
-                                   action_object_read,
-                                   args,
-                                   ret);
-
+exit:
+    if((retval != amxd_status_ok) &&
+       ( retval != amxd_status_object_not_found)) {
+        amxc_var_clean(ret);
+    }
+    amxc_llist_clean(&paths, amxc_string_list_it_free);
+    amxc_var_delete(&rel_path);
     return retval;
 }
 

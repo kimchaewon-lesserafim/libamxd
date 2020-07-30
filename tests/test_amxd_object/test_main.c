@@ -124,6 +124,8 @@ int main(void) {
         cmocka_unit_test(test_amxd_object_list_parameters),
         cmocka_unit_test(test_amxd_object_count_parameters),
         cmocka_unit_test(test_amxd_object_count_parameters_with_cb),
+
+        cmocka_unit_test(test_can_set_max_instances),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

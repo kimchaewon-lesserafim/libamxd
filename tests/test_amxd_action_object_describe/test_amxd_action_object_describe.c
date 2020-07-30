@@ -125,7 +125,7 @@ void test_amxd_object_describe(UNUSED void **state) {
     amxc_var_init(&retval);
 
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     assert_int_equal(amxd_action_object_describe(template, NULL, action_object_describe, NULL, &retval, NULL), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
@@ -221,7 +221,7 @@ void test_amxd_object_describe_params(UNUSED void **state) {
     amxc_var_init(&retval);
 
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     assert_int_equal(amxd_object_describe_params(template, true, &retval), 0);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "templ_param", AMXC_VAR_FLAG_DEFAULT), NULL);
@@ -290,7 +290,7 @@ void test_amxd_object_describe_functions(UNUSED void **state) {
     amxc_var_init(&retval);
 
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     assert_int_equal(amxd_object_describe_functions(template, true, &retval), 0);
 

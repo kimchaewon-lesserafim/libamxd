@@ -107,18 +107,27 @@ exit:
 
 static amxd_status_t amxd_object_add_get_func(amxd_object_t *object) {
     int retval = amxd_status_unknown_error;
+    amxc_var_t def_val;
     amxd_function_t *func = NULL;
+
+    amxc_var_init(&def_val);
+    amxc_var_set(cstring_t, &def_val, ".");
 
     retval = amxd_function_new(&func, "get", AMXC_VAR_ID_HTABLE, amxd_object_func_get);
     when_failed(retval, exit);
     amxd_function_set_attr(func, amxd_fattr_template, true);
     amxd_function_set_attr(func, amxd_fattr_instance, true);
-    retval = amxd_function_new_arg(func, "parameters", AMXC_VAR_ID_LIST, NULL);
+    retval = amxd_function_new_arg(func, "rel_path", AMXC_VAR_ID_CSTRING, &def_val);
+    amxd_function_arg_set_attr(func, "rel_path", amxd_aattr_strict, true);
+    amxc_var_set_type(&def_val, AMXC_VAR_ID_LIST);
+    when_failed(retval, exit);
+    retval = amxd_function_new_arg(func, "parameters", AMXC_VAR_ID_LIST, &def_val);
     amxd_function_arg_set_attr(func, "parameters", amxd_aattr_strict, true);
     when_failed(retval, exit);
     retval = amxd_object_add_function(object, func);
 
 exit:
+    amxc_var_clean(&def_val);
     return retval;
 }
 
@@ -271,15 +280,18 @@ void AMXD_PRIVATE amxd_dm_event(const char *signal,
                                 bool trigger) {
     amxd_dm_t *dm = amxd_object_get_dm(object);
     char *path = NULL;
+    char *index_path = NULL;
     amxc_var_t signal_data;
 
     when_null(dm, exit);
 
-    path = amxd_object_get_path(object, AMXD_OBJECT_NAMED);
+    path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
+    index_path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     amxc_var_init(&signal_data);
 
     amxc_var_set_type(&signal_data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &signal_data, "object", path);
+    amxc_var_add_key(cstring_t, &signal_data, "path", index_path);
     if(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE) {
         const amxc_htable_t *table_data = amxc_var_constcast(amxc_htable_t, data);
         amxc_htable_it_t *hit = amxc_htable_get_first(table_data);
@@ -300,6 +312,7 @@ void AMXD_PRIVATE amxd_dm_event(const char *signal,
 
     amxc_var_clean(&signal_data);
     free(path);
+    free(index_path);
 
 exit:
     return;

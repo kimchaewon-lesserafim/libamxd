@@ -58,7 +58,9 @@
 **
 ****************************************************************************/
 
+#define _GNU_SOURCE
 #include <stdlib.h>
+#include <string.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp_signal.h>
@@ -78,6 +80,7 @@ static void amxd_action_add_inst_build_retval(amxd_object_t *instance,
                                               amxc_var_t *retval) {
     uint32_t index = amxd_object_get_index(instance);
     const char *name = amxd_object_get_name(instance, AMXD_OBJECT_NAMED);
+
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, retval, "index", index);
     amxc_var_add_key(cstring_t, retval, "name", name);
@@ -86,15 +89,16 @@ static void amxd_action_add_inst_build_retval(amxd_object_t *instance,
 static amxd_status_t amxd_action_add_inst(amxd_object_t * const template,
                                           const char *name,
                                           uint32_t index,
-                                          const amxc_htable_t *params,
+                                          amxc_var_t *params,
                                           bool set_priv,
                                           bool set_ro,
                                           amxc_var_t *retval) {
     amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t templ_params;
     amxd_object_t *instance = NULL;
     amxp_expr_t *expr = NULL;
-    uint32_t attrs = 0;
 
+    amxc_var_init(&templ_params);
     when_true_status(amxd_object_get_type(template) != amxd_object_template,
                      exit,
                      status = amxd_status_invalid_type);
@@ -109,23 +113,17 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t * const template,
 
     amxc_var_clean(retval);
 
-    status = amxd_object_build_key_expr(template, &expr, params);
+    status = amxd_object_new_instance(&instance, template, name, index, params);
     when_failed(status, exit);
-    when_true_status(amxd_object_has_matching_instances(template, expr),
-                     exit,
-                     status = amxd_status_duplicate);
-
-    status = amxd_object_new_instance(&instance, template, name, index);
-    when_failed(status, exit);
-    amxd_action_add_inst_build_retval(instance, retval);
-    attrs = amxd_object_get_attrs(template);
-    amxd_object_set_attrs(instance, attrs, true);
 
     // when adding a new instance, read-only parameters can be set
     status = amxd_action_set_values(instance, set_priv, true, params);
     when_failed(status, exit);
 
+    amxd_action_add_inst_build_retval(instance, retval);
+
 exit:
+    amxc_var_clean(&templ_params);
     amxp_expr_delete(&expr);
     return status;
 }
@@ -135,9 +133,10 @@ amxd_status_t amxd_action_object_add_inst(amxd_object_t * const object,
                                           amxd_action_t reason,
                                           const amxc_var_t * const args,
                                           amxc_var_t * const retval,
-                                          AMXD_UNUSED void *priv) {
+                                          void *priv) {
     amxd_status_t status = amxd_status_unknown_error;
-    const amxc_htable_t *params = NULL;
+    amxc_var_t *params = NULL;
+    amxc_var_t *max = (amxc_var_t *) priv;
     uint32_t index = 0;
     char *key = NULL;
     bool set_priv = false;
@@ -150,32 +149,33 @@ amxd_status_t amxd_action_object_add_inst(amxd_object_t * const object,
                      exit,
                      status = amxd_status_function_not_implemented);
 
+    if(max != NULL) {
+        uint32_t instances = amxd_object_get_instance_count(object);
+        if(instances >= amxc_var_dyncast(uint32_t, max)) {
+            status = amxd_status_invalid_value;
+            goto exit;
+        }
+    }
+
     temp = amxc_var_get_key(args, "index", AMXC_VAR_FLAG_DEFAULT);
     index = amxc_var_is_null(temp) ? 0 : amxc_var_dyncast(uint32_t, temp);
     temp = amxc_var_get_key(args, "name", AMXC_VAR_FLAG_DEFAULT);
     key = amxc_var_is_null(temp) ? NULL : amxc_var_dyncast(cstring_t, temp);
-    temp = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
-    params = amxc_var_is_null(temp) ? NULL : amxc_var_constcast(amxc_htable_t, temp);
+    params = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
     temp = amxc_var_get_key(args, "set_priv", AMXC_VAR_FLAG_DEFAULT);
     set_priv = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
     temp = amxc_var_get_key(args, "set_read_only", AMXC_VAR_FLAG_DEFAULT);
     set_ro = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
 
-    status = amxd_action_add_inst(object,
-                                  key,
-                                  index,
-                                  params,
-                                  set_priv,
-                                  set_ro,
-                                  retval);
+    status = amxd_action_add_inst(object, key, index, params, set_priv, set_ro, retval);
 
 exit:
     free(key);
     return status;
 }
 
-amxd_status_t amxd_object_add_instance(amxd_object_t *template,
-                                       amxd_object_t **instance,
+amxd_status_t amxd_object_add_instance(amxd_object_t **instance,
+                                       amxd_object_t *template,
                                        const char *name,
                                        uint32_t index,
                                        amxc_var_t *values) {

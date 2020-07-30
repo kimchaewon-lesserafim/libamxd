@@ -306,6 +306,11 @@ amxd_object_t *amxd_object_findf(amxd_object_t *object,
                                  const char *rel_path,
                                  ...) __attribute__ ((format(printf, 2, 3)));
 
+
+amxd_status_t amxd_object_resolve_pathf(amxd_object_t *object,
+                                        amxc_llist_t *paths,
+                                        const char *rel_path,
+                                        ...)  __attribute__ ((format(printf, 3, 4)));
 /**
    @ingroup amxd_object
    @brief

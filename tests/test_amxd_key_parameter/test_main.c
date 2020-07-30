@@ -80,6 +80,14 @@ int main(void) {
         cmocka_unit_test(test_can_build_key_expression),
         cmocka_unit_test(test_amxd_object_add_instance_verifies_keys),
         cmocka_unit_test(test_can_check_object_has_key_parameters),
+        cmocka_unit_test(test_can_create_instance_with_unique_keys),
+        cmocka_unit_test(test_can_find_object_with_keys),
+        cmocka_unit_test(test_find_fails_with_invalid_expression_part),
+        cmocka_unit_test(test_find_fails_with_wildcard),
+        cmocka_unit_test(test_can_create_instance_with_alias),
+        cmocka_unit_test(test_can_create_instance_with_non_key_alias),
+        cmocka_unit_test(test_creation_fails_when_alias_value_is_wrong_type),
+        cmocka_unit_test(test_creation_fails_when_alias_starts_with_number),
     };
     return cmocka_run_group_tests(tests, test_key_parameter_setup, test_key_parameter_teardown);
 }

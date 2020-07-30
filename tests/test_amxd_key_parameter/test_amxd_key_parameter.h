@@ -77,5 +77,13 @@ void test_object_has_key_parameters(void **state);
 void test_can_build_key_expression(void **state);
 void test_amxd_object_add_instance_verifies_keys(void **state);
 void test_can_check_object_has_key_parameters(void **state);
+void test_can_create_instance_with_unique_keys(void **state);
+void test_can_find_object_with_keys(void **state);
+void test_find_fails_with_invalid_expression_part(void **state);
+void test_find_fails_with_wildcard(void **state);
+void test_can_create_instance_with_alias(void **state);
+void test_can_create_instance_with_non_key_alias(void **state);
+void test_creation_fails_when_alias_value_is_wrong_type(void **state);
+void test_creation_fails_when_alias_starts_with_number(void **state);
 
 #endif // __TEST_AMXD_KEY_PARAMETER_H__

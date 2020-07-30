@@ -167,7 +167,7 @@ void test_amxd_object_add_action_cb(UNUSED void **state) {
     amxc_var_init(&value);
     template = test_build_dm();
     object = amxd_object_get_child(template, "child");
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_list, amxd_action_object_test_cb, NULL), 0);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_read, amxd_action_object_test_cb, NULL), 0);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_list, amxd_action_dummy_cb, NULL), 0);
@@ -205,7 +205,7 @@ void test_amxd_object_add_action_cb_invalid_args(UNUSED void **state) {
 
     amxc_var_init(&value);
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     assert_int_not_equal(amxd_object_add_action_cb(NULL, action_object_read, amxd_action_object_test_cb, NULL), 0);
     assert_int_not_equal(amxd_object_add_action_cb(template, action_object_read, NULL, NULL), 0);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_read, amxd_action_object_test_cb, NULL), 0);
@@ -224,7 +224,7 @@ void test_amxd_object_remove_action_cb(UNUSED void **state) {
     amxc_var_init(&value);
     template = test_build_dm();
     object = amxd_object_get_child(template, "child");
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_list, amxd_action_object_test_cb, NULL), 0);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_read, amxd_action_object_test_cb, NULL), 0);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_list, amxd_action_dummy_cb, NULL), 0);
@@ -259,7 +259,7 @@ void test_amxd_object_remove_action_cb_invalid_args(UNUSED void **state) {
     amxc_var_init(&value);
     template = test_build_dm();
     object = amxd_object_get_child(template, "child");
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_list, amxd_action_object_test_cb, NULL), 0);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_read, amxd_action_object_test_cb, NULL), 0);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_list, amxd_action_dummy_cb, NULL), 0);

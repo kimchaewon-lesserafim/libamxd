@@ -81,6 +81,7 @@ void test_amxd_list_function_parts(void **state);
 void test_amxd_get_function_all(void **state);
 void test_amxd_get_function_filtered(void **state);
 void test_amxd_get_function_filtered_invalid(void **state);
+void test_amxd_get_function_path(void **state);
 void test_amxd_get_function_with_cb(void **state);
 
 void test_amxd_set_function(void **state);
@@ -90,5 +91,7 @@ void test_amxd_add_function(void **state);
 void test_amxd_add_function_with_cb(void **state);
 void test_amxd_del_function(void **state);
 void test_amxd_del_function_with_cb(void **state);
+
+void test_amxd_describe_function(void **state);
 
 #endif // __TEST_AMXD_DEFAULT_FUNCTIONS_H__

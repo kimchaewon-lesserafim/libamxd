@@ -187,7 +187,7 @@ void test_amxd_object_new_instance(UNUSED void **state) {
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "test_object"), 0);
     assert_ptr_not_equal(template, NULL);
 
-    assert_int_equal(amxd_object_new_instance(&object, template, "test_instance1", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&object, template, "test_instance1", 0, NULL), 0);
     assert_ptr_not_equal(object, NULL);
     assert_string_equal(object->name, "test_instance1");
     assert_int_equal(object->type, amxd_object_instance);
@@ -213,26 +213,26 @@ void test_amxd_object_new_instance_invalid_name_index(UNUSED void **state) {
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "test_object"), 0);
     assert_ptr_not_equal(template, NULL);
 
-    assert_int_equal(amxd_object_new_instance(&object, template, "test-instance1", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&object, template, "test-instance1", 0, NULL), 0);
     assert_int_equal(object->index, 1);
-    assert_int_not_equal(amxd_object_new_instance(&object, template, "test-instance2", 1), 0);
-    assert_int_not_equal(amxd_object_new_instance(&object, template, "test-instance1", 0), 0);
-    assert_int_equal(amxd_object_new_instance(&object, template, NULL, 0), 0);
+    assert_int_not_equal(amxd_object_new_instance(&object, template, "test-instance2", 1, NULL), 0);
+    assert_int_not_equal(amxd_object_new_instance(&object, template, "test-instance1", 0, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&object, template, NULL, 0, NULL), 0);
     assert_int_equal(object->index, 2);
-    assert_int_equal(amxd_object_new_instance(&object, template, NULL, 5), 0);
+    assert_int_equal(amxd_object_new_instance(&object, template, NULL, 5, NULL), 0);
     assert_int_equal(object->index, 5);
-    assert_int_equal(amxd_object_new_instance(&object, template, "", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&object, template, "", 0, NULL), 0);
     assert_int_equal(object->index, 6);
 
-    assert_int_not_equal(amxd_object_new_instance(&object, template, "1", 0), 0);
+    assert_int_not_equal(amxd_object_new_instance(&object, template, "1", 0, NULL), 0);
     assert_ptr_equal(object, NULL);
-    assert_int_not_equal(amxd_object_new_instance(&object, template, "Test#Instance", 0), 0);
+    assert_int_not_equal(amxd_object_new_instance(&object, template, "Test#Instance", 0, NULL), 0);
     assert_ptr_equal(object, NULL);
-    assert_int_not_equal(amxd_object_new_instance(&object, template, "Test.Instance", 0), 0);
+    assert_int_not_equal(amxd_object_new_instance(&object, template, "Test.Instance", 0, NULL), 0);
     assert_ptr_equal(object, NULL);
-    assert_int_not_equal(amxd_object_new_instance(&object, template, "Test/Instance", 0), 0);
+    assert_int_not_equal(amxd_object_new_instance(&object, template, "Test/Instance", 0, NULL), 0);
     assert_ptr_equal(object, NULL);
-    assert_int_not_equal(amxd_object_new_instance(&object, template, "1Q", 0), 0);
+    assert_int_not_equal(amxd_object_new_instance(&object, template, "1Q", 0, NULL), 0);
     assert_ptr_equal(object, NULL);
 
     amxd_object_delete(&template);
@@ -244,7 +244,7 @@ void test_amxd_object_new_instance_of_singelton(UNUSED void **state) {
     assert_int_equal(amxd_object_new(&singelton, amxd_object_singleton, "test_object"), 0);
     assert_ptr_not_equal(singelton, NULL);
 
-    assert_int_not_equal(amxd_object_new_instance(&object, singelton, "instance1", 0), 0);
+    assert_int_not_equal(amxd_object_new_instance(&object, singelton, "instance1", 0, NULL), 0);
     assert_ptr_equal(object, NULL);
 
     amxd_object_delete(&singelton);
@@ -272,7 +272,7 @@ void test_amxd_object_new_instance_with_children(UNUSED void **state) {
     assert_int_equal(amxd_object_add_object(template, object), 0);
     assert_int_equal(amxc_llist_size(&template->objects), 3);
 
-    assert_int_equal(amxd_object_new_instance(&object, template, "instance-1", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&object, template, "instance-1", 0, NULL), 0);
     assert_ptr_not_equal(object, NULL);
     assert_int_equal(amxc_llist_size(&object->objects), 3);
     assert_int_equal(amxc_llist_size(&child_object->derived_objects), 1);
@@ -288,9 +288,9 @@ void test_amxd_object_new_delete_invalid_args(UNUSED void **state) {
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "test_object"), 0);
     assert_ptr_not_equal(template, NULL);
 
-    assert_int_not_equal(amxd_object_new_instance(&object, NULL, "instance1", 0), 0);
+    assert_int_not_equal(amxd_object_new_instance(&object, NULL, "instance1", 0, NULL), 0);
     assert_ptr_equal(object, NULL);
-    assert_int_not_equal(amxd_object_new_instance(NULL, template, "instance1", 0), 0);
+    assert_int_not_equal(amxd_object_new_instance(NULL, template, "instance1", 0, NULL), 0);
 
     amxd_object_delete(&template);
     amxd_object_delete(&template);
@@ -314,7 +314,7 @@ void test_amxd_object_get_name(UNUSED void **state) {
     assert_int_equal(amxd_dm_add_root_object(&dm, parent), 0);
     assert_int_equal(amxd_object_add_object(parent, child1), 0);
     assert_int_equal(amxd_object_add_object(child1, child2), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0, NULL), 0);
 
     assert_string_equal(amxd_object_get_name(parent, AMXD_OBJECT_NAMED), "parent");
     assert_string_equal(amxd_object_get_name(child1, AMXD_OBJECT_NAMED), "child");
@@ -340,7 +340,7 @@ void test_amxd_object_get_name_of_indexed_instance(UNUSED void **state) {
     assert_int_equal(amxd_dm_init(&dm), 0);
     assert_int_equal(amxd_object_new(&parent, amxd_object_template, "parent"), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, parent), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, parent, NULL, 5), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, parent, NULL, 5, NULL), 0);
 
     assert_string_equal(amxd_object_get_name(instance, AMXD_OBJECT_NAMED), "5");
 

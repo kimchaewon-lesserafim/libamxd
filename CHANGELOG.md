@@ -8,6 +8,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.6.1 - 2020-08-10(08:32:21 +0000)
+
+### Fixes
+
+- Fixes event paths (dot terminated)
+
+## Release 0.6.0 - 2020-08-04(05:22:51 +0000)
+
+### Changes
+
+- Updates default RPC method get - adds `rel_path` argument
+- `get` RPC method support for `Search Paths`
+- Update contributing guide
+- Breaking API changes to better support Alias and unique keys - `amxd_object_new_instance` and `amxd_object_add_instance`
+
+### New
+
+- Support for searching with expressions and wildcards
+- Maximum instance set and check using object_action_add_inst
+- Support for addressing by unique key
+- Support for `Alias` parameter
+
 ## Release 0.5.11 - 2020-07-27(21:26:56 +0000)
 
 ### Fixes
@@ -109,7 +131,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changes 
 
-- Uses new api for slot filtering (lib_amxp)
+- Uses new api for slot filtering (libamxp)
 - Parameter validation functions must be adapted due to amxc_var_compare issue
 - All (node) names must be according to tr-106 specifications
 

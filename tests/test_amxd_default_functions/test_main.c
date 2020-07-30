@@ -71,6 +71,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_list_function_all_with_cb),
         cmocka_unit_test(test_amxd_list_function_parts),
         cmocka_unit_test(test_amxd_get_function_all),
+        cmocka_unit_test(test_amxd_get_function_path),
         cmocka_unit_test(test_amxd_get_function_filtered),
         cmocka_unit_test(test_amxd_get_function_filtered_invalid),
         cmocka_unit_test(test_amxd_get_function_with_cb),
@@ -80,6 +81,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_add_function_with_cb),
         cmocka_unit_test(test_amxd_del_function),
         cmocka_unit_test(test_amxd_del_function_with_cb),
+        cmocka_unit_test(test_amxd_describe_function),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

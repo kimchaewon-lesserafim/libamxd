@@ -123,4 +123,6 @@ void test_amxd_object_list_parameters(void **state);
 void test_amxd_object_count_parameters(void **state);
 void test_amxd_object_count_parameters_with_cb(void **state);
 
+void test_can_set_max_instances(void **state);
+
 #endif // __TEST_TEST_AMXD_DM_H__

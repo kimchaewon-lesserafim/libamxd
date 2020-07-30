@@ -189,7 +189,7 @@ static amxd_status_t amxd_action_test_add_inst(amxd_object_t * const object,
     if((key != NULL) && (strcmp(key, "INVALID") == 0)) {
         status = amxd_status_invalid_name;
     } else {
-        status = amxd_action_object_add_inst(object, param, reason, args, retval, priv);
+        status = amxd_action_object_add_inst(object, param, reason, args, retval, NULL);
     }
 
     free(key);

@@ -92,8 +92,8 @@ void test_amxd_set_function(UNUSED void **state) {
     amxc_var_init(&retval);
 
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, "Instance1", 0), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, template, "Instance2", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, "Instance1", 0, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, "Instance2", 0, NULL), 0);
     object = amxd_object_get_child(instance, "child");
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -155,8 +155,8 @@ void test_amxd_set_function_with_cb(UNUSED void **state) {
     amxc_var_init(&retval);
 
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, "Instance1", 0), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, template, "Instance2", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, "Instance1", 0, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, "Instance2", 0, NULL), 0);
     object = amxd_object_get_child(template, "child");
     assert_int_equal(amxd_object_add_action_cb(template, action_object_write, amxd_action_object_write, NULL), 0);
     assert_int_equal(amxd_object_add_action_cb(object, action_object_write, amxd_action_object_write, NULL), 0);

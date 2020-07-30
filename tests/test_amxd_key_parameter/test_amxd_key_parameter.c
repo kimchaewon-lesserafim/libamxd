@@ -70,6 +70,7 @@
 #include <signal.h>
 #include <sys/signalfd.h>
 #include <string.h>
+#include <stdio.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp_signal.h>
@@ -92,10 +93,17 @@ static void test_build_dm(void) {
     amxd_object_t *object = NULL;
     amxd_object_t *child_object = NULL;
     amxd_param_t *param = NULL;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    amxc_var_set(cstring_t, &value, "TestValue");
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "MyObject"), 0);
+    assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_value(param, &value), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
 
     assert_int_equal(amxd_object_new(&child_object, amxd_object_template, "ChildObject"), 0);
@@ -109,6 +117,43 @@ static void test_build_dm(void) {
     assert_int_equal(amxd_param_new(&param, "Param3", AMXC_VAR_ID_UINT32), 0);
     assert_int_equal(amxd_object_add_param(child_object, param), 0);
 
+    assert_int_equal(amxd_object_new(&child_object, amxd_object_template, "UKeyObject"), 0);
+    assert_int_equal(amxd_object_add_object(object, child_object), 0);
+    assert_int_equal(amxd_param_new(&param, "UKey1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_unique, true), 0);
+    assert_int_equal(amxd_object_add_param(child_object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "UKey2", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_unique, true), 0);
+    assert_int_equal(amxd_object_add_param(child_object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "KeyParam1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
+    assert_int_equal(amxd_object_add_param(child_object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "KeyParam2", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
+    assert_int_equal(amxd_object_add_param(child_object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(child_object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "Param2", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(child_object, param), 0);
+
+    assert_int_equal(amxd_object_new(&child_object, amxd_object_template, "AliasObject"), 0);
+    assert_int_equal(amxd_object_add_object(object, child_object), 0);
+    assert_int_equal(amxd_param_new(&param, "Alias", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_unique, true), 0);
+    assert_int_equal(amxd_object_add_param(child_object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(child_object, param), 0);
+
+    assert_int_equal(amxd_object_new(&child_object, amxd_object_template, "FakeAliasObject"), 0);
+    assert_int_equal(amxd_object_add_object(object, child_object), 0);
+    assert_int_equal(amxd_param_new(&param, "Alias", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(child_object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(child_object, param), 0);
+
     assert_int_equal(amxd_object_new(&child_object, amxd_object_singleton, "TestSingleton"), 0);
     assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
     assert_int_equal(amxd_object_add_param(child_object, param), 0);
@@ -118,6 +163,8 @@ static void test_build_dm(void) {
     assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
     assert_int_equal(amxd_object_add_param(child_object, param), 0);
     assert_int_equal(amxd_dm_store_mib(&dm, child_object), 0);
+
+    amxc_var_clean(&value);
 }
 
 int test_key_parameter_setup(UNUSED void **state) {
@@ -375,15 +422,15 @@ void test_amxd_object_add_instance_verifies_keys(UNUSED void **state) {
     paramextra = amxc_var_add_key(cstring_t, &key_params, "ParamExtra", "TheKeyValue");
 
     object = amxd_dm_findf(&dm, "MyObject.ChildObject");
-    assert_int_not_equal(amxd_object_add_instance(object, &instance, NULL, 0, &key_params), 0);
+    assert_int_not_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);
     assert_ptr_equal(instance, NULL);
 
     amxc_var_set(cstring_t, param1, "Unique");
-    assert_int_equal(amxd_object_add_instance(object, &instance, NULL, 0, &key_params), 0);
+    assert_int_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);
     assert_ptr_not_equal(instance, NULL);
 
     amxc_var_set(cstring_t, paramextra, "Unique");
-    assert_int_equal(amxd_object_add_instance(object, NULL, NULL, 0, &key_params), 0);
+    assert_int_equal(amxd_object_add_instance(NULL, object, NULL, 0, &key_params), 0);
 
     amxc_var_clean(&key_params);
 }
@@ -401,4 +448,254 @@ void test_can_check_object_has_key_parameters(UNUSED void **state) {
     assert_true(amxd_object_has_keys(object));
 
     assert_false(amxd_object_has_keys(NULL));
+}
+
+void test_can_create_instance_with_unique_keys(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+    amxc_var_t key_params;
+    amxd_object_t *instance = NULL;
+    amxc_var_t *uk1 = NULL;
+    amxc_var_t *uk2 = NULL;
+    amxc_var_t *k1 = NULL;
+    amxc_var_t *k2 = NULL;
+    amxc_var_t *p1 = NULL;
+
+    amxc_var_init(&key_params);
+    amxc_var_set_type(&key_params, AMXC_VAR_ID_HTABLE);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject");
+    assert_true(amxd_object_has_keys(object));
+
+    uk1 = amxc_var_add_key(cstring_t, &key_params, "UKey1", "U1");
+    uk2 = amxc_var_add_key(cstring_t, &key_params, "UKey2", "U2");
+    k1 = amxc_var_add_key(cstring_t, &key_params, "KeyParam1", "U3");
+    k2 = amxc_var_add_key(cstring_t, &key_params, "KeyParam2", "U4");
+    p1 = amxc_var_add_key(cstring_t, &key_params, "Param1", "*");
+    amxc_var_add_key(cstring_t, &key_params, "Param2", "]");
+
+    assert_int_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);
+    assert_non_null(instance);
+    assert_int_not_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);
+
+    amxc_var_set(cstring_t, uk1, "U2");
+    amxc_var_set(cstring_t, uk2, "U1");
+    amxc_var_set(cstring_t, k1, "U4");
+    amxc_var_set(cstring_t, k2, "U3");
+    amxc_var_set(cstring_t, p1, "[");
+    assert_int_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);
+    assert_non_null(instance);
+
+    amxc_var_set(cstring_t, uk1, "U9");
+    amxc_var_set(cstring_t, uk2, "U9");
+    amxc_var_set(cstring_t, k1, "U4");
+    amxc_var_set(cstring_t, k2, "U2");
+    amxc_var_set(cstring_t, p1, "[.*]");
+    assert_int_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);
+    assert_non_null(instance);
+
+    amxc_var_clean(&key_params);
+}
+
+void test_can_find_object_with_keys(UNUSED void **state) {
+    amxd_object_t *object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[UKey1=='U2']");
+    assert_non_null(object);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[UKey2=='U2']");
+    assert_non_null(object);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[KeyParam1=='U3'&&KeyParam2=='U4']");
+    assert_non_null(object);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[KeyParam1=='U4'&&KeyParam2=='U3']");
+    assert_non_null(object);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[Param1=='*']");
+    assert_non_null(object);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[Param1=='[']");
+    assert_non_null(object);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[Param1=='[.*]']");
+    assert_non_null(object);
+}
+
+void test_find_fails_with_invalid_expression_part(UNUSED void **state) {
+    amxd_object_t *object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[UKey1!>'U2\']");
+    assert_null(object);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_invalid_path);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[]");
+    assert_null(object);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_invalid_path);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.*");
+    assert_null(object);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_invalid_path);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[NotExisiting>400]");
+    assert_null(object);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_object_not_found);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[UKey2==100");
+    assert_null(object);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_invalid_path);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[KeyParam1=='U4']");
+    assert_null(object);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_duplicate);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[UKey1=='Z999']");
+    assert_null(object);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_object_not_found);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[2A]");
+    assert_null(object);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_object_not_found);
+
+    object = amxd_dm_findf(&dm, "MyObject.[2A]");
+    assert_null(object);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_invalid_path);
+
+    object = amxd_dm_findf(&dm, "MyObject.[Param1==\"TestValue\"]");
+    assert_null(object);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_invalid_path);
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[Param2==']']");
+    assert_null(object);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_duplicate);
+}
+
+void test_find_fails_with_wildcard(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+
+    object = amxd_dm_findf(&dm, "MyObject.UKeyObject.*");
+    assert_null(object);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_invalid_path);
+}
+
+void test_can_create_instance_with_alias(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+    amxd_object_t *instance = NULL;
+    char *text = NULL;
+    amxc_var_t key_params;
+
+    amxc_var_init(&key_params);
+    amxc_var_set_type(&key_params, AMXC_VAR_ID_HTABLE);
+
+    object = amxd_dm_findf(&dm, "MyObject.AliasObject");
+    assert_true(amxd_object_has_keys(object));
+
+    assert_int_equal(amxd_object_new_instance(&instance, object, "SillyName", 0, NULL), 0);
+    assert_non_null(instance);
+    assert_string_equal(amxd_object_get_name(instance, AMXD_OBJECT_NAMED), "SillyName");
+    text = amxd_object_get_value(cstring_t, instance, "Alias", NULL);
+    assert_non_null(text);
+    assert_string_equal(text, "SillyName");
+    free(text);
+
+    assert_int_equal(amxd_object_new_instance(&instance, object, NULL, 0, NULL), 0);
+    assert_non_null(instance);
+    assert_string_equal(amxd_object_get_name(instance, AMXD_OBJECT_NAMED), "cpe-AliasObject-2");
+    text = amxd_object_get_value(cstring_t, instance, "Alias", NULL);
+    assert_non_null(text);
+    assert_string_equal(text, "cpe-AliasObject-2");
+    free(text);
+
+    amxc_var_add_key(cstring_t, &key_params, "Alias", "T&T-%CPE");
+    assert_int_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);
+    assert_non_null(instance);
+    assert_string_equal(amxd_object_get_name(instance, AMXD_OBJECT_NAMED), "T&T-%CPE");
+    text = amxd_object_get_value(cstring_t, instance, "Alias", NULL);
+    assert_non_null(text);
+    assert_string_equal(text, "T&T-%CPE");
+    free(text);
+
+    amxc_var_clean(&key_params);
+}
+
+void test_can_create_instance_with_non_key_alias(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+    amxd_object_t *instance = NULL;
+    char *text = NULL;
+    amxc_var_t key_params;
+
+    amxc_var_init(&key_params);
+    amxc_var_set_type(&key_params, AMXC_VAR_ID_HTABLE);
+
+    object = amxd_dm_findf(&dm, "MyObject.FakeAliasObject");
+    assert_false(amxd_object_has_keys(object));
+
+    assert_int_equal(amxd_object_new_instance(&instance, object, "SillyName", 0, NULL), 0);
+    assert_non_null(instance);
+    assert_string_equal(amxd_object_get_name(instance, AMXD_OBJECT_NAMED), "SillyName");
+    text = amxd_object_get_value(cstring_t, instance, "Alias", NULL);
+    assert_null(text);
+
+    assert_int_equal(amxd_object_new_instance(&instance, object, NULL, 0, NULL), 0);
+    assert_non_null(instance);
+    assert_string_equal(amxd_object_get_name(instance, AMXD_OBJECT_NAMED), "2");
+    text = amxd_object_get_value(cstring_t, instance, "Alias", NULL);
+    assert_null(text);
+
+    amxc_var_add_key(cstring_t, &key_params, "Alias", "SillyName");
+    assert_int_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);
+    assert_non_null(instance);
+    assert_string_equal(amxd_object_get_name(instance, AMXD_OBJECT_NAMED), "3");
+    text = amxd_object_get_value(cstring_t, instance, "Alias", NULL);
+    assert_non_null(text);
+    assert_string_equal(text, "SillyName");
+    free(text);
+
+    amxc_var_clean(&key_params);
+}
+
+void test_creation_fails_when_alias_value_is_wrong_type(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+    amxd_object_t *instance = NULL;
+    amxc_var_t key_params;
+    amxc_var_t *alias = NULL;
+
+    amxc_var_init(&key_params);
+    amxc_var_set_type(&key_params, AMXC_VAR_ID_HTABLE);
+
+    object = amxd_dm_findf(&dm, "MyObject.AliasObject");
+    assert_true(amxd_object_has_keys(object));
+
+    alias = amxc_var_add_key(bool, &key_params, "Alias", true);
+    assert_int_not_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);
+    assert_null(instance);
+
+    amxc_var_set(ssv_string_t, alias, "YAA");
+    assert_int_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);
+
+    amxc_var_set(uint32_t, alias, 1024);
+    assert_int_not_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);
+    assert_null(instance);
+
+    amxc_var_set(csv_string_t, alias, "YAA2");
+    assert_int_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);
+
+    amxc_var_clean(&key_params);
+}
+
+void test_creation_fails_when_alias_starts_with_number(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+    amxd_object_t *instance = NULL;
+
+    amxc_var_t key_params;
+
+    amxc_var_init(&key_params);
+    amxc_var_set_type(&key_params, AMXC_VAR_ID_HTABLE);
+
+    object = amxd_dm_findf(&dm, "MyObject.AliasObject");
+    assert_true(amxd_object_has_keys(object));
+
+    assert_int_not_equal(amxd_object_new_instance(&instance, object, "2nd-SillyName", 0, NULL), 0);
+    assert_null(instance);
+
+    amxc_var_add_key(cstring_t, &key_params, "Alias", "3th-SillyName");
+    assert_int_not_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);
+    assert_null(instance);
+
+    amxc_var_clean(&key_params);
 }

@@ -244,7 +244,7 @@ void test_amxd_function_get_base(UNUSED void **state) {
     assert_int_equal(amxd_function_new(&function, "child_func", AMXC_VAR_ID_CSTRING, test_func2), 0);
     assert_int_equal(amxd_object_add_function(object, function), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     function = amxd_object_get_function(instance, "templ_func");
     assert_ptr_not_equal(function, NULL);
     assert_ptr_equal(amxd_function_get_owner(function), template);

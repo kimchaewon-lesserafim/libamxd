@@ -408,7 +408,7 @@ void test_add_mib_can_override_function(UNUSED void **state) {
 
     object = amxd_dm_findf(&dm, "TestObject.TemplObject");
     assert_ptr_not_equal(object, NULL);
-    assert_int_equal(amxd_object_new_instance(&instance, object, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, object, NULL, 0, NULL), 0);
 
     assert_int_equal(amxd_mib_new(&mib, "TestMib"), 0);
     assert_ptr_not_equal(mib, NULL);

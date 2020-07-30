@@ -126,7 +126,7 @@ void test_amxd_param_validate(UNUSED void **state) {
     amxc_var_init(&args);
 
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     amxc_var_set(cstring_t, &args, "1024");
     param = amxd_object_get_param_def(template, "templ_param");
@@ -158,7 +158,7 @@ void test_amxd_param_validate_with_cb(UNUSED void **state) {
     amxc_var_init(&args);
 
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     amxc_var_set(cstring_t, &args, "1024");
     param = amxd_object_get_param_def(template, "templ_param");

@@ -146,7 +146,7 @@ void test_amxd_object_get_parent(UNUSED void **state) {
     assert_int_equal(amxd_object_new(&child, amxd_object_template, "child"), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, parent), 0);
     assert_int_equal(amxd_object_add_object(parent, child), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, child, "test", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child, "test", 0, NULL), 0);
 
     assert_ptr_equal(amxd_object_get_parent(instance), child);
     assert_ptr_equal(amxd_object_get_parent(child), parent);
@@ -173,7 +173,7 @@ void test_amxd_object_get_root(UNUSED void **state) {
     assert_int_equal(amxd_object_new(&child, amxd_object_template, "child"), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, parent), 0);
     assert_int_equal(amxd_object_add_object(parent, child), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, child, "test", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child, "test", 0, NULL), 0);
 
     assert_ptr_equal(amxd_object_get_root(instance), amxd_dm_get_root(&dm));
     assert_ptr_equal(amxd_object_get_root(child), amxd_dm_get_root(&dm));
@@ -207,7 +207,7 @@ void test_amxd_object_get_dm(UNUSED void **state) {
     assert_int_equal(amxd_object_new(&child, amxd_object_template, "child"), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, parent), 0);
     assert_int_equal(amxd_object_add_object(parent, child), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, child, "test", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child, "test", 0, NULL), 0);
 
     assert_ptr_equal(amxd_object_get_dm(instance), &dm);
     assert_ptr_equal(amxd_object_get_dm(child), &dm);
@@ -241,7 +241,7 @@ void test_amxd_object_get_child(UNUSED void **state) {
     assert_int_equal(amxd_dm_add_root_object(&dm, parent), 0);
     assert_int_equal(amxd_object_add_object(parent, child1), 0);
     assert_int_equal(amxd_object_add_object(child1, child2), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0, NULL), 0);
 
     assert_ptr_equal(amxd_object_get_child(parent, "child"), child1);
     assert_ptr_equal(amxd_object_get_child(parent, "invalid"), NULL);
@@ -277,7 +277,7 @@ void test_amxd_object_get_instance(UNUSED void **state) {
     assert_int_equal(amxd_dm_add_root_object(&dm, parent), 0);
     assert_int_equal(amxd_object_add_object(parent, child1), 0);
     assert_int_equal(amxd_object_add_object(child1, child2), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0, NULL), 0);
 
     assert_ptr_equal(amxd_object_get_instance(parent, "child", 0), NULL);
     assert_ptr_equal(amxd_object_get_instance(parent, "invalid", 0), NULL);
@@ -315,7 +315,7 @@ void test_amxd_object_get(UNUSED void **state) {
     assert_int_equal(amxd_dm_add_root_object(&dm, parent), 0);
     assert_int_equal(amxd_object_add_object(parent, child1), 0);
     assert_int_equal(amxd_object_add_object(child1, child2), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0, NULL), 0);
 
     assert_ptr_equal(amxd_object_get(parent, "child"), child1);
     assert_ptr_equal(amxd_object_get(parent, "invalid"), NULL);
@@ -351,7 +351,7 @@ void test_amxd_object_find(UNUSED void **state) {
     assert_int_equal(amxd_dm_add_root_object(&dm, parent), 0);
     assert_int_equal(amxd_object_add_object(parent, child1), 0);
     assert_int_equal(amxd_object_add_object(child1, child2), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0, NULL), 0);
 
     assert_ptr_equal(amxd_object_findf(amxd_dm_get_root(&dm), "parent"), parent);
     assert_ptr_equal(amxd_object_findf(amxd_dm_get_root(&dm), "parent.child"), child1);
@@ -385,7 +385,7 @@ void test_amxd_object_findf(UNUSED void **state) {
     assert_int_equal(amxd_dm_add_root_object(&dm, parent), 0);
     assert_int_equal(amxd_object_add_object(parent, child1), 0);
     assert_int_equal(amxd_object_add_object(child1, child2), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0, NULL), 0);
 
     assert_ptr_equal(amxd_object_findf(amxd_dm_get_root(&dm), "%s", "parent"), parent);
     assert_ptr_equal(amxd_object_findf(amxd_dm_get_root(&dm), "%s.child", "parent"), child1);
@@ -423,7 +423,7 @@ void test_amxd_object_get_path(UNUSED void **state) {
     assert_int_equal(amxd_dm_add_root_object(&dm, parent), 0);
     assert_int_equal(amxd_object_add_object(parent, child1), 0);
     assert_int_equal(amxd_object_add_object(child1, child2), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0, NULL), 0);
 
     path = amxd_object_get_path(parent, AMXD_OBJECT_NAMED);
     assert_string_equal(path, "parent");
@@ -562,8 +562,8 @@ void test_amxd_object_walk(UNUSED void **state) {
     assert_int_equal(amxd_object_new(&child, amxd_object_singleton, "child_2_2"), 0);
     assert_int_equal(amxd_object_add_object(parent, child), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, parent, "instance_1", 0), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, parent, "instance_2", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, parent, "instance_1", 0, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, parent, "instance_2", 0, NULL), 0);
 
     pos = 0;
     amxd_object_hierarchy_walk(amxd_dm_get_root(&dm), amxd_direction_down, NULL, check_path_down, INT32_MAX, NULL);
@@ -651,8 +651,8 @@ void test_amxd_object_walk_filtered(UNUSED void **state) {
     assert_int_equal(amxd_object_new(&child, amxd_object_singleton, "child_2_2"), 0);
     assert_int_equal(amxd_object_add_object(parent, child), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, parent, "instance_1", 0), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, parent, "instance_2", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, parent, "instance_1", 0, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, parent, "instance_2", 0, NULL), 0);
 
     pos = 0;
     amxd_object_hierarchy_walk(amxd_dm_get_root(&dm), amxd_direction_down, no_tempate_child_objects, check_path_down_filtered, INT32_MAX, NULL);
@@ -729,8 +729,8 @@ void test_amxd_object_walk_depth(UNUSED void **state) {
     assert_int_equal(amxd_object_new(&child, amxd_object_singleton, "child_2_2"), 0);
     assert_int_equal(amxd_object_add_object(parent, child), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, parent, "instance_1", 0), 0);
-    assert_int_equal(amxd_object_new_instance(&instance, parent, "instance_2", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, parent, "instance_1", 0, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, parent, "instance_2", 0, NULL), 0);
 
     pos = 0;
     amxd_object_hierarchy_walk(amxd_dm_get_root(&dm), amxd_direction_down, NULL, check_path_down_depth, 1, NULL);
@@ -761,7 +761,7 @@ void test_amxd_object_is_child_of(UNUSED void **state) {
     assert_int_equal(amxd_object_new(&child2, amxd_object_template, "child_2"), 0);
     assert_int_equal(amxd_object_add_object(parent, child2), 0);
 
-    assert_int_equal(amxd_object_new_instance(&instance, child2, "instance_1", 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, child2, "instance_1", 0, NULL), 0);
 
     assert_true(amxd_object_is_child_of(instance, parent));
     assert_true(amxd_object_is_child_of(child2, parent));

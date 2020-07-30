@@ -115,25 +115,27 @@ amxd_status_t amxd_object_add_param(amxd_object_t * const object,
         const char *object_param_name = amxd_param_get_name(object_param);
         const char *param_name = amxd_param_get_name(param);
         if(strcmp(param_name, object_param_name) == 0) {
-            break;
+            retval = amxd_status_duplicate;
+            goto exit;
         }
         object_param = NULL;
     }
 
-    if(object_param == NULL) {
-        // parameters added to template object by default only work on
-        // instances. This is a design descision.
-        // For other behavior set the attributes before adding the parameter
-        // to the object
-        if(amxd_object_get_type(object) == amxd_object_template) {
-            if((param->attr.instance == 0) && (param->attr.template == 0)) {
-                param->attr.instance = 1;
-            }
-        }
-        amxc_llist_append(&object->parameters, &param->it);
-    } else {
-        retval = amxd_status_duplicate;
+    if((amxd_object_get_type(object) == amxd_object_instance) &&
+       ( param->attr.template == 1)) {
+        retval = amxd_status_invalid_attr;
+        goto exit;
     }
+    // parameters added to template object by default only work on
+    // instances. This is a design descision.
+    // For other behavior set the attributes before adding the parameter
+    // to the object
+    if(amxd_object_get_type(object) == amxd_object_template) {
+        if((param->attr.instance == 0) && (param->attr.template == 0)) {
+            param->attr.instance = 1;
+        }
+    }
+    amxc_llist_append(&object->parameters, &param->it);
 
 exit:
     return retval;

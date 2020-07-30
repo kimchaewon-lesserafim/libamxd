@@ -126,7 +126,7 @@ void test_amxd_param_delete(UNUSED void **state) {
     amxd_param_t *param = NULL;
 
     template = test_build_dm();
-    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     param = amxd_object_get_param_def(template, "param");
     assert_int_equal(amxd_action_param_destroy(NULL, param, action_param_destroy, NULL, NULL, NULL), 0);
