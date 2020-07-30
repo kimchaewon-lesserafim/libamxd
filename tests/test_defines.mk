@@ -12,6 +12,7 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes \
 		  $(addprefix -I ,$(INCDIR)) \
 		  -fprofile-arcs -ftest-coverage \
 		  -fkeep-inline-functions -fkeep-static-functions \
+		   -Wno-format-nonliteral \
 		  $(shell pkg-config --cflags cmocka) 
 LDFLAGS += -fprofile-arcs -ftest-coverage \
            -fkeep-inline-functions -fkeep-static-functions \

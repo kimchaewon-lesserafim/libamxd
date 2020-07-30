@@ -8,6 +8,67 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.5.11 - 2020-07-27(21:26:56 +0000)
+
+### Fixes
+
+- Describe parameter action must fetch value through read action
+
+## Release 0.5.10 - 2020-07-27(11:34:18 +0000)
+
+### Changes
+
+- Only continue in base implementation search when not implemented is returned
+
+## Release 0.5.9 - 2020-07-24(11:28:08 +0000)
+
+### Fixes
+
+- Validate action must not change the value
+- Fixes destroy action recursion in tree
+
+### Changes
+
+- Reduces the use of regular expressions
+- Adds arguments to default describe function definition
+
+### New
+
+- Added amxd_object_set_csv_string_t and amxd_object_set_ssv_string_t.
+- Added action callback management functions
+
+## Release 0.5.8 - 2020-07-22(18:38:13 +0000)
+
+### Changes
+
+- Adds RAW_VERSION to makefile.inc, VERSION must be X.Y.Z or X.Y.Z-HASH
+
+### Changes
+
+- Adds extra status codes
+
+## Release 0.5.6 - 2020-07-19(19:38:55 +0000)
+
+### Fixes
+
+- Removes invalid return value
+- Instances must inherit attributes from template
+
+## Release 0.5.5 - 2020-07-17(19:51:41 +0000)
+
+### New 
+
+- Adds amxd_object_find_instance function, finds an instance using (key) expression
+
+### Changes
+
+- Makes function amxd_object_expr_get_field public
+
+### Fixes
+
+- Fix compilation with fortified  musl
+- Fixes typos in changelog
+
 ## Release 0.5.4 - 2020-07-16(05:59:13 +0000)
 
 ### New

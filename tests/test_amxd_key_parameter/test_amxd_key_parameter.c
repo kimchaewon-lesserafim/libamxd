@@ -59,7 +59,6 @@
 ****************************************************************************/
 
 #include <stdlib.h>
-#include <stdio.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <setjmp.h>
@@ -387,4 +386,19 @@ void test_amxd_object_add_instance_verifies_keys(UNUSED void **state) {
     assert_int_equal(amxd_object_add_instance(object, NULL, NULL, 0, &key_params), 0);
 
     amxc_var_clean(&key_params);
+}
+
+void test_can_check_object_has_key_parameters(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+
+    object = amxd_dm_findf(&dm, "MyObject.ChildObject");
+    assert_true(amxd_object_has_keys(object));
+
+    object = amxd_dm_findf(&dm, "MyObject.TestSingleton");
+    assert_false(amxd_object_has_keys(object));
+
+    object = amxd_dm_findf(&dm, "MyObject.ChildObject.1");
+    assert_true(amxd_object_has_keys(object));
+
+    assert_false(amxd_object_has_keys(NULL));
 }

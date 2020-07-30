@@ -96,12 +96,14 @@ amxd_status_t amxd_action_param_describe(AMXD_UNUSED amxd_object_t *object,
                      exit,
                      status = amxd_status_function_not_implemented);
 
-    value = &param->value;
+    amxc_var_new(&value);
+
+    amxd_param_get_value(param, value);
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, retval, "name", amxd_param_get_name(param));
     amxc_var_add_key(uint32_t, retval, "type_id", amxc_var_type_of(value));
     amxc_var_add_key(cstring_t, retval, "type_name", amxc_var_type_name_of(value));
-    amxc_var_set_key(retval, "value", value, AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(retval, "value", value, AMXC_VAR_FLAG_DEFAULT);
     attribs = amxc_var_add_key(amxc_htable_t, retval, "attributes", NULL);
     for(int i = 0; i <= amxd_pattr_max; i++) {
         amxc_var_add_key(bool,

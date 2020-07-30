@@ -142,7 +142,7 @@ amxd_status_t amxd_action_param_validate(AMXD_UNUSED amxd_object_t *object,
                      status = amxd_status_invalid_value);
 
     // TODO: Change in amxc_var_can_covert when the function is available
-    when_failed_status(amxc_var_convert(&param->value,
+    when_failed_status(amxc_var_convert(&temp,
                                         args,
                                         amxc_var_type_of(&param->value)),
                        exit,

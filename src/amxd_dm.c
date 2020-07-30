@@ -156,9 +156,10 @@ static amxd_status_t amxd_dm_invoke_action_base(amxd_object_t * const object,
                                                 reason,
                                                 args,
                                                 retval);
-            if((status != amxd_status_ok) || (reason == action_object_destroy)) {
-                break;
+            if(status == amxd_status_function_not_implemented) {
+                continue;
             }
+            break;
         }
     }
 

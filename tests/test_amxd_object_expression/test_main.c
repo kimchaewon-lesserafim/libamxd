@@ -71,6 +71,8 @@ int main(void) {
         cmocka_unit_test(test_expression_fields_are_retrieved_in_hierarchy),
         cmocka_unit_test(test_expression_has_matching_instances),
         cmocka_unit_test(test_api_does_input_arg_validation),
+        cmocka_unit_test(test_can_iterator_over_all_matching_instances),
+        cmocka_unit_test(test_can_start_path_with_dot_in_expr),
     };
     return cmocka_run_group_tests(tests, test_object_expression_setup, test_object_expression_teardown);
 }

@@ -255,6 +255,8 @@ void amxd_param_free(amxd_param_t **param) {
     when_null((*param), exit);
 
     amxd_param_clean((*param));
+    amxc_llist_it_take(&(*param)->it);
+
     free(*param);
     *param = NULL;
 

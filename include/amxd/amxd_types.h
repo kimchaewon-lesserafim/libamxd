@@ -94,6 +94,10 @@ typedef enum _amxd_status {
     amxd_status_deferred,
     amxd_status_read_only,
     amxd_status_missing_key,
+    amxd_status_file_not_found,
+    amxd_status_invalid_arg,
+    amxd_status_out_of_mem,
+    amxd_status_recursion,
     amxd_status_last
 } amxd_status_t;
 

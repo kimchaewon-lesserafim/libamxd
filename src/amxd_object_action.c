@@ -60,7 +60,6 @@
 
 #define _GNU_SOURCE
 #include <stdlib.h>
-#include <stdio.h>
 #include <string.h>
 #include <ctype.h>
 
@@ -155,4 +154,21 @@ exit:
     } else {
         return NULL;
     }
+}
+
+void amxd_object_set_action_cb_data(amxd_object_t * const object,
+                                    const amxd_action_t reason,
+                                    amxd_action_fn_t fn,
+                                    void *data) {
+    amxd_dm_cb_t *cb = NULL;
+    when_null(object, exit);
+    when_null(fn, exit);
+
+    cb = amxd_get_action(&object->cb_fns, reason, fn);
+    if(cb != NULL) {
+        cb->priv = data;
+    }
+
+exit:
+    return;
 }

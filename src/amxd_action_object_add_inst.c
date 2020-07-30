@@ -93,7 +93,11 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t * const template,
     amxd_status_t status = amxd_status_unknown_error;
     amxd_object_t *instance = NULL;
     amxp_expr_t *expr = NULL;
+    uint32_t attrs = 0;
 
+    when_true_status(amxd_object_get_type(template) != amxd_object_template,
+                     exit,
+                     status = amxd_status_invalid_type);
     when_true_status(amxd_object_is_attr_set(template, amxd_oattr_private) &&
                      !set_priv,
                      exit,
@@ -114,6 +118,8 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t * const template,
     status = amxd_object_new_instance(&instance, template, name, index);
     when_failed(status, exit);
     amxd_action_add_inst_build_retval(instance, retval);
+    attrs = amxd_object_get_attrs(template);
+    amxd_object_set_attrs(instance, attrs, true);
 
     // when adding a new instance, read-only parameters can be set
     status = amxd_action_set_values(instance, set_priv, true, params);

@@ -76,5 +76,6 @@ void test_can_not_set_key_attr_on_params_of(void **state);
 void test_object_has_key_parameters(void **state);
 void test_can_build_key_expression(void **state);
 void test_amxd_object_add_instance_verifies_keys(void **state);
+void test_can_check_object_has_key_parameters(void **state);
 
 #endif // __TEST_AMXD_KEY_PARAMETER_H__

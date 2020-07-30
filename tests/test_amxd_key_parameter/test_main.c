@@ -79,6 +79,7 @@ int main(void) {
         cmocka_unit_test(test_object_has_key_parameters),
         cmocka_unit_test(test_can_build_key_expression),
         cmocka_unit_test(test_amxd_object_add_instance_verifies_keys),
+        cmocka_unit_test(test_can_check_object_has_key_parameters),
     };
     return cmocka_run_group_tests(tests, test_key_parameter_setup, test_key_parameter_teardown);
 }

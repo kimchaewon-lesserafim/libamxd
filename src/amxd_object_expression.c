@@ -60,7 +60,6 @@
 
 #define _GNU_SOURCE
 #include <stdlib.h>
-#include <stdio.h>
 #include <string.h>
 
 #include <amxc/amxc.h>
@@ -120,42 +119,6 @@ exit:
     return status;
 }
 
-static amxp_expr_status_t amxd_expr_get_field_object(AMXD_UNUSED amxp_expr_t *expr,
-                                                     amxc_var_t *value,
-                                                     const char *path,
-                                                     void *priv) {
-    amxp_expr_status_t status = amxp_expr_status_unknown_error;
-    amxd_object_t *object = (amxd_object_t *) priv;
-    char *param_name = (char *) path;
-    char *obj_path = NULL;
-    int length = strlen(param_name);
-
-    for(int i = length - 1; i >= 0; i--) {
-        if(param_name[i] == '.') {
-            param_name[i] = 0;
-            obj_path = param_name;
-            param_name = obj_path + i + 1;
-            break;
-        }
-    }
-
-    if(obj_path != NULL) {
-        object = amxd_object_findf(object, "%s", obj_path);
-        when_null_status(object,
-                         exit,
-                         status = amxp_expr_status_field_not_found);
-    }
-
-    if(amxd_object_get_param(object, param_name, value) == amxd_status_ok) {
-        status = amxp_expr_status_ok;
-    } else {
-        status = amxp_expr_status_field_not_found;
-    }
-
-exit:
-    return status;
-}
-
 amxd_status_t AMXD_PRIVATE amxd_object_build_key_expr(amxd_object_t * const template,
                                                       amxp_expr_t **expr,
                                                       const amxc_htable_t * const data) {
@@ -184,6 +147,46 @@ exit:
     return status;
 }
 
+amxp_expr_status_t amxd_object_expr_get_field(AMXD_UNUSED amxp_expr_t *expr,
+                                              amxc_var_t *value,
+                                              const char *path,
+                                              void *priv) {
+    amxp_expr_status_t status = amxp_expr_status_unknown_error;
+    amxd_object_t *object = (amxd_object_t *) priv;
+    char *param_name = (char *) path;
+    char *obj_path = NULL;
+    int length = strlen(param_name);
+
+    for(int i = length - 1; i >= 0; i--) {
+        if(param_name[i] == '.') {
+            param_name[i] = 0;
+            obj_path = param_name;
+            param_name = obj_path + i + 1;
+            break;
+        }
+    }
+
+    if(obj_path != NULL) {
+        if(obj_path[0] == '.') {
+            object = amxd_object_findf(object, "%s", obj_path + 1);
+        } else {
+            object = amxd_object_findf(object, "%s", obj_path);
+        }
+        when_null_status(object,
+                         exit,
+                         status = amxp_expr_status_field_not_found);
+    }
+
+    if(amxd_object_get_param(object, param_name, value) == amxd_status_ok) {
+        status = amxp_expr_status_ok;
+    } else {
+        status = amxp_expr_status_field_not_found;
+    }
+
+exit:
+    return status;
+}
+
 amxd_status_t amxd_object_new_key_expr(amxd_object_t * const template,
                                        amxp_expr_t **expr,
                                        const amxc_var_t * const data) {
@@ -200,23 +203,55 @@ exit:
     return status;
 }
 
-bool amxd_object_has_matching_instances(const amxd_object_t * const template,
-                                        amxp_expr_t *expr) {
-    bool retval = false;
+amxd_object_t *amxd_object_find_instance(const amxd_object_t * const template,
+                                         amxp_expr_t *expr) {
+    amxd_object_t *instance = NULL;
 
     when_null(template, exit);
     when_true(amxd_object_get_type(template) != amxd_object_template, exit);
     when_null(expr, exit);
 
     amxd_object_for_each(instance, it, template) {
-        amxd_object_t *instance = amxd_container_of(it, amxd_object_t, it);
-        retval = amxd_object_matches_expr(instance, expr);
-        if(retval) {
+        instance = amxd_container_of(it, amxd_object_t, it);
+        if(amxd_object_matches_expr(instance, expr)) {
             break;
         }
+        instance = NULL;
     }
 
 exit:
+    return instance;
+}
+
+amxd_object_t *amxd_object_find_next_instance(const amxd_object_t * const instance,
+                                              amxp_expr_t *expr) {
+    amxd_object_t *inst = NULL;
+    amxc_llist_it_t *it = NULL;
+
+    when_null(instance, exit);
+    when_true(amxd_object_get_type(instance) != amxd_object_instance, exit);
+    when_null(expr, exit);
+
+    it = amxc_llist_it_get_next(&instance->it);
+    while(it) {
+        inst = amxd_container_of(it, amxd_object_t, it);
+        if(amxd_object_matches_expr(inst, expr)) {
+            break;
+        }
+        it = amxc_llist_it_get_next(it);
+        inst = NULL;
+    }
+
+exit:
+    return inst;
+}
+
+bool amxd_object_has_matching_instances(const amxd_object_t * const template,
+                                        amxp_expr_t *expr) {
+    bool retval = false;
+
+    retval = (amxd_object_find_instance(template, expr) != NULL);
+
     return retval;
 }
 
@@ -254,7 +289,7 @@ bool amxd_object_matches_expr(amxd_object_t * const object,
     when_null(object, exit);
     when_null(expr, exit);
 
-    retval = amxp_expr_evaluate(expr, amxd_expr_get_field_object, object, NULL);
+    retval = amxp_expr_evaluate(expr, amxd_object_expr_get_field, object, NULL);
 
 exit:
     return retval;

@@ -60,7 +60,6 @@
 
 #define _GNU_SOURCE
 #include <stdlib.h>
-#include <stdio.h>
 #include <string.h>
 #include <ctype.h>
 
@@ -78,6 +77,16 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
+static void amxd_dm_llist_clean(amxc_llist_t * const llist, amxc_llist_it_delete_t func) {
+    amxc_llist_it_t *it = llist != NULL ? llist->head : NULL;
+    while(it != NULL) {
+        if(func != NULL) {
+            func(it);
+        }
+        it = llist->head;
+    }
+}
+
 static void amxd_object_free_object_it(amxc_llist_it_t *it) {
     amxd_object_t *object = amxc_llist_it_get_data(it, amxd_object_t, it);
     amxd_object_delete(&object);
@@ -85,7 +94,8 @@ static void amxd_object_free_object_it(amxc_llist_it_t *it) {
 
 static void amxd_object_free_param_it(amxc_llist_it_t *it) {
     amxd_param_t *param = amxc_llist_it_get_data(it, amxd_param_t, it);
-    amxd_dm_invoke_action(NULL, param, action_param_destroy, NULL, NULL);
+    amxd_object_t *owner = amxd_param_get_owner(param);
+    amxd_dm_invoke_action(owner, param, action_param_destroy, NULL, NULL);
 }
 
 static void amxd_object_free_cb_it(amxc_llist_it_t *it) {
@@ -119,10 +129,12 @@ exit:
 }
 
 void AMXD_PRIVATE amxd_object_clean(amxd_object_t * const object) {
-    amxc_llist_clean(&object->parameters, amxd_object_free_param_it);
+    amxd_dm_llist_clean(&object->instances, amxd_object_free_object_it);
+    amxd_dm_llist_clean(&object->parameters, amxd_object_free_param_it);
+    amxc_llist_it_take(&object->it);
+
+    amxd_dm_llist_clean(&object->objects, amxd_object_free_object_it);
     amxc_llist_clean(&object->functions, amxd_object_free_func_it);
-    amxc_llist_clean(&object->instances, amxd_object_free_object_it);
-    amxc_llist_clean(&object->objects, amxd_object_free_object_it);
     amxc_llist_clean(&object->cb_fns, amxd_object_free_cb_it);
     amxc_array_clean(&object->mib_names, NULL);
 
@@ -137,8 +149,6 @@ void AMXD_PRIVATE amxd_object_clean(amxd_object_t * const object) {
             amxd_object_free(&super);
         }
     }
-
-    amxc_llist_it_take(&object->it);
 
     free(object->index_name);
     object->index_name = NULL;

@@ -490,13 +490,12 @@ amxd_status_t amxd_object_set_counter(amxd_object_t * const object,
 
     dm = amxd_object_get_dm(container);
     when_null(dm, exit);
-    path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_REGEXP);
-    amxc_string_appendf(&expression, "object matches \"%s\"", path);
-    amxp_slot_connect_filtered(&dm->sigmngr,
-                               "dm:instance-.*|dm:object-removed|app:start",
-                               amxc_string_get(&expression, 0),
-                               amxd_param_counter_slot,
-                               param);
+    path = amxd_object_get_path(object, AMXD_OBJECT_NAMED);
+    amxc_string_appendf(&expression, "object == \"%s\"", path);
+    amxp_slot_connect(&dm->sigmngr, "dm:instance-added", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
+    amxp_slot_connect(&dm->sigmngr, "dm:instance-removed", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
+    amxp_slot_connect(&dm->sigmngr, "dm:object-removed", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
+    amxp_slot_connect(&dm->sigmngr, "app:start", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
 
     status = amxd_status_ok;
 

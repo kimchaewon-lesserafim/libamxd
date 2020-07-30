@@ -59,7 +59,6 @@
 ****************************************************************************/
 
 #include <stdlib.h>
-#include <stdio.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <setjmp.h>
@@ -139,6 +138,11 @@ static void test_build_dm(void) {
 
     assert_int_equal(amxd_object_new_instance(&instance, child_object, NULL, 0), 0);
     amxc_var_set(cstring_t, str, "World");
+    amxc_var_set(uint32_t, nmbr, 2020);
+    assert_int_equal(amxd_object_set_params(instance, &data), 0);
+
+    assert_int_equal(amxd_object_new_instance(&instance, child_object, NULL, 0), 0);
+    amxc_var_set(cstring_t, str, "Hello");
     amxc_var_set(uint32_t, nmbr, 2020);
     assert_int_equal(amxd_object_set_params(instance, &data), 0);
 
@@ -241,4 +245,50 @@ void test_api_does_input_arg_validation(UNUSED void **state) {
 
     amxp_expr_clean(&expression);
     amxc_var_clean(&data);
+}
+
+void test_can_iterator_over_all_matching_instances(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+    amxd_object_t *instance = NULL;
+    amxp_expr_t expression;
+
+    assert_int_equal(amxp_expr_init(&expression, "Param1==\"Hello\""), 0);
+    object = amxd_dm_findf(&dm, "MyObject.ChildObject2");
+
+    instance = amxd_object_find_instance(object, &expression);
+    assert_ptr_not_equal(instance, NULL);
+    assert_int_equal(amxd_object_get_index(instance), 2);
+
+    instance = amxd_object_find_next_instance(instance, &expression);
+    assert_ptr_not_equal(instance, NULL);
+    assert_int_equal(amxd_object_get_index(instance), 4);
+
+    instance = amxd_object_find_next_instance(instance, &expression);
+    assert_ptr_equal(instance, NULL);
+
+    instance = amxd_object_find_next_instance(instance, &expression);
+    assert_ptr_equal(instance, NULL);
+
+    amxp_expr_clean(&expression);
+}
+
+void test_can_start_path_with_dot_in_expr(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+    amxp_expr_t expression;
+
+    assert_int_equal(amxp_expr_init(&expression, ".ChildObject2.3.Param3==2020"), 0);
+    object = amxd_dm_findf(&dm, "MyObject");
+    assert_true(amxd_object_matches_expr(object, &expression));
+    amxp_expr_clean(&expression);
+
+    assert_int_equal(amxp_expr_init(&expression, ".Param3==2020"), 0);
+    assert_false(amxd_object_matches_expr(object, &expression));
+
+    object = amxd_dm_findf(&dm, "MyObject.ChildObject2.3");
+    assert_true(amxd_object_matches_expr(object, &expression));
+
+    object = amxd_dm_findf(&dm, "MyObject.ChildObject2");
+    assert_ptr_not_equal(amxd_object_find_instance(object, &expression), NULL);
+
+    amxp_expr_clean(&expression);
 }

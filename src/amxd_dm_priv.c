@@ -101,6 +101,7 @@ static amxd_status_t amxd_object_add_list_func(amxd_object_t *object) {
     retval = amxd_object_add_function(object, func);
 
 exit:
+    amxc_var_clean(&def_val);
     return retval;
 }
 
@@ -184,14 +185,23 @@ exit:
 static amxd_status_t amxd_object_add_describe_func(amxd_object_t *object) {
     int retval = amxd_status_unknown_error;
     amxd_function_t *func = NULL;
+    amxc_var_t def_val;
+
+    amxc_var_init(&def_val);
+    amxc_var_set(bool, &def_val, false);
 
     retval = amxd_function_new(&func, "describe", AMXC_VAR_ID_HTABLE, amxd_object_func_describe);
     when_failed(retval, exit);
     amxd_function_set_attr(func, amxd_fattr_template, true);
     amxd_function_set_attr(func, amxd_fattr_instance, true);
+    retval = amxd_function_new_arg(func, "parameters", AMXC_VAR_ID_BOOL, &def_val);
+    when_failed(retval, exit);
+    retval = amxd_function_new_arg(func, "functions", AMXC_VAR_ID_BOOL, &def_val);
+    when_failed(retval, exit);
     retval = amxd_object_add_function(object, func);
 
 exit:
+    amxc_var_clean(&def_val);
     return retval;
 }
 

@@ -60,7 +60,6 @@
 
 #define _GNU_SOURCE
 #include <stdlib.h>
-#include <stdio.h>
 #include <string.h>
 #include <ctype.h>
 
@@ -131,7 +130,7 @@ amxd_status_t amxd_object_add_param(amxd_object_t * const object,
                 param->attr.instance = 1;
             }
         }
-        retval = amxc_llist_append(&object->parameters, &param->it);
+        amxc_llist_append(&object->parameters, &param->it);
     } else {
         retval = amxd_status_duplicate;
     }
