@@ -8,6 +8,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.6.6 - 2020-08-23(15:38:45 +0000)
+
+### New
+
+- New parameter validation and parameter read action implementations
+
+### Fixes
+
+- Fixes rollback of objects with read-only parameters
+- Fixes derived object actions search for instance objects
+
+## Release 0.6.5 - 2020-08-21(17:20:57 +0000)
+
+### Changes 
+
+- Makes it possible to remove fixed path parts from list
+
+## Release 0.6.4 - 2020-08-20(12:58:19 +0000)
+
+### Fixes 
+
+- set correct MAJOR number on libraries for internal builds
+
+## Release 0.6.3 - 2020-08-16(09:50:13 +0000)
+
+### Fixes 
+
+- An object write action without arguments or parameter values must fail
+
+### New
+
+- Extra `alias` parameter tests
+
+## Release 0.6.2 - 2020-08-13(11:33:22 +0000)
+
+### Changes
+
+- Prepend object paths with a dot, make object paths inline with TR-369 specifications
+
+### New
+
+- Adds object path functions
+- Add path function to extract fixed path part
+
 ## Release 0.6.1 - 2020-08-10(08:32:21 +0000)
 
 ### Fixes

@@ -68,6 +68,7 @@
 
 #include "amxd_priv.h"
 #include "amxd_assert.h"
+#include "amxd_object_priv.h"
 
 static const char *amxd_error_str[] = {
     "ok",

@@ -318,21 +318,34 @@ amxd_object_t *amxd_object_findf(amxd_object_t * const object,
                                  const char *rel_path,
                                  ...) {
     amxd_object_t *result = NULL;
+    amxd_dm_t *dm = NULL;
+    amxd_status_t status = amxd_status_ok;
     amxc_string_t path;
+    amxc_var_t parts;
     va_list args;
 
+    amxc_var_init(&parts);
     amxc_string_init(&path, 64);
 
     when_null(object, exit);
+    dm = amxd_object_get_dm(object);
     when_str_empty(rel_path, exit);
 
     va_start(args, rel_path);
     amxc_string_vsetf(&path, rel_path, args);
     va_end(args);
 
-    result = amxd_object_find_internal(object, &path);
+    status = amxd_path_split(amxc_string_get(&path, 0),
+                             &parts,
+                             amxd_build_search_path_parts);
+    when_failed(status, exit);
+    result = amxd_object_find_internal(object, &parts, &status);
 
 exit:
+    if(dm != NULL) {
+        dm->status = status;
+    }
+    amxc_var_clean(&parts);
     amxc_string_clean(&path);
     return result;
 }
@@ -343,8 +356,10 @@ amxd_status_t amxd_object_resolve_pathf(amxd_object_t *object,
                                         ...) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_string_t path;
+    amxc_var_t parts;
     va_list args;
 
+    amxc_var_init(&parts);
     amxc_string_init(&path, 64);
 
     when_null(object, exit);
@@ -354,9 +369,14 @@ amxd_status_t amxd_object_resolve_pathf(amxd_object_t *object,
     amxc_string_vsetf(&path, rel_path, args);
     va_end(args);
 
-    status = amxd_object_resolve_internal(object, paths, &path);
+    status = amxd_path_split(amxc_string_get(&path, 0),
+                             &parts,
+                             amxd_build_search_path_parts);
+    when_failed(status, exit);
+    status = amxd_object_resolve_internal(object, paths, &parts);
 
 exit:
+    amxc_var_clean(&parts);
     amxc_string_clean(&path);
     return status;
 }
@@ -365,7 +385,7 @@ char *amxd_object_get_path(const amxd_object_t *object,
                            const uint32_t flags) {
     char *path = NULL;
     when_null(object, exit);
-    when_null(amxd_object_get_name(object, AMXD_OBJECT_NAMED), exit);
+    when_null(amxd_object_get_name(object, flags), exit);
 
     path = amxd_object_build_path(object, NULL, flags);
 
@@ -381,7 +401,7 @@ char *amxd_object_get_rel_path(const amxd_object_t *child,
     when_null(child, exit);
     when_null(parent, exit);
     when_true(!amxd_object_is_child_of(child, parent), exit);
-    when_null(amxd_object_get_name(child, AMXD_OBJECT_NAMED), exit);
+    when_null(amxd_object_get_name(child, flags), exit);
 
     path = amxd_object_build_path(child, parent, flags);
 

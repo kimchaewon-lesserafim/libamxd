@@ -699,3 +699,38 @@ void test_creation_fails_when_alias_starts_with_number(UNUSED void **state) {
 
     amxc_var_clean(&key_params);
 }
+
+void test_can_find_instances_with_alias(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+    amxd_object_t *instance = NULL;
+    amxd_object_t *finstance = NULL;
+    char *text = NULL;
+
+    object = amxd_dm_findf(&dm, "MyObject.AliasObject");
+    assert_true(amxd_object_has_keys(object));
+
+    assert_int_equal(amxd_object_new_instance(&instance, object, "Unique.Alias.Name", 0, NULL), 0);
+    assert_non_null(instance);
+    assert_string_equal(amxd_object_get_name(instance, AMXD_OBJECT_NAMED), "Unique.Alias.Name");
+    text = amxd_object_get_value(cstring_t, instance, "Alias", NULL);
+    assert_non_null(text);
+    assert_string_equal(text, "Unique.Alias.Name");
+    free(text);
+
+    finstance = amxd_dm_findf(&dm, "MyObject.AliasObject.Unique.Alias.Name");
+    assert_null(finstance);
+
+    finstance = amxd_dm_findf(&dm, "MyObject.AliasObject.\"Unique.Alias.Name\"");
+    assert_null(finstance);
+
+    finstance = amxd_dm_findf(&dm, "MyObject.AliasObject.'Unique.Alias.Name'");
+    assert_null(finstance);
+
+    finstance = amxd_dm_findf(&dm, "MyObject.AliasObject.[Unique.Alias.Name]");
+    assert_non_null(finstance);
+    assert_ptr_equal(finstance, instance);
+
+    finstance = amxd_dm_findf(&dm, "MyObject.AliasObject.[Alias == 'Unique.Alias.Name']");
+    assert_non_null(finstance);
+    assert_ptr_equal(finstance, instance);
+}

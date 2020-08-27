@@ -130,7 +130,7 @@ static amxd_status_t amxd_dm_invoke_action_base(amxd_object_t * const object,
     amxc_llist_t *cb_fns = NULL;
 
     while(super != NULL) {
-        if(amxd_object_get_type(object) == amxd_object_instance) {
+        if(amxd_object_get_type(super) == amxd_object_instance) {
             super = amxd_object_get_parent(super);
         } else {
             super = (super->derived_from.llist == NULL) ?
@@ -446,23 +446,31 @@ amxd_object_t *amxd_dm_findf(amxd_dm_t * const dm,
                              const char *abs_path,
                              ...) {
     amxd_object_t *object = NULL;
+    amxd_object_t *root_obj = NULL;
     amxc_string_t path;
+    amxc_var_t parts;
     va_list args;
 
+    amxc_var_init(&parts);
     amxc_string_init(&path, 64);
 
     when_null(dm, exit);
-    when_str_empty_status(abs_path,
-                          exit,
-                          object = amxd_dm_get_root(dm));
+    root_obj = amxd_dm_get_root(dm);
+
+    when_str_empty_status(abs_path, exit, object = root_obj);
 
     va_start(args, abs_path);
     amxc_string_vsetf(&path, abs_path, args);
     va_end(args);
 
-    object = amxd_object_find_internal(amxd_dm_get_root(dm), &path);
+    dm->status = amxd_path_split(amxc_string_get(&path, 0),
+                                 &parts,
+                                 amxd_build_search_path_parts);
+    when_failed(dm->status, exit);
+    object = amxd_object_find_internal(root_obj, &parts, &dm->status);
 
 exit:
+    amxc_var_clean(&parts);
     amxc_string_clean(&path);
     return object;
 }
@@ -472,21 +480,31 @@ amxd_status_t amxd_dm_resolve_pathf(amxd_dm_t * const dm,
                                     const char *abs_path,
                                     ...) {
     amxd_status_t status = amxd_status_unknown_error;
+    amxd_object_t *root_obj = NULL;
     amxc_string_t path;
+    amxc_var_t parts;
     va_list args;
 
+    amxc_var_init(&parts);
     amxc_string_init(&path, 64);
 
     when_null(dm, exit);
+    root_obj = amxd_dm_get_root(dm);
+
     when_str_empty(abs_path, exit);
 
     va_start(args, abs_path);
     amxc_string_vsetf(&path, abs_path, args);
     va_end(args);
 
-    status = amxd_object_resolve_internal(amxd_dm_get_root(dm), paths, &path);
+    status = amxd_path_split(amxc_string_get(&path, 0),
+                             &parts,
+                             amxd_build_search_path_parts);
+    when_failed(status, exit);
+    status = amxd_object_resolve_internal(root_obj, paths, &parts);
 
 exit:
+    amxc_var_clean(&parts);
     amxc_string_clean(&path);
     return status;
 }

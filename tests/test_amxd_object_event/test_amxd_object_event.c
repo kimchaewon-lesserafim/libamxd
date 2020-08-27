@@ -179,6 +179,9 @@ void test_can_start_and_stop_periodic_inform(UNUSED void **state) {
     amxp_timer_new(&expire, NULL, NULL);
     object = amxd_dm_findf(&dm, "MyRootObject.MyChildObject1");
 
+    amxp_timer_start(expire, 5000);
+
+    counter = 0;
     amxp_slot_connect(&dm.sigmngr, "dm:periodic-inform", NULL, test_event_handler, &counter);
     assert_int_equal(amxd_object_new_pi(object, 1), 0);
     read_sig_alarm();
@@ -188,7 +191,14 @@ void test_can_start_and_stop_periodic_inform(UNUSED void **state) {
     assert_int_equal(counter, 3);
 
     counter = 0;
-    amxp_slot_connect(&dm.sigmngr, "dm:periodic-inform", NULL, test_event_handler, &counter);
+    read_sig_alarm();
+    assert_int_equal(counter, 0);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    amxp_timer_start(expire, 5000);
+
     assert_int_equal(amxd_object_new_pi(object, 1), 0);
     read_sig_alarm();
     read_sig_alarm();
@@ -197,13 +207,19 @@ void test_can_start_and_stop_periodic_inform(UNUSED void **state) {
     assert_true(counter >= 2);
 
     counter = 0;
-    amxp_timer_set_interval(expire, 10000);
-    amxp_timer_start(expire, 1000);
+    read_sig_alarm();
+    assert_int_equal(counter, 0);
+
+    amxp_timer_set_interval(expire, 1000);
+    amxp_timer_start(expire, 5000);
+
+    counter = 0;
     read_sig_alarm();
     read_sig_alarm();
     read_sig_alarm();
     assert_int_equal(counter, 0);
     amxp_timer_delete(&expire);
+    amxp_slot_disconnect(&dm.sigmngr, "dm:periodic-inform", test_event_handler);
 }
 
 void test_only_one_periodic_inform_per_object(UNUSED void **state) {
@@ -231,6 +247,7 @@ void test_only_one_periodic_inform_per_object(UNUSED void **state) {
     read_sig_alarm();
     assert_int_equal(counter, 0);
     amxp_timer_delete(&expire);
+    amxp_slot_disconnect(&dm.sigmngr, "dm:periodic-inform", test_event_handler);
 }
 
 void test_timer_stops_when_object_is_destroyed(UNUSED void **state) {
@@ -241,7 +258,11 @@ void test_timer_stops_when_object_is_destroyed(UNUSED void **state) {
     amxp_timer_new(&expire, NULL, NULL);
     object = amxd_dm_findf(&dm, "MyRootObject.MyChildObject1");
 
-    amxp_timer_start(expire, 10000);
+    amxp_timer_start(expire, 5000);
+    read_sig_alarm();
+    assert_int_equal(counter, 0);
+
+    amxp_timer_start(expire, 5000);
     amxp_slot_connect(&dm.sigmngr, "dm:periodic-inform", NULL, test_event_handler, &counter);
     assert_int_equal(amxd_object_new_pi(object, 1), 0);
     read_sig_alarm();
@@ -249,4 +270,5 @@ void test_timer_stops_when_object_is_destroyed(UNUSED void **state) {
     read_sig_alarm();
     assert_int_equal(counter, 1);
     amxp_timer_delete(&expire);
+    amxp_slot_disconnect(&dm.sigmngr, "dm:periodic-inform", test_event_handler);
 }

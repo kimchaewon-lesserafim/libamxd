@@ -82,73 +82,6 @@ static amxd_status_t amxd_object_resolve_next(amxd_object_t * const object,
                                               amxc_llist_it_t *part);
 
 static
-amxc_string_split_status_t build_object_path_parts(amxc_llist_t *all,
-                                                   amxc_var_t *path_parts) {
-    bool quotes = false;
-    amxc_string_t path_part;
-
-    amxc_var_set_type(path_parts, AMXC_VAR_ID_LIST);
-
-    amxc_string_init(&path_part, 0);
-    amxc_llist_for_each(it, all) {
-        amxc_string_t *part = amxc_string_from_llist_it(it);
-        const char *txt_part = amxc_string_get(part, 0);
-        if(amxc_string_text_length(part) == 1) {
-            switch(txt_part[0]) {
-            case '"':
-            case '\'':
-                amxc_string_appendf(&path_part, "%s", txt_part);
-                quotes = !quotes;
-                break;
-            case '*':
-                if(!quotes) {
-                    amxc_var_add(cstring_t,
-                                 path_parts,
-                                 amxc_string_get(&path_part, 0));
-                    amxc_string_reset(&path_part);
-                }
-                amxc_string_appendf(&path_part, "%s", txt_part);
-                if(!quotes) {
-                    amxc_var_add(cstring_t,
-                                 path_parts,
-                                 amxc_string_get(&path_part, 0));
-                    amxc_string_reset(&path_part);
-                }
-                break;
-            case '[':
-                if(!quotes) {
-                    amxc_var_add(cstring_t,
-                                 path_parts,
-                                 amxc_string_get(&path_part, 0));
-                    amxc_string_reset(&path_part);
-                }
-                amxc_string_appendf(&path_part, "%s", txt_part);
-                break;
-            case ']':
-                amxc_string_appendf(&path_part, "%s", txt_part);
-                if(!quotes) {
-                    amxc_var_add(cstring_t,
-                                 path_parts,
-                                 amxc_string_get(&path_part, 0));
-                    amxc_string_reset(&path_part);
-                }
-                break;
-            default:
-                amxc_string_appendf(&path_part, "%s", txt_part);
-                break;
-            }
-        } else {
-            amxc_string_appendf(&path_part, "%s", txt_part);
-        }
-    }
-    if(amxc_string_text_length(&path_part) > 0) {
-        amxc_var_add(cstring_t, path_parts, amxc_string_get(&path_part, 0));
-    }
-    amxc_string_clean(&path_part);
-    return AMXC_STRING_SPLIT_OK;
-}
-
-static
 int amxd_string_trim_sb(int c) {
     if((c == '[') || (c == ']')) {
         return 1;
@@ -411,39 +344,28 @@ exit:
 }
 
 amxd_object_t *amxd_object_find_internal(amxd_object_t * const object,
-                                         const amxc_string_t * const path) {
-    amxd_status_t status = amxd_status_ok;
-    amxc_var_t parts;
+                                         amxc_var_t *parts,
+                                         amxd_status_t *status) {
     amxd_object_t *result = object;
-    const amxc_llist_t *lparts = NULL;
     amxc_string_t *str_part = NULL;
-    amxd_dm_t *dm = amxd_object_get_dm(object);
-    amxc_var_init(&parts);
 
-    when_true_status(amxc_string_split(path,
-                                       &parts,
-                                       build_object_path_parts,
-                                       NULL) != AMXC_STRING_SPLIT_OK,
-                     exit,
-                     result = NULL; status = amxd_status_invalid_path);
-    lparts = amxc_var_constcast(amxc_llist_t, &parts);
-    amxc_llist_for_each(it, lparts) {
-        amxc_var_t *var = amxc_var_from_llist_it(it);
+    amxc_var_for_each(var, parts) {
         str_part = amxc_var_take(amxc_string_t, var);
-        const char *part = amxc_string_get(str_part, 0);
-        switch(part[0]) {
+        switch(amxc_string_get(str_part, 0)[0]) {
         case '*':
-            status = amxd_status_invalid_path;
+            *status = amxd_status_invalid_path;
             result = NULL;
             break;
         case '[':
-            when_true_status(amxd_object_get_type(result) != amxd_object_template,
-                             exit,
-                             result = NULL; status = amxd_status_invalid_path);
-            result = amxd_template_find_instance(result, str_part, &status);
+            if(amxd_object_get_type(result) != amxd_object_template) {
+                *status = amxd_status_invalid_path;
+                result = NULL;
+            } else {
+                result = amxd_template_find_instance(result, str_part, status);
+            }
             break;
         default:
-            result = amxd_object_find(result, str_part, &status);
+            result = amxd_object_find(result, str_part, status);
             break;
         }
 
@@ -453,30 +375,17 @@ amxd_object_t *amxd_object_find_internal(amxd_object_t * const object,
 
 exit:
     amxc_string_delete(&str_part);
-    amxc_var_clean(&parts);
-    if(dm != NULL) {
-        dm->status = status;
-    }
     return result;
 }
 
 amxd_status_t amxd_object_resolve_internal(amxd_object_t * const object,
                                            amxc_llist_t *paths,
-                                           const amxc_string_t * const path) {
+                                           amxc_var_t *parts) {
     amxd_status_t status = amxd_status_ok;
-    amxc_var_t parts;
     amxc_llist_it_t *path_part_it = NULL;
     const amxc_llist_t *lparts = NULL;
-    amxc_var_init(&parts);
 
-    when_true_status(amxc_string_split(path,
-                                       &parts,
-                                       build_object_path_parts,
-                                       NULL) != AMXC_STRING_SPLIT_OK,
-                     exit,
-                     status = amxd_status_invalid_path);
-
-    lparts = amxc_var_constcast(amxc_llist_t, &parts);
+    lparts = amxc_var_constcast(amxc_llist_t, parts);
     path_part_it = amxc_llist_get_first(lparts);
     when_null(path_part_it, exit);
     status = amxd_object_resolve_next(object, paths, path_part_it);
@@ -489,6 +398,5 @@ amxd_status_t amxd_object_resolve_internal(amxd_object_t * const object,
     }
 
 exit:
-    amxc_var_clean(&parts);
     return status;
 }

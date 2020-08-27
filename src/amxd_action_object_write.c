@@ -144,18 +144,18 @@ amxd_status_t amxd_action_object_write(amxd_object_t * const object,
     amxc_var_t *temp = NULL;
 
     when_null(object, exit);
+    when_null_status(args, exit, status = amxd_status_invalid_function_argument);
     when_true_status(reason != action_object_write,
                      exit,
                      status = amxd_status_function_not_implemented);
 
-    when_true_status(!amxc_var_is_null(args) &&
-                     amxc_var_type_of(args) != AMXC_VAR_ID_HTABLE,
+    when_true_status(amxc_var_type_of(args) != AMXC_VAR_ID_HTABLE,
                      exit,
                      status = amxd_status_invalid_function_argument);
 
     params = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
-    when_true_status(!amxc_var_is_null(params) &&
-                     amxc_var_type_of(params) != AMXC_VAR_ID_HTABLE,
+    when_null_status(params, exit, status = amxd_status_invalid_function_argument);
+    when_true_status(amxc_var_type_of(params) != AMXC_VAR_ID_HTABLE,
                      exit,
                      status = amxd_status_invalid_function_argument);
     temp = amxc_var_get_key(args, "set_priv", AMXC_VAR_FLAG_DEFAULT);

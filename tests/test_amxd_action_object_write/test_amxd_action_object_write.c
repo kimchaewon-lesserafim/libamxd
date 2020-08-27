@@ -142,7 +142,7 @@ void test_amxd_object_write(UNUSED void **state) {
     amxc_var_add_key(cstring_t, params, "templ_param", "Test Data");
     amxc_var_add_key(cstring_t, params, "param", "1234");
     assert_int_equal(amxd_action_object_write(template, NULL, action_object_write, &args, &retval, NULL), 0);
-    assert_int_equal(amxd_action_object_write(template, NULL, action_object_write, NULL, &retval, NULL), 0);
+    assert_int_not_equal(amxd_action_object_write(template, NULL, action_object_write, NULL, &retval, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_BOOL);
     assert_int_not_equal(amxd_action_object_write(template, NULL, action_object_write, &args, &retval, NULL), 0);
@@ -242,7 +242,7 @@ void test_amxd_object_write_with_cb(UNUSED void **state) {
     amxc_var_add_key(cstring_t, params, "templ_param", "Test Data");
     amxc_var_add_key(cstring_t, params, "param", "1234");
     assert_int_equal(amxd_dm_invoke_action(template, NULL, action_object_write, &args, &retval), 0);
-    assert_int_equal(amxd_dm_invoke_action(template, NULL, action_object_write, NULL, &retval), 0);
+    assert_int_not_equal(amxd_dm_invoke_action(template, NULL, action_object_write, NULL, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_BOOL);
     assert_int_not_equal(amxd_dm_invoke_action(template, NULL, action_object_write, &args, &retval), 0);

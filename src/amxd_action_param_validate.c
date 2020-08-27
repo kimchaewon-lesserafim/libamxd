@@ -68,6 +68,8 @@
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_parameter.h>
+#include <amxd/amxd_object_parameter.h>
+#include <amxd/amxd_object_hierarchy.h>
 
 #include "amxd_priv.h"
 #include "amxd_assert.h"
@@ -120,6 +122,36 @@ static amxd_status_t amxd_param_check_maximum(amxd_param_t *param,
     return status;
 }
 
+static amxc_var_t *amxd_resolve_param_ref(amxd_dm_t *dm,
+                                          amxc_var_t *ref) {
+
+    amxd_object_t *ref_object = NULL;
+    amxd_param_t *ref_param = NULL;
+    amxc_var_t *ref_value = NULL;
+    char *full_ref = amxc_var_dyncast(cstring_t, ref);
+    int ref_len = strlen(full_ref);
+    char *object = full_ref;
+    char *param = NULL;
+
+    for(int i = ref_len; i > 0; i--) {
+        if(full_ref[i] == '.') {
+            full_ref[i] = 0;
+            param = full_ref + i + 1;
+            break;
+        }
+    }
+
+    when_str_empty(param, exit);
+
+    ref_object = amxd_dm_findf(dm, "%s", object);
+    ref_param = amxd_object_get_param_def(ref_object, param);
+    when_null(ref_param, exit);
+    ref_value = &ref_param->value;
+
+exit:
+    free(full_ref);
+    return ref_value;
+}
 
 amxd_status_t amxd_action_param_validate(AMXD_UNUSED amxd_object_t *object,
                                          amxd_param_t *param,
@@ -164,12 +196,19 @@ amxd_status_t amxd_action_param_check_range(amxd_object_t *object,
                                             void *priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t *data = (amxc_var_t *) priv;
-    amxc_var_t *min_var = amxc_var_get_key(data, "min", AMXC_VAR_FLAG_DEFAULT);
-    amxc_var_t *max_var = amxc_var_get_key(data, "max", AMXC_VAR_FLAG_DEFAULT);
+    amxc_var_t *min_var = NULL;
+    amxc_var_t *max_var = NULL;
 
-    when_true_status(amxc_var_type_of(data) != AMXC_VAR_ID_HTABLE,
-                     exit,
-                     status = amxd_status_invalid_type);
+    if(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE) {
+        min_var = amxc_var_get_key(data, "min", AMXC_VAR_FLAG_DEFAULT);
+        max_var = amxc_var_get_key(data, "max", AMXC_VAR_FLAG_DEFAULT);
+    } else if(amxc_var_type_of(data) == AMXC_VAR_ID_LIST) {
+        min_var = amxc_var_get_path(data, "0", AMXC_VAR_FLAG_DEFAULT);
+        max_var = amxc_var_get_path(data, "1", AMXC_VAR_FLAG_DEFAULT);
+    } else {
+        status = amxd_status_invalid_type;
+        goto exit;
+    }
 
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
@@ -256,6 +295,53 @@ amxd_status_t amxd_action_param_check_enum(amxd_object_t *object,
                      status = amxd_status_invalid_value);
 
 exit:
+    return status;
+}
+
+amxd_status_t amxd_action_param_check_is_in(amxd_object_t *object,
+                                            amxd_param_t *param,
+                                            amxd_action_t reason,
+                                            const amxc_var_t * const args,
+                                            amxc_var_t * const retval,
+                                            void *priv) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t *data = (amxc_var_t *) priv;
+    amxc_var_t *ref_value = NULL;
+    amxc_llist_t *supported_values = NULL;
+    amxd_dm_t *dm = NULL;
+    int result = 0;
+
+    when_true_status(amxc_var_type_of(data) != AMXC_VAR_ID_CSTRING,
+                     exit,
+                     status = amxd_status_invalid_type);
+
+    dm = amxd_object_get_dm(object);
+
+    status =
+        amxd_action_param_validate(object, param, reason, args, retval, priv);
+    when_failed(status, exit);
+
+    ref_value = amxd_resolve_param_ref(dm, data);
+    when_null_status(ref_value, exit, status = amxd_status_invalid_value);
+
+    supported_values = amxc_var_dyncast(amxc_llist_t, ref_value);
+
+    amxc_llist_for_each(it, supported_values) {
+        amxc_var_t *check = amxc_var_from_llist_it(it);
+        amxc_var_compare(args, check, &result);
+        if(result == 0) {
+            break;
+        }
+    }
+
+    if(result != 0) {
+        status = amxd_status_invalid_value;
+    } else {
+        status = amxd_status_ok;
+    }
+
+exit:
+    amxc_llist_delete(&supported_values, variant_list_it_free);
     return status;
 }
 

@@ -153,14 +153,13 @@ amxd_status_t amxd_object_func_get(amxd_object_t *object,
     retval = amxd_object_resolve_pathf(object, &paths, "%s", object_path);
     amxc_llist_for_each(it, (&paths)) {
         amxc_string_t *real_path = amxc_string_from_llist_it(it);
-        const char *str_rp = amxc_string_get(real_path, 0);
-        amxc_var_t *resolved = amxc_var_add_key(amxc_htable_t, ret, str_rp, NULL);
+        const char *str_rp = NULL;
+        amxc_var_t *resolved = NULL;
+        amxc_string_append(real_path, ".", 1);
+        str_rp = amxc_string_get(real_path, 0);
+        resolved = amxc_var_add_key(amxc_htable_t, ret, str_rp, NULL);
         object = amxd_dm_findf(dm, "%s", str_rp);
-        retval = amxd_dm_invoke_action(object,
-                                       NULL,
-                                       action_object_read,
-                                       args,
-                                       resolved);
+        retval = amxd_dm_invoke_action(object, NULL, action_object_read, args, resolved);
         when_failed(retval, exit);
     }
 

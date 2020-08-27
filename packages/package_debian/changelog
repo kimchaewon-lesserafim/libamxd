@@ -1,0 +1,370 @@
+libamxd (0.6.6) unstable; urgency=medium
+
+  * New parameter validation and parameter read action implementations
+  * Fixes rollback of objects with read-only parameters
+  * Fixes derived object actions search for instance objects
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Sun, 23 Aug 2020 15:38:53 +0000
+
+libamxd (0.6.5) unstable; urgency=medium
+
+  * Makes it possible to remove fixed path parts from list
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Fri, 21 Aug 2020 17:21:06 +0000
+
+libamxd (0.6.4) unstable; urgency=medium
+
+  * set correct MAJOR number on libraries for internal builds
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 20 Aug 2020 12:58:24 +0000
+
+libamxd (0.6.3) unstable; urgency=medium
+
+  * An object write action without arguments or parameter values must fail
+  * Extra `alias` parameter tests
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Sun, 16 Aug 2020 09:50:19 +0000
+
+libamxd (0.6.2) unstable; urgency=medium
+
+  * Prepend object paths with a dot, make object paths inline with TR-369 specifications
+  * Adds object path functions
+  * Add path function to extract fixed path part
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 13 Aug 2020 11:33:31 +0000
+
+libamxd (0.6.1) unstable; urgency=medium
+
+  * Fixes event paths (dot terminated)
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 10 Aug 2020 08:32:28 +0000
+
+libamxd (0.6.0) unstable; urgency=medium
+
+  * Updates default RPC method get - adds `rel_path` argument
+  * `get` RPC method support for `Search Paths`
+  * Update contributing guide
+  * Breaking API changes to better support Alias and unique keys - `amxd_object_new_instance` and `amxd_object_add_instance`
+  * Support for searching with expressions and wildcards
+  * Maximum instance set and check using object_action_add_inst
+  * Support for addressing by unique key
+  * Support for `Alias` parameter
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Tue, 04 Aug 2020 05:22:54 +0000
+
+libamxd (0.5.11) unstable; urgency=medium
+
+  * Describe parameter action must fetch value through read action
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 27 Jul 2020 21:27:05 +0000
+
+libamxd (0.5.10) unstable; urgency=medium
+
+  * Only continue in base implementation search when not implemented is returned
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 27 Jul 2020 11:34:23 +0000
+
+libamxd (0.5.9) unstable; urgency=medium
+
+  * Validate action must not change the value
+  * Fixes destroy action recursion in tree
+  * Reduces the use of regular expressions
+  * Adds arguments to default describe function definition
+  * Added amxd_object_set_csv_string_t and amxd_object_set_ssv_string_t.
+  * Added action callback management functions
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Fri, 24 Jul 2020 11:28:13 +0000
+
+libamxd (0.5.8) unstable; urgency=medium
+
+  * Adds RAW_VERSION to makefile.inc, VERSION must be X.Y.Z or X.Y.Z-HASH
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Wed, 22 Jul 2020 18:38:17 +0000
+
+libamxd (0.5.7) unstable; urgency=medium
+
+  * Adds extra status codes
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Wed, 22 Jul 2020 11:33:31 +0000
+
+libamxd (0.5.6) unstable; urgency=medium
+
+  * Removes invalid return value
+  * Instances must inherit attributes from template
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Sun, 19 Jul 2020 19:38:59 +0000
+
+libamxd (0.5.5) unstable; urgency=medium
+
+  * Adds amxd_object_find_instance function, finds an instance using (key) expression
+  * Makes function amxd_object_expr_get_field public
+  * Fix compilation with fortified  musl
+  * Fixes typos in changelog
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Fri, 17 Jul 2020 19:51:48 +0000
+
+libamxd (0.5.4) unstable; urgency=medium
+
+  * Key parameter support (USP TR-369)
+  * `amxd_object_add_instance` API, fully validates key parameters
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Thu, 16 Jul 2020 05:59:18 +0000
+
+libamxd (0.5.3) unstable; urgency=medium
+
+  * Added missing consts in `amxd_parameter_set_value` and `amxd_param_validate` functions.
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 14 Jul 2020 12:44:16 +0000
+
+libamxd (0.5.2) unstable; urgency=medium
+
+  * Update makefiles for SAH legacy build systems
+  * Uses new string split API of libamxc
+  * Periodic inform events on data model objects
+  * Update README.md
+  * Sends change event when auto instance counter has been chaned
+  * Documentation (WIP) actions,transactions and events
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 13 Jul 2020 05:28:44 +0000
+
+libamxd (0.5.1) unstable; urgency=medium
+
+  * Add and delete events contain parameters and their values (expression filtering)
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 06 Jul 2020 07:37:31 +0000
+
+libamxd (0.5.0) unstable; urgency=medium
+
+  * Uses new api for slot filtering (libamxp)
+  * Parameter validation functions must be adapted due to amxc_var_compare issue
+  * All (node) names must be according to tr-106 specifications
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Sun, 05 Jul 2020 15:21:38 +0000
+
+libamxd (0.4.5) unstable; urgency=medium
+
+  * Scrubs Component.* files
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Tue, 30 Jun 2020 07:47:16 +0000
+
+libamxd (0.4.4) unstable; urgency=medium
+
+  * Support for legacy SAH build system
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 29 Jun 2020 16:23:32 +0000
+
+libamxd (0.4.3) unstable; urgency=medium
+
+- Data model events can be triggered (immediate execution of callbacks)
+- Install libraries into target specific output directory
+- Copybara file
+- Document about usp support (tr369 + tr106)
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 26 Jun 2020 17:16:37 +0000
+
+libamxd (0.4.2) unstable; urgency=medium
+
+  * Provide base objects (base_singleton & base_template)
+  * Derive all objects from base objects
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 22 Jun 2020 10:43:45 +0000
+
+libamxd (0.4.1) unstable; urgency=medium
+
+  * Attributes can not be set on mib objects
+  * Check for function duplicates
+  * Segfault when fetching root of mib-object
+  * object_add_mib & object_remove_mib returns not_found when mib was not found
+  * Split function amxd_dm_action_invoke
+
+ -- sah4009 <peter.deherdt@softathome.com>  Sat, 20 Jun 2020 18:50:48 +0000
+
+libamxd (0.4.0) unstable; urgency=medium
+
+### New
+
+  * Date time type (timestamp) support for parameters, function return, function arguments
+  * Support for data model MIBs (object extentions)
+  * Move private object functions in separate c-file.
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 19 Jun 2020 14:12:30 +0000
+
+libamxd (0.3.3) unstable; urgency=medium
+
+  * Make it possible to use MAC addresses as object name or key, changed name validation
+
+ -- sah4009 <peter.deherdt@softathome.com>  Tue, 16 Jun 2020 11:02:39 +0000
+
+libamxd (0.3.2) unstable; urgency=medium
+
+  * Adds object changed event
+  * Improves describe and list actions and adds tests
+  * Uses attribute max, easier maintenance when adding attributes
+  * Fixes: Automatic instance counters are not correctly initialized after start up
+  * Adds signals app:start & app:stop to data model, instance counters connect to app:start
+  * Fixes: it must be possible to add multiple cb functions for each action
+  * update license to BSD+patent
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 15 Jun 2020 18:05:41 +0000
+
+libamxd (0.3.1) unstable; urgency=medium
+
+  * Default parameter value validation actions and tests
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 09 Jun 2020 07:07:31 +0000
+
+libamxd (0.3.0) unstable; urgency=medium
+
+  * Adds parameter action tests
+  * Adds automatic instance counter testing
+  * Adds describe action (objects & parameters) and describe function for methods
+  * Adds default describe method
+  * Adds default parameter actions
+  * Creates unit tests results text file (for ELK)
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 04 Jun 2020 12:42:56 +0000
+
+libamxd (0.2.8) unstable; urgency=medium
+
+  * Fixes typo in define: AMXD_OJBECT_REGEXP vs AMXD_OBJECT_REGEXP
+
+ -- sah4009 <peter.deherdt@softathome.com>  Wed, 27 May 2020 08:38:04 +0000
+
+libamxd (0.2.7) unstable; urgency=medium
+
+  * Automatic instance counter parameter (function amxd_object_set_counter)
+  * Relative path (function amxd_object_get_rel_path)
+  * Extra flag for path generation (AMXD_OJBECT_REGEXP), escapes all special regexp chars in path
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 27 May 2020 08:07:30 +0000
+
+libamxd (0.2.6) unstable; urgency=medium
+
+  * Fixes copy of template parameters to instances, 
+  * Adds function to change data model method implementation
+
+ -- sah4009 <peter.deherdt@softathome.com>  Tue, 19 May 2020 09:29:22 +0000
+
+libamxd (0.2.5) unstable; urgency=medium
+
+  * Fixes delete notifications
+
+ -- sah4009 <peter.deherdt@softathome.com>  Mon, 18 May 2020 07:38:25 +0000
+
+libamxd (0.2.4) unstable; urgency=medium
+
+  * Adds parameter_get_type function to retrieve parameter type
+  * Adds function_get_type function to retrieve function return type
+  * Adds function to get error string from status
+  * Fixes memory leak
+
+ -- sah4009 <peter.deherdt@softathome.com>  Mon, 18 May 2020 05:54:30 +0000
+
+libamxd (0.2.3) unstable; urgency=medium
+
+  * Fixes delete event when changing parameter values
+
+ -- sah4009 <peter.deherdt@softathome.com>  Thu, 14 May 2020 14:37:32 +0000
+
+libamxd (0.2.2) unstable; urgency=medium
+
+  * Transactions implementation
+  * Transactions supports Select object, set, add instance and delete instance
+  * Transactions validates changed objects
+  * Transactions auto revert when one action fails
+  * Removes add and del functions from read-only template objects
+  * Private instances can only be deleted when private flag is set
+  * Adds action object tree definition
+  * Fixes recursive actions
+  * Emitting of signals is done in transactions, removed from object functions
+  * Emits signals bottom to top when deleting objects
+  * Default functions using transactions
+  * Defines default actions
+
+ -- sah4009 <peter.deherdt@softathome.com>  Wed, 13 May 2020 08:19:52 +0000
+
+libamxd (0.2.1) unstable; urgency=medium
+
+  * Protects against recursive actions
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 07 May 2020 11:32:52 +0000
+
+libamxd (0.2.0) unstable; urgency=medium
+
+  * object actions: 'instance add', 'instance delete', 'object destroy'
+  * default data model functions 'add' and 'delete' for template objects
+  * re-organization of header files
+  * renamed some functions
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 06 May 2020 13:26:34 +0000
+
+libamxd (0.1.0) unstable; urgency=medium
+
+  * Data model parameters
+  * Object actions "action_object_list", "action_object_read", "action_object_write"
+  * Added tests: parameters, actions
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 01 May 2020 13:21:22 +0000
+
+libamxd (0.0.9) unstable; urgency=medium
+
+  * Adds object signal emit
+  * Fixes finding instance objects
+
+ -- sah4009 <peter.deherdt@softathome.com>  Wed, 01 Apr 2020 18:02:53 +0000
+
+libamxd (0.0.8) unstable; urgency=medium
+
+  * Emits correct signal when removing instance object
+
+ -- sah4009 <peter.deherdt@softathome.com>  Tue, 31 Mar 2020 08:53:13 +0000
+
+libamxd (0.0.7) unstable; urgency=medium
+
+  * Doxygen documentation for part of the API
+  * Amxp signal emit when adding and deleting objects
+  * Status codes and modified functions to return correct status codes
+  * More unit tests
+  * Fixes issues detected by unit tests
+
+ -- sah4009 <peter.deherdt@softathome.com>  Mon, 23 Mar 2020 10:34:25 +0000
+
+libamxd (0.0.6) unstable; urgency=medium
+
+  * Adds more checks and verifications when invoking functions
+
+ -- sah4009 <peter.deherdt@softathome.com>  Wed, 18 Mar 2020 20:59:22 +0000
+
+libamxd (0.0.5) unstable; urgency=medium
+
+  * Provide depth in walk callback functions
+
+ -- sah4009 <peter.deherdt@softathome.com>  Wed, 18 Mar 2020 11:52:33 +0000
+
+libamxd (0.0.4) unstable; urgency=medium
+
+  * Data model functions 
+
+ -- sah4009 <peter.deherdt@softathome.com>  Mon, 16 Mar 2020 20:40:22 +0000
+
+libamxd (0.0.3) unstable; urgency=medium
+
+  * More tests object and object hierarchy
+  * Walk the data model function (with filtering)
+
+ -- sah4009 <peter.deherdt@softathome.com>  Tue, 10 Mar 2020 10:32:21 +0000
+
+libamxd (0.0.2) unstable; urgency=medium
+
+  * Tests for object hierarchy
+  * Debian package creation
+
+ -- sah4009 <peter.deherdt@softathome.com>  Mon, 09 Mar 2020 07:23:55 +0000
+
+
+libamxd (0.0.1) unstable; urgency=medium
+
+  * Initial version - data model object hierarchy  
+
+ -- DE HERDT peter <peter.deherdt@softathome.com>  Fri, 6 Mar 2020 17:00:00 +0100
+ 

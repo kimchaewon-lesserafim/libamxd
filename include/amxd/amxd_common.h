@@ -78,6 +78,21 @@ const char *amxd_status_string(const amxd_status_t status);
 
 bool amxd_name_is_valid(const char *name);
 
+// object path helper functions
+amxc_string_split_status_t amxd_build_search_path_parts(amxc_llist_t *all,
+                                                        amxc_var_t *path_parts);
+
+amxc_string_split_status_t amxd_build_path_parts(amxc_llist_t *all,
+                                                 amxc_var_t *path_parts);
+
+amxd_status_t amxd_path_split(const char *path,
+                              amxc_var_t *path_parts,
+                              amxc_string_split_builder_t fn);
+
+bool amxd_is_search_path(amxc_var_t *path);
+
+char *amxd_path_get_fixed(amxc_var_t *path, bool remove);
+
 #ifdef __cplusplus
 }
 #endif

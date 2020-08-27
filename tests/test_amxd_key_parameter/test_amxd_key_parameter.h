@@ -85,5 +85,6 @@ void test_can_create_instance_with_alias(void **state);
 void test_can_create_instance_with_non_key_alias(void **state);
 void test_creation_fails_when_alias_value_is_wrong_type(void **state);
 void test_creation_fails_when_alias_starts_with_number(void **state);
+void test_can_find_instances_with_alias(void **state);
 
 #endif // __TEST_AMXD_KEY_PARAMETER_H__

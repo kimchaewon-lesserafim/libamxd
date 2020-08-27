@@ -186,6 +186,7 @@ static void amxd_trans_revert_write(amxd_object_t *object,
     amxd_trans_action_t *action = amxd_trans_new_action(rollback, action_object_write);
     amxc_var_t *revert_params = NULL;
 
+    amxc_var_add_key(bool, &action->data, "set_read_only", true);
     revert_params = amxc_var_add_key(amxc_htable_t, &action->data, "parameters", NULL);
     amxd_object_get_params(object, false, revert_params);
 }
