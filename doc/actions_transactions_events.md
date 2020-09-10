@@ -52,7 +52,7 @@ So it must be possible to do some operations on the data model like:
 - set (change the parameter values)
 - add instance (add a new object)
 - delete instance (delete an object)
-- validate (verifies the the values are correct)
+- validate (verifies that the values are correct)
 
 Or even inspect the data model
 
@@ -61,7 +61,7 @@ Or even inspect the data model
 
 All these operations on the data model are implemented in the Ambiorix amxd library using `actions`.
 
-Often it is needed to execute multiple actions `at once`, and if one of the `actions` fail nothing should be changed. The Ambiorix amxd library provides such functionality as `transactions`.
+Often it is needed to execute multiple actions `at once`, and if one of the `actions` fails nothing should be changed. The Ambiorix amxd library provides such functionality as `transactions`.
 
 Last but not least, often you want to get informed that changes have happened, you can get informed by subscribing on events.
 
@@ -69,7 +69,7 @@ Last but not least, often you want to get informed that changes have happened, y
 
 Actions implement operations on the data model on object level or parameter level. All actions have a default implementation and in most cases you do not need to override the default behavior, except for the validate and destroy actions.
 
-As all data model operations are implemented in `actions`, actions are one of the most important part of the data model implementation.
+As all data model operations are implemented in `actions`, actions are one of the most important parts of the data model implementation.
 
 The actions (and the operations they perform) can be divided in two groups:
 
@@ -104,10 +104,10 @@ As mentioned before, in most cases it is not needed to implement an action callb
 
 For example (not a limited to):
 
-- A template object that is linked to a database table and each instance represents a record from that table. In this case you need to override all object actions of that template object (not the instances). In this case you will also not use the amxd library data model parameters.
+- A template object is linked to a database table and each instance represents a record from that table. In this case you need to override all object actions of that template object (not the instances). In this case you will also not use the amxd library data model parameters.
 - The (linux) system provides a C structure which needs to be mapped on data model parameters in a one-on-one relation. In this case you also can override all object actions. In this case you will also not use the amxd library data model parameters.
 
-Other uses case can exists where multiple or some actions needs to be overridden.
+Other uses cases can exist where multiple or some actions need to be overridden.
 
 Each action implementation function must match this signature:
 
@@ -120,7 +120,7 @@ typedef amxd_status_t (*amxd_action_fn_t) (amxd_object_t * const object,
                                            void *priv);
 ```
 
-Such an `action` implementation is called `action callback` function. For each action it is possible to add multiple `action callbacks`. The arguments provided to your `action callback` depends on the action itself. For more details see the section about the action itself.
+Such an `action` implementation is called an `action callback` function. For each action it is possible to add multiple `action callbacks`. The arguments provided to your `action callback` depend on the action itself. For more details see the section about the action itself.
 
 In general:
 
@@ -150,13 +150,13 @@ amxd_status_t amxd_param_add_action_cb(amxd_param_t * const param,
 
 Each `action callback` function (`fn`) can be used multiple times, but only once for each object or parameter. In other words if an `action callback` is already added to a certain object or parameter, it is not possible to add it again. The functions will fail in that case (return a none-zero value).
 
-The reason SHOULD match the implementation, it is also recommended to check the in the `action callback` implementation that the provided `reason` does match the implementation.
+The reason SHOULD match the implementation, it is also recommended to check in the `action callback` implementation that the provided `reason` does match the implementation.
 
-With each registration of a `action callback` it is possible to provide private user data (`priv`), this private user data is passed to the `action callback` as is.
+With each registration of an `action callback` it is possible to provide private user data (`priv`), this private user data is passed to the `action callback` as is.
 
-Whenever a `action callback` is added to an object, it will be used in all derived objects, in other words, when an `action callback` is added to a template object, it will be used on all instances as well.
+Whenever an `action callback` is added to an object, it will be used in all derived objects, in other words, when an `action callback` is added to a template object, it will be used on all instances as well.
 
-When the an `action callback` for the same `reason` is added to such a derived object, that `action callback` is used on the derived object and not the one of the base object.
+When an `action callback` for the same `reason` is added to such a derived object, that `action callback` is used on the derived object and not the one of the base object.
 
 When an `action callback` is added, the default implementation will never be called anymore.
 
@@ -195,7 +195,7 @@ If the `reason` is not correct, you MUST return `amxd_status_function_not_implem
 
 ***Check The Input***
 
-As anyone can call your `action callback` implementation using the generic action invoke function `amxd_dm_invoke_action` it is possible that not all input arguments are correct. This is a mistake of the caller, but never the less, it is better to be better safe than sorry. 
+As anyone can call your `action callback` implementation using the generic action invoke function `amxd_dm_invoke_action` it is possible that not all input arguments are correct. This is a mistake of the caller, but never the less, it is better to be safe than sorry. 
 
 If one of the arguments provided does not match the expectations, any `amxd_status_t` code can be returned, if you return status code `amxd_status_function_not_implemented`, the default implementation will be called.
 
@@ -213,7 +213,7 @@ amxd_status_t amxd_dm_invoke_action(amxd_object_t *object,
 
 This function is a bit clumsy to use, as you need to know what you need to provide in the `args` argument, the good news is that in normal use case you do not need to call this function.
 
-To make it easier wrapper functions are provided in the Ambiorix amxd library, that will make your live easier and makes it easier to invoke the actions
+To make it easier wrapper functions are provided in the Ambiorix amxd library, that will make your life easier and makes it easier to invoke the actions
 
 ```C
 // action_object_describe

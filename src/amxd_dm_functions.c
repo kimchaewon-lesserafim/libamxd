@@ -59,6 +59,7 @@
 ****************************************************************************/
 
 #include <string.h>
+#include <stdlib.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp_signal.h>
@@ -66,16 +67,18 @@
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_path.h>
 #include <amxd/amxd_dm_functions.h>
 #include <amxd/amxd_transaction.h>
 
 #include "amxd_priv.h"
 #include "amxd_assert.h"
+#include "amxd_object_priv.h"
 
 static void amxd_def_funcs_remove_args(amxc_var_t *args) {
+    amxc_var_t *access = GET_ARG(args, "access");
+    uint32_t iaccess = amxc_var_dyncast(uint32_t, access);
     const char *invalid_args[] = {
-        "include_priv",
-        "set_priv",
         "set_read_only",
         NULL
     };
@@ -86,44 +89,10 @@ static void amxd_def_funcs_remove_args(amxc_var_t *args) {
                                            AMXC_VAR_FLAG_DEFAULT);
         amxc_var_delete(&arg);
     }
-}
 
-static bool amxd_def_funcs_split_path(const char *full_path,
-                                      const char **object_path,
-                                      const char **parameter) {
-    size_t length = strlen(full_path);
-    bool has_dot = false;
-    *object_path = full_path;
-    for(size_t i = length - 1; i > 0; i--) {
-        if(full_path[i] == '.') {
-            *parameter = full_path + i + 1;
-            ((char *) full_path)[i] = 0;
-            has_dot = true;
-            break;
-        }
+    if(iaccess > amxd_dm_access_protected) {
+        amxc_var_set(uint32_t, access, amxd_dm_access_protected);
     }
-
-    if(!has_dot && (full_path[0] == '.')) {
-        has_dot = true;
-    }
-
-    return has_dot;
-}
-
-amxd_status_t amxd_object_func_list(amxd_object_t *object,
-                                    AMXD_UNUSED amxd_function_t *func,
-                                    amxc_var_t *args,
-                                    amxc_var_t *ret) {
-    amxd_status_t retval = amxd_status_unknown_error;
-    amxd_def_funcs_remove_args(args);
-
-    retval = amxd_dm_invoke_action(object,
-                                   NULL,
-                                   action_object_list,
-                                   args,
-                                   ret);
-
-    return retval;
 }
 
 amxd_status_t amxd_object_func_get(amxd_object_t *object,
@@ -132,30 +101,30 @@ amxd_status_t amxd_object_func_get(amxd_object_t *object,
                                    amxc_var_t *ret) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxd_dm_t *dm = amxd_object_get_dm(object);
-    amxc_var_t *rel_path = amxc_var_get_key(args, "rel_path", AMXC_VAR_FLAG_DEFAULT);
-    amxc_var_t *params = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
-    const char *str_rel_path = amxc_var_constcast(cstring_t, rel_path);
+    const char *rel_path = GET_CHAR(args, "rel_path");
+    amxc_var_t *params = GET_ARG(args, "parameters");
+    amxd_path_t path;
     const char *object_path = NULL;
     const char *parameter = NULL;
     amxc_llist_t paths;
 
     amxc_llist_init(&paths);
-    amxc_htable_it_take(&rel_path->hit);
     amxd_def_funcs_remove_args(args);
-    if(!amxd_def_funcs_split_path(str_rel_path, &object_path, &parameter)) {
-        retval = amxd_status_invalid_path;
-        goto exit;
-    }
+
+    retval = amxd_path_init(&path, rel_path);
+    when_failed(retval, exit);
+    parameter = amxd_path_get_param(&path);
+    object_path = amxd_path_get(&path);
     if((parameter != NULL) && (parameter[0] != 0)) {
         amxc_var_add(cstring_t, params, parameter);
     }
+
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
     retval = amxd_object_resolve_pathf(object, &paths, "%s", object_path);
     amxc_llist_for_each(it, (&paths)) {
         amxc_string_t *real_path = amxc_string_from_llist_it(it);
         const char *str_rp = NULL;
         amxc_var_t *resolved = NULL;
-        amxc_string_append(real_path, ".", 1);
         str_rp = amxc_string_get(real_path, 0);
         resolved = amxc_var_add_key(amxc_htable_t, ret, str_rp, NULL);
         object = amxd_dm_findf(dm, "%s", str_rp);
@@ -168,8 +137,8 @@ exit:
        ( retval != amxd_status_object_not_found)) {
         amxc_var_clean(ret);
     }
+    amxd_path_clean(&path);
     amxc_llist_clean(&paths, amxc_string_list_it_free);
-    amxc_var_delete(&rel_path);
     return retval;
 }
 
@@ -237,6 +206,23 @@ amxd_status_t amxd_object_func_del(amxd_object_t *object,
     return retval;
 }
 
+amxd_status_t amxd_object_func_list(amxd_object_t *object,
+                                    AMXD_UNUSED amxd_function_t *func,
+                                    amxc_var_t *args,
+                                    amxc_var_t *ret) {
+    amxd_status_t retval = amxd_status_unknown_error;
+    amxd_def_funcs_remove_args(args);
+
+    amxc_var_add_key(uint32_t, args, "access", amxd_dm_access_protected);
+    retval = amxd_dm_invoke_action(object,
+                                   NULL,
+                                   action_object_list,
+                                   args,
+                                   ret);
+
+    return retval;
+}
+
 amxd_status_t amxd_object_func_describe(amxd_object_t *object,
                                         AMXD_UNUSED amxd_function_t *func,
                                         amxc_var_t *args,
@@ -245,11 +231,31 @@ amxd_status_t amxd_object_func_describe(amxd_object_t *object,
     amxd_status_t retval = amxd_status_unknown_error;
 
     amxd_def_funcs_remove_args(args);
+    amxc_var_add_key(uint32_t, args, "access", amxd_dm_access_protected);
+
     retval = amxd_dm_invoke_action(object,
                                    NULL,
                                    action_object_describe,
                                    args,
                                    ret);
+
+    return retval;
+}
+
+amxd_status_t amxd_object_func_get_supported(amxd_object_t *object,
+                                             AMXD_UNUSED amxd_function_t *func,
+                                             amxc_var_t *args,
+                                             amxc_var_t *ret) {
+    amxd_status_t retval = amxd_status_unknown_error;
+    bool recursive = amxc_var_dyncast(bool, GET_ARG(args, "recursive"));
+
+    get_supported_args_t sup;
+    sup.functions = amxc_var_dyncast(bool, GET_ARG(args, "functions"));
+    sup.params = amxc_var_dyncast(bool, GET_ARG(args, "parameters"));
+    sup.events = amxc_var_dyncast(bool, GET_ARG(args, "events"));
+    sup.ret = ret;
+
+    retval = amxd_get_supported(object, &sup, recursive);
 
     return retval;
 }

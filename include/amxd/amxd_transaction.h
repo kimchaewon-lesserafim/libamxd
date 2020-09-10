@@ -70,12 +70,13 @@ extern "C"
 
 typedef enum _amxd_tattr_id {
     amxd_tattr_change_ro,           // When set transaction can change read-only params or object
-    amxd_tattr_change_priv,         // When set transaction can change private params or object
+    amxd_tattr_change_pub,          // Set transaction access level to public
+    amxd_tattr_change_prot,         // Set transaction access level to protected
+    amxd_tattr_change_priv,         // Set transaction access level to private
 } amxd_tattr_id_t;
 
 typedef struct _amxd_trans_attr {
-    uint32_t read_only : 1;         // in argument
-    uint32_t private: 1;            // out argument
+    uint32_t read_only : 1;         // can change read-only parameters
 } amxd_trans_attr_t;
 
 typedef struct _amxd_trans_action {
@@ -90,6 +91,7 @@ typedef struct _amxd_transaction {
     amxc_llist_t garbage;           // list of objects that need to be destroyed when transaction is done
     amxd_object_t *current;         // current selected object
     amxd_trans_attr_t attr;         // transaction attributes
+    amxd_dm_access_t access;        // transaction access
     amxc_var_t retvals;             // list of return values of actions
     amxd_status_t status;           // transaction status code
     int fail_index;                 // index of failed action

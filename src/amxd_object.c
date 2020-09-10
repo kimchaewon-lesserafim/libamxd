@@ -58,7 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -106,17 +109,17 @@ exit:
     return retval;
 }
 
-static amxd_param_t *amxd_create_counter_param(amxd_object_t * const counter,
+static amxd_param_t *amxd_create_counter_param(amxd_object_t * const container,
                                                amxd_object_t * const counted,
                                                const char *name) {
     amxd_param_t *param = NULL;
     amxc_var_t count;
     amxd_status_t status = amxd_status_ok;
-    amxd_dm_t *dm = amxd_object_get_dm(counter);
+    amxd_dm_t *dm = amxd_object_get_dm(container);
 
     amxc_var_init(&count);
     when_str_empty(name, exit);
-    param = amxd_object_get_param_def(counter, name);
+    param = amxd_object_get_param_def(container, name);
     if(param != NULL) {
         if(!amxd_param_is_attr_set(param, amxd_pattr_counter)) {
             param = NULL;
@@ -124,9 +127,13 @@ static amxd_param_t *amxd_create_counter_param(amxd_object_t * const counter,
         }
     } else {
         amxd_param_new(&param, name, AMXC_VAR_ID_UINT32);
-        status = amxd_object_add_param(counter, param);
+        status = amxd_object_add_param(container, param);
         when_failed(status, exit);
-        param->priv = amxd_object_get_rel_path(counted, counter, AMXD_OBJECT_NAMED);
+        param->priv = amxd_object_get_rel_path(counted, container, AMXD_OBJECT_NAMED);
+        amxd_param_add_action_cb(param,
+                                 action_param_destroy,
+                                 amxd_param_counter_destroy,
+                                 dm);
     }
 
     when_null(param, exit);
@@ -137,11 +144,6 @@ static amxd_param_t *amxd_create_counter_param(amxd_object_t * const counter,
     status = amxd_param_set_value(param, &count);
     when_failed(status, exit);
 
-    amxd_param_add_action_cb(param,
-                             action_param_destroy,
-                             amxd_param_counter_destoy,
-                             dm);
-
     status = amxd_status_ok;
 
 exit:
@@ -151,6 +153,29 @@ exit:
     }
     amxc_var_clean(&count);
     return param;
+}
+
+static void amxd_object_activate_counter(amxd_object_t * const container,
+                                         amxd_object_t * const counted,
+                                         amxd_param_t *param) {
+    amxd_dm_t *dm = amxd_object_get_dm(container);
+    amxc_string_t expression;
+    char *path = NULL;
+
+    amxc_string_init(&expression, 0);
+    when_null(dm, exit);
+
+    path = amxd_object_get_path(counted, AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
+    amxc_string_setf(&expression, "object == \"%s\"", path);
+    amxp_slot_connect(&dm->sigmngr, "dm:instance-added", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
+    amxp_slot_connect(&dm->sigmngr, "dm:instance-removed", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
+    amxp_slot_connect(&dm->sigmngr, "dm:object-removed", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
+    amxp_slot_connect(&dm->sigmngr, "app:start", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
+
+exit:
+    free(path);
+    amxc_string_clean(&expression);
+    return;
 }
 
 void amxd_object_free(amxd_object_t **object) {
@@ -181,7 +206,7 @@ amxd_status_t amxd_object_new(amxd_object_t **object,
                      exit,
                      retval = amxd_status_invalid_name);
 
-    *object = calloc(1, sizeof(amxd_object_t));
+    *object = (amxd_object_t *) calloc(1, sizeof(amxd_object_t));
     when_null((*object), exit);
 
     retval = amxd_object_init(*object, type, name, NULL, NULL);
@@ -237,7 +262,7 @@ const char *amxd_object_get_name(const amxd_object_t * const object,
     } else {
         name = object->name;
         if((name == NULL) && (object->derived_from.llist != NULL)) {
-            amxd_object_t *super = amxd_container_of(object->derived_from.llist,
+            amxd_object_t *super = amxc_container_of(object->derived_from.llist,
                                                      amxd_object_t,
                                                      derived_objects);
 
@@ -273,9 +298,9 @@ amxd_status_t amxd_object_set_attr(amxd_object_t * const object,
     flags = amxd_object_get_attrs(object);
 
     if(enable) {
-        flags |= amxd_bit_map(attr);
+        flags |= SET_BIT(attr);
     } else {
-        flags &= ~amxd_bit_map(attr);
+        flags &= ~SET_BIT(attr);
     }
 
     amxd_object_set_attributes(object, flags);
@@ -298,7 +323,7 @@ amxd_status_t amxd_object_set_attrs(amxd_object_t * const object,
                      retval = amxd_status_invalid_type);
 
     for(int i = 0; i <= amxd_oattr_max; i++) {
-        all |= amxd_bit_map(i);
+        all |= SET_BIT(i);
     }
 
     when_true_status(bitmask > all, exit, retval = amxd_status_invalid_attr);
@@ -348,39 +373,29 @@ exit:
 amxd_status_t amxd_object_set_counter(amxd_object_t * const object,
                                       const char *name) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_dm_t *dm = NULL;
-    char *path = NULL;
     amxd_param_t *param = NULL;
-    amxc_string_t expression;
     amxd_object_t *container = NULL;
 
-    amxc_string_init(&expression, 0);
-
     container = amxd_object_get_parent(object);
-    while(container &&
-          amxd_object_get_type(container) != amxd_object_singleton) {
-        container = amxd_object_get_parent(container);
-    }
     when_true(!amxd_is_valid_counter(container, object), exit);
     param = amxd_create_counter_param(container, object, name);
     when_null(param, exit);
 
-    dm = amxd_object_get_dm(container);
-    when_null(dm, exit);
-    path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
-    amxc_string_appendf(&expression, "object == \"%s\"", path);
-    amxp_slot_connect(&dm->sigmngr, "dm:instance-added", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
-    amxp_slot_connect(&dm->sigmngr, "dm:instance-removed", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
-    amxp_slot_connect(&dm->sigmngr, "dm:object-removed", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
-    amxp_slot_connect(&dm->sigmngr, "app:start", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
+    if((amxd_object_get_type(container) == amxd_object_instance) ||
+       ( amxd_object_get_type(container) == amxd_object_singleton)) {
+        amxd_object_activate_counter(container, object, param);
 
-    status = amxd_status_ok;
+        status = amxd_status_ok;
+    } else if(amxd_object_get_type(container) == amxd_object_template) {
+        status = amxd_status_ok;
+    }
 
 exit:
     if(status != amxd_status_ok) {
+        if(param != NULL) {
+            free(param->priv);
+        }
         amxd_param_free(&param);
     }
-    free(path);
-    amxc_string_clean(&expression);
     return status;
 }

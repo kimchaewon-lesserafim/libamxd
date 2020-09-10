@@ -58,7 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -88,7 +91,7 @@ amxd_status_t amxd_object_add_action_cb(amxd_object_t * const object,
     cb = amxd_get_action(&object->cb_fns, reason, fn);
     when_true(cb != NULL, exit);
 
-    cb = calloc(1, sizeof(amxd_dm_cb_t));
+    cb = (amxd_dm_cb_t *) calloc(1, sizeof(amxd_dm_cb_t));
     when_null(cb, exit);
 
     cb->fn = fn;
@@ -171,4 +174,82 @@ void amxd_object_set_action_cb_data(amxd_object_t * const object,
 
 exit:
     return;
+}
+
+bool amxd_action_can_add_function(uint32_t func_attrs,
+                                  const amxd_object_type_t type,
+                                  amxd_dm_access_t access) {
+    bool retval = false;
+    if((type == amxd_object_instance) &&
+       !IS_BIT_SET(func_attrs, amxd_fattr_instance)) {
+        goto exit;
+    }
+    switch(access) {
+    case amxd_dm_access_public:
+        if(IS_BIT_SET(func_attrs, amxd_fattr_private)) {
+            goto exit;
+        }
+        if((type == amxd_object_template) &&
+           !IS_BIT_SET(func_attrs, amxd_fattr_instance)) {
+            goto exit;
+        }
+        retval = true;
+        goto exit;
+        break;
+    case amxd_dm_access_protected:
+        if(IS_BIT_SET(func_attrs, amxd_fattr_private)) {
+            goto exit;
+        }
+        break;
+    case amxd_dm_access_private:
+        break;
+    }
+    if((type == amxd_object_template) &&
+       !IS_BIT_SET(func_attrs, amxd_fattr_template)) {
+        goto exit;
+    }
+
+    retval = true;
+
+exit:
+    return retval;
+}
+
+bool amxd_action_can_add_param(uint32_t param_attrs,
+                               const amxd_object_type_t type,
+                               amxd_dm_access_t access) {
+    bool retval = false;
+    if((type == amxd_object_instance) &&
+       !IS_BIT_SET(param_attrs, amxd_pattr_instance)) {
+        goto exit;
+    }
+    switch(access) {
+    case amxd_dm_access_public:
+        if(IS_BIT_SET(param_attrs, amxd_pattr_private)) {
+            goto exit;
+        }
+        if((type == amxd_object_template) &&
+           !IS_BIT_SET(param_attrs, amxd_pattr_instance)) {
+            goto exit;
+        }
+        retval = true;
+        goto exit;
+        break;
+    case amxd_dm_access_protected:
+        if(IS_BIT_SET(param_attrs, amxd_pattr_private)) {
+            goto exit;
+        }
+        break;
+    case amxd_dm_access_private:
+        break;
+    }
+    if((type == amxd_object_template) &&
+       !IS_BIT_SET(param_attrs, amxd_pattr_template)) {
+        goto exit;
+    }
+
+    retval = true;
+
+exit:
+    return retval;
 }

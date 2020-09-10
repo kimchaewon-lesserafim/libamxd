@@ -96,6 +96,8 @@ amxd_status_t amxd_function_set_attrs(amxd_function_t *func,
                                       const uint32_t bitmask,
                                       bool enable);
 
+uint32_t amxd_function_get_attrs(const amxd_function_t * const func);
+
 bool amxd_function_is_attr_set(const amxd_function_t * const func,
                                const amxd_fattr_id_t attr);
 

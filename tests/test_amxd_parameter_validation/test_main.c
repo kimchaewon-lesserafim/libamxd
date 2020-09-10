@@ -69,8 +69,12 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_amxd_param_validate_min),
         cmocka_unit_test(test_amxd_param_validate_max),
-        cmocka_unit_test(test_amxd_param_validate_range),
+        cmocka_unit_test(test_amxd_param_validate_range_table),
+        cmocka_unit_test(test_amxd_param_validate_range_list),
+        cmocka_unit_test(test_amxd_param_validate_range_invalid),
         cmocka_unit_test(test_amxd_param_validate_enum),
+        cmocka_unit_test(test_amxd_param_validate_reference),
+        cmocka_unit_test(test_amxd_param_validate_invalid_reference),
         cmocka_unit_test(test_amxd_param_validate_wrong_action),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

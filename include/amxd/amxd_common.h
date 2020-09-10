@@ -68,30 +68,13 @@ extern "C"
 
 #include <amxd/amxd_types.h>
 
-#define amxd_container_of(ptr, type, member) \
-    (ptr == NULL ? NULL : ((type *) (((char *) ptr) - offsetof(type, member))))
-
-#define amxd_bit_map(x) (1 << x)
-#define amxd_bit_map_is_set(b, f) (b & (1 << f)) == 0 ? 0 : 1
+#define SET_BIT(x) (1 << x)
+#define IS_BIT_SET(b, f) ((b & (1 << f)) != 0)
+#define IS_SET(b, f) ((b & f) == f)
 
 const char *amxd_status_string(const amxd_status_t status);
 
 bool amxd_name_is_valid(const char *name);
-
-// object path helper functions
-amxc_string_split_status_t amxd_build_search_path_parts(amxc_llist_t *all,
-                                                        amxc_var_t *path_parts);
-
-amxc_string_split_status_t amxd_build_path_parts(amxc_llist_t *all,
-                                                 amxc_var_t *path_parts);
-
-amxd_status_t amxd_path_split(const char *path,
-                              amxc_var_t *path_parts,
-                              amxc_string_split_builder_t fn);
-
-bool amxd_is_search_path(amxc_var_t *path);
-
-char *amxd_path_get_fixed(amxc_var_t *path, bool remove);
 
 #ifdef __cplusplus
 }

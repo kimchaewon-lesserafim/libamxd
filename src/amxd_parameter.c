@@ -58,7 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -85,14 +88,14 @@ static bool amxd_param_type_is_valid(const uint32_t type) {
             type != AMXC_VAR_ID_FD);
 }
 
-static int amxd_param_init(amxd_param_t * const param,
-                           const char *name,
-                           uint32_t type) {
-    int retval = -1;
+static amxd_status_t amxd_param_init(amxd_param_t * const param,
+                                     const char *name,
+                                     uint32_t type) {
+    amxd_status_t retval = amxd_status_unknown_error;
 
     amxc_llist_it_init(&param->it);
 
-    param->attr.template = 0;
+    param->attr.templ = 0;
     param->attr.instance = 0;
     param->attr.priv = 0;
     param->attr.read_only = 0;
@@ -104,7 +107,7 @@ static int amxd_param_init(amxd_param_t * const param,
         param->name = strdup(name);
         when_null(param->name, exit);
         amxc_var_set_type(&param->value, type);
-        retval = 0;
+        retval = amxd_status_ok;
     }
 
 exit:
@@ -127,15 +130,15 @@ static amxd_status_t amxd_param_check_key_attr(amxd_param_t * const param,
     amxd_status_t status = amxd_status_invalid_attr;
     amxd_object_t *owner = amxd_param_get_owner(param);
 
-    when_true(amxd_bit_map_is_set(attr, amxd_pattr_unique) &&
-              !amxd_bit_map_is_set(attr, amxd_pattr_key),
+    when_true(IS_BIT_SET(attr, amxd_pattr_unique) &&
+              !IS_BIT_SET(attr, amxd_pattr_key),
               exit);
 
     if(param->attr.key == 1) {
-        when_true(!amxd_bit_map_is_set(attr, amxd_pattr_key), exit);
+        when_true(!IS_BIT_SET(attr, amxd_pattr_key), exit);
     }
 
-    when_true_status(!amxd_bit_map_is_set(attr, amxd_pattr_key),
+    when_true_status(!IS_BIT_SET(attr, amxd_pattr_key),
                      exit,
                      status = amxd_status_ok);
 
@@ -162,7 +165,7 @@ static amxd_status_t amxd_param_check_templ_attr(amxd_param_t * const param,
 
     when_null(owner, exit);
     if(amxd_object_get_type(owner) == amxd_object_instance) {
-        if(amxd_bit_map_is_set(attr, amxd_pattr_template)) {
+        if(IS_BIT_SET(attr, amxd_pattr_template)) {
             status = amxd_status_invalid_attr;
         }
     }
@@ -182,15 +185,15 @@ static amxd_status_t amxd_param_set_attributes(amxd_param_t * const param,
     status = amxd_param_check_key_attr(param, attr);
     when_failed(status, exit);
 
-    param->attr.template = amxd_bit_map_is_set(attr, amxd_fattr_template);
-    param->attr.instance = amxd_bit_map_is_set(attr, amxd_fattr_instance);
-    param->attr.priv = amxd_bit_map_is_set(attr, amxd_fattr_private);
-    param->attr.read_only = amxd_bit_map_is_set(attr, amxd_pattr_read_only);
-    param->attr.persistent = amxd_bit_map_is_set(attr, amxd_pattr_persistent);
-    param->attr.variable = amxd_bit_map_is_set(attr, amxd_pattr_variable);
-    param->attr.counter = amxd_bit_map_is_set(attr, amxd_pattr_counter);
-    param->attr.key = amxd_bit_map_is_set(attr, amxd_pattr_key);
-    param->attr.unique = amxd_bit_map_is_set(attr, amxd_pattr_unique);
+    param->attr.templ = IS_BIT_SET(attr, amxd_fattr_template);
+    param->attr.instance = IS_BIT_SET(attr, amxd_fattr_instance);
+    param->attr.priv = IS_BIT_SET(attr, amxd_fattr_private);
+    param->attr.read_only = IS_BIT_SET(attr, amxd_pattr_read_only);
+    param->attr.persistent = IS_BIT_SET(attr, amxd_pattr_persistent);
+    param->attr.variable = IS_BIT_SET(attr, amxd_pattr_variable);
+    param->attr.counter = IS_BIT_SET(attr, amxd_pattr_counter);
+    param->attr.key = IS_BIT_SET(attr, amxd_pattr_key);
+    param->attr.unique = IS_BIT_SET(attr, amxd_pattr_unique);
 
     is_counter = param->attr.counter == 1 ? true : false;
     if(was_counter && !is_counter) {
@@ -200,9 +203,6 @@ static amxd_status_t amxd_param_set_attributes(amxd_param_t * const param,
                                        param);
         free(param->priv);
         param->priv = NULL;
-        amxd_param_remove_action_cb(param,
-                                    action_param_destroy,
-                                    amxd_param_counter_destoy);
     }
 
 exit:
@@ -261,7 +261,7 @@ amxd_status_t amxd_param_new(amxd_param_t **param,
                      exit,
                      retval = amxd_status_invalid_type);
 
-    *param = calloc(1, sizeof(amxd_param_t));
+    *param = (amxd_param_t *) calloc(1, sizeof(amxd_param_t));
     when_null((*param), exit);
 
     retval = amxd_param_init(*param, name, type);
@@ -294,7 +294,7 @@ amxd_status_t amxd_param_copy(amxd_param_t **dest,
     when_null(dest, exit);
     when_null(source, exit);
 
-    *dest = calloc(1, sizeof(amxd_param_t));
+    *dest = (amxd_param_t *) calloc(1, sizeof(amxd_param_t));
     when_null((*dest), exit);
 
     when_failed(amxd_param_init(*dest,
@@ -320,7 +320,7 @@ amxd_object_t *amxd_param_get_owner(const amxd_param_t * const param) {
     when_null(param, exit);
     when_null(param->it.llist, exit);
 
-    object = amxd_container_of(param->it.llist, amxd_object_t, parameters);
+    object = amxc_container_of(param->it.llist, amxd_object_t, parameters);
 
 exit:
     return object;
@@ -361,7 +361,7 @@ amxd_status_t amxd_param_set_attrs(amxd_param_t *param,
     uint32_t flags = 0;
     uint32_t all = 0;
     for(int i = 0; i <= amxd_pattr_max; i++) {
-        all |= amxd_bit_map(i);
+        all |= SET_BIT(i);
     }
 
     when_null(param, exit);
@@ -385,7 +385,7 @@ uint32_t amxd_param_get_attrs(const amxd_param_t * const param) {
     uint32_t attributes = 0;
     when_null(param, exit);
 
-    attributes |= param->attr.template << amxd_pattr_template;
+    attributes |= param->attr.templ << amxd_pattr_template;
     attributes |= param->attr.instance << amxd_pattr_instance;
     attributes |= param->attr.priv << amxd_pattr_private;
     attributes |= param->attr.read_only << amxd_pattr_read_only;

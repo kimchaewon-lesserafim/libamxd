@@ -96,6 +96,8 @@ static amxd_object_t *test_build_dm(void) {
     assert_int_equal(amxd_object_add_param(object, param), 0);
     assert_int_equal(amxd_param_new(&param, "Number", AMXC_VAR_ID_INT32), 0);
     assert_int_equal(amxd_object_add_param(object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "Reference", AMXC_VAR_ID_CSV_STRING), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
 
     return object;
 }
@@ -202,7 +204,7 @@ void test_amxd_param_validate_max(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_param_validate_range(UNUSED void **state) {
+void test_amxd_param_validate_range_table(UNUSED void **state) {
     amxd_object_t *object = NULL;
     amxd_param_t *param = NULL;
     amxc_var_t *data;
@@ -268,6 +270,111 @@ void test_amxd_param_validate_range(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
+void test_amxd_param_validate_range_list(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+    amxd_param_t *param = NULL;
+    amxc_var_t *data;
+    amxc_var_t value;
+
+    amxc_var_new(&data);
+    amxc_var_set_type(data, AMXC_VAR_ID_LIST);
+    amxc_var_add(uint32_t, data, 10);
+    amxc_var_add(uint32_t, data, 20);
+
+    object = test_build_dm();
+    param = amxd_object_get_param_def(object, "Text");
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_range, data), 0);
+
+    amxc_var_init(&value);
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcde");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcdefghij");
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcdefghij12345");
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcdefghij1234567890");
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcdefghijklmnopqrstuvwxyz");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+
+    amxc_var_set_type(&value, AMXC_VAR_ID_CSTRING);
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+
+    assert_int_equal(amxd_param_remove_action_cb(param, action_param_validate, amxd_action_param_check_range), 0);
+    amxc_var_set(cstring_t, &value, "abcde");
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_range, NULL), 0);
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcdefghijkl");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+
+    param = amxd_object_get_param_def(object, "Number");
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_range, data), 0);
+
+    amxc_var_set(uint64_t, &value, 5);
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(uint64_t, &value, 10);
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(uint64_t, &value, 15);
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(uint64_t, &value, 20);
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(uint64_t, &value, 26);
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+
+    assert_int_equal(amxd_param_remove_action_cb(param, action_param_validate, amxd_action_param_check_range), 0);
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+
+    amxc_var_clean(data);
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_range, data), 0);
+    amxc_var_set(uint64_t, &value, 10);
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+
+    amxc_var_delete(&data);
+    amxc_var_clean(&value);
+    amxd_dm_clean(&dm);
+}
+
+void test_amxd_param_validate_range_invalid(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+    amxd_param_t *param = NULL;
+    amxc_var_t *data;
+    amxc_var_t value;
+
+    amxc_var_new(&data);
+    amxc_var_set_type(data, AMXC_VAR_ID_LIST);
+    amxc_var_add(uint32_t, data, 20);
+    amxc_var_add(uint32_t, data, 10);
+
+    object = test_build_dm();
+    param = amxd_object_get_param_def(object, "Text");
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_range, data), 0);
+
+    amxc_var_init(&value);
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcde");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcdefghijkl");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcdefghijklmnopqrstuv");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+
+    param = amxd_object_get_param_def(object, "Number");
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_range, data), 0);
+
+    amxc_var_set(uint64_t, &value, 5);
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(uint64_t, &value, 15);
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(uint64_t, &value, 25);
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+
+    amxc_var_delete(&data);
+    amxc_var_clean(&value);
+    amxd_dm_clean(&dm);
+}
+
 void test_amxd_param_validate_enum(UNUSED void **state) {
     amxd_object_t *object = NULL;
     amxd_param_t *param = NULL;
@@ -307,6 +414,96 @@ void test_amxd_param_validate_enum(UNUSED void **state) {
     amxc_var_clean(data);
     assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_enum, data), 0);
     amxc_var_set(uint64_t, &value, 10);
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+
+    amxc_var_delete(&data);
+    amxc_var_clean(&value);
+    amxd_dm_clean(&dm);
+}
+
+void test_amxd_param_validate_reference(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+    amxd_param_t *param = NULL;
+    amxc_var_t *data;
+    amxc_var_t value;
+
+    object = test_build_dm();
+
+    amxc_var_new(&data);
+    amxc_var_set(cstring_t, data, "TestObject.Reference");
+
+    param = amxd_object_get_param_def(object, "Text");
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_is_in, data), 0);
+
+    amxc_var_init(&value);
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "universe");
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+
+    amxd_object_set_value(csv_string_t, object, "Reference", "hello,world,and,universe");
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+
+    amxc_var_set(cstring_t, &value, "silly text");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "hello");
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "Brussels");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "and");
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "world");
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "France");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+
+    assert_int_equal(amxd_param_remove_action_cb(param, action_param_validate, amxd_action_param_check_is_in), 0);
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+
+    amxc_var_clean(data);
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_is_in, data), 0);
+    amxc_var_set(cstring_t, &value, "Europe");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+
+    amxc_var_delete(&data);
+    amxc_var_clean(&value);
+    amxd_dm_clean(&dm);
+}
+
+void test_amxd_param_validate_invalid_reference(UNUSED void **state) {
+    amxd_object_t *object = NULL;
+    amxd_param_t *param = NULL;
+    amxc_var_t *data;
+    amxc_var_t value;
+
+    object = test_build_dm();
+
+    amxc_var_new(&data);
+    amxc_var_set(cstring_t, data, "TestObject.InvalidReference");
+
+    param = amxd_object_get_param_def(object, "Text");
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_is_in, data), 0);
+
+    amxc_var_init(&value);
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "universe");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "silly text");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "hello");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "Brussels");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "and");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "world");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "France");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+
+    assert_int_equal(amxd_param_remove_action_cb(param, action_param_validate, amxd_action_param_check_is_in), 0);
+    amxc_var_set(cstring_t, data, "TestObject.InvalidReference.");
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_is_in, data), 0);
+    amxc_var_set(cstring_t, &value, "Brussels");
     assert_int_not_equal(amxd_param_validate(param, &value), 0);
 
     amxc_var_delete(&data);

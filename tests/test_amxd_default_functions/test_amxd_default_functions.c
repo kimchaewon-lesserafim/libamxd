@@ -84,10 +84,19 @@
 
 static amxd_dm_t dm;
 
+static amxd_status_t test_func(UNUSED amxd_object_t *object,
+                               UNUSED amxd_function_t *func,
+                               UNUSED amxc_var_t *args,
+                               UNUSED amxc_var_t *ret) {
+
+    return amxd_status_ok;
+}
+
 amxd_object_t *test_build_dm(void) {
     amxd_object_t *object = NULL;
     amxd_object_t *template = NULL;
     amxd_param_t *param = NULL;
+    amxd_function_t *func = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -106,6 +115,13 @@ amxd_object_t *test_build_dm(void) {
     amxd_param_set_attr(param, amxd_pattr_instance, true);
     assert_int_equal(amxd_object_add_param(template, param), 0);
 
+    assert_int_equal(amxd_function_new(&func, "test_func", AMXC_VAR_ID_HTABLE, test_func), 0);
+    assert_int_equal(amxd_function_set_attr(func, amxd_fattr_template, true), 0);
+    assert_int_equal(amxd_function_set_attr(func, amxd_fattr_instance, true), 0);
+    assert_int_equal(amxd_function_new_arg(func, "arg1", AMXC_VAR_ID_BOOL, NULL), 0);
+    assert_int_equal(amxd_function_new_arg(func, "arg2", AMXC_VAR_ID_BOOL, NULL), 0);
+    assert_int_equal(amxd_object_add_function(template, func), 0);
+
     assert_int_equal(amxd_param_new(&param, "child_param", AMXC_VAR_ID_CSTRING), 0);
     amxd_param_set_attr(param, amxd_pattr_private, true);
     assert_int_equal(amxd_object_add_param(object, param), 0);
@@ -113,6 +129,13 @@ amxd_object_t *test_build_dm(void) {
     assert_int_equal(amxd_object_add_param(object, param), 0);
     assert_int_equal(amxd_param_new(&param, "child_param3", AMXC_VAR_ID_UINT64), 0);
     assert_int_equal(amxd_object_add_param(object, param), 0);
+
+    assert_int_equal(amxd_function_new(&func, "test_func", AMXC_VAR_ID_HTABLE, test_func), 0);
+    assert_int_equal(amxd_function_set_attr(func, amxd_fattr_template, true), 0);
+    assert_int_equal(amxd_function_set_attr(func, amxd_fattr_instance, true), 0);
+    assert_int_equal(amxd_function_new_arg(func, "arg1", AMXC_VAR_ID_BOOL, NULL), 0);
+    assert_int_equal(amxd_function_new_arg(func, "arg2", AMXC_VAR_ID_BOOL, NULL), 0);
+    assert_int_equal(amxd_object_add_function(object, func), 0);
 
     return template;
 }

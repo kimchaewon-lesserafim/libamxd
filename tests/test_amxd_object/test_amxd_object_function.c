@@ -329,26 +329,27 @@ void test_amxd_object_get_functions(UNUSED void **state) {
 
     instance_object = amxd_object_get(instance, "child");
     assert_int_equal(amxd_object_change_function(instance_object, "child_func", test_func), 0);
-    assert_int_equal(amxd_object_list_functions(instance_object, true, &functions), 0);
+    assert_int_equal(amxd_object_list_functions(instance_object, &functions, amxd_dm_access_private), 0);
     assert_int_equal(amxc_var_type_of(&functions), AMXC_VAR_ID_LIST);
     func_list = amxc_var_constcast(amxc_llist_t, &functions);
     assert_int_equal(amxc_llist_size(func_list), 3 + INSTANCE_DEFAULT_FUNCS);
-    assert_int_equal(amxd_object_list_functions(instance_object, false, &functions), 0);
+    assert_int_equal(amxd_object_list_functions(instance_object, &functions, amxd_dm_access_protected), 0);
     assert_int_equal(amxc_var_type_of(&functions), AMXC_VAR_ID_LIST);
     func_list = amxc_var_constcast(amxc_llist_t, &functions);
     assert_int_equal(amxc_llist_size(func_list), 2 + INSTANCE_DEFAULT_FUNCS);
     amxc_var_clean(&functions);
 
-    assert_int_equal(amxd_object_list_functions(instance, true, &functions), 0);
+    assert_int_equal(amxd_object_list_functions(instance, &functions, amxd_dm_access_private), 0);
+    amxc_var_dump(&functions, STDOUT_FILENO);
     func_list = amxc_var_constcast(amxc_llist_t, &functions);
     assert_int_equal(amxc_llist_size(func_list), 2 + INSTANCE_DEFAULT_FUNCS);
-    assert_int_equal(amxd_object_list_functions(instance, false, &functions), 0);
+    assert_int_equal(amxd_object_list_functions(instance, &functions, amxd_dm_access_protected), 0);
     func_list = amxc_var_constcast(amxc_llist_t, &functions);
     assert_int_equal(amxc_llist_size(func_list), 1 + INSTANCE_DEFAULT_FUNCS);
     amxc_var_clean(&functions);
 
-    assert_int_not_equal(amxd_object_list_functions(instance, true, NULL), 0);
-    assert_int_not_equal(amxd_object_list_functions(NULL, true, &functions), 0);
+    assert_int_not_equal(amxd_object_list_functions(instance, NULL, 0), 0);
+    assert_int_not_equal(amxd_object_list_functions(NULL, &functions, 0), 0);
 
     amxd_dm_clean(&dm);
 }
@@ -453,11 +454,12 @@ void test_amxd_object_count_functions(UNUSED void **state) {
 
     assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
-    assert_int_equal(amxd_object_get_function_count(template, false), 1 + TEMPLATE_DEFAULT_FUNCS);
-    assert_int_equal(amxd_object_get_function_count(instance, false), 2 + INSTANCE_DEFAULT_FUNCS);
-    assert_int_equal(amxd_object_get_function_count(object, false), 2 + SINGELTON_DEFAULT_FUNCS);
+    assert_int_equal(amxd_object_get_function_count(template, amxd_dm_access_private), 1 + TEMPLATE_DEFAULT_FUNCS);
+    assert_int_equal(amxd_object_get_function_count(template, amxd_dm_access_protected), 1 + TEMPLATE_DEFAULT_FUNCS);
+    assert_int_equal(amxd_object_get_function_count(instance, amxd_dm_access_protected), 2 + INSTANCE_DEFAULT_FUNCS);
+    assert_int_equal(amxd_object_get_function_count(object, amxd_dm_access_protected), 2 + SINGELTON_DEFAULT_FUNCS);
 
-    assert_int_equal(amxd_object_get_function_count(NULL, false), 0);
+    assert_int_equal(amxd_object_get_function_count(NULL, amxd_dm_access_protected), 0);
 
     amxc_var_clean(&args);
     amxc_var_clean(&ret);

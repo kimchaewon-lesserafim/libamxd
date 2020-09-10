@@ -117,6 +117,9 @@ typedef void (*amxd_object_cb_fn_t) (amxd_object_t * const object,
                                      int32_t depth,
                                      void *priv);
 
+typedef int (*amxd_instance_cb_t) (amxd_object_t *templ,
+                                   amxd_object_t *instance,
+                                   void *priv);
 /**
    @ingroup amxd_object
    @brief
@@ -376,6 +379,11 @@ void amxd_object_hierarchy_walk(amxd_object_t * const object,
                                 amxd_object_cb_fn_t cb,
                                 int32_t depth,
                                 void *priv);
+
+void amxd_object_for_all(amxd_object_t *templ,
+                         const char *spath,
+                         amxd_instance_cb_t fn,
+                         void *priv);
 
 static inline
 amxc_llist_it_t *amxd_object_first_instance(const amxd_object_t * const object) {

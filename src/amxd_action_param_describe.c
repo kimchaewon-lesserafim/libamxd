@@ -110,7 +110,7 @@ amxd_status_t amxd_action_param_describe(AMXD_UNUSED amxd_object_t *object,
         amxc_var_add_key(bool,
                          attribs,
                          attr_name[i],
-                         amxd_param_is_attr_set(param, i));
+                         amxd_param_is_attr_set(param, (amxd_pattr_id_t) i));
     }
 
     status = amxd_status_ok;

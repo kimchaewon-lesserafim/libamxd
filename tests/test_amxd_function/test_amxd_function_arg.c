@@ -153,19 +153,19 @@ void test_amxd_function_arg_attributes(UNUSED void **state) {
     assert_int_equal(amxd_function_arg_set_attr(function, "arg1", amxd_aattr_strict, false), 0);
     assert_false(amxd_function_arg_is_attr_set(function, "arg1", amxd_aattr_strict));
 
-    assert_int_equal(amxd_function_arg_set_attrs(function, "arg1", amxd_bit_map(amxd_aattr_in) |
-                                                 amxd_bit_map(amxd_aattr_out) |
-                                                 amxd_bit_map(amxd_aattr_mandatory) |
-                                                 amxd_bit_map(amxd_aattr_strict), true), 0);
+    assert_int_equal(amxd_function_arg_set_attrs(function, "arg1", SET_BIT(amxd_aattr_in) |
+                                                 SET_BIT(amxd_aattr_out) |
+                                                 SET_BIT(amxd_aattr_mandatory) |
+                                                 SET_BIT(amxd_aattr_strict), true), 0);
     assert_true(amxd_function_arg_is_attr_set(function, "arg1", amxd_aattr_in));
     assert_true(amxd_function_arg_is_attr_set(function, "arg1", amxd_aattr_out));
     assert_true(amxd_function_arg_is_attr_set(function, "arg1", amxd_aattr_mandatory));
     assert_true(amxd_function_arg_is_attr_set(function, "arg1", amxd_aattr_strict));
 
-    assert_int_equal(amxd_function_arg_set_attrs(function, "arg1", amxd_bit_map(amxd_aattr_in) |
-                                                 amxd_bit_map(amxd_aattr_out) |
-                                                 amxd_bit_map(amxd_aattr_mandatory) |
-                                                 amxd_bit_map(amxd_aattr_strict), false), 0);
+    assert_int_equal(amxd_function_arg_set_attrs(function, "arg1", SET_BIT(amxd_aattr_in) |
+                                                 SET_BIT(amxd_aattr_out) |
+                                                 SET_BIT(amxd_aattr_mandatory) |
+                                                 SET_BIT(amxd_aattr_strict), false), 0);
     assert_false(amxd_function_arg_is_attr_set(function, "arg1", amxd_aattr_in));
     assert_false(amxd_function_arg_is_attr_set(function, "arg1", amxd_aattr_out));
     assert_false(amxd_function_arg_is_attr_set(function, "arg1", amxd_aattr_mandatory));

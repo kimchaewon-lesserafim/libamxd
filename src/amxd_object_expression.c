@@ -58,7 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -69,6 +72,7 @@
 
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_path.h>
 #include <amxd/amxd_object_expression.h>
 #include <amxd/amxd_dm.h>
 
@@ -171,41 +175,40 @@ amxp_expr_status_t amxd_object_expr_get_field(AMXD_UNUSED amxp_expr_t *expr,
                                               void *priv) {
     amxp_expr_status_t status = amxp_expr_status_unknown_error;
     amxd_object_t *object = (amxd_object_t *) priv;
-    char *param_name = (char *) path;
-    char *obj_path = NULL;
-    int length = strlen(param_name);
+    amxd_path_t object_path;
+    const char *op = NULL;
+    const char *param = NULL;
 
-    for(int i = length - 1; i >= 0; i--) {
-        if(param_name[i] == '.') {
-            param_name[i] = 0;
-            obj_path = param_name;
-            param_name = obj_path + i + 1;
-            break;
-        }
-    }
+    when_failed_status(amxd_path_init(&object_path, path),
+                       exit,
+                       status = amxp_expr_status_field_not_found);
 
-    if(obj_path != NULL) {
-        if(obj_path[0] == '.') {
-            object = amxd_object_findf(object, "%s", obj_path + 1);
+    op = amxd_path_get(&object_path);
+    param = amxd_path_get_param(&object_path);
+
+    if(op != NULL) {
+        if(op[0] == '.') {
+            object = amxd_object_findf(object, "%s", op + 1);
         } else {
-            object = amxd_object_findf(object, "%s", obj_path);
+            object = amxd_object_findf(object, "%s", op);
         }
         when_null_status(object,
                          exit,
                          status = amxp_expr_status_field_not_found);
     }
 
-    if(amxd_object_get_param(object, param_name, value) == amxd_status_ok) {
+    if(amxd_object_get_param(object, param, value) == amxd_status_ok) {
         status = amxp_expr_status_ok;
     } else {
         status = amxp_expr_status_field_not_found;
     }
 
 exit:
+    amxd_path_clean(&object_path);
     return status;
 }
 
-amxd_status_t amxd_object_new_key_expr(amxd_object_t * const template,
+amxd_status_t amxd_object_new_key_expr(amxd_object_t * const templ,
                                        amxp_expr_t **expr,
                                        const amxc_var_t * const data) {
     amxd_status_t status = amxd_status_unknown_error;
@@ -215,9 +218,9 @@ amxd_status_t amxd_object_new_key_expr(amxd_object_t * const template,
     amxc_var_init(&params);
     when_null(data, exit);
     when_true(amxc_var_type_of(data) != AMXC_VAR_ID_HTABLE, exit);
-    when_true(amxd_object_get_type(template) != amxd_object_template, exit);
+    when_true(amxd_object_get_type(templ) != amxd_object_template, exit);
 
-    when_failed(amxd_object_describe_params(template, false, &params), exit);
+    when_failed(amxd_object_describe_params(templ, &params, amxd_dm_access_public), exit);
     ht_data = amxc_var_constcast(amxc_htable_t, data);
     status = amxd_object_build_key_expr(&params, expr, ht_data);
 
@@ -226,16 +229,16 @@ exit:
     return status;
 }
 
-amxd_object_t *amxd_object_find_instance(const amxd_object_t * const template,
+amxd_object_t *amxd_object_find_instance(const amxd_object_t * const templ,
                                          amxp_expr_t *expr) {
     amxd_object_t *instance = NULL;
 
-    when_null(template, exit);
-    when_true(amxd_object_get_type(template) != amxd_object_template, exit);
+    when_null(templ, exit);
+    when_true(amxd_object_get_type(templ) != amxd_object_template, exit);
     when_null(expr, exit);
 
-    amxd_object_for_each(instance, it, template) {
-        instance = amxd_container_of(it, amxd_object_t, it);
+    amxd_object_for_each(instance, it, templ) {
+        instance = amxc_container_of(it, amxd_object_t, it);
         if(amxd_object_matches_expr(instance, expr)) {
             break;
         }
@@ -257,7 +260,7 @@ amxd_object_t *amxd_object_find_next_instance(const amxd_object_t * const instan
 
     it = amxc_llist_it_get_next(&instance->it);
     while(it) {
-        inst = amxd_container_of(it, amxd_object_t, it);
+        inst = amxc_container_of(it, amxd_object_t, it);
         if(amxd_object_matches_expr(inst, expr)) {
             break;
         }
@@ -269,11 +272,11 @@ exit:
     return inst;
 }
 
-bool amxd_object_has_matching_instances(const amxd_object_t * const template,
+bool amxd_object_has_matching_instances(const amxd_object_t * const templ,
                                         amxp_expr_t *expr) {
     bool retval = false;
 
-    retval = (amxd_object_find_instance(template, expr) != NULL);
+    retval = (amxd_object_find_instance(templ, expr) != NULL);
 
     return retval;
 }
@@ -290,7 +293,7 @@ bool amxd_object_has_keys(amxd_object_t * const instance) {
               amxd_object_get_type(instance) != amxd_object_template,
               exit);
 
-    when_failed(amxd_object_describe_params(instance, false, &params), exit);
+    when_failed(amxd_object_describe_params(instance, &params, amxd_dm_access_public), exit);
     ht_params = amxc_var_constcast(amxc_htable_t, &params);
     amxc_htable_for_each(it, ht_params) {
         amxc_var_t *param = amxc_var_from_htable_it(it);

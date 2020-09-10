@@ -71,17 +71,17 @@ amxp_expr_status_t amxd_object_expr_get_field(amxp_expr_t *expr,
                                               const char *path,
                                               void *priv);
 
-amxd_status_t amxd_object_new_key_expr(amxd_object_t * const template,
+amxd_status_t amxd_object_new_key_expr(amxd_object_t * const templ,
                                        amxp_expr_t **expr,
                                        const amxc_var_t * const data);
 
-amxd_object_t *amxd_object_find_instance(const amxd_object_t * const template,
+amxd_object_t *amxd_object_find_instance(const amxd_object_t * const templ,
                                          amxp_expr_t *expr);
 
 amxd_object_t *amxd_object_find_next_instance(const amxd_object_t * const instance,
                                               amxp_expr_t *expr);
 
-bool amxd_object_has_matching_instances(const amxd_object_t * const template,
+bool amxd_object_has_matching_instances(const amxd_object_t * const templ,
                                         amxp_expr_t *expr);
 
 bool amxd_object_has_keys(amxd_object_t * const instance);

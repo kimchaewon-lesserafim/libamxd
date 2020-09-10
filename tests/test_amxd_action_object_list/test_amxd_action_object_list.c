@@ -132,7 +132,7 @@ void test_amxd_object_list_params(UNUSED void **state) {
     assert_int_equal(amxd_param_new(&param, "test_param2", AMXC_VAR_ID_CSTRING), 0);
     assert_int_equal(amxd_object_add_param(object, param), 0);
 
-    assert_int_equal(amxd_object_list_params(object, true, &var_lists), 0);
+    assert_int_equal(amxd_object_list_params(object, &var_lists, amxd_dm_access_private), 0);
 
     assert_int_equal(amxc_var_type_of(&var_lists), AMXC_VAR_ID_LIST);
     list = amxc_var_constcast(amxc_llist_t, &var_lists);
@@ -148,7 +148,7 @@ void test_amxd_object_list_params(UNUSED void **state) {
     assert_int_equal(amxc_var_type_of(params), AMXC_VAR_ID_CSTRING);
     assert_string_equal(amxc_var_constcast(cstring_t, params), "test_param2");
 
-    assert_int_equal(amxd_object_list_params(object, false, &var_lists), 0);
+    assert_int_equal(amxd_object_list_params(object, &var_lists, amxd_dm_access_public), 0);
 
     assert_int_equal(amxc_var_type_of(&var_lists), AMXC_VAR_ID_LIST);
     list = amxc_var_constcast(amxc_llist_t, &var_lists);
@@ -201,7 +201,7 @@ void test_amxd_object_list(UNUSED void **state) {
     amxc_var_add_new_key(&args, "include_priv");
     assert_int_equal(amxd_action_object_list(template, NULL, action_object_list, &args, &retval, NULL), 0);
 
-    assert_int_equal(amxd_object_list(template, true, &retval), 0);
+    assert_int_equal(amxd_object_list(template, &retval, AMXD_OBJECT_ALL, amxd_dm_access_protected), 0);
 
     amxc_var_clean(&args);
     amxc_var_clean(&retval);

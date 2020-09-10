@@ -201,7 +201,7 @@ void test_amxd_object_add(UNUSED void **state) {
     amxc_var_add_key(uint32_t, params, "param", 666);
     amxc_var_add_key(uint32_t, &args, "index", 99);
     amxc_var_add_key(cstring_t, &args, "name", "MyTestInst");
-    amxc_var_add_key(bool, &args, "set_priv", true);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
     assert_int_not_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -210,7 +210,7 @@ void test_amxd_object_add(UNUSED void **state) {
     amxc_var_add_key(uint32_t, params, "param", 666);
     amxc_var_add_key(uint32_t, &args, "index", 101);
     amxc_var_add_key(cstring_t, &args, "name", "MyTestInst2");
-    amxc_var_add_key(bool, &args, "set_priv", true);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
     assert_int_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -219,7 +219,7 @@ void test_amxd_object_add(UNUSED void **state) {
     amxc_var_add_key(uint32_t, params, "param", 666);
     amxc_var_add_key(uint32_t, &args, "index", 102);
     amxc_var_add_key(cstring_t, &args, "name", "MyTestInst3");
-    amxc_var_add_key(bool, &args, "set_priv", true);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
     amxc_var_add_key(bool, &args, "set_read_only", false);
     assert_int_not_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
     instance = amxd_object_get_instance(template, "MyTestInst3", 0);

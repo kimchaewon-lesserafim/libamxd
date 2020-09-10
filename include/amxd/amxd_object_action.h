@@ -91,6 +91,14 @@ void amxd_object_set_action_cb_data(amxd_object_t * const object,
                                     amxd_action_fn_t fn,
                                     void *data);
 
+bool amxd_action_can_add_function(uint32_t func_attrs,
+                                  const amxd_object_type_t type,
+                                  amxd_dm_access_t access);
+
+bool amxd_action_can_add_param(uint32_t param_attrs,
+                               const amxd_object_type_t type,
+                               amxd_dm_access_t access);
+
 #ifdef __cplusplus
 }
 #endif

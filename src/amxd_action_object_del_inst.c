@@ -71,29 +71,29 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-static amxd_status_t amxd_action_del_inst(amxd_object_t * const template,
+static amxd_status_t amxd_action_del_inst(amxd_object_t * const templ,
                                           const char *name,
                                           uint32_t index,
-                                          bool set_priv,
+                                          amxd_dm_access_t access,
                                           bool set_ro) {
     amxd_status_t status = amxd_status_unknown_error;
     amxd_object_t *instance = NULL;
 
-    when_true_status(amxd_object_is_attr_set(template, amxd_oattr_read_only) &&
+    when_true_status(amxd_object_is_attr_set(templ, amxd_oattr_read_only) &&
                      !set_ro,
                      exit,
                      status = amxd_status_invalid_action);
 
-    when_true_status(amxd_object_is_attr_set(template, amxd_oattr_private) &&
-                     !set_priv,
+    when_true_status(amxd_object_is_attr_set(templ, amxd_oattr_private) &&
+                     access != amxd_dm_access_private,
                      exit,
                      status = amxd_status_invalid_action);
 
-    instance = amxd_object_get_instance(template, name, index);
+    instance = amxd_object_get_instance(templ, name, index);
     when_null_status(instance, exit, status = amxd_status_object_not_found);
 
     when_true_status(amxd_object_is_attr_set(instance, amxd_oattr_private) &&
-                     !set_priv,
+                     access != amxd_dm_access_private,
                      exit,
                      status = amxd_status_invalid_action);
 
@@ -113,7 +113,7 @@ amxd_status_t amxd_action_object_del_inst(amxd_object_t * const object,
     uint32_t index = 0;
     char *key = NULL;
     amxc_var_t *temp = NULL;
-    bool set_priv = false;
+    amxd_dm_access_t access = amxd_dm_access_public;
     bool set_ro = false;
 
     when_null(object, exit);
@@ -125,12 +125,11 @@ amxd_status_t amxd_action_object_del_inst(amxd_object_t * const object,
     index = amxc_var_is_null(temp) ? 0 : amxc_var_dyncast(uint32_t, temp);
     temp = amxc_var_get_key(args, "name", AMXC_VAR_FLAG_DEFAULT);
     key = amxc_var_is_null(temp) ? NULL : amxc_var_dyncast(cstring_t, temp);
-    temp = amxc_var_get_key(args, "set_priv", AMXC_VAR_FLAG_DEFAULT);
-    set_priv = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
+    access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
     temp = amxc_var_get_key(args, "set_read_only", AMXC_VAR_FLAG_DEFAULT);
     set_ro = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
 
-    status = amxd_action_del_inst(object, key, index, set_priv, set_ro);
+    status = amxd_action_del_inst(object, key, index, access, set_ro);
 
     amxc_var_clean(retval);
 

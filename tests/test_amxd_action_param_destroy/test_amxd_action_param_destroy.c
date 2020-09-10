@@ -149,17 +149,17 @@ void test_amxd_param_delete(UNUSED void **state) {
     param = amxd_object_get_param_def(instance, "inst_param");
     assert_ptr_not_equal(param, NULL);
     amxd_param_set_attr(param, amxd_pattr_counter, true);
-    assert_int_equal(amxd_param_counter_destoy(NULL, NULL, action_param_destroy, NULL, NULL, NULL), 0);
-    assert_int_not_equal(amxd_param_counter_destoy(NULL, param, action_object_list, NULL, NULL, NULL), 0);
-    assert_int_equal(amxd_param_counter_destoy(NULL, param, action_param_destroy, NULL, NULL, NULL), 0);
+    assert_int_equal(amxd_param_counter_destroy(NULL, NULL, action_param_destroy, NULL, NULL, NULL), 0);
+    assert_int_not_equal(amxd_param_counter_destroy(NULL, param, action_object_list, NULL, NULL, NULL), 0);
+    assert_int_equal(amxd_param_counter_destroy(NULL, param, action_param_destroy, NULL, NULL, NULL), 0);
 
     object = amxd_dm_findf(&dm, "parent.child");
     assert_ptr_not_equal(object, NULL);
     param = amxd_object_get_param_def(object, "child_param");
     assert_ptr_not_equal(param, NULL);
-    assert_int_equal(amxd_param_counter_destoy(NULL, NULL, action_param_destroy, NULL, NULL, NULL), 0);
-    assert_int_not_equal(amxd_param_counter_destoy(NULL, param, action_object_list, NULL, NULL, NULL), 0);
-    assert_int_equal(amxd_param_counter_destoy(NULL, param, action_param_destroy, NULL, NULL, NULL), 0);
+    assert_int_equal(amxd_param_counter_destroy(NULL, NULL, action_param_destroy, NULL, NULL, NULL), 0);
+    assert_int_not_equal(amxd_param_counter_destroy(NULL, param, action_object_list, NULL, NULL, NULL), 0);
+    assert_int_equal(amxd_param_counter_destroy(NULL, param, action_param_destroy, NULL, NULL, NULL), 0);
 
     amxd_dm_clean(&dm);
 }

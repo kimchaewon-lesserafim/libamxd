@@ -80,7 +80,7 @@ extern "C"
 #endif
 
 typedef amxd_status_t (*list_part_fn_t) (amxd_object_t * const object,
-                                         bool include_priv,
+                                         const amxc_var_t *args,
                                          amxc_var_t * const retval);
 typedef struct _list_parts {
     const char *name;
@@ -97,7 +97,7 @@ amxd_dm_cb_t *AMXD_PRIVATE amxd_get_action(const amxc_llist_t * const cb_fns,
 void AMXD_PRIVATE amxd_function_arg_clean(amxd_func_arg_t * const arg);
 
 amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t * const object,
-                                                  bool priv,
+                                                  amxd_dm_access_t access,
                                                   bool ro,
                                                   const amxc_var_t *values);
 
@@ -108,12 +108,12 @@ void AMXD_PRIVATE amxd_param_counter_slot(const char * const sig_name,
                                           const amxc_var_t * const data,
                                           void * const priv);
 
-amxd_status_t AMXD_PRIVATE amxd_param_counter_destoy(amxd_object_t * const object,
-                                                     amxd_param_t * const param,
-                                                     amxd_action_t reason,
-                                                     const amxc_var_t * const args,
-                                                     amxc_var_t * const retval,
-                                                     void *priv);
+amxd_status_t AMXD_PRIVATE amxd_param_counter_destroy(amxd_object_t * const object,
+                                                      amxd_param_t * const param,
+                                                      amxd_action_t reason,
+                                                      const amxc_var_t * const args,
+                                                      amxc_var_t * const retval,
+                                                      void *priv);
 
 bool AMXD_PRIVATE amxd_must_add(const amxc_var_t * const args,
                                 const char *name,

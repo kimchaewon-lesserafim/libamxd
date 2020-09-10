@@ -58,7 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -166,6 +169,7 @@ static amxd_status_t amxd_object_instance_validate_id(amxd_object_t *templ,
     amxd_status_t retval = amxd_status_ok;
     amxp_expr_t *expr = NULL;
     amxc_htable_t *hvalues = (amxc_htable_t *) amxc_var_constcast(amxc_htable_t, values);
+    bool has_matches = false;
 
     if(index != 0) {
         when_true_status(amxd_template_has_index(templ, index),
@@ -179,9 +183,8 @@ static amxd_status_t amxd_object_instance_validate_id(amxd_object_t *templ,
     retval = amxd_object_build_key_expr(templ_params, &expr, hvalues);
     when_failed(retval, exit);
 
-    when_true_status(amxd_object_has_matching_instances(templ, expr),
-                     exit,
-                     retval = amxd_status_duplicate);
+    has_matches = amxd_object_has_matching_instances(templ, expr);
+    when_true_status(has_matches, exit, retval = amxd_status_duplicate);
 
 
     if((*name != NULL) && ((*name)[0] != 0)) {
@@ -202,12 +205,12 @@ static amxd_status_t amxd_object_instance_set_index_name(amxd_object_t *object,
                                                          amxd_object_t *templ,
                                                          const char *name,
                                                          uint32_t index) {
-    int retval = amxd_status_unknown_error;
+    amxd_status_t retval = amxd_status_unknown_error;
 
     object->index = index == 0 ? templ->last_index + 1 : index;
 
     int size_needed = snprintf(NULL, 0, "%" PRId32, object->index);
-    object->index_name = calloc(size_needed + 1, sizeof(char));
+    object->index_name = (char *) calloc(size_needed + 1, sizeof(char));
     when_null(object->index_name, exit);
     snprintf(object->index_name, size_needed + 1, "%" PRId32, object->index);
     if(object->name == NULL) {
@@ -226,7 +229,7 @@ exit:
     return retval;
 }
 
-static amxd_status_t amxd_object_instanciate(amxd_object_t **object,
+static amxd_status_t amxd_object_instantiate(amxd_object_t **object,
                                              amxd_object_t *templ,
                                              const char *name,
                                              uint32_t index,
@@ -235,7 +238,7 @@ static amxd_status_t amxd_object_instanciate(amxd_object_t **object,
     amxd_status_t retval = amxd_status_unknown_error;
     uint32_t attrs = 0;
 
-    *object = calloc(1, sizeof(amxd_object_t));
+    *object = (amxd_object_t *) calloc(1, sizeof(amxd_object_t));
     when_null((*object), exit);
     retval = amxd_object_init(*object, amxd_object_instance, name, templ_params, tmp_values);
     when_true(retval != amxd_status_ok, exit);
@@ -351,13 +354,13 @@ amxd_status_t amxd_object_new_instance(amxd_object_t **object,
         tmp_values = values;
     }
     *object = NULL;
-    retval = amxd_object_describe_params(templ, false, &templ_params);
+    retval = amxd_object_describe_params(templ, &templ_params, amxd_dm_access_public);
     when_true(retval != amxd_status_ok, exit);
     retval = amxd_object_instance_validate_id(templ, &name, index, &templ_params, tmp_values);
     when_true(retval != amxd_status_ok, exit);
-    retval = amxd_object_instanciate(object, templ, name, index, &templ_params, tmp_values);
+    retval = amxd_object_instantiate(object, templ, name, index, &templ_params, tmp_values);
     if(values == NULL) {
-        retval = amxd_action_set_values((*object), false, true, tmp_values);
+        retval = amxd_action_set_values((*object), amxd_dm_access_protected, true, tmp_values);
     }
 
 exit:

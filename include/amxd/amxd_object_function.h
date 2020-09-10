@@ -81,12 +81,12 @@ amxd_function_t *amxd_object_get_function(const amxd_object_t * const object,
                                           const char *name);
 
 amxd_status_t amxd_object_list_functions(amxd_object_t * const object,
-                                         bool include_priv,
-                                         amxc_var_t * const data);
+                                         amxc_var_t * const list,
+                                         amxd_dm_access_t access);
 
 amxd_status_t amxd_object_describe_functions(amxd_object_t * const object,
-                                             bool include_priv,
-                                             amxc_var_t * const value);
+                                             amxc_var_t * const value,
+                                             amxd_dm_access_t access);
 
 amxd_status_t amxd_object_invoke_function(amxd_object_t * const object,
                                           const char *func_name,
@@ -94,7 +94,7 @@ amxd_status_t amxd_object_invoke_function(amxd_object_t * const object,
                                           amxc_var_t * const ret);
 
 uint32_t amxd_object_get_function_count(amxd_object_t * const object,
-                                        bool include_priv);
+                                        amxd_dm_access_t access);
 
 #ifdef __cplusplus
 }

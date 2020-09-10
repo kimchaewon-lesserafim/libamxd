@@ -73,12 +73,12 @@
 #include "amxd_assert.h"
 
 amxd_status_t AMXD_PRIVATE
-amxd_param_counter_destoy(AMXD_UNUSED amxd_object_t * const object,
-                          amxd_param_t *param,
-                          amxd_action_t reason,
-                          AMXD_UNUSED const amxc_var_t * const args,
-                          amxc_var_t * const retval,
-                          void *priv) {
+amxd_param_counter_destroy(AMXD_UNUSED amxd_object_t * const object,
+                           amxd_param_t *param,
+                           amxd_action_t reason,
+                           AMXD_UNUSED const amxc_var_t * const args,
+                           amxc_var_t * const retval,
+                           void *priv) {
     amxd_status_t status = amxd_status_ok;
     amxd_dm_t *dm = (amxd_dm_t *) priv;
 

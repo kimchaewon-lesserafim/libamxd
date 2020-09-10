@@ -376,18 +376,18 @@ void test_amxd_object_attributes(UNUSED void **state) {
     assert_false(amxd_object_is_attr_set(object, 999));
 
     assert_int_equal(amxd_object_set_attrs(object,
-                                           amxd_bit_map(amxd_oattr_read_only) |
-                                           amxd_bit_map(amxd_oattr_persistent) |
-                                           amxd_bit_map(amxd_oattr_private),
+                                           SET_BIT(amxd_oattr_read_only) |
+                                           SET_BIT(amxd_oattr_persistent) |
+                                           SET_BIT(amxd_oattr_private),
                                            true), 0);
     assert_true(amxd_object_is_attr_set(object, amxd_oattr_read_only));
     assert_true(amxd_object_is_attr_set(object, amxd_oattr_persistent));
     assert_true(amxd_object_is_attr_set(object, amxd_oattr_private));
 
     assert_int_equal(amxd_object_set_attrs(object,
-                                           amxd_bit_map(amxd_oattr_read_only) |
-                                           amxd_bit_map(amxd_oattr_persistent) |
-                                           amxd_bit_map(amxd_oattr_private),
+                                           SET_BIT(amxd_oattr_read_only) |
+                                           SET_BIT(amxd_oattr_persistent) |
+                                           SET_BIT(amxd_oattr_private),
                                            false), 0);
     assert_false(amxd_object_is_attr_set(object, amxd_oattr_read_only));
     assert_false(amxd_object_is_attr_set(object, amxd_oattr_persistent));
@@ -399,17 +399,17 @@ void test_amxd_object_attributes(UNUSED void **state) {
     assert_true(amxd_object_is_attr_set(object, amxd_oattr_locked));
 
     assert_int_not_equal(amxd_object_set_attrs(object,
-                                               amxd_bit_map(amxd_oattr_read_only) |
-                                               amxd_bit_map(amxd_oattr_persistent) |
-                                               amxd_bit_map((amxd_oattr_max + 1)),
+                                               SET_BIT(amxd_oattr_read_only) |
+                                               SET_BIT(amxd_oattr_persistent) |
+                                               SET_BIT((amxd_oattr_max + 1)),
                                                true), 0);
 
     amxd_object_delete(&object);
 
     assert_int_not_equal(amxd_object_set_attrs(NULL,
-                                               amxd_bit_map(amxd_oattr_read_only) |
-                                               amxd_bit_map(amxd_oattr_persistent) |
-                                               amxd_bit_map(amxd_oattr_private),
+                                               SET_BIT(amxd_oattr_read_only) |
+                                               SET_BIT(amxd_oattr_persistent) |
+                                               SET_BIT(amxd_oattr_private),
                                                false), 0);
 
     assert_false(amxd_object_is_attr_set(NULL, amxd_oattr_locked));

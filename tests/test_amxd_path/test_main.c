@@ -67,13 +67,17 @@
 
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_can_create_delete_path),
         cmocka_unit_test(test_can_split_path),
         cmocka_unit_test(test_can_split_search_path_wildcard),
         cmocka_unit_test(test_can_split_search_path_expression),
         cmocka_unit_test(test_is_search_path),
+        cmocka_unit_test(test_is_object_path),
         cmocka_unit_test(test_can_split_empty_path),
-        cmocka_unit_test(test_can_split_null_path),
-        cmocka_unit_test(test_split_fails_with_null_variant),
+        cmocka_unit_test(test_is_supported_path),
+        cmocka_unit_test(test_can_clean_supported_path),
+        cmocka_unit_test(test_is_invalid_path),
+        cmocka_unit_test(test_get_fixed_part),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

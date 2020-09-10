@@ -149,6 +149,25 @@ extern "C"
 
 #define AMXD_OBJECT_TERMINATE       0x08
 
+#define AMXD_OBJECT_SUPPORTED       0x10
+
+// DESCRIBE  & LIST FLAGS
+
+#define AMXD_OBJECT_PARAM            0x01
+
+#define AMXD_OBJECT_FUNC             0x02
+
+#define AMXD_OBJECT_CHILD            0x04
+
+#define AMXD_OBJECT_INSTANCE         0x08
+
+#define AMXD_OBJECT_NO_BASE          0x10
+
+#define AMXD_OBJECT_ALL              AMXD_OBJECT_PARAM | \
+    AMXD_OBJECT_FUNC | \
+    AMXD_OBJECT_CHILD | \
+    AMXD_OBJECT_INSTANCE
+
 /**
    @ingroup amxd_object
    @brief
@@ -392,11 +411,14 @@ amxd_status_t amxd_object_set_max_instances(amxd_object_t *object,
                                             uint32_t max);
 
 amxd_status_t amxd_object_list(amxd_object_t * const object,
-                               bool include_priv,
-                               amxc_var_t * const list);
+                               amxc_var_t * const list,
+                               uint32_t flags,
+                               amxd_dm_access_t access);
 
 amxd_status_t amxd_object_describe(amxd_object_t * const param,
-                                   amxc_var_t * const value);
+                                   amxc_var_t * const value,
+                                   uint32_t flags,
+                                   amxd_dm_access_t access);
 
 #ifdef __cplusplus
 }

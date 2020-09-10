@@ -1,0 +1,219 @@
+/****************************************************************************
+**
+** Copyright (c) 2020 SoftAtHome
+**
+** Redistribution and use in source and binary forms, with or
+** without modification, are permitted provided that the following
+** conditions are met:
+**
+** 1. Redistributions of source code must retain the above copyright
+** notice, this list of conditions and the following disclaimer.
+**
+** 2. Redistributions in binary form must reproduce the above
+** copyright notice, this list of conditions and the following
+** disclaimer in the documentation and/or other materials provided
+** with the distribution.
+**
+** Subject to the terms and conditions of this license, each
+** copyright holder and contributor hereby grants to those receiving
+** rights under this license a perpetual, worldwide, non-exclusive,
+** no-charge, royalty-free, irrevocable (except for failure to
+** satisfy the conditions of this license) patent license to make,
+** have made, use, offer to sell, sell, import, and otherwise
+** transfer this software, where such license applies only to those
+** patent claims, already acquired or hereafter acquired, licensable
+** by such copyright holder or contributor that are necessarily
+** infringed by:
+**
+** (a) their Contribution(s) (the licensed copyrights of copyright
+** holders and non-copyrightable additions of contributors, in
+** source or binary form) alone; or
+**
+** (b) combination of their Contribution(s) with the work of
+** authorship to which such Contribution(s) was added by such
+** copyright holder or contributor, if, at the time the Contribution
+** is added, such addition causes such combination to be necessarily
+** infringed. The patent license shall not apply to any other
+** combinations which include the Contribution.
+**
+** Except as expressly stated above, no rights or licenses from any
+** copyright holder or contributor is granted under this license,
+** whether expressly, by implication, estoppel or otherwise.
+**
+** DISCLAIMER
+**
+** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+** CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+** INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+** MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+** DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR
+** CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+** SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+** LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+** USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+** AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+** LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+** ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+** POSSIBILITY OF SUCH DAMAGE.
+**
+****************************************************************************/
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
+
+#include <amxd/amxd_types.h>
+#include <amxd/amxd_object.h>
+#include <amxd/amxd_object_expression.h>
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_dm_functions.h>
+
+#include "amxd_priv.h"
+#include "amxd_dm_priv.h"
+#include "amxd_object_priv.h"
+#include "amxd_assert.h"
+
+static void amxd_describe_object_usp(amxc_var_t *object_data,
+                                     amxc_var_t *retval) {
+    uint32_t access = 1;
+    uint32_t obj_type = GET_UINT32(object_data, "type_id");
+    amxc_var_t *attrs = GET_ARG(object_data, "attributes");
+
+    if(GET_BOOL(attrs, "read-only")) {
+        access = 0;
+    }
+    amxc_var_add_key(bool, retval, "is_multi_instance", obj_type == amxd_object_template);
+    if(obj_type == amxd_object_template) {
+        amxc_var_add_key(uint32_t, retval, "access", access);
+    }
+}
+
+static void amxd_describe_param_usp(amxc_var_t *param_data,
+                                    amxc_var_t *retval) {
+    amxc_var_t *attrs = GET_ARG(param_data, "attributes");
+    amxc_var_t *name = GET_ARG(param_data, "name");
+
+    amxc_var_set_key(retval, "param_name", name, AMXC_VAR_FLAG_DEFAULT);
+    if(GET_BOOL(attrs, "read-only")) {
+        amxc_var_add_key(uint32_t, retval, "access", 0);
+    } else {
+        amxc_var_add_key(uint32_t, retval, "access", 1);
+    }
+
+    amxc_var_delete(&attrs);
+}
+
+static void amxd_describe_func_usp(amxc_var_t *func_data,
+                                   amxc_var_t *retval) {
+    amxc_string_t *name = amxc_var_take(amxc_string_t, GET_ARG(func_data, "name"));
+    amxc_var_t *args = GET_ARG(func_data, "arguments");
+    amxc_var_t *out_args = NULL;
+    amxc_var_t *in_args = NULL;
+
+    amxc_string_append(name, "()", 2);
+    amxc_var_add_key(cstring_t, retval, "command_name", amxc_string_get(name, 0));
+    out_args = amxc_var_add_key(amxc_llist_t, retval, "output_arg_names", NULL);
+    in_args = amxc_var_add_key(amxc_llist_t, retval, "input_arg_names", NULL);
+    amxc_var_for_each(arg, args) {
+        amxc_var_t *arg_attrs = GET_ARG(arg, "attributes");
+        if(GET_BOOL(arg_attrs, "out")) {
+            amxc_var_add(cstring_t, out_args, GET_CHAR(arg, "name"));
+        }
+        if(GET_BOOL(arg_attrs, "in")) {
+            amxc_var_add(cstring_t, in_args, GET_CHAR(arg, "name"));
+        }
+    }
+    amxc_string_delete(&name);
+}
+
+static void amxd_get_supported_add_data(amxd_object_t * const object,
+                                        amxc_var_t *data,
+                                        get_supported_args_t *sup) {
+    uint32_t flags = 0;
+    amxc_var_t object_data;
+
+    amxc_var_init(&object_data);
+    if(sup->params) {
+        flags |= AMXD_OBJECT_PARAM;
+    }
+    if(sup->functions) {
+        flags |= AMXD_OBJECT_FUNC | AMXD_OBJECT_NO_BASE;
+    }
+    amxd_object_describe(object, &object_data, flags, amxd_dm_access_public);
+
+    amxd_describe_object_usp(&object_data, data);
+    if(sup->params) {
+        const amxc_htable_t *params
+            = amxc_var_constcast(amxc_htable_t, GET_ARG(&object_data, "parameters"));
+        amxc_var_t *usp_params
+            = amxc_var_add_key(amxc_llist_t, data, "supported_params", NULL);
+        amxc_htable_for_each(it, params) {
+            amxc_var_t *param = amxc_var_from_htable_it(it);
+            amxc_var_t *usp_param = amxc_var_add(amxc_htable_t, usp_params, NULL);
+            amxd_describe_param_usp(param, usp_param);
+        }
+    }
+
+    if(sup->functions) {
+        const amxc_htable_t *funcs
+            = amxc_var_constcast(amxc_htable_t, GET_ARG(&object_data, "functions"));
+        amxc_var_t *usp_funcs
+            = amxc_var_add_key(amxc_llist_t, data, "supported_commands", NULL);
+        amxc_htable_for_each(it, funcs) {
+            amxc_var_t *func = amxc_var_from_htable_it(it);
+            amxc_var_t *usp_func = amxc_var_add(amxc_htable_t, usp_funcs, NULL);
+            amxd_describe_func_usp(func, usp_func);
+        }
+    }
+
+    amxc_var_clean(&object_data);
+}
+
+static bool amxd_get_supported_filter(amxd_object_t * const object,
+                                      AMXD_UNUSED int32_t depth,
+                                      AMXD_UNUSED void *priv) {
+    return (amxd_object_get_type(object) != amxd_object_instance);
+}
+
+static void amxd_get_supported_impl(amxd_object_t * const object,
+                                    AMXD_UNUSED int32_t depth,
+                                    void *priv) {
+    get_supported_args_t *sup = (get_supported_args_t *) priv;
+    char *sup_path = amxd_object_get_path(object,
+                                          AMXD_OBJECT_TERMINATE |
+                                          AMXD_OBJECT_SUPPORTED);
+    amxc_var_t *data = amxc_var_add_key(amxc_htable_t, sup->ret, sup_path, NULL);
+    amxd_get_supported_add_data(object, data, sup);
+    free(sup_path);
+}
+
+amxd_status_t amxd_get_supported(amxd_object_t *object,
+                                 get_supported_args_t *sup,
+                                 bool recursive) {
+    amxd_status_t status = amxd_status_ok;
+
+    amxc_var_set_type(sup->ret, AMXC_VAR_ID_HTABLE);
+    if(recursive) {
+        amxd_object_hierarchy_walk(object,
+                                   amxd_direction_down,
+                                   amxd_get_supported_filter,
+                                   amxd_get_supported_impl,
+                                   INT32_MAX,
+                                   sup);
+    } else {
+        char *sup_path = amxd_object_get_path(object,
+                                              AMXD_OBJECT_TERMINATE |
+                                              AMXD_OBJECT_SUPPORTED);
+        amxc_var_t *data = amxc_var_add_key(amxc_htable_t, sup->ret, sup_path, NULL);
+        amxd_get_supported_add_data(object, data, sup);
+        free(sup_path);
+    }
+
+    return status;
+}

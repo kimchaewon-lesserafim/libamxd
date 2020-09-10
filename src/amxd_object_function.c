@@ -58,7 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -84,7 +87,7 @@ static bool amxd_object_can_invoke_function(const amxd_object_t * const object,
         when_true(func->attr.instance == 0, exit);
     }
     if(amxd_object_get_type(object) == amxd_object_template) {
-        when_true(func->attr.template == 0, exit);
+        when_true(func->attr.templ == 0, exit);
     }
 
     retval = true;
@@ -164,11 +167,12 @@ amxd_status_t amxd_object_add_function(amxd_object_t * const object,
         // to the object
         if(amxd_object_get_type(object) == amxd_object_template) {
             if((func->attr.instance == 0) &&
-               ( func->attr.template == 0)) {
+               ( func->attr.templ == 0)) {
                 func->attr.instance = 1;
             }
         }
-        retval = amxc_llist_append(&object->functions, &func->it);
+        amxc_llist_append(&object->functions, &func->it);
+        retval = amxd_status_ok;
     } else {
         retval = amxd_status_duplicate;
     }
@@ -222,7 +226,7 @@ amxd_function_t *amxd_object_get_function(const amxd_object_t * const object,
     } else {
         if(amxc_llist_it_is_in_list(&object->derived_from)) {
             amxd_object_t *super = NULL;
-            super = amxd_container_of(object->derived_from.llist,
+            super = amxc_container_of(object->derived_from.llist,
                                       amxd_object_t,
                                       derived_objects);
             func = amxd_object_get_function(super, name);
@@ -267,14 +271,15 @@ exit:
 }
 
 uint32_t amxd_object_get_function_count(amxd_object_t * const object,
-                                        bool include_priv) {
+                                        amxd_dm_access_t access) {
     uint32_t count = 0;
     amxc_var_t funcs;
     const amxc_llist_t *funcs_list = NULL;
+
     when_null(object, exit);
 
     amxc_var_init(&funcs);
-    amxd_object_list_functions(object, include_priv, &funcs);
+    amxd_object_list_functions(object, &funcs, access);
     funcs_list = amxc_var_constcast(amxc_llist_t, &funcs);
     count = amxc_llist_size(funcs_list);
     amxc_var_clean(&funcs);

@@ -86,7 +86,7 @@ void test_amxd_parameter_new_delete(UNUSED void **state) {
     assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
     assert_ptr_not_equal(param, NULL);
     assert_int_equal(amxc_var_type_of(&param->value), AMXC_VAR_ID_CSTRING);
-    assert_int_equal(param->attr.template, 0);
+    assert_int_equal(param->attr.templ, 0);
     assert_int_equal(param->attr.instance, 0);
     assert_int_equal(param->attr.priv, 0);
     assert_int_equal(param->attr.read_only, 0);
@@ -137,7 +137,7 @@ void test_amxd_parameter_copy(UNUSED void **state) {
     assert_int_equal(amxd_param_copy(&cparam, param), 0);
     assert_int_equal(amxc_var_type_of(&cparam->value), AMXC_VAR_ID_BOOL);
     assert_string_equal(cparam->name, "Param1");
-    assert_int_equal(cparam->attr.template, 0);
+    assert_int_equal(cparam->attr.templ, 0);
     assert_int_equal(cparam->attr.instance, 0);
     assert_int_equal(cparam->attr.priv, 0);
     assert_int_equal(cparam->attr.read_only, 0);
@@ -235,12 +235,12 @@ void test_amxd_param_attributes(UNUSED void **state) {
     assert_int_not_equal(amxd_param_set_attr(NULL, amxd_pattr_persistent, true), 0);
     assert_false(amxd_param_is_attr_set(NULL, amxd_pattr_persistent));
 
-    assert_int_equal(amxd_param_set_attrs(param, amxd_bit_map(amxd_pattr_template) |
-                                          amxd_bit_map(amxd_pattr_instance) |
-                                          amxd_bit_map(amxd_pattr_private) |
-                                          amxd_bit_map(amxd_pattr_read_only) |
-                                          amxd_bit_map(amxd_pattr_variable) |
-                                          amxd_bit_map(amxd_pattr_persistent), false), 0);
+    assert_int_equal(amxd_param_set_attrs(param, SET_BIT(amxd_pattr_template) |
+                                          SET_BIT(amxd_pattr_instance) |
+                                          SET_BIT(amxd_pattr_private) |
+                                          SET_BIT(amxd_pattr_read_only) |
+                                          SET_BIT(amxd_pattr_variable) |
+                                          SET_BIT(amxd_pattr_persistent), false), 0);
     assert_false(amxd_param_is_attr_set(param, amxd_pattr_template));
     assert_false(amxd_param_is_attr_set(param, amxd_pattr_instance));
     assert_false(amxd_param_is_attr_set(param, amxd_pattr_private));
@@ -248,12 +248,12 @@ void test_amxd_param_attributes(UNUSED void **state) {
     assert_false(amxd_param_is_attr_set(param, amxd_pattr_variable));
     assert_false(amxd_param_is_attr_set(param, amxd_pattr_persistent));
 
-    assert_int_equal(amxd_param_set_attrs(param, amxd_bit_map(amxd_pattr_template) |
-                                          amxd_bit_map(amxd_pattr_instance) |
-                                          amxd_bit_map(amxd_pattr_private) |
-                                          amxd_bit_map(amxd_pattr_read_only) |
-                                          amxd_bit_map(amxd_pattr_variable) |
-                                          amxd_bit_map(amxd_pattr_persistent), true), 0);
+    assert_int_equal(amxd_param_set_attrs(param, SET_BIT(amxd_pattr_template) |
+                                          SET_BIT(amxd_pattr_instance) |
+                                          SET_BIT(amxd_pattr_private) |
+                                          SET_BIT(amxd_pattr_read_only) |
+                                          SET_BIT(amxd_pattr_variable) |
+                                          SET_BIT(amxd_pattr_persistent), true), 0);
     assert_true(amxd_param_is_attr_set(param, amxd_pattr_template));
     assert_true(amxd_param_is_attr_set(param, amxd_pattr_instance));
     assert_true(amxd_param_is_attr_set(param, amxd_pattr_private));
@@ -261,12 +261,12 @@ void test_amxd_param_attributes(UNUSED void **state) {
     assert_true(amxd_param_is_attr_set(param, amxd_pattr_variable));
     assert_true(amxd_param_is_attr_set(param, amxd_pattr_persistent));
 
-    assert_int_equal(amxd_param_set_attrs(param, amxd_bit_map(amxd_pattr_template) |
-                                          amxd_bit_map(amxd_pattr_instance) |
-                                          amxd_bit_map(amxd_pattr_private) |
-                                          amxd_bit_map(amxd_pattr_read_only) |
-                                          amxd_bit_map(amxd_pattr_variable) |
-                                          amxd_bit_map(amxd_pattr_persistent), false), 0);
+    assert_int_equal(amxd_param_set_attrs(param, SET_BIT(amxd_pattr_template) |
+                                          SET_BIT(amxd_pattr_instance) |
+                                          SET_BIT(amxd_pattr_private) |
+                                          SET_BIT(amxd_pattr_read_only) |
+                                          SET_BIT(amxd_pattr_variable) |
+                                          SET_BIT(amxd_pattr_persistent), false), 0);
     assert_false(amxd_param_is_attr_set(param, amxd_pattr_template));
     assert_false(amxd_param_is_attr_set(param, amxd_pattr_instance));
     assert_false(amxd_param_is_attr_set(param, amxd_pattr_private));
@@ -274,13 +274,13 @@ void test_amxd_param_attributes(UNUSED void **state) {
     assert_false(amxd_param_is_attr_set(param, amxd_pattr_variable));
     assert_false(amxd_param_is_attr_set(param, amxd_pattr_persistent));
 
-    assert_int_not_equal(amxd_param_set_attrs(param, amxd_bit_map(amxd_pattr_template) |
-                                              amxd_bit_map(amxd_pattr_instance) |
-                                              amxd_bit_map(amxd_pattr_private) |
-                                              amxd_bit_map((amxd_pattr_max + 1)), false), 0);
-    assert_int_not_equal(amxd_param_set_attrs(NULL, amxd_bit_map(amxd_pattr_template) |
-                                              amxd_bit_map(amxd_pattr_instance) |
-                                              amxd_bit_map(amxd_pattr_private), true), 0);
+    assert_int_not_equal(amxd_param_set_attrs(param, SET_BIT(amxd_pattr_template) |
+                                              SET_BIT(amxd_pattr_instance) |
+                                              SET_BIT(amxd_pattr_private) |
+                                              SET_BIT((amxd_pattr_max + 1)), false), 0);
+    assert_int_not_equal(amxd_param_set_attrs(NULL, SET_BIT(amxd_pattr_template) |
+                                              SET_BIT(amxd_pattr_instance) |
+                                              SET_BIT(amxd_pattr_private), true), 0);
 
     amxd_param_delete(&param);
 }

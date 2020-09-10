@@ -67,6 +67,7 @@
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_path.h>
 
 #include "amxd_priv.h"
 #include "amxd_dm_priv.h"
@@ -135,7 +136,7 @@ static amxd_status_t amxd_dm_invoke_action_base(amxd_object_t * const object,
         } else {
             super = (super->derived_from.llist == NULL) ?
                 NULL :
-                amxd_container_of(super->derived_from.llist,
+                amxc_container_of(super->derived_from.llist,
                                   amxd_object_t,
                                   derived_objects);
         }
@@ -294,7 +295,7 @@ amxd_status_t amxd_dm_new(amxd_dm_t **dm) {
     when_null(dm, exit);
     when_not_null((*dm), exit);
 
-    *dm = calloc(1, sizeof(amxd_dm_t));
+    *dm = (amxd_dm_t *) calloc(1, sizeof(amxd_dm_t));
     when_null((*dm), exit);
 
     retval = amxd_dm_init((*dm));
@@ -447,12 +448,11 @@ amxd_object_t *amxd_dm_findf(amxd_dm_t * const dm,
                              ...) {
     amxd_object_t *object = NULL;
     amxd_object_t *root_obj = NULL;
-    amxc_string_t path;
-    amxc_var_t parts;
+    amxd_status_t status = amxd_status_ok;
+    amxd_path_t path;
     va_list args;
 
-    amxc_var_init(&parts);
-    amxc_string_init(&path, 64);
+    amxd_path_init(&path, NULL);
 
     when_null(dm, exit);
     root_obj = amxd_dm_get_root(dm);
@@ -460,18 +460,15 @@ amxd_object_t *amxd_dm_findf(amxd_dm_t * const dm,
     when_str_empty_status(abs_path, exit, object = root_obj);
 
     va_start(args, abs_path);
-    amxc_string_vsetf(&path, abs_path, args);
+    status = amxd_path_vsetf(&path, true, abs_path, args);
     va_end(args);
+    dm->status = status;
+    when_failed(status, exit);
 
-    dm->status = amxd_path_split(amxc_string_get(&path, 0),
-                                 &parts,
-                                 amxd_build_search_path_parts);
-    when_failed(dm->status, exit);
-    object = amxd_object_find_internal(root_obj, &parts, &dm->status);
+    object = amxd_object_find_internal(root_obj, &path, &dm->status);
 
 exit:
-    amxc_var_clean(&parts);
-    amxc_string_clean(&path);
+    amxd_path_clean(&path);
     return object;
 }
 
@@ -481,12 +478,10 @@ amxd_status_t amxd_dm_resolve_pathf(amxd_dm_t * const dm,
                                     ...) {
     amxd_status_t status = amxd_status_unknown_error;
     amxd_object_t *root_obj = NULL;
-    amxc_string_t path;
-    amxc_var_t parts;
+    amxd_path_t path;
     va_list args;
 
-    amxc_var_init(&parts);
-    amxc_string_init(&path, 64);
+    amxd_path_init(&path, NULL);
 
     when_null(dm, exit);
     root_obj = amxd_dm_get_root(dm);
@@ -494,21 +489,16 @@ amxd_status_t amxd_dm_resolve_pathf(amxd_dm_t * const dm,
     when_str_empty(abs_path, exit);
 
     va_start(args, abs_path);
-    amxc_string_vsetf(&path, abs_path, args);
+    status = amxd_path_vsetf(&path, true, abs_path, args);
     va_end(args);
-
-    status = amxd_path_split(amxc_string_get(&path, 0),
-                             &parts,
-                             amxd_build_search_path_parts);
     when_failed(status, exit);
-    status = amxd_object_resolve_internal(root_obj, paths, &parts);
+
+    status = amxd_object_resolve_internal(root_obj, paths, &path);
 
 exit:
-    amxc_var_clean(&parts);
-    amxc_string_clean(&path);
+    amxd_path_clean(&path);
     return status;
 }
-
 
 const char *amxd_dm_signal_get_path(amxd_dm_t * const dm,
                                     const amxc_var_t * const signal_data) {
@@ -550,13 +540,14 @@ amxd_status_t amxd_dm_invoke_action(amxd_object_t *object,
     static int in_param_action = 0;
     static amxd_object_t *current = NULL;
 
+    amxd_object_t *temp = NULL;
     amxc_llist_t *cb_fns = NULL;
     int *counter = NULL;
     amxd_status_t status = amxd_status_function_not_implemented;
     when_true(object == NULL && param == NULL, exit);
     when_true_status(reason == action_any, exit, status = amxd_status_invalid_action);
 
-    amxd_object_t *temp = current;
+    temp = current;
     if(param != NULL) {
         when_true_status(!amxd_dm_can_invoke_action(in_param_action, reason, current, object),
                          exit,

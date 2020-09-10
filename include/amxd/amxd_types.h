@@ -103,7 +103,8 @@ typedef enum _amxd_status {
 } amxd_status_t;
 
 typedef enum _amxd_action {
-    action_any,             // callback functions added with this reason or always called
+    action_invalid = -1,
+    action_any = 0,         // callback functions added with this reason or always called
     action_param_read,      // read parameter value
     action_param_write,     // set parameter value
     action_param_validate,  // validate new value
@@ -119,6 +120,12 @@ typedef enum _amxd_action {
     action_object_del_inst, // verify instance can be deleted
     action_object_destroy,  // remove and clean up an object (any)
 } amxd_action_t;
+
+typedef enum _amxd_dm_access {
+    amxd_dm_access_public,
+    amxd_dm_access_protected,
+    amxd_dm_access_private
+} amxd_dm_access_t;
 
 typedef struct _amxd_object amxd_object_t;
 typedef struct _amxd_parameter amxd_param_t;
@@ -277,10 +284,10 @@ typedef enum _amxd_fattr_id {
 } amxd_fattr_id_t;
 
 typedef struct _amxd_func_attr {
-    uint32_t template : 1;              // function can be called on template objects
-    uint32_t instance : 1;              // function can be called on instance objects
-                                        // REMARK: functions on singleton objects should ignore these flags
-    uint32_t priv : 1;                  // function is private - not visible to remote clients
+    uint32_t templ : 1;              // function can be called on template objects
+    uint32_t instance : 1;           // function can be called on instance objects
+                                     // REMARK: functions on singleton objects should ignore these flags
+    uint32_t priv : 1;               // function is private - not visible to remote clients
 } amxd_func_attr_t;
 
 struct _amxd_function {
@@ -316,18 +323,18 @@ typedef enum _amxd_pattr_id {
 } amxd_pattr_id_t;
 
 typedef struct _amxd_param_attr {
-    uint32_t template : 1;              // parameter is available in template objects
-    uint32_t instance : 1;              // parameter is available in instance objects
-                                        // REMARK: parametes in singleton objects should ignore these flags
-    uint32_t priv : 1;                  // parameter is private - not visible to remote clients
-    uint32_t read_only : 1;             // parameter is read-only for remote clients
-    uint32_t persistent : 1;            // parameter is persistent and should be stored in local
-                                        // storage when @ref amxd_dm_save is called
-    uint32_t variable : 1;              // the parameter is volatile, no events are send
-                                        // rw funcs must be set
-    uint32_t counter : 1;               // the parameter is an instance counter
-    uint32_t key : 1;                   // the parameter is a key parameter
-    uint32_t unique : 1;                // Can only be set in combination with the key attribute
+    uint32_t templ : 1;              // parameter is available in template objects
+    uint32_t instance : 1;           // parameter is available in instance objects
+                                     // REMARK: parametes in singleton objects should ignore these flags
+    uint32_t priv : 1;               // parameter is private - not visible to remote clients
+    uint32_t read_only : 1;          // parameter is read-only for remote clients
+    uint32_t persistent : 1;         // parameter is persistent and should be stored in local
+                                     // storage when @ref amxd_dm_save is called
+    uint32_t variable : 1;           // the parameter is volatile, no events are send
+                                     // rw funcs must be set
+    uint32_t counter : 1;            // the parameter is an instance counter
+    uint32_t key : 1;                // the parameter is a key parameter
+    uint32_t unique : 1;             // Can only be set in combination with the key attribute
 } amxd_param_attr_t;
 
 typedef struct _amxd_param_rw {
@@ -344,6 +351,22 @@ struct _amxd_parameter {
     void *priv;                        // private data
 };
 //-----------------------------------------------------------------------------
+
+//-----------------------------------------------------------------------------
+typedef enum _amxd_path_type {
+    amxd_path_invalid,
+    amxd_path_object,
+    amxd_path_search,
+    amxd_path_supported
+} amxd_path_type_t;
+
+typedef struct _amxd_path {
+    amxc_string_t path;
+    char *param;
+    amxc_var_t parts;
+    amxd_path_type_t type;
+    const char *reason;
+} amxd_path_t;
 
 #ifdef __cplusplus
 }

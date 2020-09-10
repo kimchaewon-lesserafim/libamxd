@@ -8,6 +8,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 1.0.3 - 2020-09-05(19:27:04 +0000)
+
+### New
+
+- Adds `amxd_object_for_all` to iterate over all instances matching a search path
+
+## Release 1.0.2 - 2020-09-03(14:01:14 +0000)
+
+### Fixes
+
+- Pass version_prefix to make command
+
+## Release 1.0.1 - 2020-09-03(06:01:14 +0000)
+
+### Fixes
+
+- Fixes g++ compilation warnings and errors
+
+### Changes
+
+- Add version prefix to support legacy build system
+- Adds invalid action in actions enum
+
+### New
+
+- Tests for `get_supported` feature
+- amxd_path_t struct and API and tests for amxd_path_t
+
+## Release 1.0.0 - 2020-08-29(20:52:47 +0000)
+
+### New
+
+- Support for get_supported_dm USP requests
+- Introduces access levels - public, protected, private
+- New APIs amxd_path_split_path_param, amxd_path_from_supported_path, amxd_function_get_attrs, amxd_action_can_add_function, amxd_action_can_add_param
+
+### Changes
+
+- Breaking API changes in amxd_object_list, amxd_object_describe, amxd_object_list_functions,  amxd_object_describe_functions, amxd_object_get_function_count, amxd_object_get_params, amxd_object_list_params, amxd_object_describe_params, amxd_object_get_param_count
+
+### Fixes
+
+- Automatic instance counters are not always correctly added to the data model and do not update
+- Resolved object paths must end with a dot
+- Fixes typos in documentation
+- Fixes memory leak 
+- Fixes typo in function name
+
 ## Release 0.6.6 - 2020-08-23(15:38:45 +0000)
 
 ### New

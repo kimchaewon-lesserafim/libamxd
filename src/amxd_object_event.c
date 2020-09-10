@@ -58,7 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -112,7 +115,7 @@ static void amxd_periodic_inform(AMXD_UNUSED amxp_timer_t *timer, void *priv) {
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
 
     parameters = amxc_var_add_key(amxc_htable_t, &data, "parameters", NULL);
-    amxd_object_get_params(object, false, parameters);
+    amxd_object_get_params(object, parameters, amxd_dm_access_protected);
     amxd_dm_event("dm:periodic-inform", object, &data, false);
 
 exit:
@@ -128,7 +131,7 @@ static void amxd_object_instance_sig_data(amxd_object_t *object,
     amxc_var_add_key(uint32_t, data, "index", object->index);
     amxc_var_add_key(cstring_t, data, "name", object->name);
     params = amxc_var_add_key(amxc_htable_t, data, "parameters", NULL);
-    amxd_object_get_params(object, false, params);
+    amxd_object_get_params(object, params, amxd_dm_access_protected);
 }
 
 static void amxd_object_send_event_add(amxd_object_t * const object,
@@ -252,7 +255,7 @@ void amxd_object_send_changed(amxd_object_t *object,
     when_null(params, exit);
     when_true(amxc_var_type_of(params) != AMXC_VAR_ID_HTABLE, exit);
 
-    amxd_object_describe_params(object, false, &params_desc);
+    amxd_object_describe_params(object, &params_desc, amxd_dm_access_protected);
 
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
     parameters = amxc_var_add_key(amxc_htable_t, &data, "parameters", NULL);
@@ -308,9 +311,9 @@ amxd_status_t amxd_object_delete_pi(amxd_object_t *object) {
     when_null(object, exit);
     when_true(object->type == amxd_object_root, exit);
 
-    timer = amxd_object_get_action_cb_data(object,
-                                           action_object_destroy,
-                                           amxd_object_delete_timer);
+    timer = (amxp_timer_t *) amxd_object_get_action_cb_data(object,
+                                                            action_object_destroy,
+                                                            amxd_object_delete_timer);
     when_null(timer, exit);
     amxp_timer_delete(&timer);
     status = amxd_object_remove_action_cb(object,

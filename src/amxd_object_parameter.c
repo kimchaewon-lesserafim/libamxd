@@ -58,7 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -122,7 +125,7 @@ amxd_status_t amxd_object_add_param(amxd_object_t * const object,
     }
 
     if((amxd_object_get_type(object) == amxd_object_instance) &&
-       ( param->attr.template == 1)) {
+       ( param->attr.templ == 1)) {
         retval = amxd_status_invalid_attr;
         goto exit;
     }
@@ -131,7 +134,7 @@ amxd_status_t amxd_object_add_param(amxd_object_t * const object,
     // For other behavior set the attributes before adding the parameter
     // to the object
     if(amxd_object_get_type(object) == amxd_object_template) {
-        if((param->attr.instance == 0) && (param->attr.template == 0)) {
+        if((param->attr.instance == 0) && (param->attr.templ == 0)) {
             param->attr.instance = 1;
         }
     }
@@ -179,7 +182,7 @@ amxd_status_t amxd_object_set_param(amxd_object_t * const object,
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_set_key(params, name, value, AMXC_VAR_FLAG_COPY);
-    amxc_var_add_key(bool, &args, "set_priv", true);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
     amxc_var_add_key(bool, &args, "set_read_only", true);
     status = amxd_dm_invoke_action(object,
                                    NULL,
@@ -208,9 +211,9 @@ amxd_status_t amxd_object_get_param(amxd_object_t * const object,
     when_str_empty(name, exit);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
     params = amxc_var_add_key(amxc_llist_t, &args, "parameters", NULL);
     amxc_var_add(cstring_t, params, name);
-    amxc_var_add_key(bool, &args, "include_priv", true);
     retval = amxd_dm_invoke_action(object,
                                    NULL,
                                    action_object_read,
@@ -230,12 +233,12 @@ exit:
     return retval;
 }
 
-uint32_t amxd_object_get_param_count(amxd_object_t *object, bool include_priv) {
+uint32_t amxd_object_get_param_count(amxd_object_t *object, amxd_dm_access_t access) {
     uint32_t count = 0;
     amxc_var_t list;
 
     amxc_var_init(&list);
-    when_failed(amxd_object_list_params(object, include_priv, &list), exit);
+    when_failed(amxd_object_list_params(object, &list, access), exit);
     count = amxc_llist_size(amxc_var_constcast(amxc_llist_t, &list));
 
 exit:

@@ -81,7 +81,7 @@ amxd_status_t amxd_param_add_action_cb(amxd_param_t * const param,
     cb = amxd_get_action(&param->cb_fns, reason, fn);
     when_true(cb != NULL, exit);
 
-    cb = calloc(1, sizeof(amxd_dm_cb_t));
+    cb = (amxd_dm_cb_t *) calloc(1, sizeof(amxd_dm_cb_t));
     when_null(cb, exit);
 
     cb->fn = fn;

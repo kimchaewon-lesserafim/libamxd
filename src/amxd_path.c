@@ -65,13 +65,14 @@
 #include <amxp/amxp.h>
 
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_path.h>
 
 #include "amxd_priv.h"
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
 static bool amxd_build_path_common(amxc_string_t *path_part, amxc_var_t *path_parts,
-                                   const char *token, bool *quotes) {
+                                   const char *token, bool *quotes, bool *sb, bool *cb) {
     bool dot = false;
     switch(token[0]) {
     case '"':
@@ -80,10 +81,6 @@ static bool amxd_build_path_common(amxc_string_t *path_part, amxc_var_t *path_pa
         (*quotes) = !(*quotes);
         break;
     case '*':
-        if(!(*quotes)) {
-            amxc_var_add(cstring_t, path_parts, amxc_string_get(path_part, 0));
-            amxc_string_reset(path_part);
-        }
         amxc_string_appendf(path_part, "%s", token);
         if(!(*quotes)) {
             amxc_var_add(cstring_t, path_parts, amxc_string_get(path_part, 0));
@@ -92,8 +89,7 @@ static bool amxd_build_path_common(amxc_string_t *path_part, amxc_var_t *path_pa
         break;
     case '[':
         if(!(*quotes)) {
-            amxc_var_add(cstring_t, path_parts, amxc_string_get(path_part, 0));
-            amxc_string_reset(path_part);
+            *sb = true;
         }
         amxc_string_appendf(path_part, "%s", token);
         break;
@@ -102,11 +98,22 @@ static bool amxd_build_path_common(amxc_string_t *path_part, amxc_var_t *path_pa
         if(!(*quotes)) {
             amxc_var_add(cstring_t, path_parts, amxc_string_get(path_part, 0));
             amxc_string_reset(path_part);
+            *sb = false;
         }
+        break;
+    case '{':
+        *cb = true;
+        amxc_string_appendf(path_part, "%s", token);
+        break;
+    case '}':
+        amxc_string_appendf(path_part, "%s", token);
+        amxc_var_add(cstring_t, path_parts, amxc_string_get(path_part, 0));
+        amxc_string_reset(path_part);
+        *cb = false;
         break;
     case '.':
         amxc_string_appendf(path_part, "%s", token);
-        dot = !(*quotes);
+        dot = !(*quotes) && !(*sb);
         break;
     default:
         amxc_string_appendf(path_part, "%s", token);
@@ -115,9 +122,11 @@ static bool amxd_build_path_common(amxc_string_t *path_part, amxc_var_t *path_pa
     return dot;
 }
 
-amxc_string_split_status_t amxd_build_search_path_parts(amxc_llist_t *all,
+static amxc_string_split_status_t amxd_build_path_parts(amxc_llist_t *all,
                                                         amxc_var_t *path_parts) {
     bool quotes = false;
+    bool sb = false;
+    bool cb = false;
     amxc_string_t path_part;
 
     amxc_var_set_type(path_parts, AMXC_VAR_ID_LIST);
@@ -127,31 +136,7 @@ amxc_string_split_status_t amxd_build_search_path_parts(amxc_llist_t *all,
         amxc_string_t *part = amxc_string_from_llist_it(it);
         const char *txt_part = amxc_string_get(part, 0);
         if(amxc_string_text_length(part) == 1) {
-            amxd_build_path_common(&path_part, path_parts, txt_part, &quotes);
-        } else {
-            amxc_string_appendf(&path_part, "%s", txt_part);
-        }
-    }
-    if(amxc_string_text_length(&path_part) > 0) {
-        amxc_var_add(cstring_t, path_parts, amxc_string_get(&path_part, 0));
-    }
-    amxc_string_clean(&path_part);
-    return AMXC_STRING_SPLIT_OK;
-}
-
-amxc_string_split_status_t amxd_build_path_parts(amxc_llist_t *all,
-                                                 amxc_var_t *path_parts) {
-    bool quotes = false;
-    amxc_string_t path_part;
-
-    amxc_var_set_type(path_parts, AMXC_VAR_ID_LIST);
-
-    amxc_string_init(&path_part, 0);
-    amxc_llist_for_each(it, all) {
-        amxc_string_t *part = amxc_string_from_llist_it(it);
-        const char *txt_part = amxc_string_get(part, 0);
-        if(amxc_string_text_length(part) == 1) {
-            if(amxd_build_path_common(&path_part, path_parts, txt_part, &quotes)) {
+            if(amxd_build_path_common(&path_part, path_parts, txt_part, &quotes, &sb, &cb)) {
                 amxc_var_add(cstring_t, path_parts, amxc_string_get(&path_part, 0));
                 amxc_string_reset(&path_part);
             }
@@ -166,85 +151,306 @@ amxc_string_split_status_t amxd_build_path_parts(amxc_llist_t *all,
     return AMXC_STRING_SPLIT_OK;
 }
 
-amxd_status_t amxd_path_split(const char *path,
-                              amxc_var_t *path_parts,
-                              amxc_string_split_builder_t fn) {
-    amxd_status_t status = amxd_status_unknown_error;
-    amxc_string_t str_path;
+static amxd_path_type_t amxd_path_is(amxd_path_t *path) {
+    bool has_supported = false;
+    bool has_search = false;
+    amxd_path_type_t type = amxd_path_object;
 
-    amxc_string_init(&str_path, 0);
-    when_null(path_parts, exit);
-    amxc_var_set_type(path_parts, AMXC_VAR_ID_LIST);
-    when_str_empty_status(path, exit, status = amxd_status_ok);
-
-    if(fn == NULL) {
-        fn = amxd_build_path_parts;
+    amxc_var_for_each(part, (&path->parts)) {
+        const char *path_str = amxc_var_constcast(cstring_t, part);
+        switch(path_str[0]) {
+        case '{':
+            if(strncmp(path_str, "{i}", 3) != 0) {
+                type = amxd_path_invalid;
+                goto exit;
+            }
+            has_supported = true;
+            break;
+        case '*':
+        case '[':
+            has_search = true;
+            break;
+        case '"':
+        case '\'':
+            type = amxd_path_invalid;
+            goto exit;
+            break;
+        }
     }
 
-    amxc_string_push_buffer(&str_path, (char *) path, strlen(path) + 1);
-    if(amxc_string_split(&str_path, path_parts, fn, NULL) != AMXC_STRING_SPLIT_OK) {
-        status = amxd_status_invalid_path;
-        amxc_var_clean(path_parts);
-    } else {
-        status = amxd_status_ok;
+    if(path->param != NULL) {
+        if((path->param[0] == '{') && has_search) {
+            type = amxd_path_invalid;
+            goto exit;
+        }
     }
-    amxc_string_take_buffer(&str_path);
+
+    if(has_supported && !has_search) {
+        type = amxd_path_supported;
+    } else if(!has_supported && has_search) {
+        type = amxd_path_search;
+    } else if(has_supported && has_search) {
+        type = amxd_path_invalid;
+    }
+
+exit:
+    return type;
+}
+
+static amxd_status_t amxd_path_take_param(amxd_path_t *path) {
+    amxd_status_t status = amxd_status_ok;
+    amxc_llist_it_t *last = amxc_llist_get_last(&path->parts.data.vl);
+    amxc_var_t *last_part = amxc_var_from_llist_it(last);
+    const char *name = amxc_var_constcast(cstring_t, last_part);
+    int length = strlen(name);
+
+    if(name[length - 1] != '.') {
+        path->param = amxc_var_take(cstring_t, last_part);
+
+        if((path->param[0] == '[') ||
+           ( path->param[0] == '*')) {
+            status = amxd_status_invalid_path;
+            amxc_var_push(cstring_t, last_part, path->param);
+            path->param = NULL;
+            goto exit;
+        }
+
+        amxc_llist_it_take(last);
+
+        if(amxc_llist_is_empty(&path->parts.data.vl)) {
+            amxc_var_set(cstring_t, last_part, ".");
+            amxc_llist_append(&path->parts.data.vl, last);
+        } else {
+            amxc_var_delete(&last_part);
+        }
+
+        amxc_string_reset(&path->path);
+        amxc_string_join_var(&path->path, &path->parts, "");
+    }
 
 exit:
     return status;
 }
 
-bool amxd_is_search_path(amxc_var_t *path) {
-    bool retval = false;
+static amxd_status_t amxd_path_split(amxd_path_t *path,
+                                     amxc_string_split_builder_t fn) {
+    amxd_status_t status = amxd_status_unknown_error;
 
-    when_true(amxc_var_type_of(path) != AMXC_VAR_ID_LIST, exit);
+    amxc_var_set_type(&path->parts, AMXC_VAR_ID_LIST);
+    when_true_status(amxc_string_is_empty(&path->path),
+                     exit,
+                     status = amxd_status_ok);
 
-    amxc_var_for_each(path_part, path) {
-        const char *path_str = amxc_var_constcast(cstring_t, path_part);
-        switch(path_str[0]) {
-        case '*':
-        case '[':
-            retval = true;
-            break;
-        }
-        if(retval) {
-            break;
-        }
+    if(fn == NULL) {
+        fn = amxd_build_path_parts;
+    }
+
+    if(amxc_string_split(&path->path,
+                         &path->parts,
+                         fn,
+                         &path->reason) != AMXC_STRING_SPLIT_OK) {
+        status = amxd_status_invalid_path;
+        amxc_var_clean(&path->parts);
+        goto exit;
+    }
+    status = amxd_path_take_param(path);
+
+exit:
+    return status;
+}
+
+amxd_status_t amxd_path_init(amxd_path_t *path,
+                             const char *object_path) {
+    amxd_status_t status = amxd_status_unknown_error;
+
+    when_null(path, exit);
+
+    amxc_var_init(&path->parts);
+    amxc_var_set_type(&path->parts, AMXC_VAR_ID_LIST);
+
+    amxc_string_init(&path->path, 0);
+    path->reason = NULL;
+    path->param = NULL;
+
+    if(object_path != NULL) {
+        when_failed(amxc_string_setf(&path->path, "%s", object_path), exit);
+    }
+
+    status = amxd_path_split(path, NULL);
+    if(status != amxd_status_ok) {
+        path->type = amxd_path_invalid;
+    } else {
+        path->type = amxd_path_is(path);
+        status = path->type == amxd_path_invalid ? amxd_status_invalid_path : amxd_status_ok;
     }
 
 exit:
-    return retval;
+    return status;
 }
 
-char *amxd_path_get_fixed(amxc_var_t *path, bool remove) {
+void amxd_path_clean(amxd_path_t *path) {
+    when_null(path, exit);
+
+    amxc_var_clean(&path->parts);
+    amxc_string_clean(&path->path);
+    path->reason = NULL;
+    free(path->param);
+    path->param = NULL;
+    path->type = amxd_path_invalid;
+
+exit:
+    return;
+}
+
+amxd_status_t amxd_path_new(amxd_path_t **path,
+                            const char *object_path) {
+    amxd_status_t status = amxd_status_unknown_error;
+
+    when_null(path, exit);
+    *path = (amxd_path_t *) calloc(1, sizeof(amxd_path_t));
+
+    status = amxd_path_init((*path), object_path);
+
+exit:
+    return status;
+}
+
+void amxd_path_delete(amxd_path_t **path) {
+    when_null(path, exit);
+    amxd_path_clean(*path);
+
+    free(*path);
+    *path = NULL;
+
+exit:
+    return;
+}
+
+void amxd_path_reset(amxd_path_t *path) {
+    when_null(path, exit);
+
+    amxc_string_reset(&path->path);
+    amxc_var_clean(&path->parts);
+    path->type = amxd_path_invalid;
+    path->reason = NULL;
+    free(path->param);
+    path->param = NULL;
+
+exit:
+    return;
+}
+
+amxd_status_t amxd_path_vsetf(amxd_path_t *path,
+                              bool add_dot,
+                              const char *obj_path,
+                              va_list args) {
+    amxd_status_t status = amxd_status_unknown_error;
+
+    when_null(path, exit);
+    when_str_empty(obj_path, exit);
+
+    amxd_path_reset(path);
+
+    amxc_string_vsetf(&path->path, obj_path, args);
+
+    if(!amxc_string_is_empty(&path->path) && add_dot) {
+        if(path->path.buffer[path->path.last_used - 1] != '.') {
+            amxc_string_append(&path->path, ".", 1);
+        }
+    }
+
+    status = amxd_path_split(path, NULL);
+    if(status != amxd_status_ok) {
+        path->type = amxd_path_invalid;
+    } else {
+        path->type = amxd_path_is(path);
+        status = path->type == amxd_path_invalid ? amxd_status_invalid_path : amxd_status_ok;
+    }
+
+exit:
+    return status;
+}
+
+amxd_status_t amxd_path_setf(amxd_path_t *path,
+                             bool add_dot,
+                             const char *obj_path, ...) {
+    amxd_status_t status = amxd_status_unknown_error;
+    va_list args;
+
+    when_null(path, exit);
+    when_str_empty(obj_path, exit);
+
+    va_start(args, obj_path);
+    status = amxd_path_vsetf(path, add_dot, obj_path, args);
+    va_end(args);
+
+exit:
+    return status;
+}
+
+const char *amxd_path_get(amxd_path_t *path) {
+    return path == NULL ? NULL : amxc_string_get(&path->path, 0);
+}
+
+const char *amxd_path_get_param(amxd_path_t *path) {
+    return path == NULL ? NULL : path->param;
+}
+
+char *amxd_path_get_fixed_part(amxd_path_t *path, bool remove) {
     amxc_string_t fixed_part;
     char *fixed = NULL;
     amxc_string_init(&fixed_part, 0);
 
-    when_true(amxc_var_type_of(path) != AMXC_VAR_ID_LIST, exit);
+    when_null(path, exit);
 
-    amxc_var_for_each(path_part, path) {
+    amxc_var_for_each(path_part, (&path->parts)) {
         int length = 0;
         const char *path_str = amxc_var_constcast(cstring_t, path_part);
-        if((path_str[0] == '*') || (path_str[0] == '[')) {
+        if((path_str[0] == '*') ||
+           (path_str[0] == '[') ||
+           (path_str[0] == '{')) {
             break;
         }
         length = strlen(path_str);
-        if(length == 0) {
-            break;
+        amxc_string_append(&fixed_part, path_str, length);
+        if(remove) {
+            amxc_var_delete(&path_part);
         }
-        if(path_str[length - 1] == '.') {
-            amxc_string_append(&fixed_part, path_str, strlen(path_str));
-            if(remove) {
-                amxc_var_delete(&path_part);
-            }
-        } else {
-            break;
-        }
+    }
+
+    if(remove) {
+        amxc_string_reset(&path->path);
+        amxc_string_join_var(&path->path, &path->parts, "");
     }
 
 exit:
     fixed = amxc_string_take_buffer(&fixed_part);
     amxc_string_clean(&fixed_part);
     return fixed;
+}
+
+char *amxd_path_get_supported_path(amxd_path_t *path) {
+    amxc_string_t sup_path;
+    char *supported = NULL;
+    amxc_string_init(&sup_path, 0);
+
+    when_null(path, exit);
+
+    amxc_var_for_each(path_part, (&path->parts)) {
+        int length = 0;
+        const char *path_str = amxc_var_constcast(cstring_t, path_part);
+        if(path_str[0] == '{') {
+            continue;
+        }
+        length = strlen(path_str);
+        if((path_str[0] == '.') && (length == 1)) {
+            continue;
+        }
+        amxc_string_append(&sup_path, path_str, strlen(path_str));
+    }
+
+exit:
+    supported = amxc_string_take_buffer(&sup_path);
+    amxc_string_clean(&sup_path);
+    return supported;
 }

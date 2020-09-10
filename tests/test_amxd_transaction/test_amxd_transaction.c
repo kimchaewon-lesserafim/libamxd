@@ -211,6 +211,9 @@ void test_build_dm(void) {
     assert_int_equal(amxd_object_add_param(object, param), 0);
     assert_int_equal(amxd_param_new(&param, "Text", AMXC_VAR_ID_CSTRING), 0);
     assert_int_equal(amxd_object_add_param(object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "ROText", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_read_only, true), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
     assert_int_equal(amxd_object_add_action_cb(object, action_object_validate, amxd_action_test_validate, validate), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "Top2"), 0);
@@ -329,10 +332,13 @@ void test_amxd_transaction_set_param(UNUSED void **state) {
     test_build_dm();
 
     assert_int_equal(amxd_trans_init(&transaction), 0);
+    assert_int_equal(amxd_trans_set_attr(&transaction, amxd_tattr_change_ro, true), 0);
     assert_int_equal(amxd_trans_select_pathf(&transaction, "Top1"), 0);
     assert_int_equal(amxd_trans_set_value(cstring_t, &transaction, "Text", "Hello world"), 0);
     assert_int_equal(amxd_trans_set_value(bool, &transaction, "Enable", true), 0);
     assert_int_equal(amxd_trans_set_value(int32_t, &transaction, "Length", 64), 0);
+    assert_int_equal(amxd_trans_set_value(cstring_t, &transaction, "ROText", "Hello world"), 0);
+    amxd_trans_dump(&transaction, STDOUT_FILENO, false);
     assert_int_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
     amxd_trans_clean(&transaction);
 
@@ -341,10 +347,15 @@ void test_amxd_transaction_set_param(UNUSED void **state) {
     assert_int_equal(status, amxd_status_ok);
     assert_ptr_not_equal(text, NULL);
     assert_string_equal(text, "Hello world");
+    free(text);
     assert_true(amxd_object_get_value(bool, obj, "Enable", &status));
     assert_int_equal(status, amxd_status_ok);
     assert_int_equal(amxd_object_get_value(uint32_t, obj, "Length", &status), 64);
     assert_int_equal(status, amxd_status_ok);
+    text = amxd_object_get_value(cstring_t, obj, "ROText", &status);
+    assert_int_equal(status, amxd_status_ok);
+    assert_ptr_not_equal(text, NULL);
+    assert_string_equal(text, "Hello world");
     free(text);
 
     assert_int_equal(amxd_trans_select_pathf(&transaction, "Top1"), 0);
@@ -358,7 +369,6 @@ void test_amxd_transaction_set_param(UNUSED void **state) {
     assert_int_equal(amxd_trans_select_pathf(&transaction, "Top1"), 0);
     assert_int_equal(amxd_trans_set_value(cstring_t, &transaction, "Text", "Hello Universe"), 0);
     assert_int_equal(amxd_trans_set_value(int32_t, &transaction, "Length", 5), 0);
-    amxd_trans_dump(&transaction, STDOUT_FILENO, false);
     assert_int_not_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
     amxd_trans_clean(&transaction);
 

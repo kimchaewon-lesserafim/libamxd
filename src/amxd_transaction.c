@@ -113,7 +113,7 @@ static amxd_object_t *amxd_get_instance_from_args(amxd_object_t *templ,
 
 static amxd_trans_action_t *amxd_trans_new_action(amxd_trans_t *trans,
                                                   amxd_action_t reason) {
-    amxd_trans_action_t *action = calloc(1, sizeof(amxd_trans_action_t));
+    amxd_trans_action_t *action = (amxd_trans_action_t *) calloc(1, sizeof(amxd_trans_action_t));
     when_null(action, exit);
 
     action->action = reason;
@@ -153,7 +153,7 @@ static amxd_object_t *amxd_trans_select(amxd_dm_t *dm,
         if(path[1] == '.') {
             result = amxd_object_get_parent(object);
         } else {
-            result = amxd_object_findf(object, "%s", path);
+            result = amxd_object_findf(object, "%s", path + 1);
         }
     } else {
         result = amxd_dm_findf(dm, "%s", path);
@@ -187,15 +187,18 @@ static void amxd_trans_revert_write(amxd_object_t *object,
     amxc_var_t *revert_params = NULL;
 
     amxc_var_add_key(bool, &action->data, "set_read_only", true);
+    amxc_var_add_key(uint32_t, &action->data, "access", amxd_dm_access_private);
     revert_params = amxc_var_add_key(amxc_htable_t, &action->data, "parameters", NULL);
-    amxd_object_get_params(object, false, revert_params);
+    amxd_object_get_params(object, revert_params, amxd_dm_access_private);
 }
 
 static void amxd_trans_add_garbage(amxd_trans_t *trans,
                                    amxc_var_t *data) {
     amxd_object_t *object = amxd_get_instance_from_args(trans->current, data);
-    amxc_string_t *path = calloc(1, sizeof(amxc_string_t));
-    char *object_path = amxd_object_get_path(object, AMXD_OBJECT_NAMED);
+    amxc_string_t *path = (amxc_string_t *) calloc(1, sizeof(amxc_string_t));
+    char *object_path = amxd_object_get_path(object,
+                                             AMXD_OBJECT_NAMED |
+                                             AMXD_OBJECT_TERMINATE);
     amxc_string_init(path, 0);
     amxc_string_push_buffer(path, object_path, strlen(object_path) + 1);
     amxc_llist_append(&trans->garbage, &path->it);
@@ -206,7 +209,9 @@ static void amxd_trans_add_validate(amxd_trans_t *trans,
                                     amxd_action_t reason,
                                     amxc_var_t *data) {
     validate_t *val_info = NULL;
-    char *object_path = amxd_object_get_path(object, AMXD_OBJECT_NAMED);
+    char *object_path = amxd_object_get_path(object,
+                                             AMXD_OBJECT_NAMED |
+                                             AMXD_OBJECT_TERMINATE);
     size_t path_len = strlen(object_path);
 
     amxc_llist_for_each(it, (&trans->validate)) {
@@ -230,7 +235,7 @@ static void amxd_trans_add_validate(amxd_trans_t *trans,
     if(val_info != NULL) {
         free(object_path);
     } else {
-        val_info = calloc(1, sizeof(validate_t));
+        val_info = (validate_t *) calloc(1, sizeof(validate_t));
         val_info->path = object_path;
         val_info->reason = reason;
         val_info->event_data = data;
@@ -411,8 +416,8 @@ amxd_status_t amxd_trans_init(amxd_trans_t * const trans) {
     trans->current = NULL;
     trans->status = amxd_status_ok;
     trans->fail_index = -1;
-    trans->attr.private = 0;
     trans->attr.read_only = 0;
+    trans->access = amxd_dm_access_protected;
 
     status = amxd_status_ok;
 
@@ -436,7 +441,7 @@ amxd_status_t amxd_trans_new(amxd_trans_t **trans) {
     amxd_status_t status = amxd_status_unknown_error;
     when_null(trans, exit);
 
-    *trans = calloc(1, sizeof(amxd_trans_t));
+    *trans = (amxd_trans_t *) calloc(1, sizeof(amxd_trans_t));
     when_null((*trans), exit);
 
     status = amxd_trans_init(*trans);
@@ -465,11 +470,17 @@ amxd_status_t amxd_trans_set_attr(amxd_trans_t *trans,
     when_null(trans, exit);
 
     switch(attr) {
-    case amxd_tattr_change_priv:
-        trans->attr.private = enable;
-        break;
     case amxd_tattr_change_ro:
         trans->attr.read_only = enable;
+        break;
+    case amxd_tattr_change_pub:
+        trans->access = amxd_dm_access_public;
+        break;
+    case amxd_tattr_change_prot:
+        trans->access = amxd_dm_access_protected;
+        break;
+    case amxd_tattr_change_priv:
+        trans->access = amxd_dm_access_private;
         break;
     default:
         goto exit;
@@ -514,6 +525,7 @@ amxd_status_t amxd_trans_select_pathf(amxd_trans_t * const trans,
     amxd_status_t status = amxd_status_unknown_error;
     amxc_string_t full_path;
     amxd_trans_action_t *action = NULL;
+    int length = 0;
     va_list args;
 
     amxc_string_init(&full_path, 64);
@@ -527,6 +539,10 @@ amxd_status_t amxd_trans_select_pathf(amxd_trans_t * const trans,
 
     amxc_string_trim(&full_path, NULL);
     when_str_empty(amxc_string_get(&full_path, 0), exit);
+    length = amxc_string_text_length(&full_path);
+    if(amxc_string_get(&full_path, 0)[length - 1] != '.') {
+        amxc_string_append(&full_path, ".", 1);
+    }
 
     action = amxd_trans_new_action(trans, action_any);
     when_null(action, exit);
@@ -555,7 +571,7 @@ amxd_status_t amxd_trans_select_object(amxd_trans_t * const trans,
     when_null(trans, exit);
     when_null(object, exit);
 
-    full_path = amxd_object_get_path(object, AMXD_OBJECT_NAMED);
+    full_path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
     action = amxd_trans_new_action(trans, action_any);
     when_null(action, exit);
     when_null(amxc_var_add_key(cstring_t,
@@ -592,8 +608,7 @@ amxd_status_t amxd_trans_set_param(amxd_trans_t *trans,
         when_null(amxc_var_add_key(bool, &action->data, "set_read_only",
                                    trans->attr.read_only == 1),
                   exit);
-        when_null(amxc_var_add_key(bool, &action->data, "set_priv",
-                                   trans->attr.private == 1),
+        when_null(amxc_var_add_key(uint32_t, &action->data, "access", trans->access),
                   exit);
     }
 
@@ -634,10 +649,10 @@ amxd_status_t amxd_trans_add_inst(amxd_trans_t * const trans,
                                "set_read_only",
                                trans->attr.read_only == 1),
               exit);
-    when_null(amxc_var_add_key(bool,
+    when_null(amxc_var_add_key(uint32_t,
                                &action->data,
-                               "set_priv",
-                               trans->attr.private == 1),
+                               "access",
+                               trans->access),
               exit);
     when_null(amxc_var_add_key(uint32_t, &action->data, "index", index),
               exit);
@@ -673,10 +688,10 @@ amxd_status_t amxd_trans_del_inst(amxd_trans_t * const trans,
                                "set_read_only",
                                trans->attr.read_only == 1),
               exit);
-    when_null(amxc_var_add_key(bool,
+    when_null(amxc_var_add_key(uint32_t,
                                &action->data,
-                               "set_priv",
-                               trans->attr.private == 1),
+                               "access",
+                               trans->access),
               exit);
     when_null(amxc_var_add_key(uint32_t, &action->data, "index", index),
               exit);

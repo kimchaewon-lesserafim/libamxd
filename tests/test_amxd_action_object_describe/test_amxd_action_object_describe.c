@@ -121,13 +121,16 @@ void test_amxd_object_describe(UNUSED void **state) {
     amxd_object_t *template = NULL;
     amxd_object_t *instance = NULL;
     amxc_var_t retval;
+    amxc_var_t args;
 
     amxc_var_init(&retval);
+    amxc_var_init(&args);
 
     template = test_build_dm();
     assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
-
-    assert_int_equal(amxd_action_object_describe(template, NULL, action_object_describe, NULL, &retval, NULL), 0);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_protected);
+    assert_int_equal(amxd_action_object_describe(template, NULL, action_object_describe, &args, &retval, NULL), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
 
     assert_ptr_not_equal(amxc_var_get_path(&retval, "name", AMXC_VAR_FLAG_DEFAULT), NULL);
@@ -203,13 +206,14 @@ void test_amxd_object_describe(UNUSED void **state) {
     assert_int_not_equal(amxd_action_object_describe(template, NULL, action_object_read, NULL, &retval, NULL), 0);
 
     amxc_var_clean(&retval);
-    assert_int_equal(amxd_object_describe(template, &retval), 0);
+    assert_int_equal(amxd_object_describe(template, &retval, AMXD_OBJECT_ALL, amxd_dm_access_protected), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
 
-    assert_int_not_equal(amxd_object_describe(NULL, &retval), 0);
-    assert_int_not_equal(amxd_object_describe(template, NULL), 0);
+    assert_int_not_equal(amxd_object_describe(NULL, &retval, AMXD_OBJECT_ALL, amxd_dm_access_protected), 0);
+    assert_int_not_equal(amxd_object_describe(template, NULL, AMXD_OBJECT_ALL, amxd_dm_access_protected), 0);
 
     amxc_var_clean(&retval);
+    amxc_var_clean(&args);
     amxd_dm_clean(&dm);
 }
 
@@ -223,7 +227,7 @@ void test_amxd_object_describe_params(UNUSED void **state) {
     template = test_build_dm();
     assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
-    assert_int_equal(amxd_object_describe_params(template, true, &retval), 0);
+    assert_int_equal(amxd_object_describe_params(template, &retval, amxd_dm_access_protected), 0);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "templ_param", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "templ_param.attributes", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "templ_param.attributes.private", AMXC_VAR_FLAG_DEFAULT), NULL);
@@ -249,7 +253,7 @@ void test_amxd_object_describe_params(UNUSED void **state) {
     assert_ptr_not_equal(amxc_var_get_path(&retval, "param.type_name", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "param.type_id", AMXC_VAR_FLAG_DEFAULT), NULL);
 
-    assert_int_equal(amxd_object_describe_params(instance, true, &retval), 0);
+    assert_int_equal(amxd_object_describe_params(instance, &retval, amxd_dm_access_protected), 0);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "inst_param", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "inst_param.attributes", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "inst_param.attributes.private", AMXC_VAR_FLAG_DEFAULT), NULL);
@@ -275,8 +279,8 @@ void test_amxd_object_describe_params(UNUSED void **state) {
     assert_ptr_not_equal(amxc_var_get_path(&retval, "param.type_name", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "param.type_id", AMXC_VAR_FLAG_DEFAULT), NULL);
 
-    assert_int_not_equal(amxd_object_describe_params(NULL, true, &retval), 0);
-    assert_int_not_equal(amxd_object_describe_params(instance, true, NULL), 0);
+    assert_int_not_equal(amxd_object_describe_params(NULL, &retval, amxd_dm_access_protected), 0);
+    assert_int_not_equal(amxd_object_describe_params(instance, NULL, amxd_dm_access_protected), 0);
 
     amxc_var_clean(&retval);
     amxd_dm_clean(&dm);
@@ -286,13 +290,18 @@ void test_amxd_object_describe_functions(UNUSED void **state) {
     amxd_object_t *template = NULL;
     amxd_object_t *instance = NULL;
     amxc_var_t retval;
+    amxc_var_t args;
 
     amxc_var_init(&retval);
+    amxc_var_init(&args);
 
     template = test_build_dm();
     assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_protected);
 
-    assert_int_equal(amxd_object_describe_functions(template, true, &retval), 0);
+    assert_int_equal(amxd_object_describe_functions(template, &retval, amxd_dm_access_protected), 0);
 
     assert_ptr_not_equal(amxc_var_get_path(&retval, "get", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "get.attributes", AMXC_VAR_FLAG_DEFAULT), NULL);
@@ -332,9 +341,10 @@ void test_amxd_object_describe_functions(UNUSED void **state) {
     assert_ptr_not_equal(amxc_var_get_path(&retval, "set.arguments.0.type_id", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "set.arguments.0.type_name", AMXC_VAR_FLAG_DEFAULT), NULL);
 
-    assert_int_not_equal(amxd_object_describe_functions(NULL, true, &retval), 0);
-    assert_int_not_equal(amxd_object_describe_functions(instance, true, NULL), 0);
+    assert_int_not_equal(amxd_object_describe_functions(NULL, &retval, amxd_dm_access_protected), 0);
+    assert_int_not_equal(amxd_object_describe_functions(instance, NULL, amxd_dm_access_protected), 0);
 
+    amxc_var_clean(&args);
     amxc_var_clean(&retval);
     amxd_dm_clean(&dm);
 }

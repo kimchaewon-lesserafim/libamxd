@@ -61,9 +61,9 @@
 #ifndef __TEST_AMXD_DEFAULT_FUNCTIONS_H__
 #define __TEST_AMXD_DEFAULT_FUNCTIONS_H__
 
-#define TEMPLATE_DEFAULT_FUNCS  6
-#define INSTANCE_DEFAULT_FUNCS  4
-#define SINGLETON_DEFAULT_FUNCS 4
+#define TEMPLATE_DEFAULT_FUNCS  7
+#define INSTANCE_DEFAULT_FUNCS  5
+#define SINGLETON_DEFAULT_FUNCS 5
 
 #define UNUSED __attribute__((unused))
 
@@ -93,5 +93,7 @@ void test_amxd_del_function(void **state);
 void test_amxd_del_function_with_cb(void **state);
 
 void test_amxd_describe_function(void **state);
+
+void test_amxd_get_supported_function(void **state);
 
 #endif // __TEST_AMXD_DEFAULT_FUNCTIONS_H__

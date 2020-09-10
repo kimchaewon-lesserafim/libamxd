@@ -71,11 +71,12 @@
 
 static amxd_status_t amxd_can_set_parameter(const amxd_object_t * const object,
                                             const amxd_param_t * const param,
-                                            bool include_priv,
-                                            bool set_read_only) {
+                                            bool set_read_only,
+                                            amxd_dm_access_t access) {
     amxd_status_t status = amxd_status_ok;
+
     when_true_status(amxd_param_is_attr_set(param, amxd_pattr_private) &&
-                     !include_priv,
+                     access != amxd_dm_access_private,
                      exit,
                      status = amxd_status_parameter_not_found);
     when_true_status(object->type == amxd_object_instance &&
@@ -96,7 +97,7 @@ exit:
 }
 
 amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t * const object,
-                                                  bool priv,
+                                                  amxd_dm_access_t access,
                                                   bool ro,
                                                   const amxc_var_t *values) {
     amxd_status_t status = amxd_status_unknown_error;
@@ -111,7 +112,7 @@ amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t * const object,
                              status = amxd_status_object_not_found);
             instance = amxd_object_get_instance(object, name, 0);
             when_null_status(instance, exit, status = amxd_status_object_not_found);
-            status = amxd_action_set_values(instance, priv, ro, value);
+            status = amxd_action_set_values(instance, access, ro, value);
             when_failed(status, exit);
         } else {
             amxd_param_t *param = NULL;
@@ -119,7 +120,7 @@ amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t * const object,
             when_null_status(param,
                              exit,
                              status = amxd_status_parameter_not_found);
-            status = amxd_can_set_parameter(object, param, priv, ro);
+            status = amxd_can_set_parameter(object, param, ro, access);
             when_failed(status, exit);
             status = amxd_param_set_value(param, value);
             when_failed(status, exit);
@@ -139,7 +140,7 @@ amxd_status_t amxd_action_object_write(amxd_object_t * const object,
                                        AMXD_UNUSED void *priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t *params = NULL;
-    bool include_priv = false;
+    amxd_dm_access_t access = amxd_dm_access_public;
     bool set_read_only = false;
     amxc_var_t *temp = NULL;
 
@@ -158,12 +159,11 @@ amxd_status_t amxd_action_object_write(amxd_object_t * const object,
     when_true_status(amxc_var_type_of(params) != AMXC_VAR_ID_HTABLE,
                      exit,
                      status = amxd_status_invalid_function_argument);
-    temp = amxc_var_get_key(args, "set_priv", AMXC_VAR_FLAG_DEFAULT);
-    include_priv = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
+    access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
     temp = amxc_var_get_key(args, "set_read_only", AMXC_VAR_FLAG_DEFAULT);
     set_read_only = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
 
-    status = amxd_action_set_values(object, include_priv, set_read_only, params);
+    status = amxd_action_set_values(object, access, set_read_only, params);
 
 exit:
     amxc_var_clean(retval);
@@ -184,7 +184,7 @@ amxd_status_t amxd_object_set_params(amxd_object_t * const object,
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_set_key(&args, "parameters", values, AMXC_VAR_FLAG_COPY);
-    amxc_var_add_key(bool, &args, "set_priv", true);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
     amxc_var_add_key(bool, &args, "set_read_only", true);
     status = amxd_dm_invoke_action(object,
                                    NULL,

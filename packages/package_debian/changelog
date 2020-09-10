@@ -1,3 +1,39 @@
+libamxd (1.0.3) unstable; urgency=medium
+
+  * Adds amxd_object_for_all to iterate over all instances matching a search path
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Sat, 05 Sep 2020 19:27:11 +0000
+
+libamxd (1.0.2) unstable; urgency=medium
+
+  * Pass version_prefix to make command
+
+ -- Steven Van Weynsberghe <steven.vanweynsberghe@softathome.com>  Thu, 03 Sep 2020 14:01:22 +0000
+
+libamxd (1.0.1) unstable; urgency=medium
+
+  * Fixes g++ compilation warnings and errors
+  * Add version prefix to support legacy build system
+  * Adds invalid action in actions enum
+  * Tests for `get_supported` feature
+  * amxd_path_t struct and API and tests for amxd_path_t
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Thu, 03 Sep 2020 06:01:22 +0000
+
+libamxd (1.0.0) unstable; urgency=medium
+
+  * Support for get_supported_dm USP requests
+  * Introduces access levels - public, protected, private
+  * New APIs amxd_path_split_path_param, amxd_path_from_supported_path, amxd_function_get_attrs, amxd_action_can_add_function, amxd_action_can_add_param
+  * Breaking API changes in amxd_object_list, amxd_object_describe, amxd_object_list_functions,  amxd_object_describe_functions, amxd_object_get_function_count, amxd_object_get_params, amxd_object_list_params, amxd_object_describe_params, amxd_object_get_param_count
+  * Automatic instance counters are not always correctly added to the data model and do not update
+  * Resolved object paths must end with a dot
+  * Fixes typos in documentation
+  * Fixes memory leak 
+  * Fixes typo in function name
+
+ -- sah4009 <peter.deherdt@softathome.com>  Sat, 29 Aug 2020 20:52:54 +0000
+
 libamxd (0.6.6) unstable; urgency=medium
 
   * New parameter validation and parameter read action implementations

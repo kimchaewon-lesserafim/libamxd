@@ -58,7 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -68,8 +71,10 @@
 #include <amxp/amxp_signal.h>
 
 #include <amxd/amxd_common.h>
+#include <amxd/amxd_dm.h>
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_path.h>
 
 #include "amxd_priv.h"
 #include "amxd_object_priv.h"
@@ -110,12 +115,12 @@ static void amxd_object_hierarchy_down(amxd_object_t * const object,
 
     depth = depth == INT32_MAX ? INT32_MAX : depth - 1;
     amxd_object_for_each(child, it, object) {
-        amxd_object_t *child = amxd_container_of(it, amxd_object_t, it);
+        amxd_object_t *child = amxc_container_of(it, amxd_object_t, it);
         amxd_object_hierarchy_down(child, direction, filter, cb, depth, priv);
     }
 
     amxd_object_for_each(instance, it, object) {
-        amxd_object_t *instance = amxd_container_of(it, amxd_object_t, it);
+        amxd_object_t *instance = amxc_container_of(it, amxd_object_t, it);
         amxd_object_hierarchy_down(instance, direction, filter, cb, depth, priv);
     }
     if(direction == amxd_direction_down_reverse) {
@@ -128,23 +133,27 @@ static void amxd_path_prepend_instance(const amxd_object_t *object,
                                        const char *name,
                                        uint32_t length,
                                        const uint32_t flags) {
-    if((flags & AMXD_OBJECT_EXTENDED) == AMXD_OBJECT_EXTENDED) {
-        if((flags & AMXD_OBJECT_REGEXP) == AMXD_OBJECT_REGEXP) {
-            amxc_string_prepend(path, "\\]", 2);
-        } else {
-            amxc_string_prepend(path, "]", 1);
-        }
-    }
-    if((flags & AMXD_OBJECT_INDEXED) == AMXD_OBJECT_INDEXED) {
-        amxc_string_prependf(path, "%" PRId32, object->index);
+    if((flags & AMXD_OBJECT_SUPPORTED) == AMXD_OBJECT_SUPPORTED) {
+        amxc_string_prepend(path, "{i}", 3);
     } else {
-        amxc_string_prepend(path, name, length);
-    }
-    if((flags & AMXD_OBJECT_EXTENDED) == AMXD_OBJECT_EXTENDED) {
-        if((flags & AMXD_OBJECT_REGEXP) == AMXD_OBJECT_REGEXP) {
-            amxc_string_prepend(path, "\\[", 2);
+        if((flags & AMXD_OBJECT_EXTENDED) == AMXD_OBJECT_EXTENDED) {
+            if((flags & AMXD_OBJECT_REGEXP) == AMXD_OBJECT_REGEXP) {
+                amxc_string_prepend(path, "\\]", 2);
+            } else {
+                amxc_string_prepend(path, "]", 1);
+            }
+        }
+        if((flags & AMXD_OBJECT_INDEXED) == AMXD_OBJECT_INDEXED) {
+            amxc_string_prependf(path, "%" PRId32, object->index);
         } else {
-            amxc_string_prepend(path, "[", 1);
+            amxc_string_prepend(path, name, length);
+        }
+        if((flags & AMXD_OBJECT_EXTENDED) == AMXD_OBJECT_EXTENDED) {
+            if((flags & AMXD_OBJECT_REGEXP) == AMXD_OBJECT_REGEXP) {
+                amxc_string_prepend(path, "\\[", 2);
+            } else {
+                amxc_string_prepend(path, "[", 1);
+            }
         }
     }
 }
@@ -157,6 +166,14 @@ static char *amxd_object_build_path(const amxd_object_t *object,
     const char *sep = NULL;
     int sep_length = 0;
 
+    if((flags & AMXD_OBJECT_REGEXP) == AMXD_OBJECT_REGEXP) {
+        sep = "\\.";
+        sep_length = 2;
+    } else {
+        sep = ".";
+        sep_length = 1;
+    }
+
     amxc_string_init(&path, 64);
 
     while(current != stop &&
@@ -164,23 +181,21 @@ static char *amxd_object_build_path(const amxd_object_t *object,
         const char *name = amxd_object_get_name(current, flags);
         int length = strlen(name);
 
-        if(sep != 0) {
+        if(!amxc_string_is_empty(&path)) {
             amxc_string_prepend(&path, sep, sep_length);
         }
 
         if(amxd_object_get_type(current) == amxd_object_instance) {
             amxd_path_prepend_instance(current, &path, name, length, flags);
         } else {
+            if(((flags & AMXD_OBJECT_SUPPORTED) == AMXD_OBJECT_SUPPORTED) &&
+               ( amxd_object_get_type(current) == amxd_object_template)) {
+                amxc_string_prepend(&path, "{i}", 3);
+                amxc_string_prepend(&path, sep, sep_length);
+            }
             amxc_string_prepend(&path, name, length);
         }
         current = amxd_object_get_parent(current);
-        if((flags & AMXD_OBJECT_REGEXP) == AMXD_OBJECT_REGEXP) {
-            sep = "\\.";
-            sep_length = 2;
-        } else {
-            sep = ".";
-            sep_length = 1;
-        }
     }
 
     if(amxc_string_text_length(&path) == 0) {
@@ -202,9 +217,9 @@ amxd_object_t *amxd_object_get_parent(const amxd_object_t * const object) {
     when_null(object->it.llist, exit);
 
     if(object->type == amxd_object_instance) {
-        parent = amxd_container_of(object->it.llist, amxd_object_t, instances);
+        parent = amxc_container_of(object->it.llist, amxd_object_t, instances);
     } else {
-        parent = amxd_container_of(object->it.llist, amxd_object_t, objects);
+        parent = amxc_container_of(object->it.llist, amxd_object_t, objects);
     }
 
 exit:
@@ -238,9 +253,9 @@ amxd_dm_t *amxd_object_get_dm(const amxd_object_t * const object) {
     if(amxd_object_get_type(object) != amxd_object_root) {
         root = amxd_object_get_root(object);
         when_null(root, exit);
-        dm = amxd_container_of(root, amxd_dm_t, object);
+        dm = amxc_container_of(root, amxd_dm_t, object);
     } else {
-        dm = amxd_container_of(object, amxd_dm_t, object);
+        dm = amxc_container_of(object, amxd_dm_t, object);
     }
 
 exit:
@@ -256,9 +271,13 @@ amxd_object_t *amxd_object_get_child(const amxd_object_t *object,
 
     amxc_llist_for_each(it, (&object->objects)) {
         const char *n = NULL;
+        int length = strlen(name);
+        if(name[length - 1] == '.') {
+            length--;
+        }
         result = amxc_llist_it_get_data(it, amxd_object_t, it);
         n = amxd_object_get_name(result, AMXD_OBJECT_NAMED);
-        if(strcmp(n, name) == 0) {
+        if(strncmp(n, name, length) == 0) {
             break;
         }
         result = NULL;
@@ -280,7 +299,11 @@ amxd_object_t *amxd_object_get_instance(const amxd_object_t *object,
         result = amxc_llist_it_get_data(it, amxd_object_t, it);
         n = amxd_object_get_name(result, AMXD_OBJECT_NAMED);
         if((name != NULL) && (name[0] != 0)) {
-            if(strcmp(n, name) == 0) {
+            int length = strlen(name);
+            if(name[length - 1] == '.') {
+                length--;
+            }
+            if(strncmp(n, name, length) == 0) {
                 break;
             }
         } else {
@@ -320,33 +343,27 @@ amxd_object_t *amxd_object_findf(amxd_object_t * const object,
     amxd_object_t *result = NULL;
     amxd_dm_t *dm = NULL;
     amxd_status_t status = amxd_status_ok;
-    amxc_string_t path;
-    amxc_var_t parts;
+    amxd_path_t path;
     va_list args;
 
-    amxc_var_init(&parts);
-    amxc_string_init(&path, 64);
+    amxd_path_init(&path, NULL);
 
     when_null(object, exit);
     dm = amxd_object_get_dm(object);
     when_str_empty(rel_path, exit);
 
     va_start(args, rel_path);
-    amxc_string_vsetf(&path, rel_path, args);
+    status = amxd_path_vsetf(&path, true, rel_path, args);
     va_end(args);
-
-    status = amxd_path_split(amxc_string_get(&path, 0),
-                             &parts,
-                             amxd_build_search_path_parts);
     when_failed(status, exit);
-    result = amxd_object_find_internal(object, &parts, &status);
+
+    result = amxd_object_find_internal(object, &path, &status);
 
 exit:
     if(dm != NULL) {
         dm->status = status;
     }
-    amxc_var_clean(&parts);
-    amxc_string_clean(&path);
+    amxd_path_clean(&path);
     return result;
 }
 
@@ -355,29 +372,23 @@ amxd_status_t amxd_object_resolve_pathf(amxd_object_t *object,
                                         const char *rel_path,
                                         ...) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_string_t path;
-    amxc_var_t parts;
+    amxd_path_t path;
     va_list args;
 
-    amxc_var_init(&parts);
-    amxc_string_init(&path, 64);
+    amxd_path_init(&path, NULL);
 
     when_null(object, exit);
     when_str_empty(rel_path, exit);
 
     va_start(args, rel_path);
-    amxc_string_vsetf(&path, rel_path, args);
+    status = amxd_path_vsetf(&path, true, rel_path, args);
     va_end(args);
-
-    status = amxd_path_split(amxc_string_get(&path, 0),
-                             &parts,
-                             amxd_build_search_path_parts);
     when_failed(status, exit);
-    status = amxd_object_resolve_internal(object, paths, &parts);
+
+    status = amxd_object_resolve_internal(object, paths, &path);
 
 exit:
-    amxc_var_clean(&parts);
-    amxc_string_clean(&path);
+    amxd_path_clean(&path);
     return status;
 }
 
@@ -443,5 +454,34 @@ void amxd_object_hierarchy_walk(amxd_object_t * const object,
     }
 
 exit:
+    return;
+}
+
+void amxd_object_for_all(amxd_object_t *templ,
+                         const char *spath,
+                         amxd_instance_cb_t fn,
+                         void *priv) {
+    amxc_llist_t paths;
+    amxd_dm_t *dm = amxd_object_get_dm(templ);
+
+    amxc_llist_init(&paths);
+
+    when_null(templ, exit);
+    when_null(fn, exit);
+    when_str_empty(spath, exit);
+    when_true(amxd_object_get_type(templ) != amxd_object_template, exit);
+
+    amxd_object_resolve_pathf(templ, &paths, "%s", spath);
+
+    amxc_llist_for_each(it, (&paths)) {
+        amxc_string_t *path = amxc_string_from_llist_it(it);
+        amxd_object_t *instance = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
+        if(instance != NULL) {
+            fn(templ, instance, priv);
+        }
+    }
+
+exit:
+    amxc_llist_clean(&paths, amxc_string_list_it_free);
     return;
 }

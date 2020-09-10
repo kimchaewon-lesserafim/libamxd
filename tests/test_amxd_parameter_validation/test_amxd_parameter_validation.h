@@ -63,8 +63,12 @@
 
 void test_amxd_param_validate_min(void **state);
 void test_amxd_param_validate_max(void **state);
-void test_amxd_param_validate_range(void **state);
+void test_amxd_param_validate_range_table(void **state);
+void test_amxd_param_validate_range_list(void **state);
+void test_amxd_param_validate_range_invalid(void **state);
 void test_amxd_param_validate_enum(void **state);
+void test_amxd_param_validate_reference(void **state);
+void test_amxd_param_validate_invalid_reference(void **state);
 void test_amxd_param_validate_wrong_action(void **state);
 
 #endif // __TEST_AMXD_PARAMETER_VALIDATE_H__

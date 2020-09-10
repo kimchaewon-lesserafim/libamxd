@@ -58,7 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -159,7 +162,7 @@ amxd_status_t amxd_function_new_arg(amxd_function_t *func,
                      exit,
                      retval = amxd_status_invalid_name);
 
-    arg = calloc(1, sizeof(amxd_func_arg_t));
+    arg = (amxd_func_arg_t *) calloc(1, sizeof(amxd_func_arg_t));
     when_null(arg, exit);
 
     retval = amxd_function_arg_init(arg, name, type, default_value);
@@ -236,7 +239,7 @@ amxd_status_t amxd_function_arg_set_attrs(amxd_function_t *func,
     uint32_t all = 0;
 
     for(int i = 0; i <= amxd_aattr_max; i++) {
-        all |= amxd_bit_map(i);
+        all |= SET_BIT(i);
     }
 
     when_null(func, exit);
@@ -247,7 +250,7 @@ amxd_status_t amxd_function_arg_set_attrs(amxd_function_t *func,
     flags = amxd_function_arg_get_attributes(arg);
 
     // when type any is set, it can not be a strict typed argument
-    if(((bitmask & amxd_bit_map(amxd_aattr_strict)) != 0) &&
+    if(((bitmask & SET_BIT(amxd_aattr_strict)) != 0) &&
        ( arg->type == AMXC_VAR_ID_ANY)) {
         retval = amxd_status_invalid_attr;
         goto exit;

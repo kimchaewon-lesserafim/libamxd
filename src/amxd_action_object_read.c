@@ -69,34 +69,19 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-static bool amxd_can_add_parameter(const amxd_object_t * const object,
-                                   const amxd_param_t * const param,
-                                   bool include_priv) {
-    bool retval = true;
-    if(amxd_param_is_attr_set(param, amxd_pattr_private) &&
-       !include_priv) {
-        retval = false;
-        goto exit;
-    }
-    if((object->type == amxd_object_template) &&
-       !amxd_param_is_attr_set(param, amxd_pattr_template)) {
-        retval = false;
-        goto exit;
-    }
-exit:
-    return retval;
-}
-
 static amxd_status_t amxd_action_get_values(amxd_object_t * const object,
-                                            bool include_priv,
+                                            amxd_dm_access_t access,
                                             amxc_var_t * const retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
     amxc_llist_for_each(it, (&object->parameters)) {
         amxd_param_t *param = amxc_llist_it_get_data(it, amxd_param_t, it);
         const char *name = amxd_param_get_name(param);
+        uint32_t param_attrs = amxd_param_get_attrs(param);
         amxc_var_t *value = NULL;
-        if(!amxd_can_add_parameter(object, param, include_priv)) {
+        if(!amxd_action_can_add_param(param_attrs,
+                                      amxd_object_get_type(object),
+                                      access)) {
             continue;
         }
         value = amxc_var_add_new_key(retval, name);
@@ -108,7 +93,7 @@ static amxd_status_t amxd_action_get_values(amxd_object_t * const object,
 }
 
 static amxd_status_t amxd_action_get_filter_values(amxd_object_t * const object,
-                                                   bool include_priv,
+                                                   amxd_dm_access_t access,
                                                    const amxc_llist_t *params,
                                                    amxc_var_t * const retval) {
     amxd_status_t status = amxd_status_unknown_error;
@@ -118,14 +103,18 @@ static amxd_status_t amxd_action_get_filter_values(amxd_object_t * const object,
         amxc_var_t *value = NULL;
         amxc_var_t *param_name = amxc_var_from_llist_it(it);
         const char *name = amxc_var_constcast(cstring_t, param_name);
+        uint32_t param_attrs = 0;
         when_null_status(name,
                          exit,
                          status = amxd_status_invalid_function_argument);
         param = amxd_object_get_param_def(object, name);
+        param_attrs = amxd_param_get_attrs(param);
         when_null_status(param,
                          exit,
                          status = amxd_status_parameter_not_found);
-        if(!amxd_can_add_parameter(object, param, include_priv)) {
+        if(!amxd_action_can_add_param(param_attrs,
+                                      amxd_object_get_type(object),
+                                      access)) {
             continue;
         }
         value = amxc_var_add_new_key(retval, name);
@@ -146,7 +135,7 @@ amxd_status_t amxd_action_object_read(amxd_object_t * const object,
                                       AMXD_UNUSED void *priv) {
     amxd_status_t status = amxd_status_unknown_error;
     const amxc_llist_t *params = NULL;
-    bool include_priv = false;
+    amxd_dm_access_t access = amxd_dm_access_public;
     amxc_var_t *temp = NULL;
 
     when_null(object, exit);
@@ -160,19 +149,18 @@ amxd_status_t amxd_action_object_read(amxd_object_t * const object,
                      exit,
                      status = amxd_status_invalid_function_argument);
 
-    temp = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
+    temp = GET_ARG(args, "parameters");
     when_true_status(!amxc_var_is_null(temp) &&
                      amxc_var_type_of(temp) != AMXC_VAR_ID_LIST,
                      exit,
                      status = amxd_status_invalid_function_argument);
-    params = amxc_var_is_null(temp) ? NULL : amxc_var_constcast(amxc_llist_t, temp);
-    temp = amxc_var_get_key(args, "include_priv", AMXC_VAR_FLAG_DEFAULT);
-    include_priv = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
+    params = amxc_var_constcast(amxc_llist_t, temp);
+    access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
 
     if(amxc_llist_is_empty(params)) {
-        status = amxd_action_get_values(object, include_priv, retval);
+        status = amxd_action_get_values(object, access, retval);
     } else {
-        status = amxd_action_get_filter_values(object, include_priv, params, retval);
+        status = amxd_action_get_filter_values(object, access, params, retval);
     }
 
 exit:
@@ -183,8 +171,8 @@ exit:
 }
 
 amxd_status_t amxd_object_get_params(amxd_object_t * const object,
-                                     bool include_priv,
-                                     amxc_var_t * const params) {
+                                     amxc_var_t * const params,
+                                     amxd_dm_access_t access) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t args;
 
@@ -193,7 +181,7 @@ amxd_status_t amxd_object_get_params(amxd_object_t * const object,
     when_null(params, exit);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(bool, &args, "include_priv", include_priv);
+    amxc_var_add_key(uint32_t, &args, "access", access);
     retval = amxd_dm_invoke_action(object,
                                    NULL,
                                    action_object_read,

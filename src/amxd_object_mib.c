@@ -58,7 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -162,10 +165,12 @@ exit:
 bool amxd_object_has_mib(amxd_object_t *object,
                          const char *mib_name) {
     bool retval = false;
+    amxc_array_it_t *ait = NULL;
+
     when_null(object, exit);
     when_str_empty(mib_name, exit);
 
-    amxc_array_it_t *ait = amxc_array_get_first(&object->mib_names);
+    ait = amxc_array_get_first(&object->mib_names);
     while(ait != NULL) {
         const char *name = (const char *) amxc_array_it_get_data(ait);
         if(name != NULL) {

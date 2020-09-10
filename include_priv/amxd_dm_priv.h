@@ -73,6 +73,8 @@ void AMXD_PRIVATE amxd_dm_event(const char *signal,
                                 amxc_var_t * const data,
                                 bool trigger);
 
+bool AMXD_PRIVATE amxd_object_is_base(const amxd_object_t * const object);
+
 amxd_status_t AMXD_PRIVATE amxd_dm_base_add_funcs(amxd_object_t *object);
 
 void AMXD_PRIVATE amxd_dm_set_derived_from(amxd_object_t * const object);
