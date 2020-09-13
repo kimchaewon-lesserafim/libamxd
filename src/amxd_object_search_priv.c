@@ -380,8 +380,12 @@ amxd_status_t amxd_object_resolve_internal(amxd_object_t * const object,
 
     lparts = amxc_var_constcast(amxc_llist_t, &path->parts);
     path_part_it = amxc_llist_get_first(lparts);
-    when_null(path_part_it, exit);
-    status = amxd_object_resolve_next(object, paths, path_part_it);
+    if(path_part_it != NULL) {
+        status = amxd_object_resolve_next(object, paths, path_part_it);
+    } else {
+        status = amxd_resolve_add_path_or_continue(object, paths, NULL);
+    }
+    when_failed(status, exit);
 
     if(amxc_llist_is_empty(paths) && (status == amxd_status_ok)) {
         status = amxd_status_object_not_found;

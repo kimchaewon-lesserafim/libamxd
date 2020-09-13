@@ -79,6 +79,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_param_validate),
         cmocka_unit_test(test_amxd_param_delete),
         cmocka_unit_test(test_amxd_param_describe),
+        cmocka_unit_test(test_amxd_param_type),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

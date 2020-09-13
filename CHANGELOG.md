@@ -8,6 +8,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 1.0.7 - 2020-09-23(10:34:42 +0000)
+
+### New
+
+- Add function to get first part of path
+
+## Release 1.0.6 - 2020-09-21(21:04:19 +0000)
+
+### Changes
+
+- Fetch object path with or without terminating dot
+
+## Release 1.0.5 - 2020-09-17(20:37:33 +0000)
+
+### Fixes
+
+- Do not send add or delete events for template objects in template objects
+
+## Release 1.0.4 - 2020-09-13(20:07:16 +0000)
+
+### Fixes
+
+- When an empty search path is provided the object itself matches when resolving
+- Parameters in the data model must have a fixed type.
+
 ## Release 1.0.3 - 2020-09-05(19:27:04 +0000)
 
 ### New

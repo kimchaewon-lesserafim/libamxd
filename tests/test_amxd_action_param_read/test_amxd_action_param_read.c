@@ -77,6 +77,7 @@
 #include <amxd/amxd_parameter.h>
 #include <amxd/amxd_function.h>
 #include <amxd/amxd_action.h>
+#include <amxd/amxd_transaction.h>
 
 #include "test_amxd_action_param_read.h"
 
@@ -183,5 +184,39 @@ void test_amxd_param_read_with_cb(UNUSED void **state) {
     assert_int_equal(amxd_dm_invoke_action(NULL, param, action_param_read, NULL, &retval), 0);
 
     amxc_var_clean(&retval);
+    amxd_dm_clean(&dm);
+}
+
+void test_amxd_param_read_hidden(UNUSED void **state) {
+    amxd_object_t *template = NULL;
+    amxd_object_t *instance = NULL;
+    amxd_param_t *param = NULL;
+    amxd_trans_t trans;
+    amxc_var_t retval;
+
+    amxc_var_init(&retval);
+    amxd_trans_init(&trans);
+
+    template = test_build_dm();
+    param = amxd_object_get_param_def(template, "inst_param");
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_read, amxd_action_param_read_hidden_value, NULL), 0);
+
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+
+    amxd_trans_select_object(&trans, instance);
+    amxd_trans_set_value(cstring_t, &trans, "inst_param", "TEST");
+    amxd_trans_apply(&trans, &dm);
+
+    assert_int_equal(amxd_dm_invoke_action(NULL, param, action_param_read, NULL, &retval), 0);
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_CSTRING);
+    assert_string_equal(amxc_var_constcast(cstring_t, &retval), "");
+
+    assert_int_not_equal(amxd_action_param_read_hidden_value(NULL, NULL, action_param_read, NULL, &retval, NULL), 0);
+    assert_int_not_equal(amxd_action_param_read_hidden_value(NULL, param, action_object_list, NULL, &retval, NULL), 0);
+    assert_int_not_equal(amxd_action_param_read_hidden_value(NULL, param, action_param_read, NULL, NULL, NULL), 0);
+    assert_int_equal(amxd_action_param_read_hidden_value(NULL, param, action_param_read, NULL, &retval, NULL), 0);
+
+    amxc_var_clean(&retval);
+    amxd_trans_clean(&trans);
     amxd_dm_clean(&dm);
 }

@@ -99,7 +99,7 @@ void test_can_create_delete_path(UNUSED void **state) {
         index++;
     }
 
-    assert_string_equal(amxd_path_get(path), "Device.Interface.1.Stats.");
+    assert_string_equal(amxd_path_get(path, AMXD_OBJECT_TERMINATE), "Device.Interface.1.Stats.");
 
     amxd_path_delete(&path);
     assert_null(path);
@@ -123,7 +123,8 @@ void test_can_split_path(UNUSED void **state) {
         index++;
     }
 
-    assert_string_equal(amxd_path_get(&path), "Device.Interface.1.Stats.");
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "Device.Interface.1.Stats.");
+    assert_string_equal(amxd_path_get(&path, 0), "Device.Interface.1.Stats");
 
     amxd_path_clean(&path);
 }
@@ -146,7 +147,8 @@ void test_can_split_search_path_wildcard(UNUSED void **state) {
     }
 
     assert_int_equal(amxc_llist_size(&path.parts.data.vl), 5);
-    assert_string_equal(amxd_path_get(&path), "Device.Interface.*.Stats.");
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "Device.Interface.*.Stats.");
+    assert_string_equal(amxd_path_get(&path, 0), "Device.Interface.*.Stats");
 
     amxd_path_clean(&path);
 }
@@ -169,7 +171,8 @@ void test_can_split_search_path_expression(UNUSED void **state) {
     }
 
     assert_int_equal(amxc_llist_size(&path.parts.data.vl), 5);
-    assert_string_equal(amxd_path_get(&path), "Device.Interface.[Enable==true].Stats.");
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "Device.Interface.[Enable==true].Stats.");
+    assert_string_equal(amxd_path_get(&path, 0), "Device.Interface.[Enable==true].Stats");
     assert_string_equal(amxd_path_get_param(&path), "PacketsReceived");
 
     amxd_path_clean(&path);
@@ -344,13 +347,13 @@ void test_get_fixed_part(UNUSED void **state) {
     assert_string_equal(fixed, "Device.WiFi.AccessPoint.");
     free(fixed);
 
-    p = amxd_path_get(&path);
+    p = amxd_path_get(&path, AMXD_OBJECT_TERMINATE);
     assert_string_equal(p, "Device.WiFi.AccessPoint.{i}.AssociatedDevice.");
 
     fixed = amxd_path_get_fixed_part(&path, true);
     assert_string_equal(fixed, "Device.WiFi.AccessPoint.");
     free(fixed);
-    p = amxd_path_get(&path);
+    p = amxd_path_get(&path, AMXD_OBJECT_TERMINATE);
     assert_string_equal(p, "{i}.AssociatedDevice.");
 
     amxd_path_clean(&path);

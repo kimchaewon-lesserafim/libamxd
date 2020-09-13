@@ -99,9 +99,11 @@ amxd_status_t amxd_action_param_read_hidden_value(AMXD_UNUSED amxd_object_t *obj
     amxd_status_t status = amxd_status_unknown_error;
 
     when_null(param, exit);
+    when_null(retval, exit);
     when_true_status(reason != action_param_read,
                      exit,
                      status = amxd_status_function_not_implemented);
+
 
     amxc_var_set(cstring_t, retval, "");
 

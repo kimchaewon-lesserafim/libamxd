@@ -183,7 +183,7 @@ amxp_expr_status_t amxd_object_expr_get_field(AMXD_UNUSED amxp_expr_t *expr,
                        exit,
                        status = amxp_expr_status_field_not_found);
 
-    op = amxd_path_get(&object_path);
+    op = amxd_path_get(&object_path, AMXD_OBJECT_TERMINATE);
     param = amxd_path_get_param(&object_path);
 
     if(op != NULL) {

@@ -134,6 +134,29 @@ static void amxd_object_instance_sig_data(amxd_object_t *object,
     amxd_object_get_params(object, params, amxd_dm_access_protected);
 }
 
+static bool amxd_object_event_filter(amxd_object_t * const object,
+                                     AMXD_UNUSED int32_t depth,
+                                     AMXD_UNUSED void *priv) {
+    bool retval = true;
+    when_true(amxd_object_get_type(object) == amxd_object_root, exit);
+
+    if(amxd_object_is_attr_set(object, amxd_oattr_private)) {
+        retval = false;
+        goto exit;
+    }
+
+    if(amxd_object_get_type(object) == amxd_object_template) {
+        amxd_object_t *parent = amxd_object_get_parent(object);
+        if(amxd_object_get_type(parent) == amxd_object_template) {
+            retval = false;
+            goto exit;
+        }
+    }
+
+exit:
+    return retval;
+}
+
 static void amxd_object_send_event_add(amxd_object_t * const object,
                                        AMXD_UNUSED int32_t depth,
                                        void *priv) {
@@ -217,7 +240,7 @@ void amxd_object_send_add_inst(amxd_object_t *instance, bool trigger) {
 
     amxd_object_hierarchy_walk(instance,
                                amxd_direction_down,
-                               NULL,
+                               amxd_object_event_filter,
                                amxd_object_send_event_add,
                                INT32_MAX,
                                &trigger);
@@ -232,7 +255,7 @@ void amxd_object_send_del_inst(amxd_object_t *instance, bool trigger) {
 
     amxd_object_hierarchy_walk(instance,
                                amxd_direction_down_reverse,
-                               NULL,
+                               amxd_object_event_filter,
                                amxd_object_send_event_del,
                                INT32_MAX,
                                &trigger);

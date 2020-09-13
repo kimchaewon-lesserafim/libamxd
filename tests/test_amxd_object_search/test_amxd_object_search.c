@@ -287,7 +287,8 @@ void test_can_use_sub_object_in_expression(UNUSED void **state) {
     amxc_llist_clean(&paths, amxc_string_list_it_free);
 
     assert_int_equal(amxd_object_resolve_pathf(root_obj, &paths, "%s", ""), 0);
-    assert_int_equal(amxc_llist_size(&paths), 0);
+    assert_int_equal(amxc_llist_size(&paths), 1);
+    amxc_llist_clean(&paths, amxc_string_list_it_free);
 }
 
 void test_search_fails_with_invalid_expression(UNUSED void **state) {

@@ -373,3 +373,34 @@ void test_amxd_param_describe(UNUSED void **state) {
     amxc_var_clean(&value);
     amxd_param_delete(&param);
 }
+
+void test_amxd_param_type(UNUSED void **state) {
+    amxd_param_t *param = NULL;
+
+    assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
+    assert_ptr_not_equal(param, NULL);
+    assert_int_equal(amxd_param_get_type(param), AMXC_VAR_ID_CSTRING);
+    amxd_param_delete(&param);
+
+    assert_int_not_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_ANY), 0);
+    assert_ptr_equal(param, NULL);
+
+    assert_int_not_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_LIST), 0);
+    assert_ptr_equal(param, NULL);
+
+    assert_int_not_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_HTABLE), 0);
+    assert_ptr_equal(param, NULL);
+
+    assert_int_not_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CUSTOM_BASE), 0);
+    assert_ptr_equal(param, NULL);
+
+    assert_int_not_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CUSTOM_BASE + 100), 0);
+    assert_ptr_equal(param, NULL);
+
+    assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_BOOL), 0);
+    assert_ptr_not_equal(param, NULL);
+    assert_int_equal(amxd_param_get_type(param), AMXC_VAR_ID_BOOL);
+    amxd_param_delete(&param);
+
+    amxd_param_delete(&param);
+}

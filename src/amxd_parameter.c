@@ -83,9 +83,12 @@ static void amxd_param_free_cb_it(amxc_llist_it_t *it) {
 }
 
 static bool amxd_param_type_is_valid(const uint32_t type) {
-    return (type != AMXC_VAR_ID_LIST &&
+    return (amxc_var_get_type(type) != NULL &&
+            type < AMXC_VAR_ID_CUSTOM_BASE &&
+            type != AMXC_VAR_ID_LIST &&
             type != AMXC_VAR_ID_HTABLE &&
-            type != AMXC_VAR_ID_FD);
+            type != AMXC_VAR_ID_FD &&
+            type != AMXC_VAR_ID_ANY);
 }
 
 static amxd_status_t amxd_param_init(amxd_param_t * const param,
@@ -103,12 +106,10 @@ static amxd_status_t amxd_param_init(amxd_param_t * const param,
     param->attr.variable = 0;
 
     amxc_var_init(&param->value);
-    if(amxc_var_get_type(type) != NULL) {
-        param->name = strdup(name);
-        when_null(param->name, exit);
-        amxc_var_set_type(&param->value, type);
-        retval = amxd_status_ok;
-    }
+    param->name = strdup(name);
+    when_null(param->name, exit);
+    amxc_var_set_type(&param->value, type);
+    retval = amxd_status_ok;
 
 exit:
     return retval;

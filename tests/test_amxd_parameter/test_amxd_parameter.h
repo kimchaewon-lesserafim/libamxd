@@ -74,5 +74,6 @@ void test_amxd_param_validate(void **state);
 void test_amxd_param_delete(void **state);
 void test_amxd_param_describe(void **state);
 void test_amxd_param_describe(void **state);
+void test_amxd_param_type(void **state);
 
 #endif // __TEST_AMXD_PARAMETER_H__

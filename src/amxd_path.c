@@ -60,6 +60,7 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <ctype.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
@@ -388,12 +389,61 @@ exit:
     return status;
 }
 
-const char *amxd_path_get(amxd_path_t *path) {
-    return path == NULL ? NULL : amxc_string_get(&path->path, 0);
+const char *amxd_path_get(amxd_path_t *path, int flags) {
+    size_t length = 0;
+    const char *obj_path = NULL;
+    if((path == NULL) || amxc_string_is_empty(&path->path)) {
+        return NULL;
+    }
+
+    length = amxc_string_text_length(&path->path);
+    obj_path = amxc_string_get(&path->path, 0);
+
+    if(flags & AMXD_OBJECT_TERMINATE) {
+        if(obj_path[length - 1] != '.') {
+            amxc_string_append(&path->path, ".", 1);
+        }
+    } else {
+        amxc_string_trimr(&path->path, ispunct);
+    }
+
+    obj_path = amxc_string_get(&path->path, 0);
+
+    return obj_path;
 }
 
 const char *amxd_path_get_param(amxd_path_t *path) {
     return path == NULL ? NULL : path->param;
+}
+
+char *amxd_path_get_first(amxd_path_t *path, bool remove) {
+    amxc_string_t first_part;
+    char *first = NULL;
+    amxc_var_t *path_part = NULL;
+    int length = 0;
+    const char *path_str = NULL;
+    amxc_string_init(&first_part, 0);
+
+    when_null(path, exit);
+    when_true(amxc_llist_is_empty(&path->parts.data.vl), exit);
+
+    path_part = amxc_var_from_llist_it(amxc_llist_get_first(&path->parts.data.vl));
+    path_str = amxc_var_constcast(cstring_t, path_part);
+    length = strlen(path_str);
+    amxc_string_append(&first_part, path_str, length);
+    if(remove) {
+        amxc_var_delete(&path_part);
+    }
+
+    if(remove) {
+        amxc_string_reset(&path->path);
+        amxc_string_join_var(&path->path, &path->parts, "");
+    }
+
+exit:
+    first = amxc_string_take_buffer(&first_part);
+    amxc_string_clean(&first_part);
+    return first;
 }
 
 char *amxd_path_get_fixed_part(amxd_path_t *path, bool remove) {
