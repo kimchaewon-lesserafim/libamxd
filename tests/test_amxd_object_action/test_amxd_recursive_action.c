@@ -85,15 +85,15 @@
 #define UNUSED __attribute__((unused))
 
 static amxd_dm_t dm;
-static amxd_object_t *test_parent = NULL;
+static amxd_object_t* test_parent = NULL;
 
-static amxd_status_t amxd_action_dummy_write_cb(amxd_object_t * const object,
-                                                UNUSED amxd_param_t * const param,
+static amxd_status_t amxd_action_dummy_write_cb(amxd_object_t* const object,
+                                                UNUSED amxd_param_t* const param,
                                                 UNUSED amxd_action_t reason,
-                                                UNUSED const amxc_var_t * const args,
-                                                UNUSED amxc_var_t * const retval,
-                                                UNUSED void *priv) {
-    amxd_object_t *child = amxd_object_get_child(object, "child");
+                                                UNUSED const amxc_var_t* const args,
+                                                UNUSED amxc_var_t* const retval,
+                                                UNUSED void* priv) {
+    amxd_object_t* child = amxd_object_get_child(object, "child");
     assert_ptr_not_equal(child, NULL);
     amxd_status_t status = amxd_object_set_value(cstring_t, child, "param", "Hello world");
     assert_int_not_equal(status, 0);
@@ -101,13 +101,13 @@ static amxd_status_t amxd_action_dummy_write_cb(amxd_object_t * const object,
     return status;
 }
 
-static amxd_status_t amxd_action_dummy_cb(amxd_object_t *object,
-                                          UNUSED amxd_param_t * const param,
+static amxd_status_t amxd_action_dummy_cb(amxd_object_t* object,
+                                          UNUSED amxd_param_t* const param,
                                           amxd_action_t reason,
-                                          const amxc_var_t * const args,
-                                          UNUSED amxc_var_t * const retval,
-                                          UNUSED void *priv) {
-    amxd_object_t *child = amxd_object_findf(object, "1.subtempl");
+                                          const amxc_var_t* const args,
+                                          UNUSED amxc_var_t* const retval,
+                                          UNUSED void* priv) {
+    amxd_object_t* child = amxd_object_findf(object, "1.subtempl");
     assert_ptr_not_equal(child, NULL);
     amxd_status_t status = amxd_dm_invoke_action(child, NULL, reason, args, NULL);
     assert_int_equal(status, 0);
@@ -119,13 +119,13 @@ static amxd_status_t amxd_action_dummy_cb(amxd_object_t *object,
     return status;
 }
 
-static amxd_status_t amxd_action_invalid_cb(amxd_object_t *object,
-                                            UNUSED amxd_param_t * const param,
+static amxd_status_t amxd_action_invalid_cb(amxd_object_t* object,
+                                            UNUSED amxd_param_t* const param,
                                             amxd_action_t reason,
-                                            const amxc_var_t * const args,
-                                            UNUSED amxc_var_t * const retval,
-                                            UNUSED void *priv) {
-    amxd_object_t *parent = amxd_object_get_parent(amxd_object_get_parent(object));
+                                            const amxc_var_t* const args,
+                                            UNUSED amxc_var_t* const retval,
+                                            UNUSED void* priv) {
+    amxd_object_t* parent = amxd_object_get_parent(amxd_object_get_parent(object));
     if(parent == NULL) {
         parent = test_parent;
     }
@@ -140,10 +140,10 @@ static amxd_status_t amxd_action_invalid_cb(amxd_object_t *object,
     return status;
 }
 
-void test_amxd_object_recursive_set(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *child = NULL;
-    amxd_param_t *param = NULL;
+void test_amxd_object_recursive_set(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* child = NULL;
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -160,10 +160,10 @@ void test_amxd_object_recursive_set(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_recursive_del_inst_valid(UNUSED void **state) {
-    amxd_object_t *child = NULL;
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_recursive_del_inst_valid(UNUSED void** state) {
+    amxd_object_t* child = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t args;
 
     amxc_var_init(&args);
@@ -189,10 +189,10 @@ void test_amxd_object_recursive_del_inst_valid(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_recursive_del_inst_invalid(UNUSED void **state) {
-    amxd_object_t *child = NULL;
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_recursive_del_inst_invalid(UNUSED void** state) {
+    amxd_object_t* child = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t args;
 
     amxc_var_init(&args);
@@ -217,10 +217,10 @@ void test_amxd_object_recursive_del_inst_invalid(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_recursive_destroy_valid(UNUSED void **state) {
-    amxd_object_t *child = NULL;
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_recursive_destroy_valid(UNUSED void** state) {
+    amxd_object_t* child = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t args;
 
     amxc_var_init(&args);
@@ -246,10 +246,10 @@ void test_amxd_object_recursive_destroy_valid(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_recursive_destroy_invalid(UNUSED void **state) {
-    amxd_object_t *child = NULL;
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_recursive_destroy_invalid(UNUSED void** state) {
+    amxd_object_t* child = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t args;
 
     amxc_var_init(&args);

@@ -83,10 +83,10 @@ static amxd_dm_t dm;
 static int count1 = 0;
 static int count2 = 0;
 
-static amxd_status_t test_func(amxd_object_t *object,
-                               amxd_function_t *func,
-                               amxc_var_t *args,
-                               amxc_var_t *ret) {
+static amxd_status_t test_func(amxd_object_t* object,
+                               amxd_function_t* func,
+                               amxc_var_t* args,
+                               amxc_var_t* ret) {
     assert_ptr_not_equal(object, NULL);
     assert_ptr_not_equal(func, NULL);
     assert_ptr_not_equal(args, NULL);
@@ -98,10 +98,10 @@ static amxd_status_t test_func(amxd_object_t *object,
     return 0;
 }
 
-static amxd_status_t test_func2(amxd_object_t *object,
-                                amxd_function_t *func,
-                                amxc_var_t *args,
-                                amxc_var_t *ret) {
+static amxd_status_t test_func2(amxd_object_t* object,
+                                amxd_function_t* func,
+                                amxc_var_t* args,
+                                amxc_var_t* ret) {
     assert_ptr_not_equal(object, NULL);
     assert_ptr_not_equal(func, NULL);
     assert_ptr_not_equal(args, NULL);
@@ -113,9 +113,9 @@ static amxd_status_t test_func2(amxd_object_t *object,
     return 0;
 }
 
-void test_amxd_object_add_function(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_function_t *function = NULL;
+void test_amxd_object_add_function(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_function_t* function = NULL;
     assert_int_equal(amxd_dm_init(&dm), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "parent"), 0);
@@ -139,9 +139,9 @@ void test_amxd_object_add_function(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_add_function_invalid_arg(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_function_t *function = NULL;
+void test_amxd_object_add_function_invalid_arg(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_function_t* function = NULL;
     assert_int_equal(amxd_dm_init(&dm), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "parent"), 0);
@@ -156,11 +156,11 @@ void test_amxd_object_add_function_invalid_arg(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_change_function(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_function_t *function = NULL;
-    amxd_function_t *function_inst = NULL;
+void test_amxd_object_change_function(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_function_t* function = NULL;
+    amxd_function_t* function_inst = NULL;
     assert_int_equal(amxd_dm_init(&dm), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_template, "parent"), 0);
@@ -187,9 +187,9 @@ void test_amxd_object_change_function(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_change_function_invalid_args(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_function_t *function = NULL;
+void test_amxd_object_change_function_invalid_args(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_function_t* function = NULL;
     assert_int_equal(amxd_dm_init(&dm), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_template, "parent"), 0);
@@ -207,13 +207,13 @@ void test_amxd_object_change_function_invalid_args(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_function(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_object_t *instance_object = NULL;
+void test_amxd_object_get_function(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* instance_object = NULL;
 
-    amxd_function_t *function = NULL;
+    amxd_function_t* function = NULL;
     assert_int_equal(amxd_dm_init(&dm), 0);
 
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "parent"), 0);
@@ -251,12 +251,12 @@ void test_amxd_object_get_function(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_function_invalid_args(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_get_function_invalid_args(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
 
-    amxd_function_t *function = NULL;
+    amxd_function_t* function = NULL;
     assert_int_equal(amxd_dm_init(&dm), 0);
 
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "parent"), 0);
@@ -287,15 +287,15 @@ void test_amxd_object_get_function_invalid_args(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_functions(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_object_t *instance_object = NULL;
+void test_amxd_object_get_functions(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* instance_object = NULL;
     amxc_var_t functions;
-    const amxc_llist_t *func_list = NULL;
+    const amxc_llist_t* func_list = NULL;
 
-    amxd_function_t *function = NULL;
+    amxd_function_t* function = NULL;
     amxc_var_init(&functions);
 
     assert_int_equal(amxd_dm_init(&dm), 0);
@@ -354,11 +354,11 @@ void test_amxd_object_get_functions(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_invoke_function(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_function_t *function = NULL;
+void test_amxd_object_invoke_function(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_function_t* function = NULL;
 
     amxc_var_t args;
     amxc_var_t ret;
@@ -419,11 +419,11 @@ void test_amxd_object_invoke_function(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_count_functions(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_function_t *function = NULL;
+void test_amxd_object_count_functions(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_function_t* function = NULL;
 
     amxc_var_t args;
     amxc_var_t ret;

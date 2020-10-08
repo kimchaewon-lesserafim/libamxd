@@ -80,19 +80,19 @@
 
 static amxd_dm_t dm;
 
-static const char *expected_signal = NULL;
+static const char* expected_signal = NULL;
 
-static void test_amxd_root_signals(const char * const sig_name,
-                                   const amxc_var_t * const data,
-                                   UNUSED void * const priv) {
-    amxc_var_t *object_path = NULL;
+static void test_amxd_root_signals(const char* const sig_name,
+                                   const amxc_var_t* const data,
+                                   UNUSED void* const priv) {
+    amxc_var_t* object_path = NULL;
     assert_string_equal(sig_name, expected_signal);
     object_path = amxc_var_get_key(data, "object", AMXC_VAR_FLAG_DEFAULT);
     assert_string_equal(amxc_var_constcast(cstring_t, object_path), "test_object");
 
 }
 
-void test_amxd_dm_init_clean(UNUSED void **state) {
+void test_amxd_dm_init_clean(UNUSED void** state) {
     assert_int_equal(amxd_dm_init(&dm), 0);
     amxd_dm_clean(&dm);
 
@@ -100,8 +100,8 @@ void test_amxd_dm_init_clean(UNUSED void **state) {
     amxd_dm_clean(NULL);
 }
 
-void test_amxd_dm_new_delete(UNUSED void **state) {
-    amxd_dm_t *dm = NULL;
+void test_amxd_dm_new_delete(UNUSED void** state) {
+    amxd_dm_t* dm = NULL;
 
     assert_int_equal(amxd_dm_new(&dm), 0);
     assert_int_not_equal(amxd_dm_new(&dm), 0);
@@ -113,7 +113,7 @@ void test_amxd_dm_new_delete(UNUSED void **state) {
     amxd_dm_delete(NULL);
 }
 
-void test_amxd_dm_get_root(UNUSED void **state) {
+void test_amxd_dm_get_root(UNUSED void** state) {
     assert_int_equal(amxd_dm_init(&dm), 0);
 
     assert_ptr_equal(amxd_dm_get_root(&dm), &dm.object);
@@ -122,8 +122,8 @@ void test_amxd_dm_get_root(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_dm_add_root_object(UNUSED void **state) {
-    amxd_object_t *object = NULL;
+void test_amxd_dm_add_root_object(UNUSED void** state) {
+    amxd_object_t* object = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -144,8 +144,8 @@ void test_amxd_dm_add_root_object(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_dm_remove_root_object(UNUSED void **state) {
-    amxd_object_t *object = NULL;
+void test_amxd_dm_remove_root_object(UNUSED void** state) {
+    amxd_object_t* object = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -166,8 +166,8 @@ void test_amxd_dm_remove_root_object(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_dm_root_object_signals(UNUSED void **state) {
-    amxd_object_t *object = NULL;
+void test_amxd_dm_root_object_signals(UNUSED void** state) {
+    amxd_object_t* object = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 

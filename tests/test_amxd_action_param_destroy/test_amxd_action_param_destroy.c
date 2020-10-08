@@ -86,10 +86,10 @@
 
 static amxd_dm_t dm;
 
-static amxd_object_t *test_build_dm(void) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_param_t *param = NULL;
+static amxd_object_t* test_build_dm(void) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -119,11 +119,11 @@ static amxd_object_t *test_build_dm(void) {
     return template;
 }
 
-void test_amxd_param_delete(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
+void test_amxd_param_delete(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
 
     template = test_build_dm();
     assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);

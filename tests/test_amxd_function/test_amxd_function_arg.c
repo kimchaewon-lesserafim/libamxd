@@ -80,10 +80,10 @@
 
 #define UNUSED __attribute__((unused))
 
-static amxd_status_t test_func(amxd_object_t *object,
-                               amxd_function_t *func,
-                               amxc_var_t *args,
-                               amxc_var_t *ret) {
+static amxd_status_t test_func(amxd_object_t* object,
+                               amxd_function_t* func,
+                               amxc_var_t* args,
+                               amxc_var_t* ret) {
     assert_ptr_not_equal(object, NULL);
     assert_ptr_not_equal(func, NULL);
     assert_ptr_not_equal(args, NULL);
@@ -93,8 +93,8 @@ static amxd_status_t test_func(amxd_object_t *object,
     return 0;
 }
 
-void test_amxd_function_new_del_arg(UNUSED void **state) {
-    amxd_function_t *function = NULL;
+void test_amxd_function_new_del_arg(UNUSED void** state) {
+    amxd_function_t* function = NULL;
     amxc_var_t def_val;
     amxc_var_init(&def_val);
     amxc_var_set(uint32_t, &def_val, 10);
@@ -122,8 +122,8 @@ void test_amxd_function_new_del_arg(UNUSED void **state) {
     amxd_function_delete(&function);
 }
 
-void test_amxd_function_arg_attributes(UNUSED void **state) {
-    amxd_function_t *function = NULL;
+void test_amxd_function_arg_attributes(UNUSED void** state) {
+    amxd_function_t* function = NULL;
 
     assert_int_equal(amxd_function_new(&function, "templ_func", AMXC_VAR_ID_CSTRING, test_func), 0);
     assert_int_equal(amxd_function_new_arg(function, "arg1", AMXC_VAR_ID_UINT32, NULL), 0);

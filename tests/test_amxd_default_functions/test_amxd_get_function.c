@@ -81,14 +81,14 @@
 
 #include "test_amxd_default_functions.h"
 
-void test_amxd_get_function_all(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_get_function_all(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t retval;
     amxc_var_t args;
-    amxc_var_t *value = NULL;
-    amxc_var_t *obj_params = NULL;
+    amxc_var_t* value = NULL;
+    amxc_var_t* obj_params = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);
@@ -100,17 +100,8 @@ void test_amxd_get_function_all(UNUSED void **state) {
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxd_object_invoke_function(template, "get", &args, &retval), 0);
-    amxc_var_dump(&retval, STDOUT_FILENO);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 1); // 1 object
-    amxc_var_dump(&retval, STDOUT_FILENO);
-    obj_params = amxc_var_get_key(&retval, "parent.", AMXC_VAR_FLAG_DEFAULT);
-    assert_int_equal(amxc_var_type_of(obj_params), AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, obj_params)), 2); // 2 parameters
-    value = amxc_var_get_path(obj_params, "templ_param", AMXC_VAR_FLAG_DEFAULT);
-    assert_ptr_not_equal(value, NULL);
-    value = amxc_var_get_path(obj_params, "param", AMXC_VAR_FLAG_DEFAULT);
-    assert_ptr_not_equal(value, NULL);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxd_object_invoke_function(instance, "get", &args, &retval), 0);
@@ -155,15 +146,15 @@ void test_amxd_get_function_all(UNUSED void **state) {
     test_clean_dm();
 }
 
-void test_amxd_get_function_filtered(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_get_function_filtered(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t retval;
     amxc_var_t args;
-    amxc_var_t *value = NULL;
-    amxc_var_t *params = NULL;
-    amxc_var_t *obj_params = NULL;
+    amxc_var_t* value = NULL;
+    amxc_var_t* params = NULL;
+    amxc_var_t* obj_params = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);
@@ -179,13 +170,6 @@ void test_amxd_get_function_filtered(UNUSED void **state) {
     assert_int_equal(amxd_object_invoke_function(template, "get", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 1); // 1 object
-    obj_params = amxc_var_get_key(&retval, "parent.", AMXC_VAR_FLAG_DEFAULT);
-    assert_int_equal(amxc_var_type_of(obj_params), AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, obj_params)), 1); // 1 parameter
-    value = amxc_var_get_path(obj_params, "param", AMXC_VAR_FLAG_DEFAULT);
-    assert_ptr_not_equal(value, NULL);
-    value = amxc_var_get_path(obj_params, "templ_param", AMXC_VAR_FLAG_DEFAULT);
-    assert_ptr_equal(value, NULL);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_llist_t, &args, "parameters", NULL);
@@ -224,12 +208,12 @@ void test_amxd_get_function_filtered(UNUSED void **state) {
     test_clean_dm();
 }
 
-void test_amxd_get_function_filtered_invalid(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_get_function_filtered_invalid(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t retval;
     amxc_var_t args;
-    amxc_var_t *params = NULL;
+    amxc_var_t* params = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);
@@ -253,12 +237,12 @@ void test_amxd_get_function_filtered_invalid(UNUSED void **state) {
     test_clean_dm();
 }
 
-void test_amxd_get_function_path(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
+void test_amxd_get_function_path(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
     amxc_var_t retval;
     amxc_var_t args;
     amxd_trans_t trans;
-    amxd_dm_t *dm = NULL;
+    amxd_dm_t* dm = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);
@@ -298,8 +282,7 @@ void test_amxd_get_function_path(UNUSED void **state) {
 
     amxc_var_add_key(cstring_t, &args, "rel_path", "[child.child_param3 < 100].");
     assert_int_equal(amxd_object_invoke_function(parent, "get", &args, &retval), amxd_status_object_not_found);
-    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 0); // 0 objects
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_NULL);
 
     amxc_var_add_key(cstring_t, &args, "rel_path", "1.");
     assert_int_equal(amxd_object_invoke_function(parent, "get", &args, &retval), 0);
@@ -308,6 +291,7 @@ void test_amxd_get_function_path(UNUSED void **state) {
 
     amxc_var_add_key(cstring_t, &args, "rel_path", "1");
     assert_int_not_equal(amxd_object_invoke_function(parent, "get", &args, &retval), 0);
+    amxc_var_dump(&retval, STDOUT_FILENO);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_NULL);
 
     amxc_var_add_key(cstring_t, &args, "rel_path", "1.child.child_param3");
@@ -321,13 +305,13 @@ void test_amxd_get_function_path(UNUSED void **state) {
     test_clean_dm();
 }
 
-void test_amxd_get_function_with_cb(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_get_function_with_cb(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t retval;
     amxc_var_t args;
-    amxc_var_t *value = NULL;
-    amxc_var_t *obj_params = NULL;
+    amxc_var_t* value = NULL;
+    amxc_var_t* obj_params = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);
@@ -341,13 +325,91 @@ void test_amxd_get_function_with_cb(UNUSED void **state) {
     assert_int_equal(amxd_object_invoke_function(template, "get", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 1); // 1 object
-    obj_params = amxc_var_get_key(&retval, "parent.", AMXC_VAR_FLAG_DEFAULT);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxd_object_invoke_function(instance, "get", &args, &retval), 0);
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 1); // 1 object
+    obj_params = amxc_var_get_key(&retval, "parent.2.", AMXC_VAR_FLAG_DEFAULT);
     assert_int_equal(amxc_var_type_of(obj_params), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, obj_params)), 2); // 2 parameters
-    value = amxc_var_get_path(obj_params, "templ_param", AMXC_VAR_FLAG_DEFAULT);
+    value = amxc_var_get_path(obj_params, "inst_param", AMXC_VAR_FLAG_DEFAULT);
     assert_ptr_not_equal(value, NULL);
     value = amxc_var_get_path(obj_params, "param", AMXC_VAR_FLAG_DEFAULT);
     assert_ptr_not_equal(value, NULL);
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&retval);
+    test_clean_dm();
+}
+
+void test_amxd_get_function_recursive_singleton(UNUSED void** state) {
+    amxd_object_t* root = test_build_dm2();
+    amxc_var_t args;
+    amxc_var_t retval;
+    amxc_var_t* var_obj = NULL;
+    amxc_var_t* var_sub_obj = NULL;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(int32_t, &args, "depth", INT32_MAX);
+    assert_int_equal(amxd_object_invoke_function(root, "get", &args, &retval), 0);
+    amxc_var_dump(&retval, STDOUT_FILENO);
+
+    var_obj = amxc_var_get_key(&retval, "MyRoot.", AMXC_VAR_FLAG_DEFAULT);
+    assert_int_equal(amxc_var_type_of(var_obj), AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, var_obj)), 6);
+
+    var_sub_obj = amxc_var_get_key(var_obj, "MyChild.1.", AMXC_VAR_FLAG_DEFAULT);
+    assert_int_equal(amxc_var_type_of(var_sub_obj), AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, var_sub_obj)), 3);
+    var_sub_obj = amxc_var_get_key(var_obj, "MyChild.1.SubChild.", AMXC_VAR_FLAG_DEFAULT);
+    assert_int_equal(amxc_var_type_of(var_sub_obj), AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, var_sub_obj)), 3);
+    var_sub_obj = amxc_var_get_key(var_obj, "MyChild.1.SubChild.SubTemplate.1.", AMXC_VAR_FLAG_DEFAULT);
+    assert_int_equal(amxc_var_type_of(var_sub_obj), AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, var_sub_obj)), 3);
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&retval);
+    test_clean_dm();
+}
+
+void test_amxd_get_function_recursive_template(UNUSED void** state) {
+    amxd_object_t* root = test_build_dm2();
+    amxc_var_t args;
+    amxc_var_t retval;
+    amxc_var_t* var_obj = NULL;
+    amxc_var_t* var_sub_obj = NULL;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+
+    root = amxd_object_get_child(root, "MyChild");
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(int32_t, &args, "depth", INT32_MAX);
+    assert_int_equal(amxd_object_invoke_function(root, "get", &args, &retval), 0);
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(int32_t, &args, "depth", INT32_MAX);
+    amxc_var_add_key(cstring_t, &args, "rel_path", "*.");
+    assert_int_equal(amxd_object_invoke_function(root, "get", &args, &retval), 0);
+
+    amxc_var_dump(&retval, STDOUT_FILENO);
+
+    var_obj = amxc_var_get_key(&retval, "MyRoot.MyChild.1.", AMXC_VAR_FLAG_DEFAULT);
+    assert_int_equal(amxc_var_type_of(var_obj), AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, var_obj)), 5);
+
+    var_sub_obj = amxc_var_get_key(var_obj, "SubChild.", AMXC_VAR_FLAG_DEFAULT);
+    assert_int_equal(amxc_var_type_of(var_sub_obj), AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, var_sub_obj)), 3);
+    var_sub_obj = amxc_var_get_key(var_obj, "SubChild.SubTemplate.1.", AMXC_VAR_FLAG_DEFAULT);
+    assert_int_equal(amxc_var_type_of(var_sub_obj), AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, var_sub_obj)), 3);
 
     amxc_var_clean(&args);
     amxc_var_clean(&retval);

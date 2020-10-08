@@ -69,17 +69,17 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-static bool amxd_object_validate_filter(AMXD_UNUSED amxd_object_t * const object,
+static bool amxd_object_validate_filter(AMXD_UNUSED amxd_object_t* const object,
                                         AMXD_UNUSED int32_t depth,
-                                        void *priv) {
-    amxd_status_t *status = (amxd_status_t *) priv;
+                                        void* priv) {
+    amxd_status_t* status = (amxd_status_t*) priv;
     return (*status == amxd_status_ok);
 }
 
-static void amxd_object_validate_impl(amxd_object_t * const object,
+static void amxd_object_validate_impl(amxd_object_t* const object,
                                       AMXD_UNUSED int32_t depth,
-                                      void *priv) {
-    amxd_status_t *status = (amxd_status_t *) priv;
+                                      void* priv) {
+    amxd_status_t* status = (amxd_status_t*) priv;
     *status = amxd_dm_invoke_action(object,
                                     NULL,
                                     action_object_validate,
@@ -87,12 +87,12 @@ static void amxd_object_validate_impl(amxd_object_t * const object,
                                     NULL);
 }
 
-amxd_status_t amxd_action_object_validate(amxd_object_t * const object,
-                                          AMXD_UNUSED amxd_param_t * const p,
+amxd_status_t amxd_action_object_validate(amxd_object_t* const object,
+                                          AMXD_UNUSED amxd_param_t* const p,
                                           amxd_action_t reason,
-                                          AMXD_UNUSED const amxc_var_t * const args,
-                                          AMXD_UNUSED amxc_var_t * const retval,
-                                          AMXD_UNUSED void *priv) {
+                                          AMXD_UNUSED const amxc_var_t* const args,
+                                          AMXD_UNUSED amxc_var_t* const retval,
+                                          AMXD_UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     when_null(object, exit);
     when_true_status(reason != action_object_validate,
@@ -105,7 +105,7 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_object_validate(amxd_object_t * const object,
+amxd_status_t amxd_object_validate(amxd_object_t* const object,
                                    int32_t depth) {
     amxd_status_t status = amxd_status_ok;
 

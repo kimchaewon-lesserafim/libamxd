@@ -85,28 +85,28 @@
 static amxd_dm_t dm;
 
 static amxd_action_t expected_reason;
-static void *expected_priv;
-static amxd_object_t *expected_obj;
+static void* expected_priv;
+static amxd_object_t* expected_obj;
 static amxd_status_t status;
 
 static uint32_t called = 0;
 
-static amxd_status_t amxd_action_dummy_cb(UNUSED amxd_object_t * const object,
-                                          UNUSED amxd_param_t * const param,
+static amxd_status_t amxd_action_dummy_cb(UNUSED amxd_object_t* const object,
+                                          UNUSED amxd_param_t* const param,
                                           UNUSED amxd_action_t reason,
-                                          UNUSED const amxc_var_t * const args,
-                                          UNUSED amxc_var_t * const retval,
-                                          UNUSED void *priv) {
+                                          UNUSED const amxc_var_t* const args,
+                                          UNUSED amxc_var_t* const retval,
+                                          UNUSED void* priv) {
     return amxd_status_unknown_error;
 }
 
-static amxd_status_t amxd_action_object_test_cb(amxd_object_t * const object,
-                                                amxd_param_t * const param,
+static amxd_status_t amxd_action_object_test_cb(amxd_object_t* const object,
+                                                amxd_param_t* const param,
                                                 amxd_action_t reason,
-                                                UNUSED const amxc_var_t * const args,
-                                                amxc_var_t * const retval,
-                                                void *priv) {
-    amxc_var_t *value = NULL;
+                                                UNUSED const amxc_var_t* const args,
+                                                amxc_var_t* const retval,
+                                                void* priv) {
+    amxc_var_t* value = NULL;
 
     assert_ptr_equal(object, expected_obj);
     assert_ptr_equal(param, NULL);
@@ -125,10 +125,10 @@ static amxd_status_t amxd_action_object_test_cb(amxd_object_t * const object,
     return status;
 }
 
-static amxd_object_t *test_build_dm(void) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_param_t *param = NULL;
+static amxd_object_t* test_build_dm(void) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -158,10 +158,10 @@ static amxd_object_t *test_build_dm(void) {
     return template;
 }
 
-void test_amxd_object_add_action_cb(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_add_action_cb(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -198,9 +198,9 @@ void test_amxd_object_add_action_cb(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_add_action_cb_invalid_args(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_add_action_cb_invalid_args(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -215,10 +215,10 @@ void test_amxd_object_add_action_cb_invalid_args(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_remove_action_cb(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_remove_action_cb(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -250,10 +250,10 @@ void test_amxd_object_remove_action_cb(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_remove_action_cb_invalid_args(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_remove_action_cb_invalid_args(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);

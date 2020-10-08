@@ -87,11 +87,11 @@
 
 static amxd_dm_t dm;
 
-static amxd_object_t *test_build_dm(void) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
-    amxd_function_t *func = NULL;
-    amxd_object_t *templ_obj = NULL;
+static amxd_object_t* test_build_dm(void) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+    amxd_function_t* func = NULL;
+    amxd_object_t* templ_obj = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -115,11 +115,11 @@ static amxd_object_t *test_build_dm(void) {
     return object;
 }
 
-void test_can_define_and_store_mib(UNUSED void **state) {
-    amxd_object_t *mib = NULL;
-    amxd_object_t *fetch_mib = NULL;
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
+void test_can_define_and_store_mib(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* fetch_mib = NULL;
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
 
     test_build_dm();
 
@@ -161,12 +161,12 @@ void test_can_define_and_store_mib(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_can_add_remove_mib_to_from_object(UNUSED void **state) {
-    amxd_object_t *mib = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *child = NULL;
-    amxd_param_t *param = NULL;
-    amxd_function_t *func = NULL;
+void test_can_add_remove_mib_to_from_object(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* child = NULL;
+    amxd_param_t* param = NULL;
+    amxd_function_t* func = NULL;
 
     object = test_build_dm();
 
@@ -203,10 +203,10 @@ void test_can_add_remove_mib_to_from_object(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_can_add_multiple_mibs(UNUSED void **state) {
-    amxd_object_t *mib = NULL;
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
+void test_can_add_multiple_mibs(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
 
     object = test_build_dm();
 
@@ -258,10 +258,10 @@ void test_can_add_multiple_mibs(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_add_mib_fails_when_duplicates(UNUSED void **state) {
-    amxd_object_t *mib = NULL;
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
+void test_add_mib_fails_when_duplicates(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
 
     object = test_build_dm();
 
@@ -279,10 +279,10 @@ void test_add_mib_fails_when_duplicates(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_add_mib_fails_when_object_not_in_dm(UNUSED void **state) {
-    amxd_object_t *mib = NULL;
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
+void test_add_mib_fails_when_object_not_in_dm(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -303,9 +303,9 @@ void test_add_mib_fails_when_object_not_in_dm(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_functions_check_input_args(UNUSED void **state) {
-    amxd_object_t *mib = NULL;
-    amxd_object_t *object = NULL;
+void test_functions_check_input_args(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
 
     assert_int_not_equal(amxd_mib_new(NULL, "TestMib1"), 0);
     assert_int_not_equal(amxd_mib_new(&mib, ""), 0);
@@ -329,10 +329,10 @@ void test_functions_check_input_args(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_get_root_of_mib_is_null(UNUSED void **state) {
-    amxd_object_t *mib = NULL;
-    amxd_object_t *mib_object = NULL;
-    amxd_param_t *param = NULL;
+void test_get_root_of_mib_is_null(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* mib_object = NULL;
+    amxd_param_t* param = NULL;
 
     test_build_dm();
 
@@ -350,10 +350,10 @@ void test_get_root_of_mib_is_null(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_set_attrs_on_mib_fails(UNUSED void **state) {
-    amxd_object_t *mib = NULL;
-    amxd_object_t *mib_object = NULL;
-    amxd_param_t *param = NULL;
+void test_set_attrs_on_mib_fails(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* mib_object = NULL;
+    amxd_param_t* param = NULL;
 
     test_build_dm();
 
@@ -372,12 +372,12 @@ void test_set_attrs_on_mib_fails(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_add_mib_to_object_fails_when_leads_to_function_duplicate(UNUSED void **state) {
-    amxd_object_t *mib = NULL;
-    amxd_object_t *mib_object = NULL;
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
-    amxd_function_t *func = NULL;
+void test_add_mib_to_object_fails_when_leads_to_function_duplicate(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* mib_object = NULL;
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+    amxd_function_t* func = NULL;
 
     object = test_build_dm();
 
@@ -397,12 +397,11 @@ void test_add_mib_to_object_fails_when_leads_to_function_duplicate(UNUSED void *
     amxd_dm_clean(&dm);
 }
 
-void test_add_mib_can_override_function(UNUSED void **state) {
-    amxd_object_t *mib = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_param_t *param = NULL;
-    amxd_function_t *func = NULL;
+void test_add_mib_can_override_function(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_function_t* func = NULL;
 
     test_build_dm();
 
@@ -413,13 +412,49 @@ void test_add_mib_can_override_function(UNUSED void **state) {
     assert_int_equal(amxd_mib_new(&mib, "TestMib"), 0);
     assert_ptr_not_equal(mib, NULL);
     assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
-    assert_int_equal(amxd_param_new(&param, "MibParam1", AMXC_VAR_ID_UINT32), 0);
-    assert_int_equal(amxd_object_add_param(mib, param), 0);
     amxd_function_new(&func, "Func1", AMXC_VAR_ID_CSTRING, NULL);
     assert_int_equal(amxd_object_add_function(mib, func), 0);
     assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
 
     assert_int_equal(amxd_object_add_mib(instance, "TestMib"), 0);
+
+    amxd_dm_clean(&dm);
+}
+
+void test_add_mib_to_instance(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_param_t* param = NULL;
+
+    test_build_dm();
+
+    object = amxd_dm_findf(&dm, "TestObject.TemplObject");
+    assert_ptr_not_equal(object, NULL);
+    assert_int_equal(amxd_object_new_instance(&instance, object, NULL, 0, NULL), 0);
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib1"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    assert_int_equal(amxd_param_new(&param, "MibParam1", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(mib, param), 0);
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib2"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    assert_int_equal(amxd_param_new(&param, "MibParam2", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_template, true), 0);
+    assert_int_equal(amxd_object_add_param(mib, param), 0);
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+
+    assert_int_equal(amxd_object_add_mib(instance, "TestMib1"), 0);
+    param = amxd_object_get_param_def(instance, "MibParam1");
+    assert_non_null(param);
+
+    assert_int_equal(amxd_object_add_mib(instance, "TestMib2"), 0);
+    param = amxd_object_get_param_def(instance, "MibParam2");
+    assert_null(param);
 
     amxd_dm_clean(&dm);
 }

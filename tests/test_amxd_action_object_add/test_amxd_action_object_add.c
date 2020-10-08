@@ -85,10 +85,10 @@
 
 static amxd_dm_t dm;
 
-static amxd_object_t *test_build_dm(void) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_param_t *param = NULL;
+static amxd_object_t* test_build_dm(void) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -118,12 +118,12 @@ static amxd_object_t *test_build_dm(void) {
     return template;
 }
 
-static amxd_status_t misbehaving_add_instance_action(amxd_object_t *object,
-                                                     UNUSED amxd_param_t *param,
+static amxd_status_t misbehaving_add_instance_action(amxd_object_t* object,
+                                                     UNUSED amxd_param_t* param,
                                                      amxd_action_t reason,
-                                                     UNUSED const amxc_var_t * const args,
-                                                     UNUSED amxc_var_t * const retval,
-                                                     UNUSED void *priv) {
+                                                     UNUSED const amxc_var_t* const args,
+                                                     UNUSED amxc_var_t* const retval,
+                                                     UNUSED void* priv) {
 
     amxd_status_t status = amxd_status_unknown_error;
     if(!object) {
@@ -141,12 +141,12 @@ exit:
     return status;
 }
 
-void test_amxd_object_add(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_add(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t retval;
     amxc_var_t args;
-    amxc_var_t *params = NULL;
+    amxc_var_t* params = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);
@@ -230,8 +230,8 @@ void test_amxd_object_add(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_does_not_segfault_when_add_inst_action_is_misbehaving(UNUSED void **state) {
-    amxd_object_t *template = NULL;
+void test_does_not_segfault_when_add_inst_action_is_misbehaving(UNUSED void** state) {
+    amxd_object_t* template = NULL;
     amxd_trans_t transaction;
 
     template = test_build_dm();

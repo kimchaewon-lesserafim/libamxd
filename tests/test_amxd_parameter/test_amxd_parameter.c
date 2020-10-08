@@ -80,8 +80,8 @@
 
 #define UNUSED __attribute__((unused))
 
-void test_amxd_parameter_new_delete(UNUSED void **state) {
-    amxd_param_t *param = NULL;
+void test_amxd_parameter_new_delete(UNUSED void** state) {
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
     assert_ptr_not_equal(param, NULL);
@@ -104,8 +104,8 @@ void test_amxd_parameter_new_delete(UNUSED void **state) {
     assert_ptr_equal(param, NULL);
 }
 
-void test_amxd_parameter_new_delete_invalid_args(UNUSED void **state) {
-    amxd_param_t *param = NULL;
+void test_amxd_parameter_new_delete_invalid_args(UNUSED void** state) {
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
     assert_ptr_not_equal(param, NULL);
@@ -129,9 +129,9 @@ void test_amxd_parameter_new_delete_invalid_args(UNUSED void **state) {
     amxd_param_delete(&param);
 }
 
-void test_amxd_parameter_copy(UNUSED void **state) {
-    amxd_param_t *param = NULL;
-    amxd_param_t *cparam = NULL;
+void test_amxd_parameter_copy(UNUSED void** state) {
+    amxd_param_t* param = NULL;
+    amxd_param_t* cparam = NULL;
 
     assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_BOOL), 0);
     assert_int_equal(amxd_param_copy(&cparam, param), 0);
@@ -147,9 +147,9 @@ void test_amxd_parameter_copy(UNUSED void **state) {
     amxd_param_delete(&cparam);
 }
 
-void test_amxd_parameter_copy_invalid(UNUSED void **state) {
-    amxd_param_t *param = NULL;
-    amxd_param_t *cparam = NULL;
+void test_amxd_parameter_copy_invalid(UNUSED void** state) {
+    amxd_param_t* param = NULL;
+    amxd_param_t* cparam = NULL;
 
     assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_BOOL), 0);
     assert_int_not_equal(amxd_param_copy(NULL, param), 0);
@@ -159,11 +159,11 @@ void test_amxd_parameter_copy_invalid(UNUSED void **state) {
     amxd_param_delete(&cparam);
 }
 
-void test_amxd_parameter_owner(UNUSED void **state) {
-    amxd_object_t *object1 = NULL;
-    amxd_object_t *object2 = NULL;
-    amxd_param_t *param1 = NULL;
-    amxd_param_t *param2 = NULL;
+void test_amxd_parameter_owner(UNUSED void** state) {
+    amxd_object_t* object1 = NULL;
+    amxd_object_t* object2 = NULL;
+    amxd_param_t* param1 = NULL;
+    amxd_param_t* param2 = NULL;
 
     assert_int_equal(amxd_object_new(&object1, amxd_object_singleton, "obj1"), 0);
     assert_int_equal(amxd_object_new(&object2, amxd_object_singleton, "obj2"), 0);
@@ -181,8 +181,8 @@ void test_amxd_parameter_owner(UNUSED void **state) {
     amxd_param_delete(&param2);
 }
 
-void test_amxd_parameter_name(UNUSED void **state) {
-    amxd_param_t *param1 = NULL;
+void test_amxd_parameter_name(UNUSED void** state) {
+    amxd_param_t* param1 = NULL;
     assert_int_equal(amxd_param_new(&param1, "param", AMXC_VAR_ID_CSTRING), 0);
     assert_string_equal(amxd_param_get_name(param1), "param");
     assert_ptr_equal(amxd_param_get_name(NULL), NULL);
@@ -190,8 +190,8 @@ void test_amxd_parameter_name(UNUSED void **state) {
     amxd_param_delete(&param1);
 }
 
-void test_amxd_param_attributes(UNUSED void **state) {
-    amxd_param_t *param = NULL;
+void test_amxd_param_attributes(UNUSED void** state) {
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_param_new(&param, "templ_func", AMXC_VAR_ID_CSTRING), 0);
     assert_false(amxd_param_is_attr_set(param, amxd_pattr_template));
@@ -285,8 +285,8 @@ void test_amxd_param_attributes(UNUSED void **state) {
     amxd_param_delete(&param);
 }
 
-void test_amxd_param_get_value(UNUSED void **state) {
-    amxd_param_t *param = NULL;
+void test_amxd_param_get_value(UNUSED void** state) {
+    amxd_param_t* param = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -300,8 +300,8 @@ void test_amxd_param_get_value(UNUSED void **state) {
     amxd_param_delete(&param);
 }
 
-void test_amxd_param_set_value(UNUSED void **state) {
-    amxd_param_t *param = NULL;
+void test_amxd_param_set_value(UNUSED void** state) {
+    amxd_param_t* param = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -318,8 +318,8 @@ void test_amxd_param_set_value(UNUSED void **state) {
     amxc_var_clean(&value);
 }
 
-void test_amxd_param_validate(UNUSED void **state) {
-    amxd_param_t *param = NULL;
+void test_amxd_param_validate(UNUSED void** state) {
+    amxd_param_t* param = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -336,8 +336,8 @@ void test_amxd_param_validate(UNUSED void **state) {
     amxc_var_clean(&value);
 }
 
-void test_amxd_param_delete(UNUSED void **state) {
-    amxd_param_t *param = NULL;
+void test_amxd_param_delete(UNUSED void** state) {
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
     assert_ptr_not_equal(param, NULL);
@@ -351,8 +351,8 @@ void test_amxd_param_delete(UNUSED void **state) {
     amxd_param_delete(&param);
 }
 
-void test_amxd_param_describe(UNUSED void **state) {
-    amxd_param_t *param = NULL;
+void test_amxd_param_describe(UNUSED void** state) {
+    amxd_param_t* param = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -374,8 +374,8 @@ void test_amxd_param_describe(UNUSED void **state) {
     amxd_param_delete(&param);
 }
 
-void test_amxd_param_type(UNUSED void **state) {
-    amxd_param_t *param = NULL;
+void test_amxd_param_type(UNUSED void** state) {
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
     assert_ptr_not_equal(param, NULL);

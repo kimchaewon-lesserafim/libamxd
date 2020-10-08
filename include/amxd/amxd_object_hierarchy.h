@@ -92,9 +92,9 @@ extern "C"
    @return
    true when object must be include, false when it must be filtered out.
  */
-typedef bool (*amxd_object_filter_fn_t) (amxd_object_t * const object,
-                                         int32_t depth,
-                                         void *priv);
+typedef bool (* amxd_object_filter_fn_t) (amxd_object_t* const object,
+                                          int32_t depth,
+                                          void* priv);
 /**
    @ingroup amxd_object
    @brief
@@ -113,13 +113,13 @@ typedef bool (*amxd_object_filter_fn_t) (amxd_object_t * const object,
    @param priv Some private data, can be any pointer, as given to
                @ref amxd_object_hierarchy_walk
  */
-typedef void (*amxd_object_cb_fn_t) (amxd_object_t * const object,
-                                     int32_t depth,
-                                     void *priv);
+typedef void (* amxd_object_cb_fn_t) (amxd_object_t* const object,
+                                      int32_t depth,
+                                      void* priv);
 
-typedef int (*amxd_instance_cb_t) (amxd_object_t *templ,
-                                   amxd_object_t *instance,
-                                   void *priv);
+typedef int (* amxd_instance_cb_t) (amxd_object_t* templ,
+                                    amxd_object_t* instance,
+                                    void* priv);
 /**
    @ingroup amxd_object
    @brief
@@ -147,8 +147,8 @@ typedef int (*amxd_instance_cb_t) (amxd_object_t *templ,
    amxd_status_ok when the object is added to the data model tree, or another
    status code when failed to add the object
  */
-amxd_status_t amxd_object_add_object(amxd_object_t * const parent,
-                                     amxd_object_t * const child);
+amxd_status_t amxd_object_add_object(amxd_object_t* const parent,
+                                     amxd_object_t* const child);
 
 /**
    @ingroup amxd_object
@@ -168,7 +168,7 @@ amxd_status_t amxd_object_add_object(amxd_object_t * const parent,
    Returns the object pointer of the parent object or NULL if the object
    does not have a parent
  */
-amxd_object_t *amxd_object_get_parent(const amxd_object_t * const object);
+amxd_object_t* amxd_object_get_parent(const amxd_object_t* const object);
 
 /**
    @ingroup amxd_object
@@ -190,7 +190,7 @@ amxd_object_t *amxd_object_get_parent(const amxd_object_t * const object);
    Returns the data model root object pointer or NULL if the object is not in a
    data model object tree.
  */
-amxd_object_t *amxd_object_get_root(const amxd_object_t * const object);
+amxd_object_t* amxd_object_get_root(const amxd_object_t* const object);
 
 /**
    @ingroup amxd_object
@@ -206,7 +206,7 @@ amxd_object_t *amxd_object_get_root(const amxd_object_t * const object);
    Returns the data model pointer or NULL if the object is not in a
    data model object tree.
  */
-amxd_dm_t *amxd_object_get_dm(const amxd_object_t * const object);
+amxd_dm_t* amxd_object_get_dm(const amxd_object_t* const object);
 
 /**
    @ingroup amxd_object
@@ -226,8 +226,8 @@ amxd_dm_t *amxd_object_get_dm(const amxd_object_t * const object);
    Returns the object pointer of the child matching the name or NULL if there
    is no child object with the given name.
  */
-amxd_object_t *amxd_object_get_child(const amxd_object_t *object,
-                                     const char *name);
+amxd_object_t* amxd_object_get_child(const amxd_object_t* object,
+                                     const char* name);
 
 /**
    @ingroup amxd_object
@@ -253,8 +253,8 @@ amxd_object_t *amxd_object_get_child(const amxd_object_t *object,
    Returns the object pointer of the child matching the name or NULL if there
    is no instance object with the given name.
  */
-amxd_object_t *amxd_object_get_instance(const amxd_object_t *object,
-                                        const char *name,
+amxd_object_t* amxd_object_get_instance(const amxd_object_t* object,
+                                        const char* name,
                                         uint32_t index);
 
 /**
@@ -280,8 +280,8 @@ amxd_object_t *amxd_object_get_instance(const amxd_object_t *object,
    Returns the object pointer of the child or instance matching the name or NULL
    if there is no child  or instance object with the given name.
  */
-amxd_object_t *amxd_object_get(const amxd_object_t *object,
-                               const char *name);
+amxd_object_t* amxd_object_get(const amxd_object_t* object,
+                               const char* name);
 
 /**
    @ingroup amxd_object
@@ -305,14 +305,14 @@ amxd_object_t *amxd_object_get(const amxd_object_t *object,
    Returns the object pointer of the found object or NULL if no matching
    object is found.
  */
-amxd_object_t *amxd_object_findf(amxd_object_t *object,
-                                 const char *rel_path,
+amxd_object_t* amxd_object_findf(amxd_object_t* object,
+                                 const char* rel_path,
                                  ...) __attribute__ ((format(printf, 2, 3)));
 
 
-amxd_status_t amxd_object_resolve_pathf(amxd_object_t *object,
-                                        amxc_llist_t *paths,
-                                        const char *rel_path,
+amxd_status_t amxd_object_resolve_pathf(amxd_object_t* object,
+                                        amxc_llist_t* paths,
+                                        const char* rel_path,
                                         ...)  __attribute__ ((format(printf, 3, 4)));
 /**
    @ingroup amxd_object
@@ -338,14 +338,14 @@ amxd_status_t amxd_object_resolve_pathf(amxd_object_t *object,
    @return
    Returns the full path of the object or NULL.
  */
-char *amxd_object_get_path(const amxd_object_t *object, const uint32_t flags);
+char* amxd_object_get_path(const amxd_object_t* object, const uint32_t flags);
 
-char *amxd_object_get_rel_path(const amxd_object_t *child,
-                               const amxd_object_t *parent,
+char* amxd_object_get_rel_path(const amxd_object_t* child,
+                               const amxd_object_t* parent,
                                const uint32_t flags);
 
-bool amxd_object_is_child_of(const amxd_object_t * const child,
-                             const amxd_object_t * const parent);
+bool amxd_object_is_child_of(const amxd_object_t* const child,
+                             const amxd_object_t* const parent);
 
 /**
    @ingroup amxd_object
@@ -373,35 +373,35 @@ bool amxd_object_is_child_of(const amxd_object_t * const child,
    @param priv pointer to any data, is passed to the filter (if given) function
                and the callback function
  */
-void amxd_object_hierarchy_walk(amxd_object_t * const object,
+void amxd_object_hierarchy_walk(amxd_object_t* const object,
                                 const amxd_direction_t direction,
                                 amxd_object_filter_fn_t filter,
                                 amxd_object_cb_fn_t cb,
                                 int32_t depth,
-                                void *priv);
+                                void* priv);
 
-void amxd_object_for_all(amxd_object_t *templ,
-                         const char *spath,
+void amxd_object_for_all(amxd_object_t* templ,
+                         const char* spath,
                          amxd_instance_cb_t fn,
-                         void *priv);
+                         void* priv);
 
 static inline
-amxc_llist_it_t *amxd_object_first_instance(const amxd_object_t * const object) {
+amxc_llist_it_t* amxd_object_first_instance(const amxd_object_t* const object) {
     return object == NULL ? NULL : amxc_llist_get_first(&object->instances);
 }
 
 static inline
-amxc_llist_it_t *amxd_object_first_child(const amxd_object_t * const object) {
+amxc_llist_it_t* amxd_object_first_child(const amxd_object_t* const object) {
     return object == NULL ? NULL : amxc_llist_get_first(&object->objects);
 }
 
 static inline
-uint32_t amxd_object_get_instance_count(const amxd_object_t *object) {
+uint32_t amxd_object_get_instance_count(const amxd_object_t* object) {
     return object == NULL ? 0 : amxc_llist_size(&object->instances);
 }
 
 static inline
-uint32_t amxd_object_get_child_count(const amxd_object_t *object) {
+uint32_t amxd_object_get_child_count(const amxd_object_t* object) {
     return object == NULL ? 0 : amxc_llist_size(&object->objects);
 }
 

@@ -61,19 +61,19 @@
 #ifndef __TEST_AMXD_PARAMETER_H__
 #define __TEST_AMXD_PARAMETER_H__
 
-void test_amxd_parameter_new_delete(void **state);
-void test_amxd_parameter_new_delete_invalid_args(void **state);
-void test_amxd_parameter_copy(void **state);
-void test_amxd_parameter_copy_invalid(void **state);
-void test_amxd_parameter_owner(void **state);
-void test_amxd_parameter_name(void **state);
-void test_amxd_param_attributes(void **state);
-void test_amxd_param_get_value(void **state);
-void test_amxd_param_set_value(void **state);
-void test_amxd_param_validate(void **state);
-void test_amxd_param_delete(void **state);
-void test_amxd_param_describe(void **state);
-void test_amxd_param_describe(void **state);
-void test_amxd_param_type(void **state);
+void test_amxd_parameter_new_delete(void** state);
+void test_amxd_parameter_new_delete_invalid_args(void** state);
+void test_amxd_parameter_copy(void** state);
+void test_amxd_parameter_copy_invalid(void** state);
+void test_amxd_parameter_owner(void** state);
+void test_amxd_parameter_name(void** state);
+void test_amxd_param_attributes(void** state);
+void test_amxd_param_get_value(void** state);
+void test_amxd_param_set_value(void** state);
+void test_amxd_param_validate(void** state);
+void test_amxd_param_delete(void** state);
+void test_amxd_param_describe(void** state);
+void test_amxd_param_describe(void** state);
+void test_amxd_param_type(void** state);
 
 #endif // __TEST_AMXD_PARAMETER_H__

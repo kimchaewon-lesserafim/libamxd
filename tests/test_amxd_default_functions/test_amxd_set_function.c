@@ -80,13 +80,13 @@
 
 #include "test_amxd_default_functions.h"
 
-void test_amxd_set_function(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_set_function(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t retval;
     amxc_var_t args;
-    amxc_var_t *params = NULL;
+    amxc_var_t* params = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);
@@ -143,13 +143,13 @@ void test_amxd_set_function(UNUSED void **state) {
     test_clean_dm();
 }
 
-void test_amxd_set_function_with_cb(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_set_function_with_cb(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t retval;
     amxc_var_t args;
-    amxc_var_t *params = NULL;
+    amxc_var_t* params = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);

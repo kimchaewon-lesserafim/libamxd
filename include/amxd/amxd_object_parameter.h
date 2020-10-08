@@ -75,44 +75,44 @@ extern "C"
 #define amxd_object_get_value(type, object, name, status) \
     amxd_object_get_ ## type(object, name, status)
 
-amxd_status_t amxd_object_add_param(amxd_object_t * const object,
-                                    amxd_param_t * const param);
+amxd_status_t amxd_object_add_param(amxd_object_t* const object,
+                                    amxd_param_t* const param);
 
-amxd_param_t *amxd_object_get_param_def(const amxd_object_t * const object,
-                                        const char *name);
+amxd_param_t* amxd_object_get_param_def(const amxd_object_t* const object,
+                                        const char* name);
 
-amxd_status_t amxd_object_set_param(amxd_object_t * const object,
-                                    const char *name,
-                                    amxc_var_t * const value);
+amxd_status_t amxd_object_set_param(amxd_object_t* const object,
+                                    const char* name,
+                                    amxc_var_t* const value);
 
-amxd_status_t amxd_object_set_params(amxd_object_t * const object,
-                                     amxc_var_t * const values);
+amxd_status_t amxd_object_set_params(amxd_object_t* const object,
+                                     amxc_var_t* const values);
 
-amxd_status_t amxd_object_get_param(amxd_object_t * const object,
-                                    const char *name,
-                                    amxc_var_t * const value);
+amxd_status_t amxd_object_get_param(amxd_object_t* const object,
+                                    const char* name,
+                                    amxc_var_t* const value);
 
-amxd_status_t amxd_object_get_params(amxd_object_t * const object,
-                                     amxc_var_t * const params,
+amxd_status_t amxd_object_get_params(amxd_object_t* const object,
+                                     amxc_var_t* const params,
                                      amxd_dm_access_t access);
 
-amxd_status_t amxd_object_list_params(amxd_object_t * const object,
-                                      amxc_var_t * const list,
+amxd_status_t amxd_object_list_params(amxd_object_t* const object,
+                                      amxc_var_t* const list,
                                       amxd_dm_access_t access);
 
-amxd_status_t amxd_object_describe_params(amxd_object_t * const object,
-                                          amxc_var_t * const value,
+amxd_status_t amxd_object_describe_params(amxd_object_t* const object,
+                                          amxc_var_t* const value,
                                           amxd_dm_access_t access);
 
-uint32_t amxd_object_get_param_count(amxd_object_t *object,
+uint32_t amxd_object_get_param_count(amxd_object_t* object,
                                      amxd_dm_access_t access);
 
 
 // helper functions
 static inline
-amxd_status_t amxd_object_set_cstring_t(amxd_object_t * const object,
-                                        const char *name,
-                                        const char *value) {
+amxd_status_t amxd_object_set_cstring_t(amxd_object_t* const object,
+                                        const char* name,
+                                        const char* value) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t new_value;
 
@@ -125,9 +125,9 @@ amxd_status_t amxd_object_set_cstring_t(amxd_object_t * const object,
 }
 
 static inline
-amxd_status_t amxd_object_set_csv_string_t(amxd_object_t * const object,
-                                           const char *name,
-                                           const char *value) {
+amxd_status_t amxd_object_set_csv_string_t(amxd_object_t* const object,
+                                           const char* name,
+                                           const char* value) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t new_value;
 
@@ -140,9 +140,9 @@ amxd_status_t amxd_object_set_csv_string_t(amxd_object_t * const object,
 }
 
 static inline
-amxd_status_t amxd_object_set_ssv_string_t(amxd_object_t * const object,
-                                           const char *name,
-                                           const char *value) {
+amxd_status_t amxd_object_set_ssv_string_t(amxd_object_t* const object,
+                                           const char* name,
+                                           const char* value) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t new_value;
 
@@ -155,8 +155,8 @@ amxd_status_t amxd_object_set_ssv_string_t(amxd_object_t * const object,
 }
 
 static inline
-amxd_status_t amxd_object_set_bool(amxd_object_t * const object,
-                                   const char *name,
+amxd_status_t amxd_object_set_bool(amxd_object_t* const object,
+                                   const char* name,
                                    bool value) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t new_value;
@@ -170,8 +170,8 @@ amxd_status_t amxd_object_set_bool(amxd_object_t * const object,
 }
 
 static inline
-amxd_status_t amxd_object_set_int32_t(amxd_object_t * const object,
-                                      const char *name,
+amxd_status_t amxd_object_set_int32_t(amxd_object_t* const object,
+                                      const char* name,
                                       int32_t value) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t new_value;
@@ -185,8 +185,8 @@ amxd_status_t amxd_object_set_int32_t(amxd_object_t * const object,
 }
 
 static inline
-amxd_status_t amxd_object_set_uint32_t(amxd_object_t * const object,
-                                       const char *name,
+amxd_status_t amxd_object_set_uint32_t(amxd_object_t* const object,
+                                       const char* name,
                                        uint32_t value) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t new_value;
@@ -200,8 +200,8 @@ amxd_status_t amxd_object_set_uint32_t(amxd_object_t * const object,
 }
 
 static inline
-amxd_status_t amxd_object_set_int64_t(amxd_object_t * const object,
-                                      const char *name,
+amxd_status_t amxd_object_set_int64_t(amxd_object_t* const object,
+                                      const char* name,
                                       int64_t value) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t new_value;
@@ -215,8 +215,8 @@ amxd_status_t amxd_object_set_int64_t(amxd_object_t * const object,
 }
 
 static inline
-amxd_status_t amxd_object_set_uint64_t(amxd_object_t * const object,
-                                       const char *name,
+amxd_status_t amxd_object_set_uint64_t(amxd_object_t* const object,
+                                       const char* name,
                                        uint64_t value) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t new_value;
@@ -230,8 +230,8 @@ amxd_status_t amxd_object_set_uint64_t(amxd_object_t * const object,
 }
 
 static inline
-amxd_status_t amxd_object_set_double(amxd_object_t * const object,
-                                     const char *name,
+amxd_status_t amxd_object_set_double(amxd_object_t* const object,
+                                     const char* name,
                                      double value) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t new_value;
@@ -245,9 +245,9 @@ amxd_status_t amxd_object_set_double(amxd_object_t * const object,
 }
 
 static inline
-amxd_status_t amxd_object_set_amxc_ts_t(amxd_object_t * const object,
-                                        const char *name,
-                                        amxc_ts_t *value) {
+amxd_status_t amxd_object_set_amxc_ts_t(amxd_object_t* const object,
+                                        const char* name,
+                                        amxc_ts_t* value) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t new_value;
 
@@ -260,11 +260,11 @@ amxd_status_t amxd_object_set_amxc_ts_t(amxd_object_t * const object,
 }
 
 static inline
-char *amxd_object_get_cstring_t(amxd_object_t * const object,
-                                const char *name,
-                                amxd_status_t *status) {
+char* amxd_object_get_cstring_t(amxd_object_t* const object,
+                                const char* name,
+                                amxd_status_t* status) {
     amxd_status_t s = amxd_status_unknown_error;
-    char *retval = NULL;
+    char* retval = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -281,9 +281,9 @@ char *amxd_object_get_cstring_t(amxd_object_t * const object,
 }
 
 static inline
-bool amxd_object_get_bool(amxd_object_t * const object,
-                          const char *name,
-                          amxd_status_t *status) {
+bool amxd_object_get_bool(amxd_object_t* const object,
+                          const char* name,
+                          amxd_status_t* status) {
     amxd_status_t s = amxd_status_unknown_error;
     bool retval = false;
     amxc_var_t value;
@@ -302,9 +302,9 @@ bool amxd_object_get_bool(amxd_object_t * const object,
 }
 
 static inline
-int32_t amxd_object_get_int32_t(amxd_object_t * const object,
-                                const char *name,
-                                amxd_status_t *status) {
+int32_t amxd_object_get_int32_t(amxd_object_t* const object,
+                                const char* name,
+                                amxd_status_t* status) {
     amxd_status_t s = amxd_status_unknown_error;
     int32_t retval = false;
     amxc_var_t value;
@@ -323,9 +323,9 @@ int32_t amxd_object_get_int32_t(amxd_object_t * const object,
 }
 
 static inline
-uint32_t amxd_object_get_uint32_t(amxd_object_t * const object,
-                                  const char *name,
-                                  amxd_status_t *status) {
+uint32_t amxd_object_get_uint32_t(amxd_object_t* const object,
+                                  const char* name,
+                                  amxd_status_t* status) {
     amxd_status_t s = amxd_status_unknown_error;
     uint32_t retval = false;
     amxc_var_t value;
@@ -344,9 +344,9 @@ uint32_t amxd_object_get_uint32_t(amxd_object_t * const object,
 }
 
 static inline
-int64_t amxd_object_get_int64_t(amxd_object_t * const object,
-                                const char *name,
-                                amxd_status_t *status) {
+int64_t amxd_object_get_int64_t(amxd_object_t* const object,
+                                const char* name,
+                                amxd_status_t* status) {
     amxd_status_t s = amxd_status_unknown_error;
     int64_t retval = false;
     amxc_var_t value;
@@ -365,9 +365,9 @@ int64_t amxd_object_get_int64_t(amxd_object_t * const object,
 }
 
 static inline
-uint64_t amxd_object_get_uint64_t(amxd_object_t * const object,
-                                  const char *name,
-                                  amxd_status_t *status) {
+uint64_t amxd_object_get_uint64_t(amxd_object_t* const object,
+                                  const char* name,
+                                  amxd_status_t* status) {
     amxd_status_t s = amxd_status_unknown_error;
     uint64_t retval = false;
     amxc_var_t value;
@@ -386,9 +386,9 @@ uint64_t amxd_object_get_uint64_t(amxd_object_t * const object,
 }
 
 static inline
-double amxd_object_get_double(amxd_object_t * const object,
-                              const char *name,
-                              amxd_status_t *status) {
+double amxd_object_get_double(amxd_object_t* const object,
+                              const char* name,
+                              amxd_status_t* status) {
     amxd_status_t s = amxd_status_unknown_error;
     double retval = false;
     amxc_var_t value;
@@ -407,11 +407,11 @@ double amxd_object_get_double(amxd_object_t * const object,
 }
 
 static inline
-amxc_ts_t *amxd_object_get_amxc_ts_t(amxd_object_t * const object,
-                                     const char *name,
-                                     amxd_status_t *status) {
+amxc_ts_t* amxd_object_get_amxc_ts_t(amxd_object_t* const object,
+                                     const char* name,
+                                     amxd_status_t* status) {
     amxd_status_t s = amxd_status_unknown_error;
-    amxc_ts_t *retval = NULL;
+    amxc_ts_t* retval = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);

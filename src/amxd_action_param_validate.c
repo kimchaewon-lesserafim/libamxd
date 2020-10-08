@@ -74,14 +74,14 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-static amxd_status_t amxd_param_check_minimum(amxd_param_t *param,
-                                              amxc_var_t *data,
-                                              const amxc_var_t *value) {
+static amxd_status_t amxd_param_check_minimum(amxd_param_t* param,
+                                              amxc_var_t* data,
+                                              const amxc_var_t* value) {
     amxd_status_t status = amxd_status_ok;
 
     if(amxd_param_get_type(param) == AMXC_VAR_ID_CSTRING) {
         int64_t min = amxc_var_dyncast(int64_t, data);
-        char *text = amxc_var_dyncast(cstring_t, value);
+        char* text = amxc_var_dyncast(cstring_t, value);
         int64_t length = text == NULL ? 0 : strlen(text);
         if(length < min) {
             status = amxd_status_invalid_value;
@@ -98,14 +98,14 @@ static amxd_status_t amxd_param_check_minimum(amxd_param_t *param,
     return status;
 }
 
-static amxd_status_t amxd_param_check_maximum(amxd_param_t *param,
-                                              amxc_var_t *data,
-                                              const amxc_var_t *value) {
+static amxd_status_t amxd_param_check_maximum(amxd_param_t* param,
+                                              amxc_var_t* data,
+                                              const amxc_var_t* value) {
     amxd_status_t status = amxd_status_ok;
 
     if(amxd_param_get_type(param) == AMXC_VAR_ID_CSTRING) {
         int64_t max = amxc_var_dyncast(int64_t, data);
-        char *text = amxc_var_dyncast(cstring_t, value);
+        char* text = amxc_var_dyncast(cstring_t, value);
         int64_t length = text == NULL ? 0 : strlen(text);
         if(length > max) {
             status = amxd_status_invalid_value;
@@ -122,16 +122,16 @@ static amxd_status_t amxd_param_check_maximum(amxd_param_t *param,
     return status;
 }
 
-static amxc_var_t *amxd_resolve_param_ref(amxd_dm_t *dm,
-                                          amxc_var_t *ref) {
+static amxc_var_t* amxd_resolve_param_ref(amxd_dm_t* dm,
+                                          amxc_var_t* ref) {
 
-    amxd_object_t *ref_object = NULL;
-    amxd_param_t *ref_param = NULL;
-    amxc_var_t *ref_value = NULL;
-    char *full_ref = amxc_var_dyncast(cstring_t, ref);
+    amxd_object_t* ref_object = NULL;
+    amxd_param_t* ref_param = NULL;
+    amxc_var_t* ref_value = NULL;
+    char* full_ref = amxc_var_dyncast(cstring_t, ref);
     int ref_len = strlen(full_ref);
-    char *object = full_ref;
-    char *param = NULL;
+    char* object = full_ref;
+    char* param = NULL;
 
     for(int i = ref_len; i > 0; i--) {
         if(full_ref[i] == '.') {
@@ -153,12 +153,12 @@ exit:
     return ref_value;
 }
 
-amxd_status_t amxd_action_param_validate(AMXD_UNUSED amxd_object_t *object,
-                                         amxd_param_t *param,
+amxd_status_t amxd_action_param_validate(AMXD_UNUSED amxd_object_t* object,
+                                         amxd_param_t* param,
                                          amxd_action_t reason,
-                                         const amxc_var_t * const args,
-                                         amxc_var_t * const retval,
-                                         AMXD_UNUSED void *priv) {
+                                         const amxc_var_t* const args,
+                                         amxc_var_t* const retval,
+                                         AMXD_UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t temp;
 
@@ -188,16 +188,16 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_action_param_check_range(amxd_object_t *object,
-                                            amxd_param_t *param,
+amxd_status_t amxd_action_param_check_range(amxd_object_t* object,
+                                            amxd_param_t* param,
                                             amxd_action_t reason,
-                                            const amxc_var_t * const args,
-                                            amxc_var_t * const retval,
-                                            void *priv) {
+                                            const amxc_var_t* const args,
+                                            amxc_var_t* const retval,
+                                            void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_t *data = (amxc_var_t *) priv;
-    amxc_var_t *min_var = NULL;
-    amxc_var_t *max_var = NULL;
+    amxc_var_t* data = (amxc_var_t*) priv;
+    amxc_var_t* min_var = NULL;
+    amxc_var_t* max_var = NULL;
 
     if(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE) {
         min_var = amxc_var_get_key(data, "min", AMXC_VAR_FLAG_DEFAULT);
@@ -223,14 +223,14 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_action_param_check_minimum(amxd_object_t *object,
-                                              amxd_param_t *param,
+amxd_status_t amxd_action_param_check_minimum(amxd_object_t* object,
+                                              amxd_param_t* param,
                                               amxd_action_t reason,
-                                              const amxc_var_t * const args,
-                                              amxc_var_t * const retval,
-                                              void *priv) {
+                                              const amxc_var_t* const args,
+                                              amxc_var_t* const retval,
+                                              void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_t *data = (amxc_var_t *) priv;
+    amxc_var_t* data = (amxc_var_t*) priv;
 
     when_null_status(data, exit, status = amxd_status_invalid_value);
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
@@ -243,14 +243,14 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_action_param_check_maximum(amxd_object_t *object,
-                                              amxd_param_t *param,
+amxd_status_t amxd_action_param_check_maximum(amxd_object_t* object,
+                                              amxd_param_t* param,
                                               amxd_action_t reason,
-                                              const amxc_var_t * const args,
-                                              amxc_var_t * const retval,
-                                              void *priv) {
+                                              const amxc_var_t* const args,
+                                              amxc_var_t* const retval,
+                                              void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_t *data = (amxc_var_t *) priv;
+    amxc_var_t* data = (amxc_var_t*) priv;
 
     when_null_status(data, exit, status = amxd_status_invalid_value);
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
@@ -263,15 +263,15 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_action_param_check_enum(amxd_object_t *object,
-                                           amxd_param_t *param,
+amxd_status_t amxd_action_param_check_enum(amxd_object_t* object,
+                                           amxd_param_t* param,
                                            amxd_action_t reason,
-                                           const amxc_var_t * const args,
-                                           amxc_var_t * const retval,
-                                           void *priv) {
+                                           const amxc_var_t* const args,
+                                           amxc_var_t* const retval,
+                                           void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_t *data = (amxc_var_t *) priv;
-    const amxc_llist_t *values = NULL;
+    amxc_var_t* data = (amxc_var_t*) priv;
+    const amxc_llist_t* values = NULL;
     int result = 0;
 
     when_true_status(amxc_var_type_of(data) != AMXC_VAR_ID_LIST,
@@ -283,7 +283,7 @@ amxd_status_t amxd_action_param_check_enum(amxd_object_t *object,
 
     values = amxc_var_constcast(amxc_llist_t, data);
     amxc_llist_for_each(it, values) {
-        amxc_var_t *check = amxc_var_from_llist_it(it);
+        amxc_var_t* check = amxc_var_from_llist_it(it);
         amxc_var_compare(args, check, &result);
         if(result == 0) {
             break;
@@ -298,17 +298,17 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_action_param_check_is_in(amxd_object_t *object,
-                                            amxd_param_t *param,
+amxd_status_t amxd_action_param_check_is_in(amxd_object_t* object,
+                                            amxd_param_t* param,
                                             amxd_action_t reason,
-                                            const amxc_var_t * const args,
-                                            amxc_var_t * const retval,
-                                            void *priv) {
+                                            const amxc_var_t* const args,
+                                            amxc_var_t* const retval,
+                                            void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_t *data = (amxc_var_t *) priv;
-    amxc_var_t *ref_value = NULL;
-    amxc_llist_t *supported_values = NULL;
-    amxd_dm_t *dm = NULL;
+    amxc_var_t* data = (amxc_var_t*) priv;
+    amxc_var_t* ref_value = NULL;
+    amxc_llist_t* supported_values = NULL;
+    amxd_dm_t* dm = NULL;
     int result = 0;
 
     when_true_status(amxc_var_type_of(data) != AMXC_VAR_ID_CSTRING,
@@ -327,7 +327,7 @@ amxd_status_t amxd_action_param_check_is_in(amxd_object_t *object,
     supported_values = amxc_var_dyncast(amxc_llist_t, ref_value);
 
     amxc_llist_for_each(it, supported_values) {
-        amxc_var_t *check = amxc_var_from_llist_it(it);
+        amxc_var_t* check = amxc_var_from_llist_it(it);
         amxc_var_compare(args, check, &result);
         if(result == 0) {
             break;
@@ -345,10 +345,10 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_param_validate(amxd_param_t * const param,
-                                  const amxc_var_t * const value) {
+amxd_status_t amxd_param_validate(amxd_param_t* const param,
+                                  const amxc_var_t* const value) {
     amxd_status_t retval = amxd_status_unknown_error;
-    amxd_object_t *object = NULL;
+    amxd_object_t* object = NULL;
     when_null(param, exit);
 
     object = amxd_param_get_owner(param);

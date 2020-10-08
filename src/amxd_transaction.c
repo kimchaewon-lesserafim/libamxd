@@ -74,46 +74,46 @@
 #include "amxd_assert.h"
 
 typedef struct _validate {
-    char *path;
+    char* path;
     amxd_action_t reason;
-    amxc_var_t *event_data;
+    amxc_var_t* event_data;
     amxc_llist_it_t it;
 } validate_t;
 
-static void amxd_trans_delete_action(amxd_trans_action_t **trans) {
+static void amxd_trans_delete_action(amxd_trans_action_t** trans) {
     amxc_var_clean(&(*trans)->data);
     free(*trans);
     *trans = NULL;
 }
 
-static void amxd_trans_free_action_it(amxc_llist_it_t *it) {
-    amxd_trans_action_t *trans = amxc_llist_it_get_data(it, amxd_trans_action_t, it);
+static void amxd_trans_free_action_it(amxc_llist_it_t* it) {
+    amxd_trans_action_t* trans = amxc_llist_it_get_data(it, amxd_trans_action_t, it);
     amxd_trans_delete_action(&trans);
 }
 
-static void amxd_trans_free_validate_it(amxc_llist_it_t *it) {
-    validate_t *val = amxc_llist_it_get_data(it, validate_t, it);
+static void amxd_trans_free_validate_it(amxc_llist_it_t* it) {
+    validate_t* val = amxc_llist_it_get_data(it, validate_t, it);
     free(val->path);
     free(val);
 }
 
-static amxd_object_t *amxd_get_instance_from_args(amxd_object_t *templ,
-                                                  amxc_var_t *args) {
-    amxd_object_t *instance = NULL;
-    amxc_var_t *var_index = amxc_var_get_key(args, "index", AMXC_VAR_FLAG_DEFAULT);
-    amxc_var_t *var_name = amxc_var_get_key(args, "name", AMXC_VAR_FLAG_DEFAULT);
+static amxd_object_t* amxd_get_instance_from_args(amxd_object_t* templ,
+                                                  amxc_var_t* args) {
+    amxd_object_t* instance = NULL;
+    amxc_var_t* var_index = amxc_var_get_key(args, "index", AMXC_VAR_FLAG_DEFAULT);
+    amxc_var_t* var_name = amxc_var_get_key(args, "name", AMXC_VAR_FLAG_DEFAULT);
 
     uint32_t index = amxc_var_dyncast(uint32_t, var_index);
-    char *name = amxc_var_dyncast(cstring_t, var_name);
+    char* name = amxc_var_dyncast(cstring_t, var_name);
     instance = amxd_object_get_instance(templ, name, index);
     free(name);
 
     return instance;
 }
 
-static amxd_trans_action_t *amxd_trans_new_action(amxd_trans_t *trans,
+static amxd_trans_action_t* amxd_trans_new_action(amxd_trans_t* trans,
                                                   amxd_action_t reason) {
-    amxd_trans_action_t *action = (amxd_trans_action_t *) calloc(1, sizeof(amxd_trans_action_t));
+    amxd_trans_action_t* action = (amxd_trans_action_t*) calloc(1, sizeof(amxd_trans_action_t));
     when_null(action, exit);
 
     action->action = reason;
@@ -125,8 +125,8 @@ exit:
     return action;
 }
 
-static amxd_trans_action_t *amxd_trans_find_write_action(amxd_trans_t *trans) {
-    amxd_trans_action_t *action = NULL;
+static amxd_trans_action_t* amxd_trans_find_write_action(amxd_trans_t* trans) {
+    amxd_trans_action_t* action = NULL;
     amxc_llist_for_each_reverse(it, (&trans->actions)) {
         action = amxc_llist_it_get_data(it, amxd_trans_action_t, it);
         if((action->action == action_object_write) ||
@@ -142,31 +142,27 @@ static amxd_trans_action_t *amxd_trans_find_write_action(amxd_trans_t *trans) {
     return action;
 }
 
-static amxd_object_t *amxd_trans_select(amxd_dm_t *dm,
-                                        amxd_object_t *object,
-                                        amxc_var_t *data) {
-    amxd_object_t *result = NULL;
-    amxc_var_t *var_path = amxc_var_get_key(data, "path", AMXC_VAR_FLAG_DEFAULT);
-    const char *path = amxc_var_constcast(cstring_t, var_path);
+static amxd_object_t* amxd_trans_select(amxd_dm_t* dm,
+                                        amxd_object_t* object,
+                                        amxc_var_t* data) {
+    amxd_object_t* result = NULL;
+    amxc_var_t* var_path = amxc_var_get_key(data, "path", AMXC_VAR_FLAG_DEFAULT);
+    const char* path = amxc_var_constcast(cstring_t, var_path);
 
     if(path[0] == '.') {
-        if(path[1] == '.') {
-            result = amxd_object_get_parent(object);
-        } else {
-            result = amxd_object_findf(object, "%s", path + 1);
-        }
+        result = amxd_object_findf(object, "%s", path + 1);
     } else {
         result = amxd_dm_findf(dm, "%s", path);
     }
     return result;
 }
 
-static amxd_object_t *amxd_trans_select_instance(amxd_object_t *object,
-                                                 amxd_trans_t *rollback,
-                                                 amxc_var_t *data) {
-    amxc_var_t *temp = NULL;
+static amxd_object_t* amxd_trans_select_instance(amxd_object_t* object,
+                                                 amxd_trans_t* rollback,
+                                                 amxc_var_t* data) {
+    amxc_var_t* temp = NULL;
     uint32_t index = 0;
-    const char *name = NULL;
+    const char* name = NULL;
 
     temp = amxc_var_get_key(data, "index", AMXC_VAR_FLAG_DEFAULT);
     index = amxc_var_constcast(uint32_t, temp);
@@ -180,11 +176,11 @@ static amxd_object_t *amxd_trans_select_instance(amxd_object_t *object,
     return amxd_object_get_instance(object, name, index);
 }
 
-static void amxd_trans_revert_write(amxd_object_t *object,
-                                    amxd_trans_t *rollback,
-                                    AMXD_UNUSED amxc_var_t *data) {
-    amxd_trans_action_t *action = amxd_trans_new_action(rollback, action_object_write);
-    amxc_var_t *revert_params = NULL;
+static void amxd_trans_revert_write(amxd_object_t* object,
+                                    amxd_trans_t* rollback,
+                                    AMXD_UNUSED amxc_var_t* data) {
+    amxd_trans_action_t* action = amxd_trans_new_action(rollback, action_object_write);
+    amxc_var_t* revert_params = NULL;
 
     amxc_var_add_key(bool, &action->data, "set_read_only", true);
     amxc_var_add_key(uint32_t, &action->data, "access", amxd_dm_access_private);
@@ -192,11 +188,11 @@ static void amxd_trans_revert_write(amxd_object_t *object,
     amxd_object_get_params(object, revert_params, amxd_dm_access_private);
 }
 
-static void amxd_trans_add_garbage(amxd_trans_t *trans,
-                                   amxc_var_t *data) {
-    amxd_object_t *object = amxd_get_instance_from_args(trans->current, data);
-    amxc_string_t *path = (amxc_string_t *) calloc(1, sizeof(amxc_string_t));
-    char *object_path = amxd_object_get_path(object,
+static void amxd_trans_add_garbage(amxd_trans_t* trans,
+                                   amxc_var_t* data) {
+    amxd_object_t* object = amxd_get_instance_from_args(trans->current, data);
+    amxc_string_t* path = (amxc_string_t*) calloc(1, sizeof(amxc_string_t));
+    char* object_path = amxd_object_get_path(object,
                                              AMXD_OBJECT_NAMED |
                                              AMXD_OBJECT_TERMINATE);
     amxc_string_init(path, 0);
@@ -204,12 +200,12 @@ static void amxd_trans_add_garbage(amxd_trans_t *trans,
     amxc_llist_append(&trans->garbage, &path->it);
 }
 
-static void amxd_trans_add_validate(amxd_trans_t *trans,
-                                    amxd_object_t *object,
+static void amxd_trans_add_validate(amxd_trans_t* trans,
+                                    amxd_object_t* object,
                                     amxd_action_t reason,
-                                    amxc_var_t *data) {
-    validate_t *val_info = NULL;
-    char *object_path = amxd_object_get_path(object,
+                                    amxc_var_t* data) {
+    validate_t* val_info = NULL;
+    char* object_path = amxd_object_get_path(object,
                                              AMXD_OBJECT_NAMED |
                                              AMXD_OBJECT_TERMINATE);
     size_t path_len = strlen(object_path);
@@ -235,7 +231,7 @@ static void amxd_trans_add_validate(amxd_trans_t *trans,
     if(val_info != NULL) {
         free(object_path);
     } else {
-        val_info = (validate_t *) calloc(1, sizeof(validate_t));
+        val_info = (validate_t*) calloc(1, sizeof(validate_t));
         val_info->path = object_path;
         val_info->reason = reason;
         val_info->event_data = data;
@@ -245,13 +241,13 @@ static void amxd_trans_add_validate(amxd_trans_t *trans,
     return;
 }
 
-static void amxd_trans_action_start(amxd_trans_t *trans,
-                                    amxd_trans_action_t *action,
-                                    amxd_trans_t *rollback) {
+static void amxd_trans_action_start(amxd_trans_t* trans,
+                                    amxd_trans_action_t* action,
+                                    amxd_trans_t* rollback) {
     if(action->action == action_object_write) {
         if(rollback != NULL) {
-            amxc_llist_it_t *it = NULL;
-            amxd_trans_action_t *raction = NULL;
+            amxc_llist_it_t* it = NULL;
+            amxd_trans_action_t* raction = NULL;
             amxd_trans_revert_write(trans->current, rollback, &action->data);
             it = amxc_llist_get_last(&rollback->actions);
             raction = amxc_llist_it_get_data(it, amxd_trans_action_t, it);
@@ -260,10 +256,10 @@ static void amxd_trans_action_start(amxd_trans_t *trans,
     }
 }
 
-static amxd_status_t amxd_trans_action_end(amxd_trans_t *trans,
-                                           amxd_trans_action_t *action,
-                                           amxd_trans_t *rollback,
-                                           amxc_var_t *retval) {
+static amxd_status_t amxd_trans_action_end(amxd_trans_t* trans,
+                                           amxd_trans_action_t* action,
+                                           amxd_trans_t* rollback,
+                                           amxc_var_t* retval) {
     amxd_status_t status = amxd_status_ok;
     if(action->action == action_object_add_inst) {
         trans->current = amxd_trans_select_instance(trans->current,
@@ -276,7 +272,7 @@ static amxd_status_t amxd_trans_action_end(amxd_trans_t *trans,
             amxd_trans_add_validate(trans, trans->current, action->action, NULL);
         }
     } else if(action->action == action_object_del_inst) {
-        amxd_object_t *inst = amxd_trans_select_instance(trans->current,
+        amxd_object_t* inst = amxd_trans_select_instance(trans->current,
                                                          NULL,
                                                          &action->data);
         amxd_trans_add_garbage(trans, &action->data);
@@ -287,12 +283,12 @@ exit:
     return status;
 }
 
-static amxd_status_t amxd_trans_invoke_action(amxd_trans_t *trans,
-                                              amxd_dm_t *dm,
-                                              amxd_trans_action_t *action,
-                                              amxd_trans_t *rollback) {
+static amxd_status_t amxd_trans_invoke_action(amxd_trans_t* trans,
+                                              amxd_dm_t* dm,
+                                              amxd_trans_action_t* action,
+                                              amxd_trans_t* rollback) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_t *retval = amxc_var_add_new(&trans->retvals);
+    amxc_var_t* retval = amxc_var_add_new(&trans->retvals);
 
     if(action->action == action_any) {
         if((trans->current != NULL) && (rollback != NULL)) {
@@ -318,11 +314,11 @@ exit:
     return status;
 }
 
-static void amxd_trans_collect_garbage(amxd_trans_t *trans,
-                                       amxd_dm_t *dm) {
+static void amxd_trans_collect_garbage(amxd_trans_t* trans,
+                                       amxd_dm_t* dm) {
     amxc_llist_for_each_reverse(it, (&trans->garbage)) {
-        amxc_string_t *path = amxc_string_from_llist_it(it);
-        amxd_object_t *object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
+        amxc_string_t* path = amxc_string_from_llist_it(it);
+        amxd_object_t* object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
         if(object != NULL) {
             amxd_dm_invoke_action(object, NULL, action_object_destroy, NULL, NULL);
         }
@@ -330,9 +326,9 @@ static void amxd_trans_collect_garbage(amxd_trans_t *trans,
     amxc_llist_clean(&trans->garbage, amxc_string_list_it_free);
 }
 
-static void amxd_trans_revert(amxd_trans_t *trans, amxd_dm_t *dm) {
+static void amxd_trans_revert(amxd_trans_t* trans, amxd_dm_t* dm) {
     amxc_llist_for_each_reverse(it, (&trans->actions)) {
-        amxd_trans_action_t *action =
+        amxd_trans_action_t* action =
             amxc_llist_it_get_data(it, amxd_trans_action_t, it);
         amxd_trans_invoke_action(trans, dm, action, NULL);
     }
@@ -340,13 +336,13 @@ static void amxd_trans_revert(amxd_trans_t *trans, amxd_dm_t *dm) {
     amxd_trans_collect_garbage(trans, dm);
 }
 
-static amxd_status_t amxd_trans_validate_objects(amxd_trans_t *trans,
-                                                 amxd_dm_t *dm) {
+static amxd_status_t amxd_trans_validate_objects(amxd_trans_t* trans,
+                                                 amxd_dm_t* dm) {
     amxd_status_t status = amxd_status_ok;
 
     amxc_llist_for_each(it, (&trans->validate)) {
-        validate_t *val = amxc_llist_it_get_data(it, validate_t, it);
-        amxd_object_t *object = amxd_dm_findf(dm, "%s", val->path);
+        validate_t* val = amxc_llist_it_get_data(it, validate_t, it);
+        amxd_object_t* object = amxd_dm_findf(dm, "%s", val->path);
         if(val->reason != action_object_del_inst) {
             status = amxd_object_validate(object,
                                           val->reason != action_object_write ?
@@ -358,14 +354,14 @@ static amxd_status_t amxd_trans_validate_objects(amxd_trans_t *trans,
     }
 
     amxc_llist_for_each(it, (&trans->validate)) {
-        validate_t *val = amxc_llist_it_get_data(it, validate_t, it);
-        amxd_object_t *object = amxd_dm_findf(dm, "%s", val->path);
+        validate_t* val = amxc_llist_it_get_data(it, validate_t, it);
+        amxd_object_t* object = amxd_dm_findf(dm, "%s", val->path);
         if(val->reason == action_object_add_inst) {
             amxd_object_emit_add_inst(object);
         } else if(val->reason == action_object_del_inst) {
             amxd_object_emit_del_inst(object);
         } else if(val->reason == action_object_write) {
-            amxc_var_t *params = amxc_var_get_path(val->event_data, "parameters", AMXC_VAR_FLAG_DEFAULT);
+            amxc_var_t* params = amxc_var_get_path(val->event_data, "parameters", AMXC_VAR_FLAG_DEFAULT);
             if(params != NULL) {
                 amxd_object_emit_changed(object, params);
             }
@@ -379,7 +375,7 @@ exit:
     return status;
 }
 
-static void amxd_trans_dump_action(amxd_trans_action_t *action, int fd) {
+static void amxd_trans_dump_action(amxd_trans_action_t* action, int fd) {
     switch(action->action) {
     case action_any:
         when_true(write(fd, "SELECT - \n", 10) == -1, exit);
@@ -403,7 +399,7 @@ exit:
     return;
 }
 
-amxd_status_t amxd_trans_init(amxd_trans_t * const trans) {
+amxd_status_t amxd_trans_init(amxd_trans_t* const trans) {
     amxd_status_t status = amxd_status_unknown_error;
     when_null(trans, exit);
 
@@ -425,7 +421,7 @@ exit:
     return status;
 }
 
-void amxd_trans_clean(amxd_trans_t * const trans) {
+void amxd_trans_clean(amxd_trans_t* const trans) {
     when_null(trans, exit);
 
     amxc_llist_clean(&trans->actions, amxd_trans_free_action_it);
@@ -437,11 +433,11 @@ exit:
     return;
 }
 
-amxd_status_t amxd_trans_new(amxd_trans_t **trans) {
+amxd_status_t amxd_trans_new(amxd_trans_t** trans) {
     amxd_status_t status = amxd_status_unknown_error;
     when_null(trans, exit);
 
-    *trans = (amxd_trans_t *) calloc(1, sizeof(amxd_trans_t));
+    *trans = (amxd_trans_t*) calloc(1, sizeof(amxd_trans_t));
     when_null((*trans), exit);
 
     status = amxd_trans_init(*trans);
@@ -450,7 +446,7 @@ exit:
     return status;
 }
 
-void amxd_trans_delete(amxd_trans_t **trans) {
+void amxd_trans_delete(amxd_trans_t** trans) {
     when_null(trans, exit);
     when_null((*trans), exit);
 
@@ -463,7 +459,7 @@ exit:
     return;
 }
 
-amxd_status_t amxd_trans_set_attr(amxd_trans_t *trans,
+amxd_status_t amxd_trans_set_attr(amxd_trans_t* trans,
                                   amxd_tattr_id_t attr,
                                   bool enable) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -493,11 +489,11 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_trans_add_action(amxd_trans_t * const trans,
+amxd_status_t amxd_trans_add_action(amxd_trans_t* const trans,
                                     const amxd_action_t reason,
-                                    const amxc_var_t *data) {
+                                    const amxc_var_t* data) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_trans_action_t *action = NULL;
+    amxd_trans_action_t* action = NULL;
 
     when_null(trans, exit);
     when_true_status(reason != action_any &&
@@ -519,12 +515,12 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_trans_select_pathf(amxd_trans_t * const trans,
-                                      const char *path,
+amxd_status_t amxd_trans_select_pathf(amxd_trans_t* const trans,
+                                      const char* path,
                                       ...) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_string_t full_path;
-    amxd_trans_action_t *action = NULL;
+    amxd_trans_action_t* action = NULL;
     int length = 0;
     va_list args;
 
@@ -562,11 +558,11 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_trans_select_object(amxd_trans_t * const trans,
-                                       const amxd_object_t * const object) {
+amxd_status_t amxd_trans_select_object(amxd_trans_t* const trans,
+                                       const amxd_object_t* const object) {
     amxd_status_t status = amxd_status_unknown_error;
-    char *full_path = NULL;
-    amxd_trans_action_t *action = NULL;
+    char* full_path = NULL;
+    amxd_trans_action_t* action = NULL;
 
     when_null(trans, exit);
     when_null(object, exit);
@@ -590,12 +586,12 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_trans_set_param(amxd_trans_t *trans,
-                                   const char *param_name,
-                                   amxc_var_t * const value) {
+amxd_status_t amxd_trans_set_param(amxd_trans_t* trans,
+                                   const char* param_name,
+                                   amxc_var_t* const value) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_trans_action_t *action = NULL;
-    amxc_var_t *params = NULL;
+    amxd_trans_action_t* action = NULL;
+    amxc_var_t* params = NULL;
 
     when_null(trans, exit);
     when_str_empty(param_name, exit);
@@ -633,11 +629,11 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_trans_add_inst(amxd_trans_t * const trans,
+amxd_status_t amxd_trans_add_inst(amxd_trans_t* const trans,
                                   const uint32_t index,
-                                  const char *name) {
+                                  const char* name) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_trans_action_t *action = NULL;
+    amxd_trans_action_t* action = NULL;
 
     when_null(trans, exit);
 
@@ -671,11 +667,11 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_trans_del_inst(amxd_trans_t * const trans,
+amxd_status_t amxd_trans_del_inst(amxd_trans_t* const trans,
                                   const uint32_t index,
-                                  const char *name) {
+                                  const char* name) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_trans_action_t *action = NULL;
+    amxd_trans_action_t* action = NULL;
 
     when_null(trans, exit);
 
@@ -710,8 +706,8 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_trans_apply(amxd_trans_t * const trans,
-                               amxd_dm_t * const dm) {
+amxd_status_t amxd_trans_apply(amxd_trans_t* const trans,
+                               amxd_dm_t* const dm) {
     static bool trans_buzy = false;
     amxd_status_t status = amxd_status_unknown_error;
     amxd_trans_t rollback;
@@ -726,7 +722,7 @@ amxd_status_t amxd_trans_apply(amxd_trans_t * const trans,
     amxc_var_clean(&trans->retvals);
     amxc_var_set_type(&trans->retvals, AMXC_VAR_ID_LIST);
     amxc_llist_for_each(it, (&trans->actions)) {
-        amxd_trans_action_t *action =
+        amxd_trans_action_t* action =
             amxc_llist_it_get_data(it, amxd_trans_action_t, it);
         status = amxd_trans_invoke_action(trans, dm, action, &rollback);
         when_failed(status, exit);
@@ -752,18 +748,18 @@ exit:
     return status;
 }
 
-void amxd_trans_dump(const amxd_trans_t * const trans,
+void amxd_trans_dump(const amxd_trans_t* const trans,
                      const int fd,
                      const bool reverse) {
     if(reverse) {
         amxc_llist_for_each_reverse(it, (&trans->actions)) {
-            amxd_trans_action_t *action =
+            amxd_trans_action_t* action =
                 amxc_llist_it_get_data(it, amxd_trans_action_t, it);
             amxd_trans_dump_action(action, fd);
         }
     } else {
         amxc_llist_for_each(it, (&trans->actions)) {
-            amxd_trans_action_t *action =
+            amxd_trans_action_t* action =
                 amxc_llist_it_get_data(it, amxd_trans_action_t, it);
             amxd_trans_dump_action(action, fd);
         }

@@ -71,29 +71,32 @@
 #include <amxp/amxp_signal.h>
 #include <amxd/amxd_types.h>
 
-amxd_object_t *test_build_dm(void);
+amxd_object_t* test_build_dm(void);
+amxd_object_t* test_build_dm2(void);
 void test_clean_dm(void);
 
-void test_amxd_list_function_all(void **state);
-void test_amxd_list_function_all_with_cb(void **state);
-void test_amxd_list_function_parts(void **state);
+void test_amxd_list_function_all(void** state);
+void test_amxd_list_function_all_with_cb(void** state);
+void test_amxd_list_function_parts(void** state);
 
-void test_amxd_get_function_all(void **state);
-void test_amxd_get_function_filtered(void **state);
-void test_amxd_get_function_filtered_invalid(void **state);
-void test_amxd_get_function_path(void **state);
-void test_amxd_get_function_with_cb(void **state);
+void test_amxd_get_function_all(void** state);
+void test_amxd_get_function_filtered(void** state);
+void test_amxd_get_function_filtered_invalid(void** state);
+void test_amxd_get_function_path(void** state);
+void test_amxd_get_function_with_cb(void** state);
+void test_amxd_get_function_recursive_singleton(UNUSED void** state);
+void test_amxd_get_function_recursive_template(UNUSED void** state);
 
-void test_amxd_set_function(void **state);
-void test_amxd_set_function_with_cb(void **state);
+void test_amxd_set_function(void** state);
+void test_amxd_set_function_with_cb(void** state);
 
-void test_amxd_add_function(void **state);
-void test_amxd_add_function_with_cb(void **state);
-void test_amxd_del_function(void **state);
-void test_amxd_del_function_with_cb(void **state);
+void test_amxd_add_function(void** state);
+void test_amxd_add_function_with_cb(void** state);
+void test_amxd_del_function(void** state);
+void test_amxd_del_function_with_cb(void** state);
 
-void test_amxd_describe_function(void **state);
+void test_amxd_describe_function(void** state);
 
-void test_amxd_get_supported_function(void **state);
+void test_amxd_get_supported_function(void** state);
 
 #endif // __TEST_AMXD_DEFAULT_FUNCTIONS_H__

@@ -70,17 +70,17 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static amxd_status_t amxd_descibe_object_impl(amxd_object_t *object,
-                                              AMXD_UNUSED const amxc_var_t *args,
-                                              amxc_var_t * const retval) {
+static amxd_status_t amxd_descibe_object_impl(amxd_object_t* object,
+                                              AMXD_UNUSED const amxc_var_t* args,
+                                              amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_t *data = NULL;
+    amxc_var_t* data = NULL;
     uint32_t obj_type = amxd_object_get_type(object);
 
-    static const char *attr_name[] = {
+    static const char* attr_name[] = {
         "read-only", "persistent", "private", "locked",
     };
-    static const char *type_name[] = {
+    static const char* type_name[] = {
         "root", "singleton", "template", "instance", "mib", "invalid",
     };
 
@@ -104,20 +104,20 @@ static amxd_status_t amxd_descibe_object_impl(amxd_object_t *object,
     return status;
 }
 
-static amxd_status_t amxd_describe_params(amxd_object_t *object,
-                                          const amxc_var_t *args,
-                                          amxc_var_t * const retval) {
+static amxd_status_t amxd_describe_params(amxd_object_t* object,
+                                          const amxc_var_t* args,
+                                          amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_t *data = NULL;
+    amxc_var_t* data = NULL;
     amxd_dm_access_t access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
     amxd_object_type_t type = amxd_object_get_type(object);
 
     data = amxc_var_add_key(amxc_htable_t, retval, "parameters", NULL);
     amxc_llist_for_each(it, (&object->parameters)) {
-        amxd_param_t *param = amxc_llist_it_get_data(it, amxd_param_t, it);
-        const char *name = amxd_param_get_name(param);
+        amxd_param_t* param = amxc_llist_it_get_data(it, amxd_param_t, it);
+        const char* name = amxd_param_get_name(param);
         uint32_t param_attrs = amxd_param_get_attrs(param);
-        amxc_var_t *desc = NULL;
+        amxc_var_t* desc = NULL;
         if(!amxd_action_can_add_param(param_attrs, type, access)) {
             continue;
         }
@@ -131,14 +131,14 @@ static amxd_status_t amxd_describe_params(amxd_object_t *object,
     return status;
 }
 
-static amxd_status_t amxd_describe_funcs(amxd_object_t *object,
-                                         const amxc_var_t *args,
-                                         amxc_var_t * const retval) {
+static amxd_status_t amxd_describe_funcs(amxd_object_t* object,
+                                         const amxc_var_t* args,
+                                         amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t obj_list;
-    amxc_var_t *var_funcs_list = NULL;
-    const amxc_llist_t *ll_funcs = NULL;
-    amxc_var_t *data = NULL;
+    amxc_var_t* var_funcs_list = NULL;
+    const amxc_llist_t* ll_funcs = NULL;
+    amxc_var_t* data = NULL;
     amxd_dm_access_t access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
     uint32_t flags = AMXD_OBJECT_FUNC;
 
@@ -154,10 +154,10 @@ static amxd_status_t amxd_describe_funcs(amxd_object_t *object,
 
     data = amxc_var_add_key(amxc_htable_t, retval, "functions", NULL);
     amxc_llist_for_each(it, ll_funcs) {
-        const char *func_name = amxc_var_constcast(cstring_t,
+        const char* func_name = amxc_var_constcast(cstring_t,
                                                    amxc_var_from_llist_it(it));
-        amxd_function_t *func = amxd_object_get_function(object, func_name);
-        amxc_var_t *desc = amxc_var_add_key(amxc_htable_t, data, func_name, NULL);
+        amxd_function_t* func = amxd_object_get_function(object, func_name);
+        amxc_var_t* desc = amxc_var_add_key(amxc_htable_t, data, func_name, NULL);
         amxd_function_describe(func, desc);
     }
 
@@ -167,11 +167,11 @@ static amxd_status_t amxd_describe_funcs(amxd_object_t *object,
     return status;
 }
 
-static amxd_status_t amxd_object_describe_item(amxd_object_t * const object,
-                                               amxc_var_t * const value,
+static amxd_status_t amxd_object_describe_item(amxd_object_t* const object,
+                                               amxc_var_t* const value,
                                                uint32_t flags,
                                                amxd_dm_access_t access,
-                                               const char *item) {
+                                               const char* item) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t obj_data;
 
@@ -189,12 +189,12 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_action_object_describe(amxd_object_t *object,
-                                          AMXD_UNUSED amxd_param_t *param,
+amxd_status_t amxd_action_object_describe(amxd_object_t* object,
+                                          AMXD_UNUSED amxd_param_t* param,
                                           amxd_action_t reason,
-                                          const amxc_var_t * const args,
-                                          amxc_var_t * const retval,
-                                          AMXD_UNUSED void *priv) {
+                                          const amxc_var_t* const args,
+                                          amxc_var_t* const retval,
+                                          AMXD_UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     static list_parts_t parts[4] = {
         { "parameters", amxd_describe_params},
@@ -223,8 +223,8 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_object_describe(amxd_object_t * const object,
-                                   amxc_var_t * const value,
+amxd_status_t amxd_object_describe(amxd_object_t* const object,
+                                   amxc_var_t* const value,
                                    uint32_t flags,
                                    amxd_dm_access_t access) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -251,8 +251,8 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_object_describe_params(amxd_object_t * const object,
-                                          amxc_var_t * const value,
+amxd_status_t amxd_object_describe_params(amxd_object_t* const object,
+                                          amxc_var_t* const value,
                                           amxd_dm_access_t access) {
     return amxd_object_describe_item(object,
                                      value,
@@ -261,8 +261,8 @@ amxd_status_t amxd_object_describe_params(amxd_object_t * const object,
                                      "parameters");
 }
 
-amxd_status_t amxd_object_describe_functions(amxd_object_t * const object,
-                                             amxc_var_t * const value,
+amxd_status_t amxd_object_describe_functions(amxd_object_t* const object,
+                                             amxc_var_t* const value,
                                              amxd_dm_access_t access) {
     return amxd_object_describe_item(object,
                                      value,

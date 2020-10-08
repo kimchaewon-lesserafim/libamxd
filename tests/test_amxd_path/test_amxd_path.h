@@ -61,16 +61,16 @@
 #ifndef __TEST_AMXD_PATH_H__
 #define __TEST_AMXD_PATH_H__
 
-void test_can_create_delete_path(void **state);
-void test_can_split_path(void **state);
-void test_can_split_search_path_wildcard(void **state);
-void test_can_split_search_path_expression(void **state);
-void test_is_search_path(void **state);
-void test_is_object_path(void **state);
-void test_can_split_empty_path(void **state);
-void test_is_supported_path(void **state);
-void test_can_clean_supported_path(void **state);
-void test_is_invalid_path(void **state);
-void test_get_fixed_part(void **state);
+void test_can_create_delete_path(void** state);
+void test_can_split_path(void** state);
+void test_can_split_search_path_wildcard(void** state);
+void test_can_split_search_path_expression(void** state);
+void test_is_search_path(void** state);
+void test_is_object_path(void** state);
+void test_can_split_empty_path(void** state);
+void test_is_supported_path(void** state);
+void test_can_clean_supported_path(void** state);
+void test_is_invalid_path(void** state);
+void test_get_fixed_part(void** state);
 
 #endif // __TEST_AMXD_PATH_H__

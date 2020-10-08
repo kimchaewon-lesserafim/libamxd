@@ -61,12 +61,12 @@
 #ifndef __TEST_AMXD_INSTANCE_COUNTER_H__
 #define __TEST_AMXD_INSTANCE_COUNTER_H__
 
-void test_amxd_set_counter(void **state);
-void test_amxd_set_counter_invalid(void **state);
-void test_amxd_counter_has_correct_value(void **state);
-void test_amxd_counter_changes(void **state);
-void test_amxd_counter_is_removed_when_template_deleted(void **state);
-void test_amxd_counter_stops_counting_when_attribute_is_removed(void **state);
-void test_amxd_counter_is_not_changed_on_any_event(void **state);
+void test_amxd_set_counter(void** state);
+void test_amxd_set_counter_invalid(void** state);
+void test_amxd_counter_has_correct_value(void** state);
+void test_amxd_counter_changes(void** state);
+void test_amxd_counter_is_removed_when_template_deleted(void** state);
+void test_amxd_counter_stops_counting_when_attribute_is_removed(void** state);
+void test_amxd_counter_is_not_changed_on_any_event(void** state);
 
 #endif // __TEST_AMXD_INSTANCE_COUNTER_H__

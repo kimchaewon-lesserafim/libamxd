@@ -71,13 +71,13 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-static amxd_status_t amxd_action_del_inst(amxd_object_t * const templ,
-                                          const char *name,
+static amxd_status_t amxd_action_del_inst(amxd_object_t* const templ,
+                                          const char* name,
                                           uint32_t index,
                                           amxd_dm_access_t access,
                                           bool set_ro) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_object_t *instance = NULL;
+    amxd_object_t* instance = NULL;
 
     when_true_status(amxd_object_is_attr_set(templ, amxd_oattr_read_only) &&
                      !set_ro,
@@ -103,16 +103,16 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_action_object_del_inst(amxd_object_t * const object,
-                                          AMXD_UNUSED amxd_param_t * const p,
+amxd_status_t amxd_action_object_del_inst(amxd_object_t* const object,
+                                          AMXD_UNUSED amxd_param_t* const p,
                                           amxd_action_t reason,
-                                          const amxc_var_t * const args,
-                                          amxc_var_t * const retval,
-                                          AMXD_UNUSED void *priv) {
+                                          const amxc_var_t* const args,
+                                          amxc_var_t* const retval,
+                                          AMXD_UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     uint32_t index = 0;
-    char *key = NULL;
-    amxc_var_t *temp = NULL;
+    char* key = NULL;
+    amxc_var_t* temp = NULL;
     amxd_dm_access_t access = amxd_dm_access_public;
     bool set_ro = false;
 

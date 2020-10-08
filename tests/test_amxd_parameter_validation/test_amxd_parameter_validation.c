@@ -84,9 +84,9 @@
 
 static amxd_dm_t dm;
 
-static amxd_object_t *test_build_dm(void) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
+static amxd_object_t* test_build_dm(void) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -102,10 +102,10 @@ static amxd_object_t *test_build_dm(void) {
     return object;
 }
 
-void test_amxd_param_validate_min(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
-    amxc_var_t *data;
+void test_amxd_param_validate_min(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+    amxc_var_t* data;
     amxc_var_t value;
 
     amxc_var_new(&data);
@@ -153,10 +153,10 @@ void test_amxd_param_validate_min(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_param_validate_max(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
-    amxc_var_t *data;
+void test_amxd_param_validate_max(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+    amxc_var_t* data;
     amxc_var_t value;
 
     amxc_var_new(&data);
@@ -204,10 +204,10 @@ void test_amxd_param_validate_max(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_param_validate_range_table(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
-    amxc_var_t *data;
+void test_amxd_param_validate_range_table(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+    amxc_var_t* data;
     amxc_var_t value;
 
     amxc_var_new(&data);
@@ -270,10 +270,10 @@ void test_amxd_param_validate_range_table(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_param_validate_range_list(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
-    amxc_var_t *data;
+void test_amxd_param_validate_range_list(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+    amxc_var_t* data;
     amxc_var_t value;
 
     amxc_var_new(&data);
@@ -336,10 +336,10 @@ void test_amxd_param_validate_range_list(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_param_validate_range_invalid(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
-    amxc_var_t *data;
+void test_amxd_param_validate_range_invalid(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+    amxc_var_t* data;
     amxc_var_t value;
 
     amxc_var_new(&data);
@@ -375,10 +375,10 @@ void test_amxd_param_validate_range_invalid(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_param_validate_enum(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
-    amxc_var_t *data;
+void test_amxd_param_validate_enum(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+    amxc_var_t* data;
     amxc_var_t value;
 
     object = test_build_dm();
@@ -421,10 +421,10 @@ void test_amxd_param_validate_enum(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_param_validate_reference(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
-    amxc_var_t *data;
+void test_amxd_param_validate_reference(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+    amxc_var_t* data;
     amxc_var_t value;
 
     object = test_build_dm();
@@ -469,10 +469,10 @@ void test_amxd_param_validate_reference(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_param_validate_invalid_reference(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
-    amxc_var_t *data;
+void test_amxd_param_validate_invalid_reference(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+    amxc_var_t* data;
     amxc_var_t value;
 
     object = test_build_dm();
@@ -511,10 +511,10 @@ void test_amxd_param_validate_invalid_reference(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_param_validate_wrong_action(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
-    amxc_var_t *data;
+void test_amxd_param_validate_wrong_action(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+    amxc_var_t* data;
     amxc_var_t value;
 
     object = test_build_dm();

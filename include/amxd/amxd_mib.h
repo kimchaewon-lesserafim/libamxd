@@ -70,12 +70,12 @@ extern "C"
 #include <amxd/amxd_object.h>
 
 static inline
-amxd_status_t amxd_mib_new(amxd_object_t **object,
-                           const char *name) {
+amxd_status_t amxd_mib_new(amxd_object_t** object,
+                           const char* name) {
     return amxd_object_new(object, amxd_object_mib, name);
 }
 
-void amxd_mib_delete(amxd_object_t **object);
+void amxd_mib_delete(amxd_object_t** object);
 
 #ifdef __cplusplus
 }

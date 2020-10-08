@@ -61,7 +61,7 @@
 #ifndef __TEST_AMXD_ACTION_OBJECT_READ_H__
 #define __TEST_AMXD_ACTION_OBJECT_READ_H__
 
-void test_amxd_object_read(void **state);
-void test_amxd_object_read_with_cb(void **state);
+void test_amxd_object_read(void** state);
+void test_amxd_object_read_with_cb(void** state);
 
 #endif // __TEST_AMXD_ACTION_OBJECT_READ_H__

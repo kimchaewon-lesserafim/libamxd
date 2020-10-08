@@ -61,14 +61,14 @@
 #ifndef __TEST_AMXD_OBJECT_EXPRESSION_H__
 #define __TEST_AMXD_OBJECT_EXPRESSION_H__
 
-int test_object_expression_setup(void **state);
-int test_object_expression_teardown(void **state);
+int test_object_expression_setup(void** state);
+int test_object_expression_teardown(void** state);
 
-void test_can_match_object_with_expression(void **state);
-void test_expression_fields_are_retrieved_in_hierarchy(void **state);
-void test_expression_has_matching_instances(void **state);
-void test_api_does_input_arg_validation(void **state);
-void test_can_iterator_over_all_matching_instances(void **state);
-void test_can_start_path_with_dot_in_expr(void **state);
+void test_can_match_object_with_expression(void** state);
+void test_expression_fields_are_retrieved_in_hierarchy(void** state);
+void test_expression_has_matching_instances(void** state);
+void test_api_does_input_arg_validation(void** state);
+void test_can_iterator_over_all_matching_instances(void** state);
+void test_can_start_path_with_dot_in_expr(void** state);
 
 #endif // __TEST_AMXD_OBJECT_EXPRESSION_H__

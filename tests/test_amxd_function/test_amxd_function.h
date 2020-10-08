@@ -61,20 +61,20 @@
 #ifndef __TEST_AMXD_FUNCTION_H__
 #define __TEST_AMXD_FUNCTION_H__
 
-void test_amxd_function_new_delete(void **state);
-void test_amxd_function_new_delete_invalid_args(void **state);
-void test_amxd_function_copy(void **state);
-void test_amxd_function_copy_with_args(void **state);
-void test_amxd_function_copy_with_attributes(void **state);
-void test_amxd_function_copy_invalid(void **state);
-void test_amxd_function_get_owner_invalid(void **state);
-void test_amxd_function_get_base(void **state);
-void test_amxd_function_get_base_invalid(void **state);
-void test_amxd_function_get_name_invalid(void **state);
-void test_amxd_function_attributes(void **state);
-void test_amxd_function_are_args_valid(void **state);
+void test_amxd_function_new_delete(void** state);
+void test_amxd_function_new_delete_invalid_args(void** state);
+void test_amxd_function_copy(void** state);
+void test_amxd_function_copy_with_args(void** state);
+void test_amxd_function_copy_with_attributes(void** state);
+void test_amxd_function_copy_invalid(void** state);
+void test_amxd_function_get_owner_invalid(void** state);
+void test_amxd_function_get_base(void** state);
+void test_amxd_function_get_base_invalid(void** state);
+void test_amxd_function_get_name_invalid(void** state);
+void test_amxd_function_attributes(void** state);
+void test_amxd_function_are_args_valid(void** state);
 
-void test_amxd_function_new_del_arg(void **state);
-void test_amxd_function_arg_attributes(void **state);
+void test_amxd_function_new_del_arg(void** state);
+void test_amxd_function_arg_attributes(void** state);
 
 #endif // __TEST_AMXD_FUNCTION_H__

@@ -70,48 +70,48 @@ extern "C"
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_parameter_action.h>
 
-amxd_status_t amxd_param_new(amxd_param_t **param,    // dm parameter definition
-                             const char *name,        // the parameter name that will be visible in dm
+amxd_status_t amxd_param_new(amxd_param_t** param,    // dm parameter definition
+                             const char* name,        // the parameter name that will be visible in dm
                              const uint32_t type);    // parameter type (is one of available amxc_var types)
 
-amxd_status_t amxd_param_delete(amxd_param_t **param);
+amxd_status_t amxd_param_delete(amxd_param_t** param);
 
-amxd_status_t amxd_param_copy(amxd_param_t **dest,
-                              const amxd_param_t * const source);
+amxd_status_t amxd_param_copy(amxd_param_t** dest,
+                              const amxd_param_t* const source);
 
 // query the parameter
-amxd_object_t *amxd_param_get_owner(const amxd_param_t * const param);      // returns object were definition is
-const char *amxd_param_get_name(const amxd_param_t * const param);          //
+amxd_object_t* amxd_param_get_owner(const amxd_param_t* const param);       // returns object were definition is
+const char* amxd_param_get_name(const amxd_param_t* const param);           //
 
 static inline
-uint32_t amxd_param_get_type(const amxd_param_t * const param) {
+uint32_t amxd_param_get_type(const amxd_param_t* const param) {
     return param == NULL ? AMXC_VAR_ID_NULL : amxc_var_type_of(&param->value);
 }
 
-amxd_status_t amxd_param_set_attr(amxd_param_t *param,
+amxd_status_t amxd_param_set_attr(amxd_param_t* param,
                                   const amxd_pattr_id_t attr,
                                   const bool enable);
 
-amxd_status_t amxd_param_set_attrs(amxd_param_t *param,
+amxd_status_t amxd_param_set_attrs(amxd_param_t* param,
                                    const uint32_t bitmask,
                                    bool enable);
 
-uint32_t amxd_param_get_attrs(const amxd_param_t * const param);
+uint32_t amxd_param_get_attrs(const amxd_param_t* const param);
 
-bool amxd_param_is_attr_set(const amxd_param_t * const param,
+bool amxd_param_is_attr_set(const amxd_param_t* const param,
                             const amxd_pattr_id_t attr);
 
-amxd_status_t amxd_param_set_value(amxd_param_t * const param,
-                                   const amxc_var_t * const value);
+amxd_status_t amxd_param_set_value(amxd_param_t* const param,
+                                   const amxc_var_t* const value);
 
-amxd_status_t amxd_param_get_value(amxd_param_t * const param,
-                                   amxc_var_t * const value);
+amxd_status_t amxd_param_get_value(amxd_param_t* const param,
+                                   amxc_var_t* const value);
 
-amxd_status_t amxd_param_validate(amxd_param_t * const param,
-                                  const amxc_var_t * const value);
+amxd_status_t amxd_param_validate(amxd_param_t* const param,
+                                  const amxc_var_t* const value);
 
-amxd_status_t amxd_param_describe(amxd_param_t * const param,
-                                  amxc_var_t * const value);
+amxd_status_t amxd_param_describe(amxd_param_t* const param,
+                                  amxc_var_t* const value);
 
 #ifdef __cplusplus
 }

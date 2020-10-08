@@ -69,69 +69,69 @@ extern "C"
 #include <stdint.h>
 #include <amxd/amxd_types.h>
 
-void amxd_object_send_signal(amxd_object_t * const object,
-                             const char *name,
-                             amxc_var_t * const data,
+void amxd_object_send_signal(amxd_object_t* const object,
+                             const char* name,
+                             amxc_var_t* const data,
                              bool trigger);
 
 AMXD_INLINE
-void amxd_object_emit_signal(amxd_object_t * const object,
-                             const char *name,
-                             amxc_var_t * const data) {
+void amxd_object_emit_signal(amxd_object_t* const object,
+                             const char* name,
+                             amxc_var_t* const data) {
     amxd_object_send_signal(object, name, data, false);
 }
 
 AMXD_INLINE
-void amxd_object_trigger_signal(amxd_object_t * const object,
-                                const char *name,
-                                amxc_var_t * const data) {
+void amxd_object_trigger_signal(amxd_object_t* const object,
+                                const char* name,
+                                amxc_var_t* const data) {
     amxd_object_send_signal(object, name, data, true);
 }
 
-void amxd_object_send_add_inst(amxd_object_t *instance, bool trigger);
+void amxd_object_send_add_inst(amxd_object_t* instance, bool trigger);
 
 AMXD_INLINE
-void amxd_object_emit_add_inst(amxd_object_t *instance) {
+void amxd_object_emit_add_inst(amxd_object_t* instance) {
     amxd_object_send_add_inst(instance, false);
 }
 
 AMXD_INLINE
-void amxd_object_trigger_add_inst(amxd_object_t *instance) {
+void amxd_object_trigger_add_inst(amxd_object_t* instance) {
     amxd_object_send_add_inst(instance, true);
 }
 
-void amxd_object_send_del_inst(amxd_object_t *instance, bool trigger);
+void amxd_object_send_del_inst(amxd_object_t* instance, bool trigger);
 
 AMXD_INLINE
-void amxd_object_emit_del_inst(amxd_object_t *instance) {
+void amxd_object_emit_del_inst(amxd_object_t* instance) {
     amxd_object_send_del_inst(instance, false);
 }
 
 AMXD_INLINE
-void amxd_object_trigger_del_inst(amxd_object_t *instance) {
+void amxd_object_trigger_del_inst(amxd_object_t* instance) {
     amxd_object_send_del_inst(instance, true);
 }
 
-void amxd_object_send_changed(amxd_object_t *object,
-                              amxc_var_t *params,
+void amxd_object_send_changed(amxd_object_t* object,
+                              amxc_var_t* params,
                               bool trigger);
 
 AMXD_INLINE
-void amxd_object_emit_changed(amxd_object_t *object,
-                              amxc_var_t *params) {
+void amxd_object_emit_changed(amxd_object_t* object,
+                              amxc_var_t* params) {
     amxd_object_send_changed(object, params, false);
 }
 
 AMXD_INLINE
-void amxd_object_trigger_changed(amxd_object_t *object,
-                                 amxc_var_t *params) {
+void amxd_object_trigger_changed(amxd_object_t* object,
+                                 amxc_var_t* params) {
     amxd_object_send_changed(object, params, true);
 }
 
-amxd_status_t amxd_object_new_pi(amxd_object_t *object,
+amxd_status_t amxd_object_new_pi(amxd_object_t* object,
                                  uint32_t sec);
 
-amxd_status_t amxd_object_delete_pi(amxd_object_t *object);
+amxd_status_t amxd_object_delete_pi(amxd_object_t* object);
 
 #ifdef __cplusplus
 }

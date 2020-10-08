@@ -70,7 +70,7 @@
 #include "amxd_assert.h"
 #include "amxd_object_priv.h"
 
-static const char *amxd_error_str[] = {
+static const char* amxd_error_str[] = {
     "ok",
     "unknown error",
     "object not found",
@@ -90,10 +90,10 @@ static const char *amxd_error_str[] = {
     "last",
 };
 
-amxd_dm_cb_t *AMXD_PRIVATE amxd_get_action(const amxc_llist_t * const cb_fns,
+amxd_dm_cb_t* AMXD_PRIVATE amxd_get_action(const amxc_llist_t* const cb_fns,
                                            const amxd_action_t reason,
                                            amxd_action_fn_t fn) {
-    amxd_dm_cb_t *cb = NULL;
+    amxd_dm_cb_t* cb = NULL;
     amxc_llist_for_each(it, cb_fns) {
         cb = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);
         if((cb->reason == reason) &&
@@ -106,7 +106,7 @@ amxd_dm_cb_t *AMXD_PRIVATE amxd_get_action(const amxc_llist_t * const cb_fns,
     return cb;
 }
 
-bool amxd_name_is_valid(const char *name) {
+bool amxd_name_is_valid(const char* name) {
     bool retval = false;
     when_str_empty(name, exit);
     when_true(isalpha(name[0]) == 0 && name[0] != '_', exit);
@@ -125,7 +125,7 @@ exit:
     return retval;
 }
 
-const char *amxd_status_string(const amxd_status_t status) {
+const char* amxd_status_string(const amxd_status_t status) {
     if((status >= 0) && (status < amxd_status_last)) {
         return amxd_error_str[status];
     }

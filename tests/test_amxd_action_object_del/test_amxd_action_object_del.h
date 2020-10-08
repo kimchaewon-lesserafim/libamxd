@@ -61,6 +61,6 @@
 #ifndef __TEST_AMXD_ACTION_OBJECT_DEL_H__
 #define __TEST_AMXD_ACTION_OBJECT_DEL_H__
 
-void test_amxd_object_del(void **state);
+void test_amxd_object_del(void** state);
 
 #endif // __TEST_AMXD_ACTION_OBJECT_DEL_H__

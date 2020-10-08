@@ -77,6 +77,7 @@
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_parameter.h>
 #include <amxd/amxd_function.h>
+#include <amxd/amxd_transaction.h>
 
 #include "test_amxd_default_functions.h"
 
@@ -84,19 +85,19 @@
 
 static amxd_dm_t dm;
 
-static amxd_status_t test_func(UNUSED amxd_object_t *object,
-                               UNUSED amxd_function_t *func,
-                               UNUSED amxc_var_t *args,
-                               UNUSED amxc_var_t *ret) {
+static amxd_status_t test_func(UNUSED amxd_object_t* object,
+                               UNUSED amxd_function_t* func,
+                               UNUSED amxc_var_t* args,
+                               UNUSED amxc_var_t* ret) {
 
     return amxd_status_ok;
 }
 
-amxd_object_t *test_build_dm(void) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_param_t *param = NULL;
-    amxd_function_t *func = NULL;
+amxd_object_t* test_build_dm(void) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_param_t* param = NULL;
+    amxd_function_t* func = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -138,6 +139,65 @@ amxd_object_t *test_build_dm(void) {
     assert_int_equal(amxd_object_add_function(object, func), 0);
 
     return template;
+}
+
+amxd_object_t* test_build_dm2(void) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_param_t* param = NULL;
+    amxd_trans_t trans;
+
+    assert_int_equal(amxd_trans_init(&trans), 0);
+    assert_int_equal(amxd_dm_init(&dm), 0);
+
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "MyRoot"), 0);
+    assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
+
+    assert_int_equal(amxd_param_new(&param, "MyParam1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "MyParam2", AMXC_VAR_ID_BOOL), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "MyParam3", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+
+    assert_int_equal(amxd_object_new(&template, amxd_object_template, "MyChild"), 0);
+    assert_int_equal(amxd_object_add_object(object, template), 0);
+
+    assert_int_equal(amxd_param_new(&param, "MyParam1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_param_new(&param, "MyParam2", AMXC_VAR_ID_BOOL), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_param_new(&param, "MyParam3", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "SubChild"), 0);
+    assert_int_equal(amxd_object_add_object(template, object), 0);
+
+    assert_int_equal(amxd_param_new(&param, "MyParam1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "MyParam2", AMXC_VAR_ID_BOOL), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "MyParam3", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+
+    assert_int_equal(amxd_object_new(&template, amxd_object_template, "SubTemplate"), 0);
+    assert_int_equal(amxd_object_add_object(object, template), 0);
+
+    assert_int_equal(amxd_param_new(&param, "MyParam1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_param_new(&param, "MyParam2", AMXC_VAR_ID_BOOL), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_param_new(&param, "MyParam3", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+
+    amxd_trans_select_pathf(&trans, "MyRoot.MyChild");
+    amxd_trans_add_inst(&trans, 0, NULL);
+    amxd_trans_select_pathf(&trans, ".SubChild.SubTemplate");
+    amxd_trans_add_inst(&trans, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    amxd_trans_clean(&trans);
+
+    return amxd_dm_findf(&dm, "MyRoot");
 }
 
 void test_clean_dm(void) {

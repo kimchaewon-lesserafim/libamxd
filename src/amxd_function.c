@@ -78,14 +78,14 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-static void amxd_function_free_arg_it(amxc_llist_it_t *it) {
-    amxd_func_arg_t *arg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
+static void amxd_function_free_arg_it(amxc_llist_it_t* it) {
+    amxd_func_arg_t* arg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
     amxd_function_arg_clean(arg);
     free(arg);
 }
 
-static amxd_status_t amxd_function_init(amxd_function_t * const func,
-                                        const char *name,
+static amxd_status_t amxd_function_init(amxd_function_t* const func,
+                                        const char* name,
                                         uint32_t ret_type,
                                         amxd_object_fn_t impl) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -112,7 +112,7 @@ exit:
     return retval;
 }
 
-static int amxd_function_clean(amxd_function_t * const func) {
+static int amxd_function_clean(amxd_function_t* const func) {
     amxc_llist_it_take(&func->it);
     amxc_llist_clean(&func->args, amxd_function_free_arg_it);
 
@@ -123,7 +123,7 @@ static int amxd_function_clean(amxd_function_t * const func) {
     return 0;
 }
 
-static uint32_t amxd_function_get_attributes(const amxd_function_t * const func) {
+static uint32_t amxd_function_get_attributes(const amxd_function_t* const func) {
 
     uint32_t attributes = 0;
 
@@ -134,15 +134,15 @@ static uint32_t amxd_function_get_attributes(const amxd_function_t * const func)
     return attributes;
 }
 
-static void amxd_function_set_attributes(amxd_function_t * const func,
+static void amxd_function_set_attributes(amxd_function_t* const func,
                                          const uint32_t attr) {
     func->attr.templ = (attr & (1 << amxd_fattr_template)) == 0 ? 0 : 1;
     func->attr.instance = (attr & (1 << amxd_fattr_instance)) == 0 ? 0 : 1;
     func->attr.priv = (attr & (1 << amxd_fattr_private)) == 0 ? 0 : 1;
 }
 
-amxd_status_t amxd_function_new(amxd_function_t **func,
-                                const char *name,
+amxd_status_t amxd_function_new(amxd_function_t** func,
+                                const char* name,
                                 const uint32_t ret_type,
                                 amxd_object_fn_t impl) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -151,7 +151,7 @@ amxd_status_t amxd_function_new(amxd_function_t **func,
                      exit,
                      retval = amxd_status_invalid_name);
 
-    *func = (amxd_function_t *) calloc(1, sizeof(amxd_function_t));
+    *func = (amxd_function_t*) calloc(1, sizeof(amxd_function_t));
     when_null((*func), exit);
 
     retval = amxd_function_init(*func, name, ret_type, impl);
@@ -164,7 +164,7 @@ exit:
     return retval;
 }
 
-void amxd_function_delete(amxd_function_t **func) {
+void amxd_function_delete(amxd_function_t** func) {
     when_null(func, exit);
     when_null((*func), exit);
 
@@ -176,13 +176,13 @@ exit:
     return;
 }
 
-amxd_status_t amxd_function_copy(amxd_function_t **dest,
-                                 const amxd_function_t * const source) {
+amxd_status_t amxd_function_copy(amxd_function_t** dest,
+                                 const amxd_function_t* const source) {
     amxd_status_t retval = amxd_status_unknown_error;
     when_null(dest, exit);
     when_null(source, exit);
 
-    *dest = (amxd_function_t *) calloc(1, sizeof(amxd_function_t));
+    *dest = (amxd_function_t*) calloc(1, sizeof(amxd_function_t));
     when_null((*dest), exit);
 
     when_failed(amxd_function_init(*dest, source->name,
@@ -191,7 +191,7 @@ amxd_status_t amxd_function_copy(amxd_function_t **dest,
     (*dest)->attr = source->attr;
 
     amxc_llist_for_each(it, (&source->args)) {
-        amxd_func_arg_t *arg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
+        amxd_func_arg_t* arg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
         when_failed(amxd_function_new_arg((*dest),
                                           arg->name,
                                           arg->type,
@@ -209,8 +209,8 @@ exit:
     return retval;
 }
 
-amxd_object_t *amxd_function_get_owner(const amxd_function_t * const func) {
-    amxd_object_t *object = NULL;
+amxd_object_t* amxd_function_get_owner(const amxd_function_t* const func) {
+    amxd_object_t* object = NULL;
     when_null(func, exit);
     when_null(func->it.llist, exit);
 
@@ -220,9 +220,9 @@ exit:
     return object;
 }
 
-amxd_function_t *amxd_function_get_base(const amxd_function_t * const func) {
-    amxd_function_t *base = NULL;
-    amxd_object_t *object = amxd_function_get_owner(func);
+amxd_function_t* amxd_function_get_base(const amxd_function_t* const func) {
+    amxd_function_t* base = NULL;
+    amxd_object_t* object = amxd_function_get_owner(func);
 
     when_null(object, exit);
 
@@ -231,7 +231,7 @@ amxd_function_t *amxd_function_get_base(const amxd_function_t * const func) {
                                         func->name);
     } else {
         if(amxc_llist_it_is_in_list(&object->derived_from)) {
-            amxd_object_t *super = NULL;
+            amxd_object_t* super = NULL;
             super = amxc_container_of(object->derived_from.llist,
                                       amxd_object_t,
                                       derived_objects);
@@ -243,11 +243,11 @@ exit:
     return base;
 }
 
-const char *amxd_function_get_name(const amxd_function_t * const func) {
+const char* amxd_function_get_name(const amxd_function_t* const func) {
     return func == NULL ? NULL : func->name;
 }
 
-amxd_status_t amxd_function_set_attr(amxd_function_t *func,
+amxd_status_t amxd_function_set_attr(amxd_function_t* func,
                                      const amxd_fattr_id_t attr,
                                      const bool enable) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -274,7 +274,7 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_function_set_attrs(amxd_function_t *func,
+amxd_status_t amxd_function_set_attrs(amxd_function_t* func,
                                       const uint32_t bitmask,
                                       bool enable) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -303,7 +303,7 @@ exit:
     return retval;
 }
 
-uint32_t amxd_function_get_attrs(const amxd_function_t * const func) {
+uint32_t amxd_function_get_attrs(const amxd_function_t* const func) {
     uint32_t attributes = 0;
     when_null(func, exit);
 
@@ -315,7 +315,7 @@ exit:
     return attributes;
 }
 
-bool amxd_function_is_attr_set(const amxd_function_t * const func,
+bool amxd_function_is_attr_set(const amxd_function_t* const func,
                                const amxd_fattr_id_t attr) {
     uint32_t flags = 0;
     bool retval = false;
@@ -329,7 +329,7 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_function_set_impl(amxd_function_t * const func,
+amxd_status_t amxd_function_set_impl(amxd_function_t* const func,
                                      amxd_object_fn_t impl) {
     amxd_status_t retval = amxd_status_unknown_error;
     when_null(func, exit);
@@ -341,13 +341,13 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_function_describe(amxd_function_t * const func,
-                                     amxc_var_t * const value) {
+amxd_status_t amxd_function_describe(amxd_function_t* const func,
+                                     amxc_var_t* const value) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_t *table = NULL;
+    amxc_var_t* table = NULL;
     uint32_t retvalt = 0;
 
-    static const char *attr_name[] = {
+    static const char* attr_name[] = {
         "template",
         "instance",
         "private",
@@ -374,8 +374,8 @@ amxd_status_t amxd_function_describe(amxd_function_t * const func,
 
     table = amxc_var_add_key(amxc_llist_t, value, "arguments", NULL);
     amxc_llist_for_each(it, (&func->args)) {
-        amxd_func_arg_t *farg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
-        amxc_var_t *arg = amxc_var_add(amxc_htable_t, table, NULL);
+        amxd_func_arg_t* farg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
+        amxc_var_t* arg = amxc_var_add(amxc_htable_t, table, NULL);
         amxd_function_arg_describe(farg, arg);
     }
 
@@ -385,9 +385,9 @@ exit:
     return status;
 }
 
-amxd_func_arg_t *amxd_function_get_arg(const amxd_function_t * const func,
-                                       const char *name) {
-    amxd_func_arg_t *arg = NULL;
+amxd_func_arg_t* amxd_function_get_arg(const amxd_function_t* const func,
+                                       const char* name) {
+    amxd_func_arg_t* arg = NULL;
     when_null(func, exit);
     when_str_empty(name, exit);
 

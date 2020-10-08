@@ -61,8 +61,8 @@
 #ifndef __TEST_AMXD_ACTION_PARAM_READ_H__
 #define __TEST_AMXD_ACTION_PARAM_READ_H__
 
-void test_amxd_param_read(void **state);
-void test_amxd_param_read_with_cb(void **state);
-void test_amxd_param_read_hidden(void **state);
+void test_amxd_param_read(void** state);
+void test_amxd_param_read_with_cb(void** state);
+void test_amxd_param_read_hidden(void** state);
 
 #endif // __TEST_AMXD_ACTION_PARAM_READ_H__

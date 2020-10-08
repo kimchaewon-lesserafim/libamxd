@@ -77,8 +77,8 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-static void amxd_param_free_cb_it(amxc_llist_it_t *it) {
-    amxd_dm_cb_t *cb = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);
+static void amxd_param_free_cb_it(amxc_llist_it_t* it) {
+    amxd_dm_cb_t* cb = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);
     free(cb);
 }
 
@@ -91,8 +91,8 @@ static bool amxd_param_type_is_valid(const uint32_t type) {
             type != AMXC_VAR_ID_ANY);
 }
 
-static amxd_status_t amxd_param_init(amxd_param_t * const param,
-                                     const char *name,
+static amxd_status_t amxd_param_init(amxd_param_t* const param,
+                                     const char* name,
                                      uint32_t type) {
     amxd_status_t retval = amxd_status_unknown_error;
 
@@ -115,7 +115,7 @@ exit:
     return retval;
 }
 
-static int amxd_param_clean(amxd_param_t * const param) {
+static int amxd_param_clean(amxd_param_t* const param) {
     amxc_llist_it_take(&param->it);
     amxc_llist_clean(&param->cb_fns, amxd_param_free_cb_it);
 
@@ -126,10 +126,10 @@ static int amxd_param_clean(amxd_param_t * const param) {
     return 0;
 }
 
-static amxd_status_t amxd_param_check_key_attr(amxd_param_t * const param,
+static amxd_status_t amxd_param_check_key_attr(amxd_param_t* const param,
                                                const uint32_t attr) {
     amxd_status_t status = amxd_status_invalid_attr;
-    amxd_object_t *owner = amxd_param_get_owner(param);
+    amxd_object_t* owner = amxd_param_get_owner(param);
 
     when_true(IS_BIT_SET(attr, amxd_pattr_unique) &&
               !IS_BIT_SET(attr, amxd_pattr_key),
@@ -159,10 +159,10 @@ exit:
     return status;
 }
 
-static amxd_status_t amxd_param_check_templ_attr(amxd_param_t * const param,
+static amxd_status_t amxd_param_check_templ_attr(amxd_param_t* const param,
                                                  const uint32_t attr) {
     amxd_status_t status = amxd_status_ok;
-    amxd_object_t *owner = amxd_param_get_owner(param);
+    amxd_object_t* owner = amxd_param_get_owner(param);
 
     when_null(owner, exit);
     if(amxd_object_get_type(owner) == amxd_object_instance) {
@@ -175,7 +175,7 @@ exit:
     return status;
 }
 
-static amxd_status_t amxd_param_set_attributes(amxd_param_t * const param,
+static amxd_status_t amxd_param_set_attributes(amxd_param_t* const param,
                                                const uint32_t attr) {
     amxd_status_t status = amxd_status_ok;
     bool was_counter = param->attr.counter == 1 ? true : false;
@@ -198,7 +198,7 @@ static amxd_status_t amxd_param_set_attributes(amxd_param_t * const param,
 
     is_counter = param->attr.counter == 1 ? true : false;
     if(was_counter && !is_counter) {
-        amxd_dm_t *dm = amxd_object_get_dm(amxd_param_get_owner(param));
+        amxd_dm_t* dm = amxd_object_get_dm(amxd_param_get_owner(param));
         amxp_slot_disconnect_with_priv(&dm->sigmngr,
                                        amxd_param_counter_slot,
                                        param);
@@ -210,13 +210,13 @@ exit:
     return status;
 }
 
-void AMXD_PRIVATE amxd_param_counter_slot(const char * const sig_name,
-                                          AMXD_UNUSED const amxc_var_t * const data,
-                                          void * const priv) {
-    amxd_param_t *counter = (amxd_param_t *) priv;
-    amxd_object_t *owner = amxd_param_get_owner(counter);
-    amxd_dm_t *dm = amxd_object_get_dm(owner);
-    amxd_object_t *counted = NULL;
+void AMXD_PRIVATE amxd_param_counter_slot(const char* const sig_name,
+                                          AMXD_UNUSED const amxc_var_t* const data,
+                                          void* const priv) {
+    amxd_param_t* counter = (amxd_param_t*) priv;
+    amxd_object_t* owner = amxd_param_get_owner(counter);
+    amxd_dm_t* dm = amxd_object_get_dm(owner);
+    amxd_object_t* counted = NULL;
 
     when_null(dm, exit);
     when_null(counter, exit);
@@ -226,8 +226,8 @@ void AMXD_PRIVATE amxd_param_counter_slot(const char * const sig_name,
     } else {
         amxc_var_t count;
         amxc_var_t old_values;
-        amxc_var_t *old_value = NULL;
-        const char *template_path = (const char *) counter->priv;
+        amxc_var_t* old_value = NULL;
+        const char* template_path = (const char*) counter->priv;
         counted = amxd_object_findf(owner, "%s", template_path);
         when_null(counted, exit);
         amxc_var_init(&count);
@@ -248,8 +248,8 @@ exit:
     return;
 }
 
-amxd_status_t amxd_param_new(amxd_param_t **param,
-                             const char *name,
+amxd_status_t amxd_param_new(amxd_param_t** param,
+                             const char* name,
                              const uint32_t type) {
 
     amxd_status_t retval = amxd_status_unknown_error;
@@ -262,7 +262,7 @@ amxd_status_t amxd_param_new(amxd_param_t **param,
                      exit,
                      retval = amxd_status_invalid_type);
 
-    *param = (amxd_param_t *) calloc(1, sizeof(amxd_param_t));
+    *param = (amxd_param_t*) calloc(1, sizeof(amxd_param_t));
     when_null((*param), exit);
 
     retval = amxd_param_init(*param, name, type);
@@ -275,7 +275,7 @@ exit:
     return retval;
 }
 
-void amxd_param_free(amxd_param_t **param) {
+void amxd_param_free(amxd_param_t** param) {
     when_null(param, exit);
     when_null((*param), exit);
 
@@ -289,13 +289,13 @@ exit:
     return;
 }
 
-amxd_status_t amxd_param_copy(amxd_param_t **dest,
-                              const amxd_param_t * const source) {
+amxd_status_t amxd_param_copy(amxd_param_t** dest,
+                              const amxd_param_t* const source) {
     amxd_status_t retval = amxd_status_unknown_error;
     when_null(dest, exit);
     when_null(source, exit);
 
-    *dest = (amxd_param_t *) calloc(1, sizeof(amxd_param_t));
+    *dest = (amxd_param_t*) calloc(1, sizeof(amxd_param_t));
     when_null((*dest), exit);
 
     when_failed(amxd_param_init(*dest,
@@ -316,8 +316,8 @@ exit:
     return retval;
 }
 
-amxd_object_t *amxd_param_get_owner(const amxd_param_t * const param) {
-    amxd_object_t *object = NULL;
+amxd_object_t* amxd_param_get_owner(const amxd_param_t* const param) {
+    amxd_object_t* object = NULL;
     when_null(param, exit);
     when_null(param->it.llist, exit);
 
@@ -327,11 +327,11 @@ exit:
     return object;
 }
 
-const char *amxd_param_get_name(const amxd_param_t * const param) {
+const char* amxd_param_get_name(const amxd_param_t* const param) {
     return param == NULL ? NULL : param->name;
 }
 
-amxd_status_t amxd_param_set_attr(amxd_param_t *param,
+amxd_status_t amxd_param_set_attr(amxd_param_t* param,
                                   const amxd_pattr_id_t attr,
                                   const bool enable) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -355,7 +355,7 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_param_set_attrs(amxd_param_t *param,
+amxd_status_t amxd_param_set_attrs(amxd_param_t* param,
                                    const uint32_t bitmask,
                                    bool enable) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -382,7 +382,7 @@ exit:
     return retval;
 }
 
-uint32_t amxd_param_get_attrs(const amxd_param_t * const param) {
+uint32_t amxd_param_get_attrs(const amxd_param_t* const param) {
     uint32_t attributes = 0;
     when_null(param, exit);
 
@@ -400,7 +400,7 @@ exit:
     return attributes;
 }
 
-bool amxd_param_is_attr_set(const amxd_param_t * const param,
+bool amxd_param_is_attr_set(const amxd_param_t* const param,
                             const amxd_pattr_id_t attr) {
     uint32_t flags = 0;
     bool retval = false;

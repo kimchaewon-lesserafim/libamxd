@@ -86,16 +86,16 @@
 
 static amxd_dm_t dm;
 
-static char *validate = "VALIDATE";
-static char *delinst = "DELINST";
-static char *addinst = "ADDINST";
+static char* validate = "VALIDATE";
+static char* delinst = "DELINST";
+static char* addinst = "ADDINST";
 
-static amxd_status_t amxd_action_test_validate(amxd_object_t * const object,
-                                               amxd_param_t * const param,
+static amxd_status_t amxd_action_test_validate(amxd_object_t* const object,
+                                               amxd_param_t* const param,
                                                amxd_action_t reason,
-                                               const amxc_var_t * const args,
-                                               amxc_var_t * const retval,
-                                               void *priv) {
+                                               const amxc_var_t* const args,
+                                               amxc_var_t* const retval,
+                                               void* priv) {
 
     assert_int_equal(reason, action_object_validate);
     assert_ptr_not_equal(object, NULL);
@@ -106,7 +106,7 @@ static amxd_status_t amxd_action_test_validate(amxd_object_t * const object,
 
     bool enabled = amxd_object_get_value(bool, object, "Enable", NULL);
     uint32_t length = amxd_object_get_value(uint32_t, object, "Length", NULL);
-    char *text = amxd_object_get_value(cstring_t, object, "Text", NULL);
+    char* text = amxd_object_get_value(cstring_t, object, "Text", NULL);
     amxd_status_t status = amxd_status_ok;
 
     if(enabled) {
@@ -123,12 +123,12 @@ static amxd_status_t amxd_action_test_validate(amxd_object_t * const object,
     return status;
 }
 
-static amxd_status_t amxd_action_test_del_inst(amxd_object_t * const object,
-                                               amxd_param_t * const param,
+static amxd_status_t amxd_action_test_del_inst(amxd_object_t* const object,
+                                               amxd_param_t* const param,
                                                amxd_action_t reason,
-                                               const amxc_var_t * const args,
-                                               amxc_var_t * const retval,
-                                               void *priv) {
+                                               const amxc_var_t* const args,
+                                               amxc_var_t* const retval,
+                                               void* priv) {
     assert_int_equal(reason, action_object_del_inst);
     assert_ptr_not_equal(object, NULL);
     assert_int_equal(amxd_object_get_type(object), amxd_object_template);
@@ -139,9 +139,9 @@ static amxd_status_t amxd_action_test_del_inst(amxd_object_t * const object,
     assert_ptr_equal(priv, delinst);
 
     uint32_t index = 0;
-    char *key = NULL;
-    amxc_var_t *temp = NULL;
-    amxd_object_t *inst = NULL;
+    char* key = NULL;
+    amxc_var_t* temp = NULL;
+    amxd_object_t* inst = NULL;
     bool sticky = false;
     amxd_status_t status = amxd_status_ok;
 
@@ -164,12 +164,12 @@ static amxd_status_t amxd_action_test_del_inst(amxd_object_t * const object,
     return status;
 }
 
-static amxd_status_t amxd_action_test_add_inst(amxd_object_t * const object,
-                                               amxd_param_t * const param,
+static amxd_status_t amxd_action_test_add_inst(amxd_object_t* const object,
+                                               amxd_param_t* const param,
                                                amxd_action_t reason,
-                                               const amxc_var_t * const args,
-                                               amxc_var_t * const retval,
-                                               void *priv) {
+                                               const amxc_var_t* const args,
+                                               amxc_var_t* const retval,
+                                               void* priv) {
     assert_int_equal(reason, action_object_add_inst);
     assert_ptr_not_equal(object, NULL);
     assert_int_equal(amxd_object_get_type(object), amxd_object_template);
@@ -179,8 +179,8 @@ static amxd_status_t amxd_action_test_add_inst(amxd_object_t * const object,
     assert_ptr_not_equal(retval, NULL);
     assert_ptr_equal(priv, addinst);
 
-    char *key = NULL;
-    amxc_var_t *temp = NULL;
+    char* key = NULL;
+    amxc_var_t* temp = NULL;
     amxd_status_t status = amxd_status_ok;
 
     temp = amxc_var_get_key(args, "name", AMXC_VAR_FLAG_DEFAULT);
@@ -197,9 +197,9 @@ static amxd_status_t amxd_action_test_add_inst(amxd_object_t * const object,
 }
 
 void test_build_dm(void) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_param_t *param = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -235,7 +235,7 @@ void test_build_dm(void) {
 
 }
 
-amxd_dm_t *test_get_dm(void) {
+amxd_dm_t* test_get_dm(void) {
     return &dm;
 }
 
@@ -243,8 +243,8 @@ void test_clean_dm(void) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_transaction_new_delete(UNUSED void **state) {
-    amxd_trans_t *transaction = NULL;
+void test_amxd_transaction_new_delete(UNUSED void** state) {
+    amxd_trans_t* transaction = NULL;
 
     assert_int_equal(amxd_trans_new(&transaction), 0);
     assert_ptr_not_equal(transaction, NULL);
@@ -257,7 +257,7 @@ void test_amxd_transaction_new_delete(UNUSED void **state) {
     assert_int_not_equal(amxd_trans_new(NULL), 0);
 }
 
-void test_amxd_transaction_init_clean(UNUSED void **state) {
+void test_amxd_transaction_init_clean(UNUSED void** state) {
     amxd_trans_t transaction;
 
     assert_int_equal(amxd_trans_init(&transaction), 0);
@@ -267,10 +267,10 @@ void test_amxd_transaction_init_clean(UNUSED void **state) {
     assert_int_not_equal(amxd_trans_init(NULL), 0);
 }
 
-void test_amxd_transaction_add_action(UNUSED void **state) {
+void test_amxd_transaction_add_action(UNUSED void** state) {
     amxd_trans_t transaction;
-    amxd_object_t *inst = NULL;
-    amxd_object_t *obj = NULL;
+    amxd_object_t* inst = NULL;
+    amxd_object_t* obj = NULL;
     test_build_dm();
 
     assert_int_equal(amxd_trans_init(&transaction), 0);
@@ -297,14 +297,14 @@ void test_amxd_transaction_add_action(UNUSED void **state) {
     test_clean_dm();
 }
 
-void test_amxd_transaction_select(UNUSED void **state) {
+void test_amxd_transaction_select(UNUSED void** state) {
     amxd_trans_t transaction;
-    amxd_object_t *obj = NULL;
+    amxd_object_t* obj = NULL;
     test_build_dm();
 
     assert_int_equal(amxd_trans_init(&transaction), 0);
     assert_int_equal(amxd_trans_select_pathf(&transaction, "Top2.TObject"), 0);
-    assert_int_equal(amxd_trans_select_pathf(&transaction, ".."), 0);
+    assert_int_equal(amxd_trans_select_pathf(&transaction, ".^"), 0);
     assert_int_equal(amxd_trans_select_pathf(&transaction, ".TObject"), 0);
     assert_int_equal(amxd_trans_select_pathf(&transaction, "Top1"), 0);
     obj = amxd_dm_findf(test_get_dm(), "Top2.TObject");
@@ -323,10 +323,10 @@ void test_amxd_transaction_select(UNUSED void **state) {
     test_clean_dm();
 }
 
-void test_amxd_transaction_set_param(UNUSED void **state) {
+void test_amxd_transaction_set_param(UNUSED void** state) {
     amxd_trans_t transaction;
-    amxd_object_t *obj = NULL;
-    char *text = NULL;
+    amxd_object_t* obj = NULL;
+    char* text = NULL;
     amxd_status_t status = amxd_status_ok;
 
     test_build_dm();
@@ -385,10 +385,10 @@ void test_amxd_transaction_set_param(UNUSED void **state) {
     test_clean_dm();
 }
 
-void test_amxd_transaction_add_inst(UNUSED void **state) {
+void test_amxd_transaction_add_inst(UNUSED void** state) {
     amxd_trans_t transaction;
-    amxd_object_t *obj = NULL;
-    char *text = NULL;
+    amxd_object_t* obj = NULL;
+    char* text = NULL;
     amxd_status_t status = amxd_status_ok;
 
     test_build_dm();
@@ -397,7 +397,7 @@ void test_amxd_transaction_add_inst(UNUSED void **state) {
     assert_int_equal(amxd_trans_select_pathf(&transaction, "Top2.TObject"), 0);
     assert_int_equal(amxd_trans_add_inst(&transaction, 99, "Inst1"), 0);
     amxd_trans_set_value(cstring_t, &transaction, "Text", "InInst1");
-    assert_int_equal(amxd_trans_select_pathf(&transaction, ".."), 0);
+    assert_int_equal(amxd_trans_select_pathf(&transaction, ".^"), 0);
     assert_int_equal(amxd_trans_add_inst(&transaction, 100, "Inst2"), 0);
     amxd_trans_set_value(cstring_t, &transaction, "Text", "InInst2");
 
@@ -427,7 +427,7 @@ void test_amxd_transaction_add_inst(UNUSED void **state) {
 
     assert_int_equal(amxd_trans_select_pathf(&transaction, "Top2.TObject.100"), 0);
     amxd_trans_set_value(cstring_t, &transaction, "Text", "Changed");
-    assert_int_equal(amxd_trans_select_pathf(&transaction, ".."), 0);
+    assert_int_equal(amxd_trans_select_pathf(&transaction, ".^"), 0);
     assert_int_equal(amxd_trans_add_inst(&transaction, 0, "INVALID"), 0);
     amxd_trans_set_value(cstring_t, &transaction, "Text", "Test");
 
@@ -445,7 +445,7 @@ void test_amxd_transaction_add_inst(UNUSED void **state) {
 
     assert_int_equal(amxd_trans_select_pathf(&transaction, "Top2.TObject"), 0);
     assert_int_equal(amxd_trans_add_inst(&transaction, 101, NULL), 0);
-    assert_int_equal(amxd_trans_select_pathf(&transaction, ".."), 0);
+    assert_int_equal(amxd_trans_select_pathf(&transaction, ".^"), 0);
     assert_int_equal(amxd_trans_add_inst(&transaction, 0, NULL), 0);
     assert_int_equal(amxd_trans_select_pathf(&transaction, ".TChild"), 0);
     amxd_trans_set_value(cstring_t, &transaction, "Text", "INVALID");
@@ -467,10 +467,10 @@ void test_amxd_transaction_add_inst(UNUSED void **state) {
     test_clean_dm();
 }
 
-void test_amxd_transaction_del_inst(UNUSED void **state) {
+void test_amxd_transaction_del_inst(UNUSED void** state) {
     amxd_trans_t transaction;
-    amxd_object_t *obj = NULL;
-    char *text = NULL;
+    amxd_object_t* obj = NULL;
+    char* text = NULL;
     amxd_status_t status = amxd_status_ok;
 
     test_build_dm();
@@ -482,7 +482,7 @@ void test_amxd_transaction_del_inst(UNUSED void **state) {
     assert_int_equal(amxd_trans_add_inst(&transaction, 99, "Inst1"), 0);
     amxd_trans_set_value(cstring_t, &transaction, "Text", "InInst1");
     amxd_trans_set_value(bool, &transaction, "Sticky", true);
-    assert_int_equal(amxd_trans_select_pathf(&transaction, ".."), 0);
+    assert_int_equal(amxd_trans_select_pathf(&transaction, ".^"), 0);
     assert_int_equal(amxd_trans_add_inst(&transaction, 100, "Inst2"), 0);
     amxd_trans_set_value(cstring_t, &transaction, "Text", "InInst2");
 
@@ -523,7 +523,7 @@ void test_amxd_transaction_del_inst(UNUSED void **state) {
     amxd_trans_set_value(cstring_t, &transaction, "Text", "Hello World");
     assert_int_equal(amxd_trans_select_pathf(&transaction, "Top2.TObject.Inst1"), 0);
     amxd_trans_set_value(bool, &transaction, "Sticky", false);
-    assert_int_equal(amxd_trans_select_pathf(&transaction, ".."), 0);
+    assert_int_equal(amxd_trans_select_pathf(&transaction, ".^"), 0);
     assert_int_equal(amxd_trans_del_inst(&transaction, 99, NULL), 0);
     assert_int_equal(amxd_trans_del_inst(&transaction, 0, "Inst2"), 0);
     amxd_trans_dump(&transaction, STDOUT_FILENO, false);
@@ -541,12 +541,12 @@ void test_amxd_transaction_del_inst(UNUSED void **state) {
     test_clean_dm();
 }
 
-void test_amxd_transaction_apply(UNUSED void **state) {
+void test_amxd_transaction_apply(UNUSED void** state) {
     amxd_trans_t transaction;
-    amxd_object_t *inst = NULL;
-    amxd_object_t *obj = NULL;
+    amxd_object_t* inst = NULL;
+    amxd_object_t* obj = NULL;
     amxd_status_t status = amxd_status_ok;
-    char *text = NULL;
+    char* text = NULL;
     test_build_dm();
 
     assert_int_equal(amxd_trans_init(&transaction), 0);
@@ -556,7 +556,7 @@ void test_amxd_transaction_apply(UNUSED void **state) {
     amxd_trans_select_pathf(&transaction, "Top2.TObject");
     amxd_trans_add_inst(&transaction, 1, "TestInst");
     amxd_trans_set_value(cstring_t, &transaction, "Text", "Hi");
-    amxd_trans_select_pathf(&transaction, "..");
+    amxd_trans_select_pathf(&transaction, ".^");
     amxd_trans_add_inst(&transaction, 0, NULL);
     amxd_trans_set_value(cstring_t, &transaction, "Text", "Hi Back");
     amxd_trans_select_pathf(&transaction, ".TChild");

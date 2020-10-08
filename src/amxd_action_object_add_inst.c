@@ -79,27 +79,27 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static void amxd_action_add_inst_build_retval(amxd_object_t *instance,
-                                              amxc_var_t *retval) {
+static void amxd_action_add_inst_build_retval(amxd_object_t* instance,
+                                              amxc_var_t* retval) {
     uint32_t index = amxd_object_get_index(instance);
-    const char *name = amxd_object_get_name(instance, AMXD_OBJECT_NAMED);
+    const char* name = amxd_object_get_name(instance, AMXD_OBJECT_NAMED);
 
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, retval, "index", index);
     amxc_var_add_key(cstring_t, retval, "name", name);
 }
 
-static amxd_status_t amxd_action_add_inst(amxd_object_t * const templ,
-                                          const char *name,
+static amxd_status_t amxd_action_add_inst(amxd_object_t* const templ,
+                                          const char* name,
                                           uint32_t index,
-                                          amxc_var_t *params,
+                                          amxc_var_t* params,
                                           amxd_dm_access_t access,
                                           bool set_ro,
-                                          amxc_var_t *retval) {
+                                          amxc_var_t* retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t templ_params;
-    amxd_object_t *instance = NULL;
-    amxp_expr_t *expr = NULL;
+    amxd_object_t* instance = NULL;
+    amxp_expr_t* expr = NULL;
 
     amxc_var_init(&templ_params);
     when_true_status(amxd_object_get_type(templ) != amxd_object_template,
@@ -131,20 +131,20 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_action_object_add_inst(amxd_object_t * const object,
-                                          AMXD_UNUSED amxd_param_t * const p,
+amxd_status_t amxd_action_object_add_inst(amxd_object_t* const object,
+                                          AMXD_UNUSED amxd_param_t* const p,
                                           amxd_action_t reason,
-                                          const amxc_var_t * const args,
-                                          amxc_var_t * const retval,
-                                          void *priv) {
+                                          const amxc_var_t* const args,
+                                          amxc_var_t* const retval,
+                                          void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_t *params = NULL;
-    amxc_var_t *max = (amxc_var_t *) priv;
+    amxc_var_t* params = NULL;
+    amxc_var_t* max = (amxc_var_t*) priv;
     uint32_t index = 0;
-    char *key = NULL;
+    char* key = NULL;
     amxd_dm_access_t access = amxd_dm_access_public;
     bool set_ro = false;
-    amxc_var_t *temp = NULL;
+    amxc_var_t* temp = NULL;
 
     when_null(object, exit);
     when_null(retval, exit);
@@ -176,14 +176,14 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_object_add_instance(amxd_object_t **instance,
-                                       amxd_object_t *templ,
-                                       const char *name,
+amxd_status_t amxd_object_add_instance(amxd_object_t** instance,
+                                       amxd_object_t* templ,
+                                       const char* name,
                                        uint32_t index,
-                                       amxc_var_t *values) {
+                                       amxc_var_t* values) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t args;
-    amxc_var_t *var_index = NULL;
+    amxc_var_t* var_index = NULL;
     amxc_var_t retval;
 
     amxc_var_init(&args);

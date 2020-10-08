@@ -82,10 +82,10 @@
 
 static amxd_dm_t dm;
 
-static amxd_object_t *test_build_dm(void) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_param_t *param = NULL;
+static amxd_object_t* test_build_dm(void) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -115,10 +115,10 @@ static amxd_object_t *test_build_dm(void) {
     return template;
 }
 
-void test_amxd_object_add_parameter(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *templ = NULL;
-    amxd_param_t *param = NULL;
+void test_amxd_object_add_parameter(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* templ = NULL;
+    amxd_param_t* param = NULL;
     assert_int_equal(amxd_dm_init(&dm), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "parent"), 0);
@@ -158,9 +158,9 @@ void test_amxd_object_add_parameter(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_add_param_invalid_arg(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
+void test_amxd_object_add_param_invalid_arg(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
     assert_int_equal(amxd_dm_init(&dm), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "parent"), 0);
@@ -175,13 +175,13 @@ void test_amxd_object_add_param_invalid_arg(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_parameter(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_object_t *instance_object = NULL;
+void test_amxd_object_get_parameter(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* instance_object = NULL;
 
-    amxd_param_t *param = NULL;
+    amxd_param_t* param = NULL;
     assert_int_equal(amxd_dm_init(&dm), 0);
 
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "parent"), 0);
@@ -221,10 +221,10 @@ void test_amxd_object_get_parameter(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_parameter_value(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_get_parameter_value(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -270,12 +270,12 @@ void test_amxd_object_get_parameter_value(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_parameter_value_type(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_get_parameter_value_type(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     amxd_status_t status = amxd_status_ok;
-    char *str_val = NULL;
+    char* str_val = NULL;
     uint32_t uint32_val = 0;
     uint64_t uint64_val = 0;
     int32_t int32_val = 0;
@@ -360,10 +360,10 @@ void test_amxd_object_get_parameter_value_type(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_parameter_value_with_cb(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_get_parameter_value_with_cb(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -417,10 +417,10 @@ void test_amxd_object_get_parameter_value_with_cb(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_set_parameter_value(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_set_parameter_value(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -455,10 +455,10 @@ void test_amxd_object_set_parameter_value(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_set_parameter_value_type(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_set_parameter_value_type(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -504,11 +504,11 @@ void test_amxd_object_set_parameter_value_type(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_set_parameters_value(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
+void test_amxd_object_set_parameters_value(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
     amxc_var_t values;
-    amxc_var_t *value;
+    amxc_var_t* value;
 
     amxc_var_init(&values);
     template = test_build_dm();
@@ -540,10 +540,10 @@ void test_amxd_object_set_parameters_value(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_set_parameter_value_with_cb(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_set_parameter_value_with_cb(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -579,11 +579,11 @@ void test_amxd_object_set_parameter_value_with_cb(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_set_parameters_value_with_cb(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
+void test_amxd_object_set_parameters_value_with_cb(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
     amxc_var_t values;
-    amxc_var_t *value;
+    amxc_var_t* value;
 
     amxc_var_init(&values);
     template = test_build_dm();
@@ -616,10 +616,10 @@ void test_amxd_object_set_parameters_value_with_cb(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_parameters_value(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_get_parameters_value(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     int index = 0;
     amxc_var_t params;
 
@@ -654,8 +654,8 @@ void test_amxd_object_get_parameters_value(UNUSED void **state) {
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &params)), 2);
     index = 0;
     amxc_htable_for_each(it, amxc_var_constcast(amxc_htable_t, &params)) {
-        const char *names[2] = { "child_param2", "child_param3" };
-        const char *param_name = amxc_htable_it_get_key(it);
+        const char* names[2] = { "child_param2", "child_param3" };
+        const char* param_name = amxc_htable_it_get_key(it);
         assert_string_equal(param_name, names[index]);
         index++;
     }
@@ -671,10 +671,10 @@ void test_amxd_object_get_parameters_value(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_parameters_value_with_cb(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_get_parameters_value_with_cb(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     int index = 0;
     amxc_var_t params;
 
@@ -711,8 +711,8 @@ void test_amxd_object_get_parameters_value_with_cb(UNUSED void **state) {
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &params)), 2);
     index = 0;
     amxc_htable_for_each(it, amxc_var_constcast(amxc_htable_t, &params)) {
-        const char *names[2] = { "child_param2", "child_param3" };
-        const char *param_name = amxc_htable_it_get_key(it);
+        const char* names[2] = { "child_param2", "child_param3" };
+        const char* param_name = amxc_htable_it_get_key(it);
         assert_string_equal(param_name, names[index]);
         index++;
     }
@@ -728,10 +728,10 @@ void test_amxd_object_get_parameters_value_with_cb(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_list_parameters(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_list_parameters(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     int index = 0;
     amxc_var_t plist;
 
@@ -743,8 +743,8 @@ void test_amxd_object_list_parameters(UNUSED void **state) {
     assert_int_equal(amxc_var_type_of(&plist), AMXC_VAR_ID_LIST);
     index = 0;
     amxc_llist_for_each(it, (amxc_var_constcast(amxc_llist_t, &plist))) {
-        const char *names[2] = { "inst_param", "param" };
-        amxc_var_t *param_name = amxc_var_from_llist_it(it);
+        const char* names[2] = { "inst_param", "param" };
+        amxc_var_t* param_name = amxc_var_from_llist_it(it);
         assert_int_equal(amxc_var_type_of(param_name), AMXC_VAR_ID_CSTRING);
         assert_string_equal(amxc_var_constcast(cstring_t, param_name), names[index]);
         index++;
@@ -754,8 +754,8 @@ void test_amxd_object_list_parameters(UNUSED void **state) {
     assert_int_equal(amxc_var_type_of(&plist), AMXC_VAR_ID_LIST);
     index = 0;
     amxc_llist_for_each(it, (amxc_var_constcast(amxc_llist_t, &plist))) {
-        const char *names[2] = { "templ_param", "param" };
-        amxc_var_t *param_name = amxc_var_from_llist_it(it);
+        const char* names[2] = { "templ_param", "param" };
+        amxc_var_t* param_name = amxc_var_from_llist_it(it);
         assert_int_equal(amxc_var_type_of(param_name), AMXC_VAR_ID_CSTRING);
         assert_string_equal(amxc_var_constcast(cstring_t, param_name), names[index]);
         index++;
@@ -766,8 +766,8 @@ void test_amxd_object_list_parameters(UNUSED void **state) {
     assert_int_equal(amxd_object_list_params(instance, &plist, amxd_dm_access_public), 0);
     assert_int_equal(amxc_var_type_of(&plist), AMXC_VAR_ID_LIST);
     amxc_llist_for_each(it, (amxc_var_constcast(amxc_llist_t, &plist))) {
-        const char *names[2] = { "inst_param", "param" };
-        amxc_var_t *param_name = amxc_var_from_llist_it(it);
+        const char* names[2] = { "inst_param", "param" };
+        amxc_var_t* param_name = amxc_var_from_llist_it(it);
         assert_int_equal(amxc_var_type_of(param_name), AMXC_VAR_ID_CSTRING);
         assert_string_equal(amxc_var_constcast(cstring_t, param_name), names[index]);
         index++;
@@ -777,8 +777,8 @@ void test_amxd_object_list_parameters(UNUSED void **state) {
     assert_int_equal(amxc_var_type_of(&plist), AMXC_VAR_ID_LIST);
     index = 0;
     amxc_llist_for_each(it, (amxc_var_constcast(amxc_llist_t, &plist))) {
-        const char *names[2] = { "child_param2", "child_param3" };
-        amxc_var_t *param_name = amxc_var_from_llist_it(it);
+        const char* names[2] = { "child_param2", "child_param3" };
+        amxc_var_t* param_name = amxc_var_from_llist_it(it);
         assert_int_equal(amxc_var_type_of(param_name), AMXC_VAR_ID_CSTRING);
         assert_string_equal(amxc_var_constcast(cstring_t, param_name), names[index]);
         index++;
@@ -788,8 +788,8 @@ void test_amxd_object_list_parameters(UNUSED void **state) {
     assert_int_equal(amxc_var_type_of(&plist), AMXC_VAR_ID_LIST);
     index = 0;
     amxc_llist_for_each(it, (amxc_var_constcast(amxc_llist_t, &plist))) {
-        const char *names[3] = { "child_param", "child_param2", "child_param3" };
-        amxc_var_t *param_name = amxc_var_from_llist_it(it);
+        const char* names[3] = { "child_param", "child_param2", "child_param3" };
+        amxc_var_t* param_name = amxc_var_from_llist_it(it);
         assert_int_equal(amxc_var_type_of(param_name), AMXC_VAR_ID_CSTRING);
         assert_string_equal(amxc_var_constcast(cstring_t, param_name), names[index]);
         index++;
@@ -799,8 +799,8 @@ void test_amxd_object_list_parameters(UNUSED void **state) {
     assert_int_equal(amxc_var_type_of(&plist), AMXC_VAR_ID_LIST);
     index = 0;
     amxc_llist_for_each(it, (amxc_var_constcast(amxc_llist_t, &plist))) {
-        const char *names[2] = { "child_param2", "child_param3" };
-        amxc_var_t *param_name = amxc_var_from_llist_it(it);
+        const char* names[2] = { "child_param2", "child_param3" };
+        amxc_var_t* param_name = amxc_var_from_llist_it(it);
         assert_int_equal(amxc_var_type_of(param_name), AMXC_VAR_ID_CSTRING);
         assert_string_equal(amxc_var_constcast(cstring_t, param_name), names[index]);
         index++;
@@ -811,8 +811,8 @@ void test_amxd_object_list_parameters(UNUSED void **state) {
     assert_int_equal(amxc_var_type_of(&plist), AMXC_VAR_ID_LIST);
     index = 0;
     amxc_llist_for_each(it, (amxc_var_constcast(amxc_llist_t, &plist))) {
-        const char *names[3] = { "child_param", "child_param2", "child_param3" };
-        amxc_var_t *param_name = amxc_var_from_llist_it(it);
+        const char* names[3] = { "child_param", "child_param2", "child_param3" };
+        amxc_var_t* param_name = amxc_var_from_llist_it(it);
         assert_int_equal(amxc_var_type_of(param_name), AMXC_VAR_ID_CSTRING);
         assert_string_equal(amxc_var_constcast(cstring_t, param_name), names[index]);
         index++;
@@ -825,10 +825,10 @@ void test_amxd_object_list_parameters(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_count_parameters(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_count_parameters(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
 
     template = test_build_dm();
     object = amxd_object_get_child(template, "child");
@@ -850,10 +850,10 @@ void test_amxd_object_count_parameters(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_count_parameters_with_cb(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_count_parameters_with_cb(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
 
     template = test_build_dm();
     object = amxd_object_get_child(template, "child");

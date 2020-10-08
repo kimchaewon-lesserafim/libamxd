@@ -90,9 +90,9 @@
 static amxd_dm_t dm;
 
 static void test_build_dm(void) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *child_object = NULL;
-    amxd_param_t *param = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* child_object = NULL;
+    amxd_param_t* param = NULL;
     amxd_trans_t transaction;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
@@ -138,8 +138,7 @@ static void test_build_dm(void) {
     amxd_trans_set_value(cstring_t, &transaction, "Param1", "sub-test1");
     amxd_trans_set_value(uint32_t, &transaction, "Param3", 200);
 
-    amxd_trans_select_pathf(&transaction, "..");
-    amxd_trans_select_pathf(&transaction, "..");
+    amxd_trans_select_pathf(&transaction, ".^.^");
     amxd_trans_add_inst(&transaction, 0, NULL);
     amxd_trans_set_value(cstring_t, &transaction, "Param1", "test2");
     amxd_trans_set_value(uint32_t, &transaction, "Param3", 110);
@@ -149,10 +148,7 @@ static void test_build_dm(void) {
     amxd_trans_select_pathf(&transaction, ".TemplateObject");
     amxd_trans_add_inst(&transaction, 0, "SubAlias");
 
-    amxd_trans_select_pathf(&transaction, "..");
-    amxd_trans_select_pathf(&transaction, "..");
-    amxd_trans_select_pathf(&transaction, "..");
-    amxd_trans_select_pathf(&transaction, "..");
+    amxd_trans_select_pathf(&transaction, ".^.^.^.^");
     amxd_trans_add_inst(&transaction, 0, NULL);
     amxd_trans_set_value(cstring_t, &transaction, "Param1", "test3");
     amxd_trans_set_value(uint32_t, &transaction, "Param3", 120);
@@ -160,8 +156,7 @@ static void test_build_dm(void) {
     amxd_trans_set_value(cstring_t, &transaction, "Param1", "sub-test3");
     amxd_trans_set_value(uint32_t, &transaction, "Param3", 220);
 
-    amxd_trans_select_pathf(&transaction, "..");
-    amxd_trans_select_pathf(&transaction, "..");
+    amxd_trans_select_pathf(&transaction, ".^.^");
     amxd_trans_add_inst(&transaction, 0, NULL);
     amxd_trans_set_value(cstring_t, &transaction, "Param1", "test4");
     amxd_trans_set_value(uint32_t, &transaction, "Param3", 130);
@@ -171,10 +166,7 @@ static void test_build_dm(void) {
     amxd_trans_select_pathf(&transaction, ".TemplateObject");
     amxd_trans_add_inst(&transaction, 0, "SubAlias");
 
-    amxd_trans_select_pathf(&transaction, "..");
-    amxd_trans_select_pathf(&transaction, "..");
-    amxd_trans_select_pathf(&transaction, "..");
-    amxd_trans_select_pathf(&transaction, "..");
+    amxd_trans_select_pathf(&transaction, ".^.^.^.^");
     amxd_trans_add_inst(&transaction, 0, "Alias5");
     amxd_trans_set_value(cstring_t, &transaction, "Param1", "test5");
     amxd_trans_set_value(uint32_t, &transaction, "Param3", 140);
@@ -188,20 +180,20 @@ static void test_build_dm(void) {
     amxd_trans_clean(&transaction);
 }
 
-int test_object_search_setup(UNUSED void **state) {
+int test_object_search_setup(UNUSED void** state) {
     test_build_dm();
     return 0;
 }
 
-int test_object_search_teardown(UNUSED void **state) {
+int test_object_search_teardown(UNUSED void** state) {
     amxd_dm_clean(&dm);
 
     return 0;
 }
 
-void test_can_search(UNUSED void **state) {
+void test_can_search(UNUSED void** state) {
     amxc_llist_t paths;
-    amxd_object_t *root_obj = amxd_dm_get_root(&dm);
+    amxd_object_t* root_obj = amxd_dm_get_root(&dm);
     amxc_llist_init(&paths);
 
     assert_int_equal(amxd_object_resolve_pathf(root_obj, &paths, "RootObject.TemplateObject.1"), 0);
@@ -240,9 +232,9 @@ void test_can_search(UNUSED void **state) {
     amxc_llist_clean(&paths, amxc_string_list_it_free);
 }
 
-void test_can_use_sub_object_in_expression(UNUSED void **state) {
+void test_can_use_sub_object_in_expression(UNUSED void** state) {
     amxc_llist_t paths;
-    amxd_object_t *root_obj = amxd_dm_get_root(&dm);
+    amxd_object_t* root_obj = amxd_dm_get_root(&dm);
     amxc_llist_init(&paths);
 
     assert_int_equal(amxd_object_resolve_pathf(root_obj, &paths, "RootObject.TemplateObject.[ChildObject.Param1=='sub-test1']"), 0);
@@ -291,18 +283,18 @@ void test_can_use_sub_object_in_expression(UNUSED void **state) {
     amxc_llist_clean(&paths, amxc_string_list_it_free);
 }
 
-void test_search_fails_with_invalid_expression(UNUSED void **state) {
+void test_search_fails_with_invalid_expression(UNUSED void** state) {
     amxc_llist_t paths;
-    amxd_object_t *root_obj = amxd_dm_get_root(&dm);
+    amxd_object_t* root_obj = amxd_dm_get_root(&dm);
     amxc_llist_init(&paths);
 
     assert_int_not_equal(amxd_object_resolve_pathf(root_obj, &paths, "RootObject.TemplateObject.[ChildObject.Param3!>220]"), 0);
     assert_int_equal(amxc_llist_size(&paths), 0);
 }
 
-void test_search_fails_with_wildcard_or_expression_on_wrong_object(UNUSED void **state) {
+void test_search_fails_with_wildcard_or_expression_on_wrong_object(UNUSED void** state) {
     amxc_llist_t paths;
-    amxd_object_t *root_obj = amxd_dm_get_root(&dm);
+    amxd_object_t* root_obj = amxd_dm_get_root(&dm);
     amxc_llist_init(&paths);
 
     assert_int_not_equal(amxd_object_resolve_pathf(root_obj, &paths, "RootObject.TemplateObject.*.[Param3>200]"), 0);
@@ -317,18 +309,18 @@ void test_search_fails_with_wildcard_or_expression_on_wrong_object(UNUSED void *
     assert_int_equal(amxc_llist_size(&paths), 0);
 }
 
-void test_search_fails_with_empty_expression(UNUSED void **state) {
+void test_search_fails_with_empty_expression(UNUSED void** state) {
     amxc_llist_t paths;
-    amxd_object_t *root_obj = amxd_dm_get_root(&dm);
+    amxd_object_t* root_obj = amxd_dm_get_root(&dm);
     amxc_llist_init(&paths);
 
     assert_int_not_equal(amxd_object_resolve_pathf(root_obj, &paths, "RootObject.TemplateObject.[]."), 0);
     assert_int_equal(amxc_llist_size(&paths), 0);
 }
 
-void test_search_list_is_empty_when_no_objects_found(UNUSED void **state) {
+void test_search_list_is_empty_when_no_objects_found(UNUSED void** state) {
     amxc_llist_t paths;
-    amxd_object_t *root_obj = amxd_dm_get_root(&dm);
+    amxd_object_t* root_obj = amxd_dm_get_root(&dm);
     amxc_llist_init(&paths);
 
     assert_int_not_equal(amxd_object_resolve_pathf(root_obj, &paths, "RootObject.NotExisting.[Param3>100]."), 0);
@@ -341,9 +333,9 @@ void test_search_list_is_empty_when_no_objects_found(UNUSED void **state) {
     assert_int_equal(amxc_llist_size(&paths), 0);
 }
 
-void test_search_fails_with_invalid_path_syntax(UNUSED void **state) {
+void test_search_fails_with_invalid_path_syntax(UNUSED void** state) {
     amxc_llist_t paths;
-    amxd_object_t *root_obj = amxd_dm_get_root(&dm);
+    amxd_object_t* root_obj = amxd_dm_get_root(&dm);
     amxc_llist_init(&paths);
 
     assert_int_not_equal(amxd_object_resolve_pathf(root_obj, &paths, "RootObject.TemplateObject.Param3>100].ChildObject"), 0);
@@ -359,10 +351,10 @@ void test_search_fails_with_invalid_path_syntax(UNUSED void **state) {
     assert_int_equal(amxc_llist_size(&paths), 0);
 }
 
-void test_can_search_on_objects_not_in_dm(UNUSED void **state) {
+void test_can_search_on_objects_not_in_dm(UNUSED void** state) {
     amxc_llist_t paths;
-    amxd_object_t *root_obj = amxd_dm_get_root(&dm);
-    amxd_object_t *obj = amxd_object_get_child(root_obj, "RootObject");
+    amxd_object_t* root_obj = amxd_dm_get_root(&dm);
+    amxd_object_t* obj = amxd_object_get_child(root_obj, "RootObject");
     amxc_llist_init(&paths);
 
     amxc_llist_it_take(&obj->it);

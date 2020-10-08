@@ -69,8 +69,8 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-static amxd_status_t amxd_can_set_parameter(const amxd_object_t * const object,
-                                            const amxd_param_t * const param,
+static amxd_status_t amxd_can_set_parameter(const amxd_object_t* const object,
+                                            const amxd_param_t* const param,
                                             bool set_read_only,
                                             amxd_dm_access_t access) {
     amxd_status_t status = amxd_status_ok;
@@ -96,17 +96,17 @@ exit:
     return status;
 }
 
-amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t * const object,
+amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t* const object,
                                                   amxd_dm_access_t access,
                                                   bool ro,
-                                                  const amxc_var_t *values) {
+                                                  const amxc_var_t* values) {
     amxd_status_t status = amxd_status_unknown_error;
-    const amxc_htable_t *params = amxc_var_constcast(amxc_htable_t, values);
+    const amxc_htable_t* params = amxc_var_constcast(amxc_htable_t, values);
     amxc_htable_for_each(it, params) {
-        const char *name = amxc_htable_it_get_key(it);
-        amxc_var_t *value = amxc_var_from_htable_it(it);
+        const char* name = amxc_htable_it_get_key(it);
+        amxc_var_t* value = amxc_var_from_htable_it(it);
         if(amxc_var_type_of(value) == AMXC_VAR_ID_HTABLE) {
-            amxd_object_t *instance = NULL;
+            amxd_object_t* instance = NULL;
             when_true_status(amxd_object_get_type(object) != amxd_object_template,
                              exit,
                              status = amxd_status_object_not_found);
@@ -115,7 +115,7 @@ amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t * const object,
             status = amxd_action_set_values(instance, access, ro, value);
             when_failed(status, exit);
         } else {
-            amxd_param_t *param = NULL;
+            amxd_param_t* param = NULL;
             param = amxd_object_get_param_def(object, name);
             when_null_status(param,
                              exit,
@@ -132,17 +132,17 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_action_object_write(amxd_object_t * const object,
-                                       AMXD_UNUSED amxd_param_t * const p,
+amxd_status_t amxd_action_object_write(amxd_object_t* const object,
+                                       AMXD_UNUSED amxd_param_t* const p,
                                        amxd_action_t reason,
-                                       const amxc_var_t * const args,
-                                       amxc_var_t * const retval,
-                                       AMXD_UNUSED void *priv) {
+                                       const amxc_var_t* const args,
+                                       amxc_var_t* const retval,
+                                       AMXD_UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_t *params = NULL;
+    amxc_var_t* params = NULL;
     amxd_dm_access_t access = amxd_dm_access_public;
     bool set_read_only = false;
-    amxc_var_t *temp = NULL;
+    amxc_var_t* temp = NULL;
 
     when_null(object, exit);
     when_null_status(args, exit, status = amxd_status_invalid_function_argument);
@@ -170,8 +170,8 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_object_set_params(amxd_object_t * const object,
-                                     amxc_var_t * const values) {
+amxd_status_t amxd_object_set_params(amxd_object_t* const object,
+                                     amxc_var_t* const values) {
 
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t args;

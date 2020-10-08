@@ -69,27 +69,27 @@ extern "C"
 #include <stdint.h>
 #include <amxd/amxd_types.h>
 
-amxd_status_t amxd_object_add_action_cb(amxd_object_t * const object,
+amxd_status_t amxd_object_add_action_cb(amxd_object_t* const object,
                                         const amxd_action_t reason,
                                         amxd_action_fn_t fn,
-                                        void *priv);
+                                        void* priv);
 
-amxd_status_t amxd_object_remove_action_cb(amxd_object_t * const object,
+amxd_status_t amxd_object_remove_action_cb(amxd_object_t* const object,
                                            const amxd_action_t reason,
                                            amxd_action_fn_t fn);
 
-bool amxd_object_has_action_cb(amxd_object_t * const object,
+bool amxd_object_has_action_cb(amxd_object_t* const object,
                                const amxd_action_t reason,
                                amxd_action_fn_t fn);
 
-void *amxd_object_get_action_cb_data(amxd_object_t * const object,
+void* amxd_object_get_action_cb_data(amxd_object_t* const object,
                                      const amxd_action_t reason,
                                      amxd_action_fn_t fn);
 
-void amxd_object_set_action_cb_data(amxd_object_t * const object,
+void amxd_object_set_action_cb_data(amxd_object_t* const object,
                                     const amxd_action_t reason,
                                     amxd_action_fn_t fn,
-                                    void *data);
+                                    void* data);
 
 bool amxd_action_can_add_function(uint32_t func_attrs,
                                   const amxd_object_type_t type,

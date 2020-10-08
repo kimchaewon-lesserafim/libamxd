@@ -73,14 +73,14 @@
 #include "amxd_assert.h"
 
 amxd_status_t AMXD_PRIVATE
-amxd_param_counter_destroy(AMXD_UNUSED amxd_object_t * const object,
-                           amxd_param_t *param,
+amxd_param_counter_destroy(AMXD_UNUSED amxd_object_t* const object,
+                           amxd_param_t* param,
                            amxd_action_t reason,
-                           AMXD_UNUSED const amxc_var_t * const args,
-                           amxc_var_t * const retval,
-                           void *priv) {
+                           AMXD_UNUSED const amxc_var_t* const args,
+                           amxc_var_t* const retval,
+                           void* priv) {
     amxd_status_t status = amxd_status_ok;
-    amxd_dm_t *dm = (amxd_dm_t *) priv;
+    amxd_dm_t* dm = (amxd_dm_t*) priv;
 
     when_null(param, exit);
     when_true_status(reason != action_param_destroy,
@@ -101,12 +101,12 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_action_param_destroy(AMXD_UNUSED amxd_object_t *object,
-                                        amxd_param_t *param,
+amxd_status_t amxd_action_param_destroy(AMXD_UNUSED amxd_object_t* object,
+                                        amxd_param_t* param,
                                         amxd_action_t reason,
-                                        AMXD_UNUSED const amxc_var_t * const args,
-                                        amxc_var_t * const retval,
-                                        AMXD_UNUSED void *priv) {
+                                        AMXD_UNUSED const amxc_var_t* const args,
+                                        amxc_var_t* const retval,
+                                        AMXD_UNUSED void* priv) {
     amxd_status_t status = amxd_status_ok;
 
     when_null(param, exit);
@@ -121,9 +121,9 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_param_delete(amxd_param_t **param) {
+amxd_status_t amxd_param_delete(amxd_param_t** param) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_object_t *object = NULL;
+    amxd_object_t* object = NULL;
 
     when_null(param, exit);
     when_null(*param, exit);

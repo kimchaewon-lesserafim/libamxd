@@ -77,6 +77,7 @@ int main(void) {
         cmocka_unit_test(test_set_attrs_on_mib_fails),
         cmocka_unit_test(test_add_mib_to_object_fails_when_leads_to_function_duplicate),
         cmocka_unit_test(test_add_mib_can_override_function),
+        cmocka_unit_test(test_add_mib_to_instance),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

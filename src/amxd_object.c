@@ -80,7 +80,7 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static void amxd_object_set_attributes(amxd_object_t * const object,
+static void amxd_object_set_attributes(amxd_object_t* const object,
                                        const uint32_t attr) {
     object->attr.read_only = (attr & (1 << amxd_oattr_read_only)) == 0 ? 0 : 1;
     object->attr.persistent = (attr & (1 << amxd_oattr_persistent)) == 0 ? 0 : 1;
@@ -94,8 +94,8 @@ static bool amxd_object_type_is_valid(const amxd_object_type_t type) {
             type == amxd_object_mib);
 }
 
-static bool amxd_is_valid_counter(amxd_object_t * const counter,
-                                  amxd_object_t * const counted) {
+static bool amxd_is_valid_counter(amxd_object_t* const counter,
+                                  amxd_object_t* const counted) {
     bool retval = false;
 
     when_null(counter, exit);
@@ -109,13 +109,13 @@ exit:
     return retval;
 }
 
-static amxd_param_t *amxd_create_counter_param(amxd_object_t * const container,
-                                               amxd_object_t * const counted,
-                                               const char *name) {
-    amxd_param_t *param = NULL;
+static amxd_param_t* amxd_create_counter_param(amxd_object_t* const container,
+                                               amxd_object_t* const counted,
+                                               const char* name) {
+    amxd_param_t* param = NULL;
     amxc_var_t count;
     amxd_status_t status = amxd_status_ok;
-    amxd_dm_t *dm = amxd_object_get_dm(container);
+    amxd_dm_t* dm = amxd_object_get_dm(container);
 
     amxc_var_init(&count);
     when_str_empty(name, exit);
@@ -155,12 +155,12 @@ exit:
     return param;
 }
 
-static void amxd_object_activate_counter(amxd_object_t * const container,
-                                         amxd_object_t * const counted,
-                                         amxd_param_t *param) {
-    amxd_dm_t *dm = amxd_object_get_dm(container);
+static void amxd_object_activate_counter(amxd_object_t* const container,
+                                         amxd_object_t* const counted,
+                                         amxd_param_t* param) {
+    amxd_dm_t* dm = amxd_object_get_dm(container);
     amxc_string_t expression;
-    char *path = NULL;
+    char* path = NULL;
 
     amxc_string_init(&expression, 0);
     when_null(dm, exit);
@@ -178,7 +178,7 @@ exit:
     return;
 }
 
-void amxd_object_free(amxd_object_t **object) {
+void amxd_object_free(amxd_object_t** object) {
     when_null(object, exit);
     when_null((*object), exit);
 
@@ -194,9 +194,9 @@ exit:
     return;
 }
 
-amxd_status_t amxd_object_new(amxd_object_t **object,
+amxd_status_t amxd_object_new(amxd_object_t** object,
                               const amxd_object_type_t type,
-                              const char *name) {
+                              const char* name) {
     amxd_status_t retval = amxd_status_unknown_error;
     when_null(object, exit);
     when_true_status(!amxd_object_type_is_valid(type),
@@ -206,7 +206,7 @@ amxd_status_t amxd_object_new(amxd_object_t **object,
                      exit,
                      retval = amxd_status_invalid_name);
 
-    *object = (amxd_object_t *) calloc(1, sizeof(amxd_object_t));
+    *object = (amxd_object_t*) calloc(1, sizeof(amxd_object_t));
     when_null((*object), exit);
 
     retval = amxd_object_init(*object, type, name, NULL, NULL);
@@ -216,8 +216,8 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_object_add_object(amxd_object_t * const parent,
-                                     amxd_object_t * const child) {
+amxd_status_t amxd_object_add_object(amxd_object_t* const parent,
+                                     amxd_object_t* const child) {
     amxd_status_t retval = amxd_status_unknown_error;
 
     when_null(parent, exit);
@@ -248,9 +248,9 @@ exit:
     return retval;
 }
 
-const char *amxd_object_get_name(const amxd_object_t * const object,
+const char* amxd_object_get_name(const amxd_object_t* const object,
                                  const uint32_t flags) {
-    const char *name = NULL;
+    const char* name = NULL;
 
     when_null(object, exit);
     if(object->type == amxd_object_instance) {
@@ -262,7 +262,7 @@ const char *amxd_object_get_name(const amxd_object_t * const object,
     } else {
         name = object->name;
         if((name == NULL) && (object->derived_from.llist != NULL)) {
-            amxd_object_t *super = amxc_container_of(object->derived_from.llist,
+            amxd_object_t* super = amxc_container_of(object->derived_from.llist,
                                                      amxd_object_t,
                                                      derived_objects);
 
@@ -274,11 +274,11 @@ exit:
     return name;
 }
 
-uint32_t amxd_object_get_index(const amxd_object_t * const object) {
+uint32_t amxd_object_get_index(const amxd_object_t* const object) {
     return object == NULL ? 0 : object->index;
 }
 
-amxd_status_t amxd_object_set_attr(amxd_object_t * const object,
+amxd_status_t amxd_object_set_attr(amxd_object_t* const object,
                                    const amxd_oattr_id_t attr,
                                    const bool enable) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -310,7 +310,7 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_object_set_attrs(amxd_object_t * const object,
+amxd_status_t amxd_object_set_attrs(amxd_object_t* const object,
                                     const uint32_t bitmask,
                                     bool enable) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -343,7 +343,7 @@ exit:
     return retval;
 }
 
-uint32_t amxd_object_get_attrs(const amxd_object_t * const object) {
+uint32_t amxd_object_get_attrs(const amxd_object_t* const object) {
     uint32_t attributes = 0;
     when_null(object, exit);
 
@@ -356,7 +356,7 @@ exit:
     return attributes;
 }
 
-bool amxd_object_is_attr_set(const amxd_object_t * const object,
+bool amxd_object_is_attr_set(const amxd_object_t* const object,
                              const amxd_oattr_id_t attr) {
     uint32_t flags = 0;
     bool retval = false;
@@ -370,11 +370,11 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_object_set_counter(amxd_object_t * const object,
-                                      const char *name) {
+amxd_status_t amxd_object_set_counter(amxd_object_t* const object,
+                                      const char* name) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_param_t *param = NULL;
-    amxd_object_t *container = NULL;
+    amxd_param_t* param = NULL;
+    amxd_object_t* container = NULL;
 
     container = amxd_object_get_parent(object);
     when_true(!amxd_is_valid_counter(container, object), exit);

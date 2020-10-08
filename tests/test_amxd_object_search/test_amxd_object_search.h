@@ -61,16 +61,16 @@
 #ifndef __TEST_OBJECT_SEARCH_H__
 #define __TEST_OBJECT_SEARCH_H__
 
-int test_object_search_setup(void **state);
-int test_object_search_teardown(void **state);
+int test_object_search_setup(void** state);
+int test_object_search_teardown(void** state);
 
-void test_can_search(void **state);
-void test_can_use_sub_object_in_expression(void **state);
-void test_search_fails_with_invalid_expression(void **state);
-void test_search_fails_with_wildcard_or_expression_on_wrong_object(void **state);
-void test_search_fails_with_empty_expression(void **state);
-void test_search_list_is_empty_when_no_objects_found(void **state);
-void test_search_fails_with_invalid_path_syntax(void **state);
-void test_can_search_on_objects_not_in_dm(void **state);
+void test_can_search(void** state);
+void test_can_use_sub_object_in_expression(void** state);
+void test_search_fails_with_invalid_expression(void** state);
+void test_search_fails_with_wildcard_or_expression_on_wrong_object(void** state);
+void test_search_fails_with_empty_expression(void** state);
+void test_search_list_is_empty_when_no_objects_found(void** state);
+void test_search_fails_with_invalid_path_syntax(void** state);
+void test_can_search_on_objects_not_in_dm(void** state);
 
 #endif // __TEST_OBJECT_SEARCH_H__

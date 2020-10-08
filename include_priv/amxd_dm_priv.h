@@ -65,19 +65,21 @@ extern "C"
 {
 #endif
 
-void AMXD_PRIVATE amxd_object_init_base(amxd_object_t * const object,
+void AMXD_PRIVATE amxd_object_init_base(amxd_object_t* const object,
                                         const amxd_object_type_t type);
 
-void AMXD_PRIVATE amxd_dm_event(const char *signal,
-                                const amxd_object_t * const object,
-                                amxc_var_t * const data,
+void AMXD_PRIVATE amxd_dm_event(const char* signal,
+                                const amxd_object_t* const object,
+                                amxc_var_t* const data,
                                 bool trigger);
 
-bool AMXD_PRIVATE amxd_object_is_base(const amxd_object_t * const object);
+bool AMXD_PRIVATE amxd_object_is_base(const amxd_object_t* const object);
 
-amxd_status_t AMXD_PRIVATE amxd_dm_base_add_funcs(amxd_object_t *object);
+amxd_status_t AMXD_PRIVATE amxd_dm_base_add_funcs(amxd_object_t* object);
 
-void AMXD_PRIVATE amxd_dm_set_derived_from(amxd_object_t * const object);
+void AMXD_PRIVATE amxd_dm_set_derived_from(amxd_object_t* const object);
+
+void AMXD_PRIVATE amxd_def_funcs_remove_args(amxc_var_t* args);
 
 #ifdef __cplusplus
 }

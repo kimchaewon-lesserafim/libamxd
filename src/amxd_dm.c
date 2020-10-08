@@ -92,20 +92,20 @@ static amxd_action_fn_t default_actions[] = {
     amxd_action_object_destroy,  // action_object_destroy
 };
 
-static void amxd_dm_free_mib_object_it(amxc_llist_it_t *it) {
-    amxd_object_t *object = amxc_llist_it_get_data(it, amxd_object_t, it);
+static void amxd_dm_free_mib_object_it(amxc_llist_it_t* it) {
+    amxd_object_t* object = amxc_llist_it_get_data(it, amxd_object_t, it);
     amxd_object_free(&object);
 }
 
-static amxd_status_t amxd_dm_invoke_action_impl(amxc_llist_t *fns,
-                                                amxd_object_t *object,
-                                                amxd_param_t *param,
+static amxd_status_t amxd_dm_invoke_action_impl(amxc_llist_t* fns,
+                                                amxd_object_t* object,
+                                                amxd_param_t* param,
                                                 amxd_action_t reason,
-                                                const amxc_var_t * const args,
-                                                amxc_var_t * const retval) {
+                                                const amxc_var_t* const args,
+                                                amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_function_not_implemented;
     amxc_llist_for_each(it, fns) {
-        amxd_dm_cb_t *cb_fn = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);
+        amxd_dm_cb_t* cb_fn = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);
         if((cb_fn->reason != action_any) &&
            ((cb_fn->reason != reason) ||
             ( cb_fn->fn == NULL))) {
@@ -121,14 +121,14 @@ static amxd_status_t amxd_dm_invoke_action_impl(amxc_llist_t *fns,
     return status;
 }
 
-static amxd_status_t amxd_dm_invoke_action_base(amxd_object_t * const object,
-                                                amxd_param_t * const param,
+static amxd_status_t amxd_dm_invoke_action_base(amxd_object_t* const object,
+                                                amxd_param_t* const param,
                                                 amxd_action_t reason,
-                                                const amxc_var_t * const args,
-                                                amxc_var_t * const retval) {
+                                                const amxc_var_t* const args,
+                                                amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_function_not_implemented;
-    amxd_object_t *super = object;
-    amxc_llist_t *cb_fns = NULL;
+    amxd_object_t* super = object;
+    amxc_llist_t* cb_fns = NULL;
 
     while(super != NULL) {
         if(amxd_object_get_type(super) == amxd_object_instance) {
@@ -142,7 +142,7 @@ static amxd_status_t amxd_dm_invoke_action_base(amxd_object_t * const object,
         }
 
         if(param != NULL) {
-            amxd_param_t *base_param =
+            amxd_param_t* base_param =
                 amxd_object_get_param_def(super,
                                           amxd_param_get_name(param));
             cb_fns = (base_param == NULL) ? NULL : &base_param->cb_fns;
@@ -169,8 +169,8 @@ static amxd_status_t amxd_dm_invoke_action_base(amxd_object_t * const object,
 
 static bool amxd_dm_can_invoke_action(int counter,
                                       amxd_action_t reason,
-                                      amxd_object_t *current,
-                                      amxd_object_t *object) {
+                                      amxd_object_t* current,
+                                      amxd_object_t* object) {
     bool retval = false;
     if(counter == 0) {
         retval = true;
@@ -199,11 +199,11 @@ static bool amxd_dm_can_invoke_action(int counter,
     return retval;
 }
 
-static amxd_status_t amxd_dm_invoke_default(amxd_object_t * const object,
-                                            amxd_param_t * const param,
+static amxd_status_t amxd_dm_invoke_default(amxd_object_t* const object,
+                                            amxd_param_t* const param,
                                             amxd_action_t reason,
-                                            const amxc_var_t * const args,
-                                            amxc_var_t * const retval) {
+                                            const amxc_var_t* const args,
+                                            amxc_var_t* const retval) {
     amxd_status_t status =
         amxd_dm_invoke_action_base(object, param, reason, args, retval);
     if((status == amxd_status_function_not_implemented) &&
@@ -219,9 +219,9 @@ static amxd_status_t amxd_dm_invoke_default(amxd_object_t * const object,
     return status;
 }
 
-static amxd_status_t amxd_dm_check_add_inst_retval(amxc_var_t *retval) {
+static amxd_status_t amxd_dm_check_add_inst_retval(amxc_var_t* retval) {
     amxd_status_t status = amxd_status_ok;
-    amxc_var_t *tmp = NULL;
+    amxc_var_t* tmp = NULL;
 
     tmp = amxc_var_get_path(retval, "index", AMXC_VAR_FLAG_DEFAULT);
     when_true_status(amxc_var_is_null(tmp),
@@ -237,11 +237,11 @@ exit:
     return status;
 }
 
-static void amxd_dm_cleanup_add_inst(amxd_object_t *object,
-                                     amxc_var_t *retval) {
+static void amxd_dm_cleanup_add_inst(amxd_object_t* object,
+                                     amxc_var_t* retval) {
     uint32_t index = 0;
-    amxd_object_t *inst = NULL;
-    amxc_var_t *var_index = NULL;
+    amxd_object_t* inst = NULL;
+    amxc_var_t* var_index = NULL;
     when_true(amxc_var_is_null(retval), exit);
 
     var_index = amxc_var_get_path(retval, "index", AMXC_VAR_FLAG_DEFAULT);
@@ -255,11 +255,11 @@ exit:
     return;
 }
 
-static amxd_status_t amxd_dm_invoke_action_end(amxd_object_t *object,
-                                               amxd_param_t *param,
+static amxd_status_t amxd_dm_invoke_action_end(amxd_object_t* object,
+                                               amxd_param_t* param,
                                                amxd_status_t status,
                                                amxd_action_t reason,
-                                               amxc_var_t *retval) {
+                                               amxc_var_t* retval) {
     amxd_status_t new_status = status;
     if(status == amxd_status_ok) {
         switch(reason) {
@@ -289,13 +289,13 @@ static amxd_status_t amxd_dm_invoke_action_end(amxd_object_t *object,
     return new_status;
 }
 
-amxd_status_t amxd_dm_new(amxd_dm_t **dm) {
+amxd_status_t amxd_dm_new(amxd_dm_t** dm) {
     amxd_status_t retval = amxd_status_unknown_error;
 
     when_null(dm, exit);
     when_not_null((*dm), exit);
 
-    *dm = (amxd_dm_t *) calloc(1, sizeof(amxd_dm_t));
+    *dm = (amxd_dm_t*) calloc(1, sizeof(amxd_dm_t));
     when_null((*dm), exit);
 
     retval = amxd_dm_init((*dm));
@@ -304,7 +304,7 @@ exit:
     return retval;
 }
 
-void amxd_dm_delete(amxd_dm_t **dm) {
+void amxd_dm_delete(amxd_dm_t** dm) {
     when_null(dm, exit);
     when_null((*dm), exit);
 
@@ -317,7 +317,7 @@ exit:
     return;
 }
 
-amxd_status_t amxd_dm_init(amxd_dm_t *dm) {
+amxd_status_t amxd_dm_init(amxd_dm_t* dm) {
     amxd_status_t retval = amxd_status_unknown_error;
 
     when_null(dm, exit);
@@ -343,7 +343,7 @@ exit:
     return retval;
 }
 
-void amxd_dm_clean(amxd_dm_t *dm) {
+void amxd_dm_clean(amxd_dm_t* dm) {
     when_null(dm, exit);
 
     amxd_object_clean(&dm->object);
@@ -354,10 +354,10 @@ exit:
     return;
 }
 
-amxd_status_t amxd_dm_store_mib(amxd_dm_t * const dm,
-                                amxd_object_t * const object) {
+amxd_status_t amxd_dm_store_mib(amxd_dm_t* const dm,
+                                amxd_object_t* const object) {
     amxd_status_t retval = amxd_status_unknown_error;
-    const char *mib_name = NULL;
+    const char* mib_name = NULL;
     when_null(dm, exit);
     when_null(object, exit);
     when_true(amxd_object_get_type(object) != amxd_object_mib, exit);
@@ -373,15 +373,15 @@ exit:
     return retval;
 }
 
-amxd_object_t *amxd_dm_get_mib(amxd_dm_t * const dm,
-                               const char *name) {
-    amxd_object_t *mib = NULL;
+amxd_object_t* amxd_dm_get_mib(amxd_dm_t* const dm,
+                               const char* name) {
+    amxd_object_t* mib = NULL;
 
     when_null(dm, exit);
     when_str_empty(name, exit);
 
     amxc_llist_for_each(it, (&dm->mibs)) {
-        const char *mib_name = NULL;
+        const char* mib_name = NULL;
         mib = amxc_llist_it_get_data(it, amxd_object_t, it);
         mib_name = amxd_object_get_name(mib, AMXD_OBJECT_NAMED);
         if((mib_name != NULL) && (strcmp(mib_name, name) == 0)) {
@@ -394,8 +394,7 @@ exit:
     return mib;
 }
 
-
-amxd_status_t amxd_dm_add_root_object(amxd_dm_t *dm, amxd_object_t *object) {
+amxd_status_t amxd_dm_add_root_object(amxd_dm_t* dm, amxd_object_t* object) {
     amxd_status_t retval = amxd_status_unknown_error;
 
     when_null(dm, exit);
@@ -410,9 +409,9 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_dm_remove_root_object(amxd_dm_t *dm, const char *name) {
+amxd_status_t amxd_dm_remove_root_object(amxd_dm_t* dm, const char* name) {
     amxd_status_t retval = amxd_status_unknown_error;
-    amxd_object_t *object = NULL;
+    amxd_object_t* object = NULL;
     amxc_var_t data;
 
     amxc_var_init(&data);
@@ -433,8 +432,8 @@ exit:
     return retval;
 }
 
-amxd_object_t *amxd_dm_get_root(amxd_dm_t * const dm) {
-    amxd_object_t *object = NULL;
+amxd_object_t* amxd_dm_get_root(amxd_dm_t* const dm) {
+    amxd_object_t* object = NULL;
 
     when_null(dm, exit);
     object = &dm->object;
@@ -443,11 +442,15 @@ exit:
     return object;
 }
 
-amxd_object_t *amxd_dm_findf(amxd_dm_t * const dm,
-                             const char *abs_path,
+amxd_object_t* amxd_dm_get_object(amxd_dm_t* const dm, const char* name) {
+    return amxd_object_get_child(&dm->object, name);
+}
+
+amxd_object_t* amxd_dm_findf(amxd_dm_t* const dm,
+                             const char* abs_path,
                              ...) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *root_obj = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* root_obj = NULL;
     amxd_status_t status = amxd_status_ok;
     amxd_path_t path;
     va_list args;
@@ -472,12 +475,12 @@ exit:
     return object;
 }
 
-amxd_status_t amxd_dm_resolve_pathf(amxd_dm_t * const dm,
-                                    amxc_llist_t *paths,
-                                    const char *abs_path,
+amxd_status_t amxd_dm_resolve_pathf(amxd_dm_t* const dm,
+                                    amxc_llist_t* paths,
+                                    const char* abs_path,
                                     ...) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_object_t *root_obj = NULL;
+    amxd_object_t* root_obj = NULL;
     amxd_path_t path;
     va_list args;
 
@@ -500,9 +503,9 @@ exit:
     return status;
 }
 
-const char *amxd_dm_signal_get_path(amxd_dm_t * const dm,
-                                    const amxc_var_t * const signal_data) {
-    amxc_var_t *object_path = NULL;
+const char* amxd_dm_signal_get_path(amxd_dm_t* const dm,
+                                    const amxc_var_t* const signal_data) {
+    amxc_var_t* object_path = NULL;
 
     when_null(dm, exit);
     when_null(signal_data, exit);
@@ -513,10 +516,10 @@ exit:
     return amxc_var_constcast(cstring_t, object_path);
 }
 
-amxd_object_t *amxd_dm_signal_get_object(amxd_dm_t * const dm,
-                                         const amxc_var_t * const signal_data) {
-    amxd_object_t *object = NULL;
-    const char *path = NULL;
+amxd_object_t* amxd_dm_signal_get_object(amxd_dm_t* const dm,
+                                         const amxc_var_t* const signal_data) {
+    amxd_object_t* object = NULL;
+    const char* path = NULL;
 
     when_null(dm, exit);
     when_null(signal_data, exit);
@@ -531,18 +534,18 @@ exit:
     return object;
 }
 
-amxd_status_t amxd_dm_invoke_action(amxd_object_t *object,
-                                    amxd_param_t *param,
+amxd_status_t amxd_dm_invoke_action(amxd_object_t* object,
+                                    amxd_param_t* param,
                                     amxd_action_t reason,
-                                    const amxc_var_t * const args,
-                                    amxc_var_t * const retval) {
+                                    const amxc_var_t* const args,
+                                    amxc_var_t* const retval) {
     static int in_object_action = 0;
     static int in_param_action = 0;
-    static amxd_object_t *current = NULL;
+    static amxd_object_t* current = NULL;
 
-    amxd_object_t *temp = NULL;
-    amxc_llist_t *cb_fns = NULL;
-    int *counter = NULL;
+    amxd_object_t* temp = NULL;
+    amxc_llist_t* cb_fns = NULL;
+    int* counter = NULL;
     amxd_status_t status = amxd_status_function_not_implemented;
     when_true(object == NULL && param == NULL, exit);
     when_true_status(reason == action_any, exit, status = amxd_status_invalid_action);

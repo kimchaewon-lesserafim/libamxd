@@ -80,18 +80,18 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static amxd_status_t amxd_object_resolve_next(amxd_object_t * const object,
-                                              amxc_llist_t *paths,
-                                              amxc_llist_it_t *part);
+static amxd_status_t amxd_object_resolve_next(amxd_object_t* const object,
+                                              amxc_llist_t* paths,
+                                              amxc_llist_it_t* part);
 
 static
-amxd_object_t *amxd_template_find(amxd_object_t * const object,
-                                  const char * const path,
-                                  amxd_status_t *status) {
-    amxd_object_t *result = NULL;
+amxd_object_t* amxd_template_find(amxd_object_t* const object,
+                                  const char* const path,
+                                  amxd_status_t* status) {
+    amxd_object_t* result = NULL;
     size_t length = strlen(path);
     int64_t index = 0;
-    char *endptr = NULL;
+    char* endptr = NULL;
 
     when_true_status(length == 0,
                      exit,
@@ -114,11 +114,11 @@ exit:
 }
 
 static
-amxd_object_t *amxd_object_find(amxd_object_t * const object,
-                                const char *path,
-                                amxd_status_t *status) {
-    amxd_object_t *result = object;
-    amxd_object_t *child = NULL;
+amxd_object_t* amxd_object_find(amxd_object_t* const object,
+                                const char* path,
+                                amxd_status_t* status) {
+    amxd_object_t* result = object;
+    amxd_object_t* child = NULL;
     size_t length = strlen(path);
     if(length == 0) {
         goto exit;
@@ -138,11 +138,11 @@ exit:
 }
 
 static
-amxd_object_t *amxd_template_find_instance(amxd_object_t *templ,
-                                           char *str_part,
-                                           amxd_status_t *status) {
-    amxd_object_t *result = NULL;
-    amxd_object_t *tmp = NULL;
+amxd_object_t* amxd_template_find_instance(amxd_object_t* templ,
+                                           char* str_part,
+                                           amxd_status_t* status) {
+    amxd_object_t* result = NULL;
+    amxd_object_t* tmp = NULL;
     amxp_expr_t expr;
     int length = 0;
     int offset = 0;
@@ -194,13 +194,13 @@ exit:
 }
 
 static
-amxd_status_t amxd_resolve_add_path_or_continue(amxd_object_t *object,
-                                                amxc_llist_t *paths,
-                                                amxc_llist_it_t *next) {
+amxd_status_t amxd_resolve_add_path_or_continue(amxd_object_t* object,
+                                                amxc_llist_t* paths,
+                                                amxc_llist_it_t* next) {
     amxd_status_t status = amxd_status_ok;
     if(next == NULL) {
-        amxc_string_t *obj_path = NULL;
-        char *path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+        amxc_string_t* obj_path = NULL;
+        char* path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
         if(path == NULL) {
             status = amxd_status_invalid_path;
             goto exit;
@@ -217,12 +217,12 @@ exit:
 }
 
 static
-amxd_status_t amxd_template_add_all_instances(amxd_object_t *object,
-                                              amxc_llist_t *paths,
-                                              amxc_llist_it_t *part) {
+amxd_status_t amxd_template_add_all_instances(amxd_object_t* object,
+                                              amxc_llist_t* paths,
+                                              amxc_llist_it_t* part) {
     amxd_status_t status = amxd_status_ok;
     amxd_object_for_each(instance, it, object) {
-        amxd_object_t *instance = amxc_container_of(it, amxd_object_t, it);
+        amxd_object_t* instance = amxc_container_of(it, amxd_object_t, it);
         status = amxd_resolve_add_path_or_continue(instance, paths, part->next);
         when_failed(status, exit);
     }
@@ -232,13 +232,13 @@ exit:
 }
 
 static
-amxd_status_t amxd_template_add_matching_instances(amxd_object_t *object,
-                                                   amxc_llist_t *paths,
-                                                   amxc_llist_it_t *part) {
+amxd_status_t amxd_template_add_matching_instances(amxd_object_t* object,
+                                                   amxc_llist_t* paths,
+                                                   amxc_llist_it_t* part) {
     amxd_status_t status = amxd_status_ok;
-    amxc_var_t *var_part = amxc_var_from_llist_it(part);
-    char *txt_part = amxc_var_dyncast(cstring_t, var_part);
-    amxd_object_t *tmp = NULL;
+    amxc_var_t* var_part = amxc_var_from_llist_it(part);
+    char* txt_part = amxc_var_dyncast(cstring_t, var_part);
+    amxd_object_t* tmp = NULL;
     amxp_expr_t expr;
     int length = strlen(txt_part);
     txt_part[length - 1] = 0;
@@ -274,12 +274,12 @@ exit:
 }
 
 static
-amxd_status_t amxd_object_resolve_instances(amxd_object_t * const object,
-                                            amxc_llist_t *paths,
-                                            amxc_llist_it_t *part) {
+amxd_status_t amxd_object_resolve_instances(amxd_object_t* const object,
+                                            amxc_llist_t* paths,
+                                            amxc_llist_it_t* part) {
     amxd_status_t status = amxd_status_ok;
-    amxc_var_t *var_part = amxc_var_from_llist_it(part);
-    const char *str_part = amxc_var_constcast(cstring_t, var_part);
+    amxc_var_t* var_part = amxc_var_from_llist_it(part);
+    const char* str_part = amxc_var_constcast(cstring_t, var_part);
 
     if(str_part[0] == '*') {
         status = amxd_template_add_all_instances(object, paths, part);
@@ -291,13 +291,13 @@ amxd_status_t amxd_object_resolve_instances(amxd_object_t * const object,
 }
 
 static
-amxd_status_t amxd_object_resolve_next(amxd_object_t * const object,
-                                       amxc_llist_t *paths,
-                                       amxc_llist_it_t *part) {
+amxd_status_t amxd_object_resolve_next(amxd_object_t* const object,
+                                       amxc_llist_t* paths,
+                                       amxc_llist_it_t* part) {
     amxd_status_t status = amxd_status_ok;
-    amxd_object_t *result = object;
-    amxc_var_t *var_part = NULL;
-    const char *str_part = NULL;
+    amxd_object_t* result = object;
+    amxc_var_t* var_part = NULL;
+    const char* str_part = NULL;
 
     var_part = amxc_var_from_llist_it(part);
     str_part = amxc_var_constcast(cstring_t, var_part);
@@ -326,11 +326,11 @@ exit:
     return status;
 }
 
-amxd_object_t *amxd_object_find_internal(amxd_object_t * const object,
-                                         amxd_path_t *path,
-                                         amxd_status_t *status) {
-    amxd_object_t *result = object;
-    char *str_part = NULL;
+amxd_object_t* amxd_object_find_internal(amxd_object_t* const object,
+                                         amxd_path_t* path,
+                                         amxd_status_t* status) {
+    amxd_object_t* result = object;
+    char* str_part = NULL;
 
     amxc_var_for_each(var, (&path->parts)) {
         str_part = amxc_var_take(cstring_t, var);
@@ -358,6 +358,9 @@ amxd_object_t *amxd_object_find_internal(amxd_object_t * const object,
                 result = amxd_object_find(result, str_part + 1, status);
             }
             break;
+        case '^':
+            result = amxd_object_get_parent(result);
+            break;
         default:
             result = amxd_object_find(result, str_part, status);
             break;
@@ -371,12 +374,12 @@ exit:
     return result;
 }
 
-amxd_status_t amxd_object_resolve_internal(amxd_object_t * const object,
-                                           amxc_llist_t *paths,
-                                           amxd_path_t *path) {
+amxd_status_t amxd_object_resolve_internal(amxd_object_t* const object,
+                                           amxc_llist_t* paths,
+                                           amxd_path_t* path) {
     amxd_status_t status = amxd_status_ok;
-    amxc_llist_it_t *path_part_it = NULL;
-    const amxc_llist_t *lparts = NULL;
+    amxc_llist_it_t* path_part_it = NULL;
+    const amxc_llist_t* lparts = NULL;
 
     lparts = amxc_var_constcast(amxc_llist_t, &path->parts);
     path_part_it = amxc_llist_get_first(lparts);

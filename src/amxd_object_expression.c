@@ -81,11 +81,11 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static char *amxd_key_expr_get_value(const amxc_htable_t * const data,
-                                     const char *name) {
-    char *value = NULL;
-    amxc_htable_it_t *hit = NULL;
-    amxc_var_t *ht_data = NULL;
+static char* amxd_key_expr_get_value(const amxc_htable_t* const data,
+                                     const char* name) {
+    char* value = NULL;
+    amxc_htable_it_t* hit = NULL;
+    amxc_var_t* ht_data = NULL;
 
     hit = amxc_htable_get(data, name);
     when_null(hit, exit);
@@ -96,19 +96,19 @@ exit:
     return value;
 }
 
-static amxd_status_t amxd_build_key_expr_string(amxc_var_t * const templ_params,
-                                                const amxc_htable_t * const data,
-                                                amxc_string_t *str_expr) {
+static amxd_status_t amxd_build_key_expr_string(amxc_var_t* const templ_params,
+                                                const amxc_htable_t* const data,
+                                                amxc_string_t* str_expr) {
     amxd_status_t status = amxd_status_unknown_error;
-    const amxc_htable_t *ht_params = NULL;
-    const char *unique_lop = ")";
-    const char *key_lop = "(";
+    const amxc_htable_t* ht_params = NULL;
+    const char* unique_lop = ")";
+    const char* key_lop = "(";
 
     ht_params = amxc_var_constcast(amxc_htable_t, templ_params);
     amxc_htable_for_each(it, ht_params) {
-        const char *name = amxc_htable_it_get_key(it);
-        amxc_var_t *param = amxc_var_from_htable_it(it);
-        char *value = NULL;
+        const char* name = amxc_htable_it_get_key(it);
+        amxc_var_t* param = amxc_var_from_htable_it(it);
+        char* value = NULL;
         if(!amxc_var_constcast(bool, GET_FIELD(param, "attributes.key"))) {
             continue;
         }
@@ -142,9 +142,9 @@ exit:
     return status;
 }
 
-amxd_status_t AMXD_PRIVATE amxd_object_build_key_expr(amxc_var_t * const templ_params,
-                                                      amxp_expr_t **expr,
-                                                      const amxc_htable_t * const data) {
+amxd_status_t AMXD_PRIVATE amxd_object_build_key_expr(amxc_var_t* const templ_params,
+                                                      amxp_expr_t** expr,
+                                                      const amxc_htable_t* const data) {
     amxd_status_t status = amxd_status_unknown_error;
     amxp_expr_status_t expr_status = amxp_expr_status_ok;
     amxc_string_t str_expr;
@@ -169,15 +169,15 @@ exit:
     return status;
 }
 
-amxp_expr_status_t amxd_object_expr_get_field(AMXD_UNUSED amxp_expr_t *expr,
-                                              amxc_var_t *value,
-                                              const char *path,
-                                              void *priv) {
+amxp_expr_status_t amxd_object_expr_get_field(AMXD_UNUSED amxp_expr_t* expr,
+                                              amxc_var_t* value,
+                                              const char* path,
+                                              void* priv) {
     amxp_expr_status_t status = amxp_expr_status_unknown_error;
-    amxd_object_t *object = (amxd_object_t *) priv;
+    amxd_object_t* object = (amxd_object_t*) priv;
     amxd_path_t object_path;
-    const char *op = NULL;
-    const char *param = NULL;
+    const char* op = NULL;
+    const char* param = NULL;
 
     when_failed_status(amxd_path_init(&object_path, path),
                        exit,
@@ -208,11 +208,11 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_object_new_key_expr(amxd_object_t * const templ,
-                                       amxp_expr_t **expr,
-                                       const amxc_var_t * const data) {
+amxd_status_t amxd_object_new_key_expr(amxd_object_t* const templ,
+                                       amxp_expr_t** expr,
+                                       const amxc_var_t* const data) {
     amxd_status_t status = amxd_status_unknown_error;
-    const amxc_htable_t *ht_data = NULL;
+    const amxc_htable_t* ht_data = NULL;
     amxc_var_t params;
 
     amxc_var_init(&params);
@@ -229,9 +229,9 @@ exit:
     return status;
 }
 
-amxd_object_t *amxd_object_find_instance(const amxd_object_t * const templ,
-                                         amxp_expr_t *expr) {
-    amxd_object_t *instance = NULL;
+amxd_object_t* amxd_object_find_instance(const amxd_object_t* const templ,
+                                         amxp_expr_t* expr) {
+    amxd_object_t* instance = NULL;
 
     when_null(templ, exit);
     when_true(amxd_object_get_type(templ) != amxd_object_template, exit);
@@ -249,10 +249,10 @@ exit:
     return instance;
 }
 
-amxd_object_t *amxd_object_find_next_instance(const amxd_object_t * const instance,
-                                              amxp_expr_t *expr) {
-    amxd_object_t *inst = NULL;
-    amxc_llist_it_t *it = NULL;
+amxd_object_t* amxd_object_find_next_instance(const amxd_object_t* const instance,
+                                              amxp_expr_t* expr) {
+    amxd_object_t* inst = NULL;
+    amxc_llist_it_t* it = NULL;
 
     when_null(instance, exit);
     when_true(amxd_object_get_type(instance) != amxd_object_instance, exit);
@@ -272,8 +272,8 @@ exit:
     return inst;
 }
 
-bool amxd_object_has_matching_instances(const amxd_object_t * const templ,
-                                        amxp_expr_t *expr) {
+bool amxd_object_has_matching_instances(const amxd_object_t* const templ,
+                                        amxp_expr_t* expr) {
     bool retval = false;
 
     retval = (amxd_object_find_instance(templ, expr) != NULL);
@@ -281,10 +281,10 @@ bool amxd_object_has_matching_instances(const amxd_object_t * const templ,
     return retval;
 }
 
-bool amxd_object_has_keys(amxd_object_t * const instance) {
+bool amxd_object_has_keys(amxd_object_t* const instance) {
     bool retval = false;
     amxc_var_t params;
-    const amxc_htable_t *ht_params = NULL;
+    const amxc_htable_t* ht_params = NULL;
 
     amxc_var_init(&params);
 
@@ -296,7 +296,7 @@ bool amxd_object_has_keys(amxd_object_t * const instance) {
     when_failed(amxd_object_describe_params(instance, &params, amxd_dm_access_public), exit);
     ht_params = amxc_var_constcast(amxc_htable_t, &params);
     amxc_htable_for_each(it, ht_params) {
-        amxc_var_t *param = amxc_var_from_htable_it(it);
+        amxc_var_t* param = amxc_var_from_htable_it(it);
         if(amxc_var_constcast(bool, GET_FIELD(param, "attributes.key"))) {
             retval = true;
             break;
@@ -308,8 +308,8 @@ exit:
     return retval;
 }
 
-bool amxd_object_matches_expr(amxd_object_t * const object,
-                              amxp_expr_t *expr) {
+bool amxd_object_matches_expr(amxd_object_t* const object,
+                              amxp_expr_t* expr) {
     bool retval = false;
 
     when_null(object, exit);

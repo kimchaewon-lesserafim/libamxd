@@ -80,14 +80,14 @@
 #include "amxd_dm_priv.h"
 #include "amxd_assert.h"
 
-static amxd_status_t amxd_object_delete_timer(amxd_object_t *object,
-                                              AMXD_UNUSED amxd_param_t * const p,
+static amxd_status_t amxd_object_delete_timer(amxd_object_t* object,
+                                              AMXD_UNUSED amxd_param_t* const p,
                                               amxd_action_t reason,
-                                              AMXD_UNUSED const amxc_var_t * const args,
-                                              amxc_var_t * const retval,
-                                              void *priv) {
+                                              AMXD_UNUSED const amxc_var_t* const args,
+                                              amxc_var_t* const retval,
+                                              void* priv) {
     amxd_status_t status = amxd_status_ok;
-    amxp_timer_t *timer = (amxp_timer_t *) priv;
+    amxp_timer_t* timer = (amxp_timer_t*) priv;
 
     when_null(object, exit);
     when_null(timer, exit);
@@ -105,10 +105,10 @@ exit:
     return status;
 }
 
-static void amxd_periodic_inform(AMXD_UNUSED amxp_timer_t *timer, void *priv) {
-    amxd_object_t *object = (amxd_object_t *) priv;
+static void amxd_periodic_inform(AMXD_UNUSED amxp_timer_t* timer, void* priv) {
+    amxd_object_t* object = (amxd_object_t*) priv;
     amxc_var_t data;
-    amxc_var_t *parameters = NULL;
+    amxc_var_t* parameters = NULL;
 
     amxc_var_init(&data);
     when_null(object, exit);
@@ -123,9 +123,9 @@ exit:
     return;
 }
 
-static void amxd_object_instance_sig_data(amxd_object_t *object,
-                                          amxc_var_t *data) {
-    amxc_var_t *params = NULL;
+static void amxd_object_instance_sig_data(amxd_object_t* object,
+                                          amxc_var_t* data) {
+    amxc_var_t* params = NULL;
     amxc_var_init(data);
     amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, data, "index", object->index);
@@ -134,9 +134,9 @@ static void amxd_object_instance_sig_data(amxd_object_t *object,
     amxd_object_get_params(object, params, amxd_dm_access_protected);
 }
 
-static bool amxd_object_event_filter(amxd_object_t * const object,
+static bool amxd_object_event_filter(amxd_object_t* const object,
                                      AMXD_UNUSED int32_t depth,
-                                     AMXD_UNUSED void *priv) {
+                                     AMXD_UNUSED void* priv) {
     bool retval = true;
     when_true(amxd_object_get_type(object) == amxd_object_root, exit);
 
@@ -146,7 +146,7 @@ static bool amxd_object_event_filter(amxd_object_t * const object,
     }
 
     if(amxd_object_get_type(object) == amxd_object_template) {
-        amxd_object_t *parent = amxd_object_get_parent(object);
+        amxd_object_t* parent = amxd_object_get_parent(object);
         if(amxd_object_get_type(parent) == amxd_object_template) {
             retval = false;
             goto exit;
@@ -157,13 +157,13 @@ exit:
     return retval;
 }
 
-static void amxd_object_send_event_add(amxd_object_t * const object,
+static void amxd_object_send_event_add(amxd_object_t* const object,
                                        AMXD_UNUSED int32_t depth,
-                                       void *priv) {
-    bool *trigger = (bool *) priv;
+                                       void* priv) {
+    bool* trigger = (bool*) priv;
     if(amxd_object_get_type(object) == amxd_object_instance) {
         amxc_var_t data;
-        amxd_object_t *templ = amxd_object_get_parent(object);
+        amxd_object_t* templ = amxd_object_get_parent(object);
         amxd_object_instance_sig_data(object, &data);
         amxd_dm_event("dm:instance-added", templ, &data, *trigger);
         amxc_var_clean(&data);
@@ -172,13 +172,13 @@ static void amxd_object_send_event_add(amxd_object_t * const object,
     }
 }
 
-static void amxd_object_send_event_del(amxd_object_t * const object,
+static void amxd_object_send_event_del(amxd_object_t* const object,
                                        AMXD_UNUSED int32_t depth,
-                                       void *priv) {
-    bool *trigger = (bool *) priv;
+                                       void* priv) {
+    bool* trigger = (bool*) priv;
     if(amxd_object_get_type(object) == amxd_object_instance) {
         amxc_var_t data;
-        amxd_object_t *templ = amxd_object_get_parent(object);
+        amxd_object_t* templ = amxd_object_get_parent(object);
         amxd_object_instance_sig_data(object, &data);
         amxd_dm_event("dm:instance-removed", templ, &data, *trigger);
         amxc_var_clean(&data);
@@ -187,15 +187,15 @@ static void amxd_object_send_event_del(amxd_object_t * const object,
     }
 }
 
-static void amxd_build_param_changed(amxd_object_t *object,
-                                     const char *name,
-                                     amxc_var_t *params_desc,
-                                     amxc_var_t *data,
-                                     amxc_var_t *ovalue) {
-    amxc_var_t *new_value = NULL;
-    amxc_var_t *old_value = NULL;
-    amxc_var_t *attribute = NULL;
-    amxc_var_t *data_param = NULL;
+static void amxd_build_param_changed(amxd_object_t* object,
+                                     const char* name,
+                                     amxc_var_t* params_desc,
+                                     amxc_var_t* data,
+                                     amxc_var_t* ovalue) {
+    amxc_var_t* new_value = NULL;
+    amxc_var_t* old_value = NULL;
+    amxc_var_t* attribute = NULL;
+    amxc_var_t* data_param = NULL;
     int result = 0;
 
     attribute = amxc_var_get_pathf(params_desc,
@@ -221,9 +221,9 @@ exit:
     return;
 }
 
-void amxd_object_send_signal(amxd_object_t * const object,
-                             const char *name,
-                             amxc_var_t * const data,
+void amxd_object_send_signal(amxd_object_t* const object,
+                             const char* name,
+                             amxc_var_t* const data,
                              bool trigger) {
 
     when_null(object, exit);
@@ -234,7 +234,7 @@ exit:
     return;
 }
 
-void amxd_object_send_add_inst(amxd_object_t *instance, bool trigger) {
+void amxd_object_send_add_inst(amxd_object_t* instance, bool trigger) {
     when_null(instance, exit);
     when_true(amxd_object_get_type(instance) != amxd_object_instance, exit);
 
@@ -249,7 +249,7 @@ exit:
     return;
 }
 
-void amxd_object_send_del_inst(amxd_object_t *instance, bool trigger) {
+void amxd_object_send_del_inst(amxd_object_t* instance, bool trigger) {
     when_null(instance, exit);
     when_true(amxd_object_get_type(instance) != amxd_object_instance, exit);
 
@@ -264,13 +264,13 @@ exit:
     return;
 }
 
-void amxd_object_send_changed(amxd_object_t *object,
-                              amxc_var_t *params,
+void amxd_object_send_changed(amxd_object_t* object,
+                              amxc_var_t* params,
                               bool trigger) {
-    const amxc_htable_t *tparams = NULL;
+    const amxc_htable_t* tparams = NULL;
     amxc_var_t data;
     amxc_var_t params_desc;
-    amxc_var_t *parameters = NULL;
+    amxc_var_t* parameters = NULL;
     amxc_var_init(&data);
     amxc_var_init(&params_desc);
 
@@ -284,8 +284,8 @@ void amxd_object_send_changed(amxd_object_t *object,
     parameters = amxc_var_add_key(amxc_htable_t, &data, "parameters", NULL);
     tparams = amxc_var_constcast(amxc_htable_t, params);
     amxc_htable_for_each(hit, tparams) {
-        const char *name = amxc_htable_it_get_key(hit);
-        amxc_var_t *ovalue = amxc_var_from_htable_it(hit);
+        const char* name = amxc_htable_it_get_key(hit);
+        amxc_var_t* ovalue = amxc_var_from_htable_it(hit);
         amxd_build_param_changed(object, name, &params_desc, parameters, ovalue);
     }
 
@@ -301,10 +301,10 @@ exit:
     return;
 }
 
-amxd_status_t amxd_object_new_pi(amxd_object_t *object,
+amxd_status_t amxd_object_new_pi(amxd_object_t* object,
                                  uint32_t sec) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxp_timer_t *timer = NULL;
+    amxp_timer_t* timer = NULL;
 
     when_null(object, exit);
     when_true(sec == 0, exit);
@@ -327,16 +327,16 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_object_delete_pi(amxd_object_t *object) {
+amxd_status_t amxd_object_delete_pi(amxd_object_t* object) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxp_timer_t *timer = NULL;
+    amxp_timer_t* timer = NULL;
 
     when_null(object, exit);
     when_true(object->type == amxd_object_root, exit);
 
-    timer = (amxp_timer_t *) amxd_object_get_action_cb_data(object,
-                                                            action_object_destroy,
-                                                            amxd_object_delete_timer);
+    timer = (amxp_timer_t*) amxd_object_get_action_cb_data(object,
+                                                           action_object_destroy,
+                                                           amxd_object_delete_timer);
     when_null(timer, exit);
     amxp_timer_delete(&timer);
     status = amxd_object_remove_action_cb(object,

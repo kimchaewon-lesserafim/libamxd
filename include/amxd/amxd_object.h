@@ -106,8 +106,8 @@ extern "C"
    @param object the object
  */
 #define amxd_object_for_each(type, it, object) \
-    for(amxc_llist_it_t *it = amxd_object_first_ ## type(object), \
-        *_next = amxc_llist_it_get_next(it); \
+    for(amxc_llist_it_t* it = amxd_object_first_ ## type(object), \
+        * _next = amxc_llist_it_get_next(it); \
         it; \
         it = _next, \
         _next = amxc_llist_it_get_next(it))
@@ -204,9 +204,9 @@ extern "C"
    amxd_status_ok when the object is created, or another status code when
    failed creating the object
  */
-amxd_status_t amxd_object_new(amxd_object_t **object,
+amxd_status_t amxd_object_new(amxd_object_t** object,
                               const amxd_object_type_t type,
-                              const char *name);
+                              const char* name);
 
 /**
    @ingroup amxd_object
@@ -240,17 +240,17 @@ amxd_status_t amxd_object_new(amxd_object_t **object,
    amxd_status_ok when the object is created, or another status code when
    failed creating the object
  */
-amxd_status_t amxd_object_new_instance(amxd_object_t **object,
-                                       amxd_object_t *templ,
-                                       const char *name,
+amxd_status_t amxd_object_new_instance(amxd_object_t** object,
+                                       amxd_object_t* templ,
+                                       const char* name,
                                        uint32_t index,
-                                       amxc_var_t *values);
+                                       amxc_var_t* values);
 
-amxd_status_t amxd_object_add_instance(amxd_object_t **object,
-                                       amxd_object_t *templ,
-                                       const char *name,
+amxd_status_t amxd_object_add_instance(amxd_object_t** object,
+                                       amxd_object_t* templ,
+                                       const char* name,
                                        uint32_t index,
-                                       amxc_var_t *values);
+                                       amxc_var_t* values);
 
 /**
    @ingroup amxd_object
@@ -266,15 +266,15 @@ amxd_status_t amxd_object_add_instance(amxd_object_t **object,
 
    @param object pointer to an object pointer.
  */
-void amxd_object_delete(amxd_object_t **object);
+void amxd_object_delete(amxd_object_t** object);
 
 static inline
-amxc_llist_it_t *amxd_object_first_function(const amxd_object_t * const object) {
+amxc_llist_it_t* amxd_object_first_function(const amxd_object_t* const object) {
     return object == NULL ? NULL : amxc_llist_get_first(&object->functions);
 }
 
 static inline
-amxc_llist_it_t *amxd_object_first_parameter(const amxd_object_t * const object) {
+amxc_llist_it_t* amxd_object_first_parameter(const amxd_object_t* const object) {
     return object == NULL ? NULL : amxc_llist_get_first(&object->parameters);
 }
 
@@ -292,7 +292,7 @@ amxc_llist_it_t *amxd_object_first_parameter(const amxd_object_t * const object)
    @return
    Returns the name of the object or NULL.
  */
-const char *amxd_object_get_name(const amxd_object_t * const object,
+const char* amxd_object_get_name(const amxd_object_t* const object,
                                  const uint32_t flags);
 
 /**
@@ -308,7 +308,7 @@ const char *amxd_object_get_name(const amxd_object_t * const object,
    @return
    Returns the index of an instance object or 0.
  */
-uint32_t amxd_object_get_index(const amxd_object_t * const object);
+uint32_t amxd_object_get_index(const amxd_object_t* const object);
 
 /**
    @ingroup amxd_object
@@ -330,7 +330,7 @@ uint32_t amxd_object_get_index(const amxd_object_t * const object);
    Returns the object type.
  */
 static inline
-amxd_object_type_t amxd_object_get_type(const amxd_object_t * const object) {
+amxd_object_type_t amxd_object_get_type(const amxd_object_t* const object) {
     return object == NULL ? amxd_object_invalid : object->type;
 }
 /**
@@ -357,16 +357,16 @@ amxd_object_type_t amxd_object_get_type(const amxd_object_t * const object) {
    @return
    Returns amxd_status_ok when attributes is changed, any other when failed
  */
-amxd_status_t amxd_object_set_attr(amxd_object_t * const object,
+amxd_status_t amxd_object_set_attr(amxd_object_t* const object,
                                    const amxd_oattr_id_t attr,
                                    const bool enable);
 
 
-amxd_status_t amxd_object_set_attrs(amxd_object_t * const object,
+amxd_status_t amxd_object_set_attrs(amxd_object_t* const object,
                                     const uint32_t bitmask,
                                     bool enable);
 
-uint32_t amxd_object_get_attrs(const amxd_object_t * const object);
+uint32_t amxd_object_get_attrs(const amxd_object_t* const object);
 
 /**
    @ingroup amxd_object
@@ -389,34 +389,34 @@ uint32_t amxd_object_get_attrs(const amxd_object_t * const object);
    @return
    Returns true if attribute is set and false when unset
  */
-bool amxd_object_is_attr_set(const amxd_object_t * const object,
+bool amxd_object_is_attr_set(const amxd_object_t* const object,
                              const amxd_oattr_id_t attr);
 
-bool amxd_object_has_mib(amxd_object_t *object,
-                         const char *mib_name);
+bool amxd_object_has_mib(amxd_object_t* object,
+                         const char* mib_name);
 
-amxd_status_t amxd_object_add_mib(amxd_object_t * const object,
-                                  const char *mib_name);
+amxd_status_t amxd_object_add_mib(amxd_object_t* const object,
+                                  const char* mib_name);
 
-amxd_status_t amxd_object_remove_mib(amxd_object_t * const object,
-                                     const char *mib_name);
+amxd_status_t amxd_object_remove_mib(amxd_object_t* const object,
+                                     const char* mib_name);
 
-amxd_status_t amxd_object_validate(amxd_object_t * const object,
+amxd_status_t amxd_object_validate(amxd_object_t* const object,
                                    int32_t depth);
 
-amxd_status_t amxd_object_set_counter(amxd_object_t * const object,
-                                      const char *name);
+amxd_status_t amxd_object_set_counter(amxd_object_t* const object,
+                                      const char* name);
 
-amxd_status_t amxd_object_set_max_instances(amxd_object_t *object,
+amxd_status_t amxd_object_set_max_instances(amxd_object_t* object,
                                             uint32_t max);
 
-amxd_status_t amxd_object_list(amxd_object_t * const object,
-                               amxc_var_t * const list,
+amxd_status_t amxd_object_list(amxd_object_t* const object,
+                               amxc_var_t* const list,
                                uint32_t flags,
                                amxd_dm_access_t access);
 
-amxd_status_t amxd_object_describe(amxd_object_t * const param,
-                                   amxc_var_t * const value,
+amxd_status_t amxd_object_describe(amxd_object_t* const param,
+                                   amxc_var_t* const value,
                                    uint32_t flags,
                                    amxd_dm_access_t access);
 

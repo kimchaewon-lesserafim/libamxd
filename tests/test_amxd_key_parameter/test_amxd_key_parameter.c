@@ -90,9 +90,9 @@
 static amxd_dm_t dm;
 
 static void test_build_dm(void) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *child_object = NULL;
-    amxd_param_t *param = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* child_object = NULL;
+    amxd_param_t* param = NULL;
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -167,27 +167,27 @@ static void test_build_dm(void) {
     amxc_var_clean(&value);
 }
 
-int test_key_parameter_setup(UNUSED void **state) {
+int test_key_parameter_setup(UNUSED void** state) {
     test_build_dm();
     return 0;
 }
 
-int test_key_parameter_teardown(UNUSED void **state) {
+int test_key_parameter_teardown(UNUSED void** state) {
     amxd_dm_clean(&dm);
 
     return 0;
 }
 
-void test_key_flag_is_set(UNUSED void **state) {
-    amxd_object_t *object = amxd_dm_findf(&dm, "MyObject.ChildObject");
-    amxd_param_t *param = amxd_object_get_param_def(object, "Param1");
+void test_key_flag_is_set(UNUSED void** state) {
+    amxd_object_t* object = amxd_dm_findf(&dm, "MyObject.ChildObject");
+    amxd_param_t* param = amxd_object_get_param_def(object, "Param1");
 
     assert_true(amxd_param_is_attr_set(param, amxd_pattr_key));
 }
 
-void test_can_add_key_param_if_no_instances_exist(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
+void test_can_add_key_param_if_no_instances_exist(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
 
     object = amxd_dm_findf(&dm, "MyObject.ChildObject");
     assert_int_equal(amxd_param_new(&param, "ParamExtra", AMXC_VAR_ID_CSTRING), 0);
@@ -195,9 +195,9 @@ void test_can_add_key_param_if_no_instances_exist(UNUSED void **state) {
     assert_int_equal(amxd_object_add_param(object, param), 0);
 }
 
-void test_key_parameters_must_be_set(UNUSED void **state) {
+void test_key_parameters_must_be_set(UNUSED void** state) {
     amxd_trans_t transaction;
-    amxd_object_t *object = NULL;
+    amxd_object_t* object = NULL;
 
     amxd_trans_init(&transaction);
     amxd_trans_select_pathf(&transaction, "MyObject.ChildObject");
@@ -226,9 +226,9 @@ void test_key_parameters_must_be_set(UNUSED void **state) {
     amxd_trans_clean(&transaction);
 }
 
-void test_key_parameters_must_be_unique(UNUSED void **state) {
+void test_key_parameters_must_be_unique(UNUSED void** state) {
     amxd_trans_t transaction;
-    amxd_object_t *object = NULL;
+    amxd_object_t* object = NULL;
 
     amxd_trans_init(&transaction);
     amxd_trans_select_pathf(&transaction, "MyObject.ChildObject");
@@ -251,9 +251,9 @@ void test_key_parameters_must_be_unique(UNUSED void **state) {
     amxd_trans_clean(&transaction);
 }
 
-void test_can_not_add_key_params_if_instances_exist(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
+void test_can_not_add_key_params_if_instances_exist(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
 
     object = amxd_dm_findf(&dm, "MyObject.ChildObject");
     assert_int_equal(amxd_param_new(&param, "ParamExtra2", AMXC_VAR_ID_CSTRING), 0);
@@ -266,9 +266,9 @@ void test_can_not_add_key_params_if_instances_exist(UNUSED void **state) {
     amxd_param_delete(&param);
 }
 
-void test_can_not_unset_key_attr(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
+void test_can_not_unset_key_attr(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
 
     object = amxd_dm_findf(&dm, "MyObject.ChildObject");
     param = amxd_object_get_param_def(object, "ParamExtra");
@@ -279,9 +279,9 @@ void test_can_not_unset_key_attr(UNUSED void **state) {
     assert_int_not_equal(amxd_param_set_attr(param, amxd_pattr_key, false), 0);
 }
 
-void test_can_not_delete_key_parameter(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
+void test_can_not_delete_key_parameter(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
 
     object = amxd_dm_findf(&dm, "MyObject.ChildObject");
     param = amxd_object_get_param_def(object, "ParamExtra");
@@ -296,9 +296,9 @@ void test_can_not_delete_key_parameter(UNUSED void **state) {
     assert_ptr_not_equal(param, NULL);
 }
 
-void test_can_not_add_key_param_to(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
+void test_can_not_add_key_param_to(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_param_new(&param, "TestParam", AMXC_VAR_ID_CSTRING), 0);
     assert_int_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
@@ -327,9 +327,9 @@ void test_can_not_add_key_param_to(UNUSED void **state) {
     amxd_param_delete(&param);
 }
 
-void test_can_not_set_key_attr_on_params_of(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_param_t *param = NULL;
+void test_can_not_set_key_attr_on_params_of(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
 
     // singleton
     object = amxd_dm_findf(&dm, "MyObject.TestSingleton");
@@ -360,8 +360,8 @@ void test_can_not_set_key_attr_on_params_of(UNUSED void **state) {
     assert_int_not_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
 }
 
-void test_object_has_key_parameters(UNUSED void **state) {
-    amxd_object_t *object = NULL;
+void test_object_has_key_parameters(UNUSED void** state) {
+    amxd_object_t* object = NULL;
 
     object = amxd_dm_findf(&dm, "MyObject.TestSingleton");
     assert_ptr_not_equal(object, NULL);
@@ -380,10 +380,10 @@ void test_object_has_key_parameters(UNUSED void **state) {
     assert_true(amxd_object_has_keys(object));
 }
 
-void test_can_build_key_expression(UNUSED void **state) {
+void test_can_build_key_expression(UNUSED void** state) {
     amxc_var_t key_params;
-    amxp_expr_t *expr = NULL;
-    amxd_object_t *object = NULL;
+    amxp_expr_t* expr = NULL;
+    amxd_object_t* object = NULL;
 
     amxc_var_init(&key_params);
     object = amxd_dm_findf(&dm, "MyObject.ChildObject");
@@ -409,12 +409,12 @@ void test_can_build_key_expression(UNUSED void **state) {
     amxc_var_clean(&key_params);
 }
 
-void test_amxd_object_add_instance_verifies_keys(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_add_instance_verifies_keys(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t key_params;
-    amxc_var_t *param1 = NULL;
-    amxc_var_t *paramextra = NULL;
+    amxc_var_t* param1 = NULL;
+    amxc_var_t* paramextra = NULL;
 
     amxc_var_init(&key_params);
     amxc_var_set_type(&key_params, AMXC_VAR_ID_HTABLE);
@@ -435,8 +435,8 @@ void test_amxd_object_add_instance_verifies_keys(UNUSED void **state) {
     amxc_var_clean(&key_params);
 }
 
-void test_can_check_object_has_key_parameters(UNUSED void **state) {
-    amxd_object_t *object = NULL;
+void test_can_check_object_has_key_parameters(UNUSED void** state) {
+    amxd_object_t* object = NULL;
 
     object = amxd_dm_findf(&dm, "MyObject.ChildObject");
     assert_true(amxd_object_has_keys(object));
@@ -450,15 +450,15 @@ void test_can_check_object_has_key_parameters(UNUSED void **state) {
     assert_false(amxd_object_has_keys(NULL));
 }
 
-void test_can_create_instance_with_unique_keys(UNUSED void **state) {
-    amxd_object_t *object = NULL;
+void test_can_create_instance_with_unique_keys(UNUSED void** state) {
+    amxd_object_t* object = NULL;
     amxc_var_t key_params;
-    amxd_object_t *instance = NULL;
-    amxc_var_t *uk1 = NULL;
-    amxc_var_t *uk2 = NULL;
-    amxc_var_t *k1 = NULL;
-    amxc_var_t *k2 = NULL;
-    amxc_var_t *p1 = NULL;
+    amxd_object_t* instance = NULL;
+    amxc_var_t* uk1 = NULL;
+    amxc_var_t* uk2 = NULL;
+    amxc_var_t* k1 = NULL;
+    amxc_var_t* k2 = NULL;
+    amxc_var_t* p1 = NULL;
 
     amxc_var_init(&key_params);
     amxc_var_set_type(&key_params, AMXC_VAR_ID_HTABLE);
@@ -496,8 +496,8 @@ void test_can_create_instance_with_unique_keys(UNUSED void **state) {
     amxc_var_clean(&key_params);
 }
 
-void test_can_find_object_with_keys(UNUSED void **state) {
-    amxd_object_t *object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[UKey1=='U2']");
+void test_can_find_object_with_keys(UNUSED void** state) {
+    amxd_object_t* object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[UKey1=='U2']");
     assert_non_null(object);
 
     object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[UKey2=='U2']");
@@ -519,8 +519,8 @@ void test_can_find_object_with_keys(UNUSED void **state) {
     assert_non_null(object);
 }
 
-void test_find_fails_with_invalid_expression_part(UNUSED void **state) {
-    amxd_object_t *object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[UKey1!>'U2\']");
+void test_find_fails_with_invalid_expression_part(UNUSED void** state) {
+    amxd_object_t* object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[UKey1!>'U2\']");
     assert_null(object);
     assert_int_equal(amxd_dm_get_status(&dm), amxd_status_invalid_path);
 
@@ -565,18 +565,18 @@ void test_find_fails_with_invalid_expression_part(UNUSED void **state) {
     assert_int_equal(amxd_dm_get_status(&dm), amxd_status_duplicate);
 }
 
-void test_find_fails_with_wildcard(UNUSED void **state) {
-    amxd_object_t *object = NULL;
+void test_find_fails_with_wildcard(UNUSED void** state) {
+    amxd_object_t* object = NULL;
 
     object = amxd_dm_findf(&dm, "MyObject.UKeyObject.*");
     assert_null(object);
     assert_int_equal(amxd_dm_get_status(&dm), amxd_status_invalid_path);
 }
 
-void test_can_create_instance_with_alias(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
-    char *text = NULL;
+void test_can_create_instance_with_alias(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    char* text = NULL;
     amxc_var_t key_params;
 
     amxc_var_init(&key_params);
@@ -613,10 +613,10 @@ void test_can_create_instance_with_alias(UNUSED void **state) {
     amxc_var_clean(&key_params);
 }
 
-void test_can_create_instance_with_non_key_alias(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
-    char *text = NULL;
+void test_can_create_instance_with_non_key_alias(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    char* text = NULL;
     amxc_var_t key_params;
 
     amxc_var_init(&key_params);
@@ -649,11 +649,11 @@ void test_can_create_instance_with_non_key_alias(UNUSED void **state) {
     amxc_var_clean(&key_params);
 }
 
-void test_creation_fails_when_alias_value_is_wrong_type(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_creation_fails_when_alias_value_is_wrong_type(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t key_params;
-    amxc_var_t *alias = NULL;
+    amxc_var_t* alias = NULL;
 
     amxc_var_init(&key_params);
     amxc_var_set_type(&key_params, AMXC_VAR_ID_HTABLE);
@@ -678,9 +678,9 @@ void test_creation_fails_when_alias_value_is_wrong_type(UNUSED void **state) {
     amxc_var_clean(&key_params);
 }
 
-void test_creation_fails_when_alias_starts_with_number(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
+void test_creation_fails_when_alias_starts_with_number(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
 
     amxc_var_t key_params;
 
@@ -700,11 +700,11 @@ void test_creation_fails_when_alias_starts_with_number(UNUSED void **state) {
     amxc_var_clean(&key_params);
 }
 
-void test_can_find_instances_with_alias(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_object_t *finstance = NULL;
-    char *text = NULL;
+void test_can_find_instances_with_alias(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* finstance = NULL;
+    char* text = NULL;
 
     object = amxd_dm_findf(&dm, "MyObject.AliasObject");
     assert_true(amxd_object_has_keys(object));

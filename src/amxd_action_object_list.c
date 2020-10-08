@@ -73,15 +73,15 @@
 #include "amxd_dm_priv.h"
 #include "amxd_assert.h"
 
-static amxd_status_t amxd_action_list_params(amxd_object_t * const object,
-                                             const amxc_var_t *args,
-                                             amxc_var_t * const retval) {
+static amxd_status_t amxd_action_list_params(amxd_object_t* const object,
+                                             const amxc_var_t* args,
+                                             amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxd_dm_access_t access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
 
     amxc_llist_for_each(it, (&object->parameters)) {
-        amxd_param_t *param = amxc_llist_it_get_data(it, amxd_param_t, it);
-        const char *name = amxd_param_get_name(param);
+        amxd_param_t* param = amxc_llist_it_get_data(it, amxd_param_t, it);
+        const char* name = amxd_param_get_name(param);
         uint32_t param_attrs = amxd_param_get_attrs(param);
         if(!amxd_action_can_add_param(param_attrs, object->type, access)) {
             continue;
@@ -93,11 +93,11 @@ static amxd_status_t amxd_action_list_params(amxd_object_t * const object,
     return status;
 }
 
-static bool amxd_is_function_in_list(const amxc_llist_t *funcs,
-                                     const char *name) {
+static bool amxd_is_function_in_list(const amxc_llist_t* funcs,
+                                     const char* name) {
     bool retval = false;
     amxc_llist_for_each(it, funcs) {
-        amxc_var_t *stored = amxc_var_from_llist_it(it);
+        amxc_var_t* stored = amxc_var_from_llist_it(it);
         if(strcmp(amxc_var_constcast(cstring_t, stored), name) == 0) {
             retval = true;
             break;
@@ -107,11 +107,11 @@ static bool amxd_is_function_in_list(const amxc_llist_t *funcs,
     return retval;
 }
 
-static void amxd_object_list_functions_impl(const amxd_object_t *object,
+static void amxd_object_list_functions_impl(const amxd_object_t* object,
                                             amxd_dm_access_t access,
-                                            amxc_var_t * const funcs,
+                                            amxc_var_t* const funcs,
                                             const amxd_object_type_t type) {
-    const amxc_llist_t *lfuncs = amxc_var_constcast(amxc_llist_t, funcs);
+    const amxc_llist_t* lfuncs = amxc_var_constcast(amxc_llist_t, funcs);
 
     if(amxd_object_is_base(object) &&
        ( access == amxd_dm_access_public)) {
@@ -119,8 +119,8 @@ static void amxd_object_list_functions_impl(const amxd_object_t *object,
     }
 
     amxc_llist_for_each(it, (&object->functions)) {
-        amxd_function_t *func = amxc_llist_it_get_data(it, amxd_function_t, it);
-        const char *func_name = amxd_function_get_name(func);
+        amxd_function_t* func = amxc_llist_it_get_data(it, amxd_function_t, it);
+        const char* func_name = amxd_function_get_name(func);
         uint32_t func_attrs = amxd_function_get_attrs(func);
         if(!amxd_is_function_in_list(lfuncs, func_name) &&
            amxd_action_can_add_function(func_attrs, type, access)) {
@@ -129,14 +129,14 @@ static void amxd_object_list_functions_impl(const amxd_object_t *object,
     }
 
     if(amxd_object_get_type(object) == amxd_object_instance) {
-        amxd_object_t *super = amxd_object_get_parent(object);
+        amxd_object_t* super = amxd_object_get_parent(object);
         amxd_object_list_functions_impl(super,
                                         access,
                                         funcs,
                                         type);
     } else {
         if(amxc_llist_it_is_in_list(&object->derived_from)) {
-            amxd_object_t *super = amxc_container_of(object->derived_from.llist,
+            amxd_object_t* super = amxc_container_of(object->derived_from.llist,
                                                      amxd_object_t,
                                                      derived_objects);
             amxd_object_list_functions_impl(super,
@@ -150,9 +150,9 @@ exit:
     return;
 }
 
-static amxd_status_t amxd_action_list_funcs(amxd_object_t * const object,
-                                            const amxc_var_t *args,
-                                            amxc_var_t * const retval) {
+static amxd_status_t amxd_action_list_funcs(amxd_object_t* const object,
+                                            const amxc_var_t* args,
+                                            amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxd_dm_access_t access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
     amxd_object_list_functions_impl(object,
@@ -164,13 +164,13 @@ static amxd_status_t amxd_action_list_funcs(amxd_object_t * const object,
     return status;
 }
 
-static amxd_status_t amxd_action_list_objs(amxd_object_t * const object,
-                                           AMXD_UNUSED const amxc_var_t *args,
-                                           amxc_var_t * const retval) {
+static amxd_status_t amxd_action_list_objs(amxd_object_t* const object,
+                                           AMXD_UNUSED const amxc_var_t* args,
+                                           amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_llist_for_each(it, (&object->objects)) {
-        amxd_object_t *child = amxc_llist_it_get_data(it, amxd_object_t, it);
-        const char *name = amxd_object_get_name(child, AMXD_OBJECT_NAMED);
+        amxd_object_t* child = amxc_llist_it_get_data(it, amxd_object_t, it);
+        const char* name = amxd_object_get_name(child, AMXD_OBJECT_NAMED);
         amxc_var_add(cstring_t, retval, name);
     }
     status = amxd_status_ok;
@@ -178,14 +178,14 @@ static amxd_status_t amxd_action_list_objs(amxd_object_t * const object,
     return status;
 }
 
-static amxd_status_t amxd_action_list_insts(amxd_object_t * const object,
-                                            AMXD_UNUSED const amxc_var_t *args,
-                                            amxc_var_t * const retval) {
+static amxd_status_t amxd_action_list_insts(amxd_object_t* const object,
+                                            AMXD_UNUSED const amxc_var_t* args,
+                                            amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_llist_for_each(it, (&object->instances)) {
-        amxd_object_t *inst = amxc_llist_it_get_data(it, amxd_object_t, it);
-        amxc_var_t *item = amxc_var_add(amxc_htable_t, retval, NULL);
-        const char *name = amxd_object_get_name(inst, AMXD_OBJECT_NAMED);
+        amxd_object_t* inst = amxc_llist_it_get_data(it, amxd_object_t, it);
+        amxc_var_t* item = amxc_var_add(amxc_htable_t, retval, NULL);
+        const char* name = amxd_object_get_name(inst, AMXD_OBJECT_NAMED);
         uint32_t index = amxd_object_get_index(inst);
         amxc_var_add_key(cstring_t, item, "name", name);
         amxc_var_add_key(uint32_t, item, "index", index);
@@ -195,11 +195,11 @@ static amxd_status_t amxd_action_list_insts(amxd_object_t * const object,
     return status;
 }
 
-static amxd_status_t amxd_object_list_item(amxd_object_t * const object,
-                                           amxc_var_t * const value,
+static amxd_status_t amxd_object_list_item(amxd_object_t* const object,
+                                           amxc_var_t* const value,
                                            uint32_t flags,
                                            amxd_dm_access_t access,
-                                           const char *item) {
+                                           const char* item) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t obj_data;
 
@@ -218,11 +218,11 @@ exit:
 }
 
 
-bool AMXD_PRIVATE amxd_must_add(const amxc_var_t * const args,
-                                const char *name,
-                                amxd_object_t *object) {
+bool AMXD_PRIVATE amxd_must_add(const amxc_var_t* const args,
+                                const char* name,
+                                amxd_object_t* object) {
     bool retval = false;
-    amxc_var_t *arg = amxc_var_get_key(args, name, AMXC_VAR_FLAG_DEFAULT);
+    amxc_var_t* arg = amxc_var_get_key(args, name, AMXC_VAR_FLAG_DEFAULT);
 
     if(amxc_var_is_null(arg) ||
        ( amxc_var_dyncast(bool, arg) == true)) {
@@ -236,12 +236,12 @@ bool AMXD_PRIVATE amxd_must_add(const amxc_var_t * const args,
     return retval;
 }
 
-amxd_status_t amxd_action_object_list(amxd_object_t * const object,
-                                      AMXD_UNUSED amxd_param_t * const p,
+amxd_status_t amxd_action_object_list(amxd_object_t* const object,
+                                      AMXD_UNUSED amxd_param_t* const p,
                                       amxd_action_t reason,
-                                      const amxc_var_t * const args,
-                                      amxc_var_t * const retval,
-                                      AMXD_UNUSED void *priv) {
+                                      const amxc_var_t* const args,
+                                      amxc_var_t* const retval,
+                                      AMXD_UNUSED void* priv) {
     amxd_status_t status = amxd_status_invalid_function_argument;
     static list_parts_t parts[4] = {
         { "parameters", amxd_action_list_params},
@@ -264,7 +264,7 @@ amxd_status_t amxd_action_object_list(amxd_object_t * const object,
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
     for(uint32_t i = 0; i < 4; i++) {
         if(amxd_must_add(args, parts[i].name, object)) {
-            amxc_var_t *list =
+            amxc_var_t* list =
                 amxc_var_add_key(amxc_llist_t, retval, parts[i].name, NULL);
             status = parts[i].fn(object, args, list);
             when_failed(status, exit);
@@ -275,8 +275,8 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_object_list(amxd_object_t * const object,
-                               amxc_var_t * const list,
+amxd_status_t amxd_object_list(amxd_object_t* const object,
+                               amxc_var_t* const list,
                                uint32_t flags,
                                amxd_dm_access_t access) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -304,8 +304,8 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_object_list_params(amxd_object_t * const object,
-                                      amxc_var_t * const list,
+amxd_status_t amxd_object_list_params(amxd_object_t* const object,
+                                      amxc_var_t* const list,
                                       amxd_dm_access_t access) {
     return amxd_object_list_item(object,
                                  list,
@@ -314,8 +314,8 @@ amxd_status_t amxd_object_list_params(amxd_object_t * const object,
                                  "parameters");
 }
 
-amxd_status_t amxd_object_list_functions(amxd_object_t * const object,
-                                         amxc_var_t * const list,
+amxd_status_t amxd_object_list_functions(amxd_object_t* const object,
+                                         amxc_var_t* const list,
                                          amxd_dm_access_t access) {
     return amxd_object_list_item(object,
                                  list,

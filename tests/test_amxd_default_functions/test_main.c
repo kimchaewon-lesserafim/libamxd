@@ -75,6 +75,8 @@ int main(void) {
         cmocka_unit_test(test_amxd_get_function_filtered),
         cmocka_unit_test(test_amxd_get_function_filtered_invalid),
         cmocka_unit_test(test_amxd_get_function_with_cb),
+        cmocka_unit_test(test_amxd_get_function_recursive_singleton),
+        cmocka_unit_test(test_amxd_get_function_recursive_template),
         cmocka_unit_test(test_amxd_set_function),
         cmocka_unit_test(test_amxd_set_function_with_cb),
         cmocka_unit_test(test_amxd_add_function),

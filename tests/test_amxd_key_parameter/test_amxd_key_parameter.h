@@ -61,30 +61,30 @@
 #ifndef __TEST_AMXD_KEY_PARAMETER_H__
 #define __TEST_AMXD_KEY_PARAMETER_H__
 
-int test_key_parameter_setup(void **state);
-int test_key_parameter_teardown(void **state);
+int test_key_parameter_setup(void** state);
+int test_key_parameter_teardown(void** state);
 
-void test_key_flag_is_set(void **state);
-void test_can_add_key_param_if_no_instances_exist(void **state);
-void test_key_parameters_must_be_set(void **state);
-void test_key_parameters_must_be_unique(void **state);
-void test_can_not_add_key_params_if_instances_exist(void **state);
-void test_can_not_unset_key_attr(void **state);
-void test_can_not_delete_key_parameter(void **state);
-void test_can_not_add_key_param_to(void **state);
-void test_can_not_set_key_attr_on_params_of(void **state);
-void test_object_has_key_parameters(void **state);
-void test_can_build_key_expression(void **state);
-void test_amxd_object_add_instance_verifies_keys(void **state);
-void test_can_check_object_has_key_parameters(void **state);
-void test_can_create_instance_with_unique_keys(void **state);
-void test_can_find_object_with_keys(void **state);
-void test_find_fails_with_invalid_expression_part(void **state);
-void test_find_fails_with_wildcard(void **state);
-void test_can_create_instance_with_alias(void **state);
-void test_can_create_instance_with_non_key_alias(void **state);
-void test_creation_fails_when_alias_value_is_wrong_type(void **state);
-void test_creation_fails_when_alias_starts_with_number(void **state);
-void test_can_find_instances_with_alias(void **state);
+void test_key_flag_is_set(void** state);
+void test_can_add_key_param_if_no_instances_exist(void** state);
+void test_key_parameters_must_be_set(void** state);
+void test_key_parameters_must_be_unique(void** state);
+void test_can_not_add_key_params_if_instances_exist(void** state);
+void test_can_not_unset_key_attr(void** state);
+void test_can_not_delete_key_parameter(void** state);
+void test_can_not_add_key_param_to(void** state);
+void test_can_not_set_key_attr_on_params_of(void** state);
+void test_object_has_key_parameters(void** state);
+void test_can_build_key_expression(void** state);
+void test_amxd_object_add_instance_verifies_keys(void** state);
+void test_can_check_object_has_key_parameters(void** state);
+void test_can_create_instance_with_unique_keys(void** state);
+void test_can_find_object_with_keys(void** state);
+void test_find_fails_with_invalid_expression_part(void** state);
+void test_find_fails_with_wildcard(void** state);
+void test_can_create_instance_with_alias(void** state);
+void test_can_create_instance_with_non_key_alias(void** state);
+void test_creation_fails_when_alias_value_is_wrong_type(void** state);
+void test_creation_fails_when_alias_starts_with_number(void** state);
+void test_can_find_instances_with_alias(void** state);
 
 #endif // __TEST_AMXD_KEY_PARAMETER_H__

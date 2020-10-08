@@ -66,28 +66,28 @@ extern "C"
 {
 #endif
 
-amxp_expr_status_t amxd_object_expr_get_field(amxp_expr_t *expr,
-                                              amxc_var_t *value,
-                                              const char *path,
-                                              void *priv);
+amxp_expr_status_t amxd_object_expr_get_field(amxp_expr_t* expr,
+                                              amxc_var_t* value,
+                                              const char* path,
+                                              void* priv);
 
-amxd_status_t amxd_object_new_key_expr(amxd_object_t * const templ,
-                                       amxp_expr_t **expr,
-                                       const amxc_var_t * const data);
+amxd_status_t amxd_object_new_key_expr(amxd_object_t* const templ,
+                                       amxp_expr_t** expr,
+                                       const amxc_var_t* const data);
 
-amxd_object_t *amxd_object_find_instance(const amxd_object_t * const templ,
-                                         amxp_expr_t *expr);
+amxd_object_t* amxd_object_find_instance(const amxd_object_t* const templ,
+                                         amxp_expr_t* expr);
 
-amxd_object_t *amxd_object_find_next_instance(const amxd_object_t * const instance,
-                                              amxp_expr_t *expr);
+amxd_object_t* amxd_object_find_next_instance(const amxd_object_t* const instance,
+                                              amxp_expr_t* expr);
 
-bool amxd_object_has_matching_instances(const amxd_object_t * const templ,
-                                        amxp_expr_t *expr);
+bool amxd_object_has_matching_instances(const amxd_object_t* const templ,
+                                        amxp_expr_t* expr);
 
-bool amxd_object_has_keys(amxd_object_t * const instance);
+bool amxd_object_has_keys(amxd_object_t* const instance);
 
-bool amxd_object_matches_expr(amxd_object_t * const object,
-                              amxp_expr_t *expr);
+bool amxd_object_matches_expr(amxd_object_t* const object,
+                              amxp_expr_t* expr);
 
 #ifdef __cplusplus
 }

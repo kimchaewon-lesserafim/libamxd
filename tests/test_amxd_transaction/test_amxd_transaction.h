@@ -62,16 +62,16 @@
 #define __TEST_AMXD_TRANSACION_H__
 
 void test_build_dm(void);
-amxd_dm_t *test_get_dm(void);
+amxd_dm_t* test_get_dm(void);
 void test_clean_dm(void);
 
-void test_amxd_transaction_new_delete(void **state);
-void test_amxd_transaction_init_clean(void **state);
-void test_amxd_transaction_add_action(void **state);
-void test_amxd_transaction_select(void **state);
-void test_amxd_transaction_set_param(void **state);
-void test_amxd_transaction_add_inst(void **state);
-void test_amxd_transaction_del_inst(void **state);
-void test_amxd_transaction_apply(void **state);
+void test_amxd_transaction_new_delete(void** state);
+void test_amxd_transaction_init_clean(void** state);
+void test_amxd_transaction_add_action(void** state);
+void test_amxd_transaction_select(void** state);
+void test_amxd_transaction_set_param(void** state);
+void test_amxd_transaction_add_inst(void** state);
+void test_amxd_transaction_del_inst(void** state);
+void test_amxd_transaction_apply(void** state);
 
 #endif // __TEST_AMXD_TRANSACION_H__

@@ -79,8 +79,8 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static bool amxd_object_can_invoke_function(const amxd_object_t * const object,
-                                            const amxd_function_t * const func) {
+static bool amxd_object_can_invoke_function(const amxd_object_t* const object,
+                                            const amxd_function_t* const func) {
     bool retval = false;
 
     if(amxd_object_get_type(object) == amxd_object_instance) {
@@ -96,13 +96,13 @@ exit:
     return retval;
 }
 
-static bool amxd_function_are_args_valid(amxd_function_t *func,
-                                         amxc_var_t *args) {
+static bool amxd_function_are_args_valid(amxd_function_t* func,
+                                         amxc_var_t* args) {
     bool valid = false;
 
     amxc_llist_for_each(it, (&func->args)) {
-        amxd_func_arg_t *arg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
-        amxc_var_t *in_arg = amxc_var_get_key(args,
+        amxd_func_arg_t* arg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
+        amxc_var_t* in_arg = amxc_var_get_key(args,
                                               arg->name,
                                               AMXC_VAR_FLAG_DEFAULT);
         if(arg->attr.in == 0) {
@@ -128,11 +128,11 @@ exit:
     return valid;
 }
 
-static void amxd_function_remove_in_args(amxd_function_t *func,
-                                         amxc_var_t *args) {
+static void amxd_function_remove_in_args(amxd_function_t* func,
+                                         amxc_var_t* args) {
     amxc_llist_for_each(it, (&func->args)) {
-        amxd_func_arg_t *arg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
-        amxc_var_t *in_arg = amxc_var_get_key(args,
+        amxd_func_arg_t* arg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
+        amxc_var_t* in_arg = amxc_var_get_key(args,
                                               arg->name,
                                               AMXC_VAR_FLAG_DEFAULT);
         if(arg->attr.out == 0) {
@@ -141,10 +141,10 @@ static void amxd_function_remove_in_args(amxd_function_t *func,
     }
 }
 
-amxd_status_t amxd_object_add_function(amxd_object_t * const object,
-                                       amxd_function_t * const func) {
+amxd_status_t amxd_object_add_function(amxd_object_t* const object,
+                                       amxd_function_t* const func) {
     amxd_status_t retval = amxd_status_unknown_error;
-    amxd_function_t *object_func = NULL;
+    amxd_function_t* object_func = NULL;
     when_null(object, exit);
     when_null(func, exit);
     when_not_null(func->it.llist, exit);
@@ -152,8 +152,8 @@ amxd_status_t amxd_object_add_function(amxd_object_t * const object,
 
     amxc_llist_for_each(it, (&object->functions)) {
         object_func = amxc_llist_it_get_data(it, amxd_function_t, it);
-        const char *object_func_name = amxd_function_get_name(object_func);
-        const char *func_name = amxd_function_get_name(func);
+        const char* object_func_name = amxd_function_get_name(object_func);
+        const char* func_name = amxd_function_get_name(func);
         if(strcmp(func_name, object_func_name) == 0) {
             break;
         }
@@ -181,12 +181,12 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_object_change_function(amxd_object_t * const object,
-                                          const char *name,
+amxd_status_t amxd_object_change_function(amxd_object_t* const object,
+                                          const char* name,
                                           amxd_object_fn_t impl) {
     amxd_status_t retval = amxd_status_unknown_error;
-    amxd_function_t *func = NULL;
-    amxd_object_t *owner = NULL;
+    amxd_function_t* func = NULL;
+    amxd_object_t* owner = NULL;
 
     when_null(object, exit);
     when_str_empty(name, exit);
@@ -198,7 +198,7 @@ amxd_status_t amxd_object_change_function(amxd_object_t * const object,
         func->impl = impl;
         retval = amxd_status_ok;
     } else {
-        amxd_function_t *new_func = NULL;
+        amxd_function_t* new_func = NULL;
         retval = amxd_function_copy(&new_func, func);
         when_true(retval != amxd_status_ok, exit);
         new_func->impl = impl;
@@ -209,9 +209,9 @@ exit:
     return retval;
 }
 
-amxd_function_t *amxd_object_get_function(const amxd_object_t * const object,
-                                          const char *name) {
-    amxd_function_t *func = NULL;
+amxd_function_t* amxd_object_get_function(const amxd_object_t* const object,
+                                          const char* name) {
+    amxd_function_t* func = NULL;
 
     when_null(object, exit);
     when_str_empty(name, exit);
@@ -225,7 +225,7 @@ amxd_function_t *amxd_object_get_function(const amxd_object_t * const object,
         func = amxd_object_get_function(amxd_object_get_parent(object), name);
     } else {
         if(amxc_llist_it_is_in_list(&object->derived_from)) {
-            amxd_object_t *super = NULL;
+            amxd_object_t* super = NULL;
             super = amxc_container_of(object->derived_from.llist,
                                       amxd_object_t,
                                       derived_objects);
@@ -237,12 +237,12 @@ exit:
     return func;
 }
 
-amxd_status_t amxd_object_invoke_function(amxd_object_t * const object,
-                                          const char *func_name,
-                                          amxc_var_t * const args,
-                                          amxc_var_t * const ret) {
+amxd_status_t amxd_object_invoke_function(amxd_object_t* const object,
+                                          const char* func_name,
+                                          amxc_var_t* const args,
+                                          amxc_var_t* const ret) {
     amxd_status_t retval = amxd_status_unknown_error;
-    amxd_function_t *func = NULL;
+    amxd_function_t* func = NULL;
     when_null(object, exit);
     when_null(ret, exit);
     when_str_empty_status(func_name, exit, retval = amxd_status_invalid_name);
@@ -270,11 +270,11 @@ exit:
     return retval;
 }
 
-uint32_t amxd_object_get_function_count(amxd_object_t * const object,
+uint32_t amxd_object_get_function_count(amxd_object_t* const object,
                                         amxd_dm_access_t access) {
     uint32_t count = 0;
     amxc_var_t funcs;
-    const amxc_llist_t *funcs_list = NULL;
+    const amxc_llist_t* funcs_list = NULL;
 
     when_null(object, exit);
 

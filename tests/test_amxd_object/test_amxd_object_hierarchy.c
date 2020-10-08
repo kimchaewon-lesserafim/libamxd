@@ -81,10 +81,10 @@
 
 static amxd_dm_t dm;
 
-void test_amxd_object_add_object(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child = NULL;
-    amxd_object_t *mib = NULL;
+void test_amxd_object_add_object(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child = NULL;
+    amxd_object_t* mib = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -110,9 +110,9 @@ void test_amxd_object_add_object(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_add_object_invalid_args(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child = NULL;
+void test_amxd_object_add_object_invalid_args(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child = NULL;
     amxd_dm_t dm2;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
@@ -134,11 +134,11 @@ void test_amxd_object_add_object_invalid_args(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_parent(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_object_t *mib = NULL;
+void test_amxd_object_get_parent(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* mib = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -152,6 +152,12 @@ void test_amxd_object_get_parent(UNUSED void **state) {
     assert_ptr_equal(amxd_object_get_parent(child), parent);
     assert_ptr_equal(amxd_object_get_parent(parent), amxd_dm_get_root(&dm));
     assert_ptr_equal(amxd_object_get_parent(amxd_dm_get_root(&dm)), NULL);
+    assert_ptr_equal(amxd_object_findf(instance, "^"), child);
+    assert_ptr_equal(amxd_object_findf(instance, "^.^"), parent);
+    assert_ptr_equal(amxd_object_findf(instance, "^.^.^"), amxd_dm_get_root(&dm));
+    assert_ptr_equal(amxd_object_findf(instance, "^.^.^.parent"), parent);
+    assert_ptr_equal(amxd_object_findf(instance, "^.^.^.^"), NULL);
+    assert_ptr_equal(amxd_object_findf(instance, "^.^.^.^.parent"), NULL);
 
     assert_int_equal(amxd_object_new(&mib, amxd_object_mib, "test-mib"), 0);
     assert_ptr_equal(amxd_object_get_parent(mib), NULL);
@@ -161,11 +167,11 @@ void test_amxd_object_get_parent(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_root(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_object_t *mib = NULL;
+void test_amxd_object_get_root(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* mib = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -195,11 +201,11 @@ void test_amxd_object_get_root(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_dm(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_object_t *mib = NULL;
+void test_amxd_object_get_dm(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* mib = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -226,12 +232,12 @@ void test_amxd_object_get_dm(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_child(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child1 = NULL;
-    amxd_object_t *child2 = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_object_t *mib = NULL;
+void test_amxd_object_get_child(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child1 = NULL;
+    amxd_object_t* child2 = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* mib = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -262,12 +268,12 @@ void test_amxd_object_get_child(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_instance(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child1 = NULL;
-    amxd_object_t *child2 = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_object_t *mib = NULL;
+void test_amxd_object_get_instance(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child1 = NULL;
+    amxd_object_t* child2 = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* mib = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -300,12 +306,12 @@ void test_amxd_object_get_instance(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child1 = NULL;
-    amxd_object_t *child2 = NULL;
-    amxd_object_t *instance = NULL;
-    amxd_object_t *mib = NULL;
+void test_amxd_object_get(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child1 = NULL;
+    amxd_object_t* child2 = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* mib = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -337,11 +343,11 @@ void test_amxd_object_get(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_find(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child1 = NULL;
-    amxd_object_t *child2 = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_find(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child1 = NULL;
+    amxd_object_t* child2 = NULL;
+    amxd_object_t* instance = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -371,11 +377,11 @@ void test_amxd_object_find(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_findf(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child1 = NULL;
-    amxd_object_t *child2 = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_findf(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child1 = NULL;
+    amxd_object_t* child2 = NULL;
+    amxd_object_t* instance = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -407,13 +413,13 @@ void test_amxd_object_findf(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_get_path(UNUSED void **state) {
-    char *path = NULL;
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child1 = NULL;
-    amxd_object_t *child2 = NULL;
-    amxd_object_t *instance_child2 = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_get_path(UNUSED void** state) {
+    char* path = NULL;
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child1 = NULL;
+    amxd_object_t* child2 = NULL;
+    amxd_object_t* instance_child2 = NULL;
+    amxd_object_t* instance = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -483,7 +489,7 @@ void test_amxd_object_get_path(UNUSED void **state) {
 }
 
 static int pos = 0;
-static char *expected_paths_down[] = {
+static char* expected_paths_down[] = {
     NULL,
     "parent",
     "parent.child_1",
@@ -498,10 +504,10 @@ static char *expected_paths_down[] = {
     "parent.child_2.[instance_2].child_2_2",
 };
 
-static void check_path_down(amxd_object_t * const object,
+static void check_path_down(amxd_object_t* const object,
                             UNUSED int32_t depth,
-                            void *priv) {
-    char *path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_EXTENDED);
+                            void* priv) {
+    char* path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_EXTENDED);
     assert_ptr_equal(priv, NULL);
 
     printf("%s == %s?\n", expected_paths_down[pos], path);
@@ -515,17 +521,17 @@ static void check_path_down(amxd_object_t * const object,
     pos++;
 }
 
-static char *expected_paths_up[] = {
+static char* expected_paths_up[] = {
     "parent.child_2.[instance_2]",
     "parent.child_2",
     "parent",
     NULL,
 };
 
-static void check_path_up(amxd_object_t * const object,
+static void check_path_up(amxd_object_t* const object,
                           UNUSED int32_t depth,
-                          void *priv) {
-    char *path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_EXTENDED);
+                          void* priv) {
+    char* path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_EXTENDED);
     assert_ptr_equal(priv, NULL);
 
     printf("%s == %s?\n", expected_paths_up[pos], path);
@@ -539,10 +545,10 @@ static void check_path_up(amxd_object_t * const object,
     pos++;
 }
 
-void test_amxd_object_walk(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_walk(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child = NULL;
+    amxd_object_t* instance = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -573,7 +579,7 @@ void test_amxd_object_walk(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-static char *expected_paths_down_filtered[] = {
+static char* expected_paths_down_filtered[] = {
     NULL,
     "parent",
     "parent.child_1",
@@ -586,9 +592,9 @@ static char *expected_paths_down_filtered[] = {
     "parent.child_2.instance_2.child_2_2",
 };
 
-static bool no_tempate_child_objects(amxd_object_t * const object,
+static bool no_tempate_child_objects(amxd_object_t* const object,
                                      UNUSED int32_t depth,
-                                     void *priv) {
+                                     void* priv) {
     assert_ptr_equal(priv, NULL);
     if((object->type == amxd_object_instance) ||
        ( object->type == amxd_object_template) ||
@@ -604,17 +610,17 @@ static bool no_tempate_child_objects(amxd_object_t * const object,
     return false;
 }
 
-static bool no_root_objects(amxd_object_t * const object,
+static bool no_root_objects(amxd_object_t* const object,
                             UNUSED int32_t depth,
-                            void *priv) {
+                            void* priv) {
     assert_ptr_equal(priv, NULL);
     return object->type != amxd_object_root;
 }
 
-static void check_path_down_filtered(amxd_object_t * const object,
+static void check_path_down_filtered(amxd_object_t* const object,
                                      UNUSED int32_t depth,
-                                     void *priv) {
-    char *path = amxd_object_get_path(object, AMXD_OBJECT_NAMED);
+                                     void* priv) {
+    char* path = amxd_object_get_path(object, AMXD_OBJECT_NAMED);
     assert_ptr_equal(priv, NULL);
 
     printf("%s == %s?\n", expected_paths_down_filtered[pos], path);
@@ -628,10 +634,10 @@ static void check_path_down_filtered(amxd_object_t * const object,
     pos++;
 }
 
-void test_amxd_object_walk_filtered(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_walk_filtered(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child = NULL;
+    amxd_object_t* instance = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -662,15 +668,15 @@ void test_amxd_object_walk_filtered(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-static char *expected_paths_down_depth[] = {
+static char* expected_paths_down_depth[] = {
     NULL,
     "parent",
 };
 
-static void check_path_down_depth(amxd_object_t * const object,
+static void check_path_down_depth(amxd_object_t* const object,
                                   UNUSED int32_t depth,
-                                  void *priv) {
-    char *path = amxd_object_get_path(object, AMXD_OBJECT_NAMED);
+                                  void* priv) {
+    char* path = amxd_object_get_path(object, AMXD_OBJECT_NAMED);
     assert_ptr_equal(priv, NULL);
 
     printf("%s == %s?\n", expected_paths_down_depth[pos], path);
@@ -684,15 +690,15 @@ static void check_path_down_depth(amxd_object_t * const object,
     pos++;
 }
 
-static char *expected_paths_up_depth[] = {
+static char* expected_paths_up_depth[] = {
     "parent.child_2.[2]",
     "parent.child_2",
 };
 
-static void check_path_up_depth(amxd_object_t * const object,
+static void check_path_up_depth(amxd_object_t* const object,
                                 UNUSED int32_t depth,
-                                void *priv) {
-    char *path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_EXTENDED);
+                                void* priv) {
+    char* path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_EXTENDED);
     assert_ptr_equal(priv, NULL);
 
     printf("%s == %s?\n", expected_paths_up_depth[pos], path);
@@ -706,10 +712,10 @@ static void check_path_up_depth(amxd_object_t * const object,
     pos++;
 }
 
-void test_amxd_object_walk_depth(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_walk_depth(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child = NULL;
+    amxd_object_t* instance = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -740,16 +746,16 @@ void test_amxd_object_walk_depth(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_walk_invalid_args(UNUSED void **state) {
+void test_amxd_object_walk_invalid_args(UNUSED void** state) {
     amxd_object_hierarchy_walk(amxd_dm_get_root(&dm), amxd_direction_down, NULL, NULL, INT32_MAX, NULL);
     amxd_object_hierarchy_walk(NULL, amxd_direction_down, NULL, check_path_up_depth, INT32_MAX, NULL);
 }
 
-void test_amxd_object_is_child_of(UNUSED void **state) {
-    amxd_object_t *parent = NULL;
-    amxd_object_t *child1 = NULL;
-    amxd_object_t *child2 = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_is_child_of(UNUSED void** state) {
+    amxd_object_t* parent = NULL;
+    amxd_object_t* child1 = NULL;
+    amxd_object_t* child2 = NULL;
+    amxd_object_t* instance = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 

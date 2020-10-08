@@ -80,11 +80,11 @@
 
 #define UNUSED __attribute__((unused))
 
-void test_can_create_delete_path(UNUSED void **state) {
-    amxd_path_t *path = NULL;
+void test_can_create_delete_path(UNUSED void** state) {
+    amxd_path_t* path = NULL;
 
     int index = 0;
-    const char *verify[] = {
+    const char* verify[] = {
         "Device.", "Interface.", "1.", "Stats."
     };
 
@@ -93,7 +93,7 @@ void test_can_create_delete_path(UNUSED void **state) {
     assert_int_equal(amxc_llist_size(&path->parts.data.vl), 4);
 
     amxc_var_for_each(var, (&path->parts)) {
-        const char *txt = amxc_var_constcast(cstring_t, var);
+        const char* txt = amxc_var_constcast(cstring_t, var);
         printf("%s\n", txt);
         assert_string_equal(txt, verify[index]);
         index++;
@@ -105,11 +105,11 @@ void test_can_create_delete_path(UNUSED void **state) {
     assert_null(path);
 }
 
-void test_can_split_path(UNUSED void **state) {
+void test_can_split_path(UNUSED void** state) {
     amxd_path_t path;
 
     int index = 0;
-    const char *verify[] = {
+    const char* verify[] = {
         "Device.", "Interface.", "1.", "Stats."
     };
 
@@ -117,7 +117,7 @@ void test_can_split_path(UNUSED void **state) {
     assert_int_equal(amxc_llist_size(&path.parts.data.vl), 4);
 
     amxc_var_for_each(var, (&path.parts)) {
-        const char *txt = amxc_var_constcast(cstring_t, var);
+        const char* txt = amxc_var_constcast(cstring_t, var);
         printf("%s\n", txt);
         assert_string_equal(txt, verify[index]);
         index++;
@@ -129,18 +129,18 @@ void test_can_split_path(UNUSED void **state) {
     amxd_path_clean(&path);
 }
 
-void test_can_split_search_path_wildcard(UNUSED void **state) {
+void test_can_split_search_path_wildcard(UNUSED void** state) {
     amxd_path_t path;
 
     int index = 0;
-    const char *verify[] = {
+    const char* verify[] = {
         "Device.", "Interface.", "*", ".", "Stats."
     };
 
     assert_int_equal(amxd_path_init(&path, "Device.Interface.*.Stats."), 0);
 
     amxc_var_for_each(var, (&path.parts)) {
-        const char *txt = amxc_var_constcast(cstring_t, var);
+        const char* txt = amxc_var_constcast(cstring_t, var);
         printf("%s\n", txt);
         assert_string_equal(txt, verify[index]);
         index++;
@@ -153,18 +153,18 @@ void test_can_split_search_path_wildcard(UNUSED void **state) {
     amxd_path_clean(&path);
 }
 
-void test_can_split_search_path_expression(UNUSED void **state) {
+void test_can_split_search_path_expression(UNUSED void** state) {
     amxd_path_t path;
 
     int index = 0;
-    const char *verify[] = {
+    const char* verify[] = {
         "Device.", "Interface.", "[Enable==true]", ".", "Stats."
     };
 
     assert_int_equal(amxd_path_init(&path, "Device.Interface.[Enable==true].Stats.PacketsReceived"), 0);
 
     amxc_var_for_each(var, (&path.parts)) {
-        const char *txt = amxc_var_constcast(cstring_t, var);
+        const char* txt = amxc_var_constcast(cstring_t, var);
         printf("%s\n", txt);
         assert_string_equal(txt, verify[index]);
         index++;
@@ -178,9 +178,9 @@ void test_can_split_search_path_expression(UNUSED void **state) {
     amxd_path_clean(&path);
 }
 
-void test_is_search_path(UNUSED void **state) {
+void test_is_search_path(UNUSED void** state) {
     amxd_path_t path;
-    char *fixed = NULL;
+    char* fixed = NULL;
 
     assert_int_equal(amxd_path_init(&path, "Device.Interface.[Enable==true].Stats.PacketsReceived"), 0);
     assert_true(amxd_path_is_search_path(&path));
@@ -206,9 +206,9 @@ void test_is_search_path(UNUSED void **state) {
     amxd_path_clean(&path);
 }
 
-void test_is_object_path(UNUSED void **state) {
+void test_is_object_path(UNUSED void** state) {
     amxd_path_t path;
-    char *fixed = NULL;
+    char* fixed = NULL;
 
     assert_int_equal(amxd_path_init(&path, "Device.Interface.1.Stats.PacketsReceived"), 0);
     assert_false(amxd_path_is_search_path(&path));
@@ -222,7 +222,7 @@ void test_is_object_path(UNUSED void **state) {
     amxd_path_clean(&path);
 }
 
-void test_can_split_empty_path(UNUSED void **state) {
+void test_can_split_empty_path(UNUSED void** state) {
     amxd_path_t path;
 
     assert_int_equal(amxd_path_init(&path, ""), 0);
@@ -234,9 +234,9 @@ void test_can_split_empty_path(UNUSED void **state) {
     amxd_path_clean(&path);
 }
 
-void test_is_supported_path(UNUSED void **state) {
+void test_is_supported_path(UNUSED void** state) {
     amxd_path_t path;
-    char *fixed = NULL;
+    char* fixed = NULL;
 
     assert_int_equal(amxd_path_init(&path, "Device.Interface.{i}.Stats.PacketsReceived"), 0);
     assert_false(amxd_path_is_search_path(&path));
@@ -256,9 +256,9 @@ void test_is_supported_path(UNUSED void **state) {
     amxd_path_clean(&path);
 }
 
-void test_can_clean_supported_path(UNUSED void **state) {
+void test_can_clean_supported_path(UNUSED void** state) {
     amxd_path_t path;
-    char *clean_path = NULL;
+    char* clean_path = NULL;
 
     assert_int_equal(amxd_path_init(&path, "Device.WiFi.AccessPoint.{i}.AssociatedDevice."), 0);
     amxc_var_dump(&path.parts, STDOUT_FILENO);
@@ -283,7 +283,7 @@ void test_can_clean_supported_path(UNUSED void **state) {
     amxd_path_clean(&path);
 }
 
-void test_is_invalid_path(UNUSED void **state) {
+void test_is_invalid_path(UNUSED void** state) {
     amxd_path_t path;
 
     assert_int_not_equal(amxd_path_init(&path, "Device.WiFi.AccessPoint.{some_id}.AssociatedDevice."), 0);
@@ -304,11 +304,11 @@ void test_is_invalid_path(UNUSED void **state) {
     assert_false(amxd_path_is_object_path(&path));
     assert_false(amxd_path_is_valid(&path));
 
-    assert_int_not_equal(amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.*.AssociatedDevice.*"), 0);
-    assert_false(amxd_path_is_search_path(&path));
+    assert_int_equal(amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.*.AssociatedDevice.*"), 0);
+    assert_true(amxd_path_is_search_path(&path));
     assert_false(amxd_path_is_supported_path(&path));
     assert_false(amxd_path_is_object_path(&path));
-    assert_false(amxd_path_is_valid(&path));
+    assert_true(amxd_path_is_valid(&path));
 
     assert_int_not_equal(amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.*.AssociatedDevice.[Name = \"test\"]"), 0);
     assert_false(amxd_path_is_search_path(&path));
@@ -337,10 +337,10 @@ void test_is_invalid_path(UNUSED void **state) {
     amxd_path_clean(&path);
 }
 
-void test_get_fixed_part(UNUSED void **state) {
+void test_get_fixed_part(UNUSED void** state) {
     amxd_path_t path;
-    const char *p = NULL;
-    char *fixed = NULL;
+    const char* p = NULL;
+    char* fixed = NULL;
 
     assert_int_equal(amxd_path_init(&path, "Device.WiFi.AccessPoint.{i}.AssociatedDevice."), 0);
     fixed = amxd_path_get_fixed_part(&path, false);

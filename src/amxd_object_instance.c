@@ -81,13 +81,13 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static bool amxd_template_has_instance(const amxd_object_t * const templ,
-                                       const char *name) {
+static bool amxd_template_has_instance(const amxd_object_t* const templ,
+                                       const char* name) {
     bool retval = false;
 
     amxc_llist_for_each(it, (&templ->instances)) {
-        const char *n = NULL;
-        amxd_object_t *result = amxc_llist_it_get_data(it, amxd_object_t, it);
+        const char* n = NULL;
+        amxd_object_t* result = amxc_llist_it_get_data(it, amxd_object_t, it);
         n = amxd_object_get_name(result, AMXD_OBJECT_NAMED);
         if(strcmp(n, name) == 0) {
             retval = true;
@@ -98,12 +98,12 @@ static bool amxd_template_has_instance(const amxd_object_t * const templ,
     return retval;
 }
 
-static bool amxd_template_has_index(const amxd_object_t * const templ,
+static bool amxd_template_has_index(const amxd_object_t* const templ,
                                     uint32_t index) {
     bool retval = false;
 
     amxc_llist_for_each(it, (&templ->instances)) {
-        amxd_object_t *result = amxc_llist_it_get_data(it, amxd_object_t, it);
+        amxd_object_t* result = amxc_llist_it_get_data(it, amxd_object_t, it);
         if(result->index == index) {
             retval = true;
             break;
@@ -113,17 +113,17 @@ static bool amxd_template_has_index(const amxd_object_t * const templ,
     return retval;
 }
 
-static amxd_status_t amxd_object_check_instance_alias(amxd_object_t * const templ,
-                                                      amxc_var_t *templ_params,
-                                                      amxc_htable_t *values,
+static amxd_status_t amxd_object_check_instance_alias(amxd_object_t* const templ,
+                                                      amxc_var_t* templ_params,
+                                                      amxc_htable_t* values,
                                                       uint32_t index,
-                                                      const char **name) {
+                                                      const char** name) {
     amxd_status_t status = amxd_status_ok;
-    amxc_var_t *alias = amxc_var_get_key(templ_params, "Alias", AMXC_VAR_FLAG_DEFAULT);
-    amxc_htable_it_t *halias = amxc_htable_get(values, "Alias");
-    const char *obj_name = amxd_object_get_name(templ, AMXD_OBJECT_NAMED);
+    amxc_var_t* alias = amxc_var_get_key(templ_params, "Alias", AMXC_VAR_FLAG_DEFAULT);
+    amxc_htable_it_t* halias = amxc_htable_get(values, "Alias");
+    const char* obj_name = amxd_object_get_name(templ, AMXD_OBJECT_NAMED);
     uint32_t new_index = index == 0 ? (templ->last_index + 1) : index;
-    amxc_var_t *alias_var = NULL;
+    amxc_var_t* alias_var = NULL;
 
     when_null(alias, exit);
     when_true(!amxc_var_constcast(bool, GET_FIELD(alias, "attributes.key")), exit);
@@ -161,14 +161,14 @@ exit:
     return status;
 }
 
-static amxd_status_t amxd_object_instance_validate_id(amxd_object_t *templ,
-                                                      const char **name,
+static amxd_status_t amxd_object_instance_validate_id(amxd_object_t* templ,
+                                                      const char** name,
                                                       uint32_t index,
-                                                      amxc_var_t *templ_params,
-                                                      amxc_var_t *values) {
+                                                      amxc_var_t* templ_params,
+                                                      amxc_var_t* values) {
     amxd_status_t retval = amxd_status_ok;
-    amxp_expr_t *expr = NULL;
-    amxc_htable_t *hvalues = (amxc_htable_t *) amxc_var_constcast(amxc_htable_t, values);
+    amxp_expr_t* expr = NULL;
+    amxc_htable_t* hvalues = (amxc_htable_t*) amxc_var_constcast(amxc_htable_t, values);
     bool has_matches = false;
 
     if(index != 0) {
@@ -201,16 +201,16 @@ exit:
     return retval;
 }
 
-static amxd_status_t amxd_object_instance_set_index_name(amxd_object_t *object,
-                                                         amxd_object_t *templ,
-                                                         const char *name,
+static amxd_status_t amxd_object_instance_set_index_name(amxd_object_t* object,
+                                                         amxd_object_t* templ,
+                                                         const char* name,
                                                          uint32_t index) {
     amxd_status_t retval = amxd_status_unknown_error;
 
     object->index = index == 0 ? templ->last_index + 1 : index;
 
     int size_needed = snprintf(NULL, 0, "%" PRId32, object->index);
-    object->index_name = (char *) calloc(size_needed + 1, sizeof(char));
+    object->index_name = (char*) calloc(size_needed + 1, sizeof(char));
     when_null(object->index_name, exit);
     snprintf(object->index_name, size_needed + 1, "%" PRId32, object->index);
     if(object->name == NULL) {
@@ -229,16 +229,16 @@ exit:
     return retval;
 }
 
-static amxd_status_t amxd_object_instantiate(amxd_object_t **object,
-                                             amxd_object_t *templ,
-                                             const char *name,
+static amxd_status_t amxd_object_instantiate(amxd_object_t** object,
+                                             amxd_object_t* templ,
+                                             const char* name,
                                              uint32_t index,
-                                             amxc_var_t *templ_params,
-                                             amxc_var_t *tmp_values) {
+                                             amxc_var_t* templ_params,
+                                             amxc_var_t* tmp_values) {
     amxd_status_t retval = amxd_status_unknown_error;
     uint32_t attrs = 0;
 
-    *object = (amxd_object_t *) calloc(1, sizeof(amxd_object_t));
+    *object = (amxd_object_t*) calloc(1, sizeof(amxd_object_t));
     when_null((*object), exit);
     retval = amxd_object_init(*object, amxd_object_instance, name, templ_params, tmp_values);
     when_true(retval != amxd_status_ok, exit);
@@ -265,14 +265,14 @@ exit:
     return retval;
 }
 
-static amxd_status_t amxd_cleanup_max_instance(amxd_object_t * const object,
-                                               AMXD_UNUSED amxd_param_t * const param,
+static amxd_status_t amxd_cleanup_max_instance(amxd_object_t* const object,
+                                               AMXD_UNUSED amxd_param_t* const param,
                                                amxd_action_t reason,
-                                               AMXD_UNUSED const amxc_var_t * const args,
-                                               AMXD_UNUSED amxc_var_t * const retval,
-                                               void *priv) {
+                                               AMXD_UNUSED const amxc_var_t* const args,
+                                               AMXD_UNUSED amxc_var_t* const retval,
+                                               void* priv) {
     amxd_status_t status = amxd_status_ok;
-    amxc_var_t *data = (amxc_var_t *) priv;
+    amxc_var_t* data = (amxc_var_t*) priv;
 
     // action private data must not be removed when the action is used
     // on derivced objects.
@@ -286,8 +286,8 @@ static amxd_status_t amxd_cleanup_max_instance(amxd_object_t * const object,
     return status;
 }
 
-static void amxd_object_remove_max_instance_check(amxd_object_t *object,
-                                                  amxc_var_t *max_var) {
+static void amxd_object_remove_max_instance_check(amxd_object_t* object,
+                                                  amxc_var_t* max_var) {
     if(max_var != NULL) {
         amxc_var_delete(&max_var);
         amxd_object_remove_action_cb(object,
@@ -299,9 +299,9 @@ static void amxd_object_remove_max_instance_check(amxd_object_t *object,
     }
 }
 
-static amxd_status_t amxd_object_add_max_instance_check(amxd_object_t *object,
+static amxd_status_t amxd_object_add_max_instance_check(amxd_object_t* object,
                                                         uint32_t max) {
-    amxc_var_t *max_var = NULL;
+    amxc_var_t* max_var = NULL;
     amxd_status_t retval = amxd_status_unknown_error;
 
     amxc_var_new(&max_var);
@@ -329,14 +329,14 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_object_new_instance(amxd_object_t **object,
-                                       amxd_object_t *templ,
-                                       const char *name,
+amxd_status_t amxd_object_new_instance(amxd_object_t** object,
+                                       amxd_object_t* templ,
+                                       const char* name,
                                        uint32_t index,
-                                       amxc_var_t *values) {
+                                       amxc_var_t* values) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t templ_params;
-    amxc_var_t *tmp_values = NULL;
+    amxc_var_t* tmp_values = NULL;
 
     amxc_var_init(&templ_params);
     when_null(object, exit);
@@ -371,10 +371,10 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_object_set_max_instances(amxd_object_t *object,
+amxd_status_t amxd_object_set_max_instances(amxd_object_t* object,
                                             uint32_t max) {
     amxd_status_t retval = amxd_status_unknown_error;
-    amxc_var_t *max_var = NULL;
+    amxc_var_t* max_var = NULL;
     uint32_t instances = 0;
     when_null(object, exit);
     when_true_status(object->type != amxd_object_template,
@@ -385,9 +385,9 @@ amxd_status_t amxd_object_set_max_instances(amxd_object_t *object,
     when_true_status(max < instances, exit, retval = amxd_status_invalid_value);
 
     max_var =
-        (amxc_var_t *) amxd_object_get_action_cb_data(object,
-                                                      action_object_add_inst,
-                                                      amxd_action_object_add_inst);
+        (amxc_var_t*) amxd_object_get_action_cb_data(object,
+                                                     action_object_add_inst,
+                                                     amxd_action_object_add_inst);
     if(max == UINT32_MAX) {
         amxd_object_remove_max_instance_check(object, max_var);
         retval = amxd_status_ok;

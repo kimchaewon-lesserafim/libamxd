@@ -130,18 +130,18 @@ typedef enum _amxd_dm_access {
 typedef struct _amxd_object amxd_object_t;
 typedef struct _amxd_parameter amxd_param_t;
 
-typedef amxd_status_t (*amxd_action_fn_t) (amxd_object_t * const object,    // the object
-                                           amxd_param_t * const param,      // the parameter
-                                           amxd_action_t reason,            // the action id (reason)
-                                           const amxc_var_t * const args,   // action arguments, when null default behaviour
-                                           amxc_var_t * const retval,       // action retval
-                                           void *priv);                     // some private cb data (can be NULL)
+typedef amxd_status_t (* amxd_action_fn_t) (amxd_object_t* const object,    // the object
+                                            amxd_param_t* const param,      // the parameter
+                                            amxd_action_t reason,           // the action id (reason)
+                                            const amxc_var_t* const args,   // action arguments, when null default behaviour
+                                            amxc_var_t* const retval,       // action retval
+                                            void* priv);                    // some private cb data (can be NULL)
 
 typedef struct _amxd_dm_cb {
     amxc_llist_it_t it;
     amxd_action_fn_t fn;
     amxd_action_t reason;
-    void *priv;
+    void* priv;
 } amxd_dm_cb_t;
 //-----------------------------------------------------------------------------
 
@@ -217,8 +217,8 @@ struct _amxd_object {
 
     amxd_object_type_t type;           // object type
     amxd_object_attr_t attr;           // object attributes
-    char *name;                        // object name
-    char *index_name;                  // index as string, by default always null until requested
+    char* name;                        // object name
+    char* index_name;                  // index as string, by default always null until requested
     uint32_t index;                    // index - only valid for instance objects
     uint32_t last_index;               // last index used - only valid for template objects
 
@@ -230,7 +230,7 @@ struct _amxd_object {
     amxc_llist_t derived_objects;      // list of derived objects
     amxc_llist_it_t derived_from;      // derived_from.list points to source object derived_objects
 
-    void *priv;                        // private data
+    void* priv;                        // private data
 
     amxc_llist_t cb_fns;               // action callback functions, see amxd_dm_cb_t
     amxc_array_t mib_names;            // array of added mib names
@@ -248,10 +248,10 @@ typedef struct _amxd_dm {
 // function related typedefs, structs & enums
 typedef struct _amxd_function amxd_function_t;
 
-typedef amxd_status_t (*amxd_object_fn_t) (amxd_object_t *object, // object the function is called on
-                                           amxd_function_t *func, // the function definition
-                                           amxc_var_t *args,      // incoming arguments (type = htable), can be used as out arguments
-                                           amxc_var_t *ret);      // the return value
+typedef amxd_status_t (* amxd_object_fn_t) (amxd_object_t* object, // object the function is called on
+                                            amxd_function_t* func, // the function definition
+                                            amxc_var_t* args,      // incoming arguments (type = htable), can be used as out arguments
+                                            amxc_var_t* ret);      // the return value
 
 typedef enum _amxd_aattr_id {
     amxd_aattr_in,                      // in argument
@@ -271,7 +271,7 @@ typedef struct _amxd_arg_attr {
 typedef struct _amxd_func_arg {
     amxc_llist_it_t it;                // it.list points to the list containing argument in the function def
     amxd_arg_attr_t attr;              // argument attributes
-    char *name;                        // argument name
+    char* name;                        // argument name
     uint32_t type;                     // argument type, must be existing variant type, can be AMXC_VAR_ID_ANY
     amxc_var_t default_value;          // default value for optional arguments
 } amxd_func_arg_t;
@@ -293,7 +293,7 @@ typedef struct _amxd_func_attr {
 struct _amxd_function {
     amxc_llist_it_t it;                // it.list points to the list containing functions in the objects
     amxd_func_attr_t attr;             // function attributes
-    char *name;                        // function name
+    char* name;                        // function name
     uint32_t ret_type;                 // function return type, muist be a amxc_var_id
     amxc_llist_t args;                 // function arguments definition
     amxd_object_fn_t impl;             // function implementation (when null = not implemented)
@@ -302,12 +302,12 @@ struct _amxd_function {
 
 //-----------------------------------------------------------------------------
 // parameter releated typedefs, structs & enums
-typedef amxd_status_t (*amxd_param_read_fn_t) (amxd_param_t *param,      // the parameter
-                                               amxc_var_t *value,
-                                               void *priv);              // private data
-typedef amxd_status_t (*amxd_param_write_fn_t) (amxd_param_t *param,     // the parameter
-                                                const amxc_var_t *value, // the value
-                                                void *priv);             // private data
+typedef amxd_status_t (* amxd_param_read_fn_t) (amxd_param_t* param,      // the parameter
+                                                amxc_var_t* value,
+                                                void* priv);              // private data
+typedef amxd_status_t (* amxd_param_write_fn_t) (amxd_param_t* param,     // the parameter
+                                                 const amxc_var_t* value, // the value
+                                                 void* priv);             // private data
 
 typedef enum _amxd_pattr_id {
     amxd_pattr_template,
@@ -345,10 +345,10 @@ typedef struct _amxd_param_rw {
 struct _amxd_parameter {
     amxc_llist_it_t it;                // it.list points to the list containing parameters in the objects
     amxd_param_attr_t attr;            // parameter attributes
-    char *name;                        // parameter name
+    char* name;                        // parameter name
     amxc_var_t value;                  // parameter value
     amxc_llist_t cb_fns;               // action callback functions, see amxd_dm_cb_t
-    void *priv;                        // private data
+    void* priv;                        // private data
 };
 //-----------------------------------------------------------------------------
 
@@ -362,10 +362,10 @@ typedef enum _amxd_path_type {
 
 typedef struct _amxd_path {
     amxc_string_t path;
-    char *param;
+    char* param;
     amxc_var_t parts;
     amxd_path_type_t type;
-    const char *reason;
+    const char* reason;
 } amxd_path_t;
 
 #ifdef __cplusplus

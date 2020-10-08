@@ -80,12 +80,12 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static void amxd_object_hierarchy_up(amxd_object_t * const object,
+static void amxd_object_hierarchy_up(amxd_object_t* const object,
                                      amxd_object_filter_fn_t filter,
                                      amxd_object_cb_fn_t cb,
                                      int32_t depth,
-                                     void *priv) {
-    amxd_object_t *current = object;
+                                     void* priv) {
+    amxd_object_t* current = object;
     while(current != NULL && depth >= 0) {
         if((filter != NULL) && !filter(current, depth, priv)) {
             break;
@@ -96,12 +96,12 @@ static void amxd_object_hierarchy_up(amxd_object_t * const object,
     }
 }
 
-static void amxd_object_hierarchy_down(amxd_object_t * const object,
+static void amxd_object_hierarchy_down(amxd_object_t* const object,
                                        const amxd_direction_t direction,
                                        amxd_object_filter_fn_t filter,
                                        amxd_object_cb_fn_t cb,
                                        int32_t depth,
-                                       void *priv) {
+                                       void* priv) {
     if(depth < 0) {
         return;
     }
@@ -115,12 +115,12 @@ static void amxd_object_hierarchy_down(amxd_object_t * const object,
 
     depth = depth == INT32_MAX ? INT32_MAX : depth - 1;
     amxd_object_for_each(child, it, object) {
-        amxd_object_t *child = amxc_container_of(it, amxd_object_t, it);
+        amxd_object_t* child = amxc_container_of(it, amxd_object_t, it);
         amxd_object_hierarchy_down(child, direction, filter, cb, depth, priv);
     }
 
     amxd_object_for_each(instance, it, object) {
-        amxd_object_t *instance = amxc_container_of(it, amxd_object_t, it);
+        amxd_object_t* instance = amxc_container_of(it, amxd_object_t, it);
         amxd_object_hierarchy_down(instance, direction, filter, cb, depth, priv);
     }
     if(direction == amxd_direction_down_reverse) {
@@ -128,9 +128,9 @@ static void amxd_object_hierarchy_down(amxd_object_t * const object,
     }
 }
 
-static void amxd_path_prepend_instance(const amxd_object_t *object,
-                                       amxc_string_t *path,
-                                       const char *name,
+static void amxd_path_prepend_instance(const amxd_object_t* object,
+                                       amxc_string_t* path,
+                                       const char* name,
                                        uint32_t length,
                                        const uint32_t flags) {
     if((flags & AMXD_OBJECT_SUPPORTED) == AMXD_OBJECT_SUPPORTED) {
@@ -158,12 +158,12 @@ static void amxd_path_prepend_instance(const amxd_object_t *object,
     }
 }
 
-static char *amxd_object_build_path(const amxd_object_t *object,
-                                    const amxd_object_t *stop,
+static char* amxd_object_build_path(const amxd_object_t* object,
+                                    const amxd_object_t* stop,
                                     const uint32_t flags) {
     amxc_string_t path;
-    const amxd_object_t *current = object;
-    const char *sep = NULL;
+    const amxd_object_t* current = object;
+    const char* sep = NULL;
     int sep_length = 0;
 
     if((flags & AMXD_OBJECT_REGEXP) == AMXD_OBJECT_REGEXP) {
@@ -178,7 +178,7 @@ static char *amxd_object_build_path(const amxd_object_t *object,
 
     while(current != stop &&
           amxd_object_get_name(current, flags) != NULL) {
-        const char *name = amxd_object_get_name(current, flags);
+        const char* name = amxd_object_get_name(current, flags);
         int length = strlen(name);
 
         if(!amxc_string_is_empty(&path)) {
@@ -210,8 +210,8 @@ static char *amxd_object_build_path(const amxd_object_t *object,
     return amxc_string_take_buffer(&path);
 }
 
-amxd_object_t *amxd_object_get_parent(const amxd_object_t * const object) {
-    amxd_object_t *parent = NULL;
+amxd_object_t* amxd_object_get_parent(const amxd_object_t* const object) {
+    amxd_object_t* parent = NULL;
     when_null(object, exit);
     when_true(object->type == amxd_object_mib, exit);
     when_null(object->it.llist, exit);
@@ -226,8 +226,8 @@ exit:
     return parent;
 }
 
-amxd_object_t *amxd_object_get_root(const amxd_object_t * const object) {
-    amxd_object_t *root = NULL;
+amxd_object_t* amxd_object_get_root(const amxd_object_t* const object) {
+    amxd_object_t* root = NULL;
     when_null(object, exit);
     when_true(object->type == amxd_object_mib, exit);
 
@@ -246,9 +246,9 @@ exit:
     return root;
 }
 
-amxd_dm_t *amxd_object_get_dm(const amxd_object_t * const object) {
-    amxd_object_t *root = NULL;
-    amxd_dm_t *dm = NULL;
+amxd_dm_t* amxd_object_get_dm(const amxd_object_t* const object) {
+    amxd_object_t* root = NULL;
+    amxd_dm_t* dm = NULL;
 
     if(amxd_object_get_type(object) != amxd_object_root) {
         root = amxd_object_get_root(object);
@@ -262,15 +262,15 @@ exit:
     return dm;
 }
 
-amxd_object_t *amxd_object_get_child(const amxd_object_t *object,
-                                     const char *name) {
-    amxd_object_t *result = NULL;
+amxd_object_t* amxd_object_get_child(const amxd_object_t* object,
+                                     const char* name) {
+    amxd_object_t* result = NULL;
 
     when_null(object, exit);
     when_str_empty(name, exit);
 
     amxc_llist_for_each(it, (&object->objects)) {
-        const char *n = NULL;
+        const char* n = NULL;
         int length = strlen(name);
         if(name[length - 1] == '.') {
             length--;
@@ -287,15 +287,15 @@ exit:
     return result;
 }
 
-amxd_object_t *amxd_object_get_instance(const amxd_object_t *object,
-                                        const char *name,
+amxd_object_t* amxd_object_get_instance(const amxd_object_t* object,
+                                        const char* name,
                                         uint32_t index) {
-    amxd_object_t *result = NULL;
+    amxd_object_t* result = NULL;
 
     when_null(object, exit);
 
     amxc_llist_for_each(it, (&object->instances)) {
-        const char *n = NULL;
+        const char* n = NULL;
         result = amxc_llist_it_get_data(it, amxd_object_t, it);
         n = amxd_object_get_name(result, AMXD_OBJECT_NAMED);
         if((name != NULL) && (name[0] != 0)) {
@@ -318,8 +318,8 @@ exit:
     return result;
 }
 
-amxd_object_t *amxd_object_get(const amxd_object_t *object, const char *name) {
-    amxd_object_t *result = NULL;
+amxd_object_t* amxd_object_get(const amxd_object_t* object, const char* name) {
+    amxd_object_t* result = NULL;
     when_str_empty(name, exit);
 
     if(amxd_object_get_type(object) == amxd_object_template) {
@@ -337,11 +337,11 @@ exit:
     return result;
 }
 
-amxd_object_t *amxd_object_findf(amxd_object_t * const object,
-                                 const char *rel_path,
+amxd_object_t* amxd_object_findf(amxd_object_t* const object,
+                                 const char* rel_path,
                                  ...) {
-    amxd_object_t *result = NULL;
-    amxd_dm_t *dm = NULL;
+    amxd_object_t* result = NULL;
+    amxd_dm_t* dm = NULL;
     amxd_status_t status = amxd_status_ok;
     amxd_path_t path;
     va_list args;
@@ -367,9 +367,9 @@ exit:
     return result;
 }
 
-amxd_status_t amxd_object_resolve_pathf(amxd_object_t *object,
-                                        amxc_llist_t *paths,
-                                        const char *rel_path,
+amxd_status_t amxd_object_resolve_pathf(amxd_object_t* object,
+                                        amxc_llist_t* paths,
+                                        const char* rel_path,
                                         ...) {
     amxd_status_t status = amxd_status_unknown_error;
     amxd_path_t path;
@@ -392,9 +392,9 @@ exit:
     return status;
 }
 
-char *amxd_object_get_path(const amxd_object_t *object,
+char* amxd_object_get_path(const amxd_object_t* object,
                            const uint32_t flags) {
-    char *path = NULL;
+    char* path = NULL;
     when_null(object, exit);
     when_null(amxd_object_get_name(object, flags), exit);
 
@@ -404,11 +404,11 @@ exit:
     return path;
 }
 
-char *amxd_object_get_rel_path(const amxd_object_t *child,
-                               const amxd_object_t *parent,
+char* amxd_object_get_rel_path(const amxd_object_t* child,
+                               const amxd_object_t* parent,
                                const uint32_t flags) {
 
-    char *path = NULL;
+    char* path = NULL;
     when_null(child, exit);
     when_null(parent, exit);
     when_true(!amxd_object_is_child_of(child, parent), exit);
@@ -420,9 +420,9 @@ exit:
     return path;
 }
 
-bool amxd_object_is_child_of(const amxd_object_t * const child,
-                             const amxd_object_t * const parent) {
-    amxd_object_t *upper = NULL;
+bool amxd_object_is_child_of(const amxd_object_t* const child,
+                             const amxd_object_t* const parent) {
+    amxd_object_t* upper = NULL;
     when_null(child, exit);
     when_null(parent, exit);
 
@@ -438,12 +438,12 @@ exit:
     return (upper != NULL);
 }
 
-void amxd_object_hierarchy_walk(amxd_object_t * const object,
+void amxd_object_hierarchy_walk(amxd_object_t* const object,
                                 const amxd_direction_t direction,
                                 amxd_object_filter_fn_t filter,
                                 amxd_object_cb_fn_t cb,
                                 int32_t depth,
-                                void *priv) {
+                                void* priv) {
     when_null(object, exit);
     when_null(cb, exit);
 
@@ -457,12 +457,12 @@ exit:
     return;
 }
 
-void amxd_object_for_all(amxd_object_t *templ,
-                         const char *spath,
+void amxd_object_for_all(amxd_object_t* templ,
+                         const char* spath,
                          amxd_instance_cb_t fn,
-                         void *priv) {
+                         void* priv) {
     amxc_llist_t paths;
-    amxd_dm_t *dm = amxd_object_get_dm(templ);
+    amxd_dm_t* dm = amxd_object_get_dm(templ);
 
     amxc_llist_init(&paths);
 
@@ -474,8 +474,8 @@ void amxd_object_for_all(amxd_object_t *templ,
     amxd_object_resolve_pathf(templ, &paths, "%s", spath);
 
     amxc_llist_for_each(it, (&paths)) {
-        amxc_string_t *path = amxc_string_from_llist_it(it);
-        amxd_object_t *instance = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
+        amxc_string_t* path = amxc_string_from_llist_it(it);
+        amxd_object_t* instance = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
         if(instance != NULL) {
             fn(templ, instance, priv);
         }

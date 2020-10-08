@@ -90,18 +90,18 @@ static amxd_dm_t dm;
 static int sfd;
 static sigset_t mask;
 
-static void test_event_handler(UNUSED const char * const sig_name,
-                               UNUSED const amxc_var_t * const data,
-                               void * const priv) {
-    int *counter = (int *) priv;
+static void test_event_handler(UNUSED const char* const sig_name,
+                               UNUSED const amxc_var_t* const data,
+                               void* const priv) {
+    int* counter = (int*) priv;
     printf("event recieved %s\n", sig_name);
     (*counter)++;
 }
 
 static void test_build_dm(void) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *child_object = NULL;
-    amxd_param_t *param = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* child_object = NULL;
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -149,7 +149,7 @@ static int read_sig_alarm(void) {
     return 0;
 }
 
-int test_object_event_setup(UNUSED void **state) {
+int test_object_event_setup(UNUSED void** state) {
     test_build_dm();
 
     sigemptyset(&mask);
@@ -164,16 +164,16 @@ int test_object_event_setup(UNUSED void **state) {
     return 0;
 }
 
-int test_object_event_teardown(UNUSED void **state) {
+int test_object_event_teardown(UNUSED void** state) {
     close(sfd);
     amxd_dm_clean(&dm);
 
     return 0;
 }
 
-void test_can_start_and_stop_periodic_inform(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxp_timer_t *expire = NULL;
+void test_can_start_and_stop_periodic_inform(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxp_timer_t* expire = NULL;
     int counter = 0;
 
     amxp_timer_new(&expire, NULL, NULL);
@@ -222,9 +222,9 @@ void test_can_start_and_stop_periodic_inform(UNUSED void **state) {
     amxp_slot_disconnect(&dm.sigmngr, "dm:periodic-inform", test_event_handler);
 }
 
-void test_only_one_periodic_inform_per_object(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxp_timer_t *expire = NULL;
+void test_only_one_periodic_inform_per_object(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxp_timer_t* expire = NULL;
     int counter = 0;
 
     amxp_timer_new(&expire, NULL, NULL);
@@ -250,9 +250,9 @@ void test_only_one_periodic_inform_per_object(UNUSED void **state) {
     amxp_slot_disconnect(&dm.sigmngr, "dm:periodic-inform", test_event_handler);
 }
 
-void test_timer_stops_when_object_is_destroyed(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxp_timer_t *expire = NULL;
+void test_timer_stops_when_object_is_destroyed(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxp_timer_t* expire = NULL;
     int counter = 0;
 
     amxp_timer_new(&expire, NULL, NULL);

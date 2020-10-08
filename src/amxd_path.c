@@ -72,8 +72,8 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static bool amxd_build_path_common(amxc_string_t *path_part, amxc_var_t *path_parts,
-                                   const char *token, bool *quotes, bool *sb, bool *cb) {
+static bool amxd_build_path_common(amxc_string_t* path_part, amxc_var_t* path_parts,
+                                   const char* token, bool* quotes, bool* sb, bool* cb) {
     bool dot = false;
     switch(token[0]) {
     case '"':
@@ -123,8 +123,8 @@ static bool amxd_build_path_common(amxc_string_t *path_part, amxc_var_t *path_pa
     return dot;
 }
 
-static amxc_string_split_status_t amxd_build_path_parts(amxc_llist_t *all,
-                                                        amxc_var_t *path_parts) {
+static amxc_string_split_status_t amxd_build_path_parts(amxc_llist_t* all,
+                                                        amxc_var_t* path_parts) {
     bool quotes = false;
     bool sb = false;
     bool cb = false;
@@ -134,8 +134,8 @@ static amxc_string_split_status_t amxd_build_path_parts(amxc_llist_t *all,
 
     amxc_string_init(&path_part, 0);
     amxc_llist_for_each(it, all) {
-        amxc_string_t *part = amxc_string_from_llist_it(it);
-        const char *txt_part = amxc_string_get(part, 0);
+        amxc_string_t* part = amxc_string_from_llist_it(it);
+        const char* txt_part = amxc_string_get(part, 0);
         if(amxc_string_text_length(part) == 1) {
             if(amxd_build_path_common(&path_part, path_parts, txt_part, &quotes, &sb, &cb)) {
                 amxc_var_add(cstring_t, path_parts, amxc_string_get(&path_part, 0));
@@ -152,13 +152,13 @@ static amxc_string_split_status_t amxd_build_path_parts(amxc_llist_t *all,
     return AMXC_STRING_SPLIT_OK;
 }
 
-static amxd_path_type_t amxd_path_is(amxd_path_t *path) {
+static amxd_path_type_t amxd_path_is(amxd_path_t* path) {
     bool has_supported = false;
     bool has_search = false;
     amxd_path_type_t type = amxd_path_object;
 
     amxc_var_for_each(part, (&path->parts)) {
-        const char *path_str = amxc_var_constcast(cstring_t, part);
+        const char* path_str = amxc_var_constcast(cstring_t, part);
         switch(path_str[0]) {
         case '{':
             if(strncmp(path_str, "{i}", 3) != 0) {
@@ -198,18 +198,17 @@ exit:
     return type;
 }
 
-static amxd_status_t amxd_path_take_param(amxd_path_t *path) {
+static amxd_status_t amxd_path_take_param(amxd_path_t* path) {
     amxd_status_t status = amxd_status_ok;
-    amxc_llist_it_t *last = amxc_llist_get_last(&path->parts.data.vl);
-    amxc_var_t *last_part = amxc_var_from_llist_it(last);
-    const char *name = amxc_var_constcast(cstring_t, last_part);
+    amxc_llist_it_t* last = amxc_llist_get_last(&path->parts.data.vl);
+    amxc_var_t* last_part = amxc_var_from_llist_it(last);
+    const char* name = amxc_var_constcast(cstring_t, last_part);
     int length = strlen(name);
 
     if(name[length - 1] != '.') {
         path->param = amxc_var_take(cstring_t, last_part);
 
-        if((path->param[0] == '[') ||
-           ( path->param[0] == '*')) {
+        if(path->param[0] == '[') {
             status = amxd_status_invalid_path;
             amxc_var_push(cstring_t, last_part, path->param);
             path->param = NULL;
@@ -233,7 +232,7 @@ exit:
     return status;
 }
 
-static amxd_status_t amxd_path_split(amxd_path_t *path,
+static amxd_status_t amxd_path_split(amxd_path_t* path,
                                      amxc_string_split_builder_t fn) {
     amxd_status_t status = amxd_status_unknown_error;
 
@@ -260,8 +259,8 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_path_init(amxd_path_t *path,
-                             const char *object_path) {
+amxd_status_t amxd_path_init(amxd_path_t* path,
+                             const char* object_path) {
     amxd_status_t status = amxd_status_unknown_error;
 
     when_null(path, exit);
@@ -289,7 +288,7 @@ exit:
     return status;
 }
 
-void amxd_path_clean(amxd_path_t *path) {
+void amxd_path_clean(amxd_path_t* path) {
     when_null(path, exit);
 
     amxc_var_clean(&path->parts);
@@ -303,12 +302,12 @@ exit:
     return;
 }
 
-amxd_status_t amxd_path_new(amxd_path_t **path,
-                            const char *object_path) {
+amxd_status_t amxd_path_new(amxd_path_t** path,
+                            const char* object_path) {
     amxd_status_t status = amxd_status_unknown_error;
 
     when_null(path, exit);
-    *path = (amxd_path_t *) calloc(1, sizeof(amxd_path_t));
+    *path = (amxd_path_t*) calloc(1, sizeof(amxd_path_t));
 
     status = amxd_path_init((*path), object_path);
 
@@ -316,7 +315,7 @@ exit:
     return status;
 }
 
-void amxd_path_delete(amxd_path_t **path) {
+void amxd_path_delete(amxd_path_t** path) {
     when_null(path, exit);
     amxd_path_clean(*path);
 
@@ -327,7 +326,7 @@ exit:
     return;
 }
 
-void amxd_path_reset(amxd_path_t *path) {
+void amxd_path_reset(amxd_path_t* path) {
     when_null(path, exit);
 
     amxc_string_reset(&path->path);
@@ -341,9 +340,9 @@ exit:
     return;
 }
 
-amxd_status_t amxd_path_vsetf(amxd_path_t *path,
+amxd_status_t amxd_path_vsetf(amxd_path_t* path,
                               bool add_dot,
-                              const char *obj_path,
+                              const char* obj_path,
                               va_list args) {
     amxd_status_t status = amxd_status_unknown_error;
 
@@ -372,9 +371,9 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_path_setf(amxd_path_t *path,
+amxd_status_t amxd_path_setf(amxd_path_t* path,
                              bool add_dot,
-                             const char *obj_path, ...) {
+                             const char* obj_path, ...) {
     amxd_status_t status = amxd_status_unknown_error;
     va_list args;
 
@@ -389,9 +388,9 @@ exit:
     return status;
 }
 
-const char *amxd_path_get(amxd_path_t *path, int flags) {
+const char* amxd_path_get(amxd_path_t* path, int flags) {
     size_t length = 0;
-    const char *obj_path = NULL;
+    const char* obj_path = NULL;
     if((path == NULL) || amxc_string_is_empty(&path->path)) {
         return NULL;
     }
@@ -412,16 +411,16 @@ const char *amxd_path_get(amxd_path_t *path, int flags) {
     return obj_path;
 }
 
-const char *amxd_path_get_param(amxd_path_t *path) {
+const char* amxd_path_get_param(amxd_path_t* path) {
     return path == NULL ? NULL : path->param;
 }
 
-char *amxd_path_get_first(amxd_path_t *path, bool remove) {
+char* amxd_path_get_first(amxd_path_t* path, bool remove) {
     amxc_string_t first_part;
-    char *first = NULL;
-    amxc_var_t *path_part = NULL;
+    char* first = NULL;
+    amxc_var_t* path_part = NULL;
     int length = 0;
-    const char *path_str = NULL;
+    const char* path_str = NULL;
     amxc_string_init(&first_part, 0);
 
     when_null(path, exit);
@@ -446,16 +445,16 @@ exit:
     return first;
 }
 
-char *amxd_path_get_fixed_part(amxd_path_t *path, bool remove) {
+char* amxd_path_get_fixed_part(amxd_path_t* path, bool remove) {
     amxc_string_t fixed_part;
-    char *fixed = NULL;
+    char* fixed = NULL;
     amxc_string_init(&fixed_part, 0);
 
     when_null(path, exit);
 
     amxc_var_for_each(path_part, (&path->parts)) {
         int length = 0;
-        const char *path_str = amxc_var_constcast(cstring_t, path_part);
+        const char* path_str = amxc_var_constcast(cstring_t, path_part);
         if((path_str[0] == '*') ||
            (path_str[0] == '[') ||
            (path_str[0] == '{')) {
@@ -479,16 +478,16 @@ exit:
     return fixed;
 }
 
-char *amxd_path_get_supported_path(amxd_path_t *path) {
+char* amxd_path_get_supported_path(amxd_path_t* path) {
     amxc_string_t sup_path;
-    char *supported = NULL;
+    char* supported = NULL;
     amxc_string_init(&sup_path, 0);
 
     when_null(path, exit);
 
     amxc_var_for_each(path_part, (&path->parts)) {
         int length = 0;
-        const char *path_str = amxc_var_constcast(cstring_t, path_part);
+        const char* path_str = amxc_var_constcast(cstring_t, path_part);
         if(path_str[0] == '{') {
             continue;
         }

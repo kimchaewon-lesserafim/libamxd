@@ -78,8 +78,8 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-static amxd_status_t amxd_object_check_key_param(amxd_object_t * const object,
-                                                 amxd_param_t * const param) {
+static amxd_status_t amxd_object_check_key_param(amxd_object_t* const object,
+                                                 amxd_param_t* const param) {
     amxd_status_t retval = amxd_status_ok;
 
     if(amxd_param_is_attr_set(param, amxd_pattr_key)) {
@@ -100,10 +100,10 @@ static amxd_status_t amxd_object_check_key_param(amxd_object_t * const object,
     return retval;
 }
 
-amxd_status_t amxd_object_add_param(amxd_object_t * const object,
-                                    amxd_param_t * const param) {
+amxd_status_t amxd_object_add_param(amxd_object_t* const object,
+                                    amxd_param_t* const param) {
     amxd_status_t retval = amxd_status_unknown_error;
-    amxd_param_t *object_param = NULL;
+    amxd_param_t* object_param = NULL;
     when_null(object, exit);
     when_null(param, exit);
     when_not_null(param->it.llist, exit);
@@ -115,8 +115,8 @@ amxd_status_t amxd_object_add_param(amxd_object_t * const object,
 
     amxc_llist_for_each(it, (&object->parameters)) {
         object_param = amxc_llist_it_get_data(it, amxd_param_t, it);
-        const char *object_param_name = amxd_param_get_name(object_param);
-        const char *param_name = amxd_param_get_name(param);
+        const char* object_param_name = amxd_param_get_name(object_param);
+        const char* param_name = amxd_param_get_name(param);
         if(strcmp(param_name, object_param_name) == 0) {
             retval = amxd_status_duplicate;
             goto exit;
@@ -144,9 +144,9 @@ exit:
     return retval;
 }
 
-amxd_param_t *amxd_object_get_param_def(const amxd_object_t * const object,
-                                        const char *name) {
-    amxd_param_t *param = NULL;
+amxd_param_t* amxd_object_get_param_def(const amxd_object_t* const object,
+                                        const char* name) {
+    amxd_param_t* param = NULL;
 
     when_null(object, exit);
     when_str_empty(name, exit);
@@ -154,7 +154,7 @@ amxd_param_t *amxd_object_get_param_def(const amxd_object_t * const object,
 
     amxc_llist_for_each(it, (&object->parameters)) {
         param = amxc_llist_it_get_data(it, amxd_param_t, it);
-        const char *param_name = amxd_param_get_name(param);
+        const char* param_name = amxd_param_get_name(param);
         if(strcmp(param_name, name) == 0) {
             break;
         }
@@ -165,11 +165,11 @@ exit:
     return param;
 }
 
-amxd_status_t amxd_object_set_param(amxd_object_t * const object,
-                                    const char *name,
-                                    amxc_var_t * const value) {
+amxd_status_t amxd_object_set_param(amxd_object_t* const object,
+                                    const char* name,
+                                    amxc_var_t* const value) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_t *params = NULL;
+    amxc_var_t* params = NULL;
     amxc_var_t args;
     amxc_var_t retval;
 
@@ -196,12 +196,12 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_object_get_param(amxd_object_t * const object,
-                                    const char *name,
-                                    amxc_var_t * const value) {
+amxd_status_t amxd_object_get_param(amxd_object_t* const object,
+                                    const char* name,
+                                    amxc_var_t* const value) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t args;
-    amxc_var_t *params = NULL;
+    amxc_var_t* params = NULL;
     amxc_var_t params_value;
 
     amxc_var_init(&args);
@@ -220,7 +220,7 @@ amxd_status_t amxd_object_get_param(amxd_object_t * const object,
                                    &args,
                                    &params_value);
     if(retval == amxd_status_ok) {
-        amxc_var_t *param_val = amxc_var_get_path(&params_value,
+        amxc_var_t* param_val = amxc_var_get_path(&params_value,
                                                   name,
                                                   AMXC_VAR_FLAG_DEFAULT);
         when_null_status(param_val, exit, retval = amxd_status_parameter_not_found);
@@ -233,7 +233,7 @@ exit:
     return retval;
 }
 
-uint32_t amxd_object_get_param_count(amxd_object_t *object, amxd_dm_access_t access) {
+uint32_t amxd_object_get_param_count(amxd_object_t* object, amxd_dm_access_t access) {
     uint32_t count = 0;
     amxc_var_t list;
 

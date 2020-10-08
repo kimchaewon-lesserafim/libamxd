@@ -61,7 +61,7 @@
 #ifndef __TEST_AMXD_ACTION_OBJECT_LIST_H__
 #define __TEST_AMXD_ACTION_OBJECT_LIST_H__
 
-void test_amxd_object_list_params(void **state);
-void test_amxd_object_list(void **state);
+void test_amxd_object_list_params(void** state);
+void test_amxd_object_list(void** state);
 
 #endif // __TEST_AMXD_ACTION_OBJECT_LIST_H__

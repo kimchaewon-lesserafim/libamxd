@@ -78,10 +78,10 @@ static amxc_llist_t base_objects;
 static amxd_object_t base_singleton;
 static amxd_object_t base_template;
 
-static amxd_status_t amxd_object_add_list_func(amxd_object_t *object) {
+static amxd_status_t amxd_object_add_list_func(amxd_object_t* object) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t def_val;
-    amxd_function_t *func = NULL;
+    amxd_function_t* func = NULL;
 
     amxc_var_init(&def_val);
     amxc_var_set(bool, &def_val, true);
@@ -106,10 +106,10 @@ exit:
     return retval;
 }
 
-static amxd_status_t amxd_object_add_get_func(amxd_object_t *object) {
+static amxd_status_t amxd_object_add_get_func(amxd_object_t* object) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t def_val;
-    amxd_function_t *func = NULL;
+    amxd_function_t* func = NULL;
 
     amxc_var_init(&def_val);
     amxc_var_set(cstring_t, &def_val, ".");
@@ -125,6 +125,9 @@ static amxd_status_t amxd_object_add_get_func(amxd_object_t *object) {
     retval = amxd_function_new_arg(func, "parameters", AMXC_VAR_ID_LIST, &def_val);
     amxd_function_arg_set_attr(func, "parameters", amxd_aattr_strict, true);
     when_failed(retval, exit);
+    amxc_var_set(uint32_t, &def_val, 0);
+    retval = amxd_function_new_arg(func, "depth", AMXC_VAR_ID_INT32, &def_val);
+    when_failed(retval, exit);
     amxc_var_set(uint32_t, &def_val, amxd_dm_access_protected);
     retval = amxd_function_new_arg(func, "access", AMXC_VAR_ID_UINT32, &def_val);
     when_failed(retval, exit);
@@ -135,10 +138,10 @@ exit:
     return retval;
 }
 
-static amxd_status_t amxd_object_add_get_supported_func(amxd_object_t *object) {
+static amxd_status_t amxd_object_add_get_supported_func(amxd_object_t* object) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t def_val;
-    amxd_function_t *func = NULL;
+    amxd_function_t* func = NULL;
 
     amxc_var_init(&def_val);
     amxc_var_set(bool, &def_val, false);
@@ -165,10 +168,10 @@ exit:
     return retval;
 }
 
-static amxd_status_t amxd_object_add_set_func(amxd_object_t *object) {
+static amxd_status_t amxd_object_add_set_func(amxd_object_t* object) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t def_val;
-    amxd_function_t *func = NULL;
+    amxd_function_t* func = NULL;
 
     amxc_var_init(&def_val);
 
@@ -191,10 +194,10 @@ exit:
     return retval;
 }
 
-static amxd_status_t amxd_object_add_add_func(amxd_object_t *object) {
+static amxd_status_t amxd_object_add_add_func(amxd_object_t* object) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t def_val;
-    amxd_function_t *func = NULL;
+    amxd_function_t* func = NULL;
 
     amxc_var_init(&def_val);
 
@@ -219,10 +222,10 @@ exit:
     return retval;
 }
 
-static amxd_status_t amxd_object_add_del_func(amxd_object_t *object) {
+static amxd_status_t amxd_object_add_del_func(amxd_object_t* object) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t def_val;
-    amxd_function_t *func = NULL;
+    amxd_function_t* func = NULL;
 
     amxc_var_init(&def_val);
 
@@ -244,9 +247,9 @@ exit:
     return retval;
 }
 
-static amxd_status_t amxd_object_add_describe_func(amxd_object_t *object) {
+static amxd_status_t amxd_object_add_describe_func(amxd_object_t* object) {
     amxd_status_t retval = amxd_status_unknown_error;
-    amxd_function_t *func = NULL;
+    amxd_function_t* func = NULL;
     amxc_var_t def_val;
 
     amxc_var_init(&def_val);
@@ -267,7 +270,7 @@ exit:
     return retval;
 }
 
-void AMXD_PRIVATE amxd_object_init_base(amxd_object_t * const object,
+void AMXD_PRIVATE amxd_object_init_base(amxd_object_t* const object,
                                         const amxd_object_type_t type) {
     amxc_llist_it_init(&object->it);
 
@@ -296,11 +299,11 @@ void AMXD_PRIVATE amxd_object_init_base(amxd_object_t * const object,
     amxc_array_init(&object->mib_names, 0);
 }
 
-bool AMXD_PRIVATE amxd_object_is_base(const amxd_object_t * const object) {
+bool AMXD_PRIVATE amxd_object_is_base(const amxd_object_t* const object) {
     return ((object == &base_singleton) || (object == &base_template));
 }
 
-amxd_status_t AMXD_PRIVATE amxd_dm_base_add_funcs(amxd_object_t *object) {
+amxd_status_t AMXD_PRIVATE amxd_dm_base_add_funcs(amxd_object_t* object) {
     amxd_status_t retval = amxd_status_unknown_error;
 
     // list function
@@ -335,13 +338,13 @@ exit:
     return retval;
 }
 
-void AMXD_PRIVATE amxd_dm_event(const char *signal,
-                                const amxd_object_t * const object,
-                                amxc_var_t * const data,
+void AMXD_PRIVATE amxd_dm_event(const char* signal,
+                                const amxd_object_t* const object,
+                                amxc_var_t* const data,
                                 bool trigger) {
-    amxd_dm_t *dm = amxd_object_get_dm(object);
-    char *path = NULL;
-    char *index_path = NULL;
+    amxd_dm_t* dm = amxd_object_get_dm(object);
+    char* path = NULL;
+    char* index_path = NULL;
     amxc_var_t signal_data;
 
     when_null(dm, exit);
@@ -354,11 +357,11 @@ void AMXD_PRIVATE amxd_dm_event(const char *signal,
     amxc_var_add_key(cstring_t, &signal_data, "object", path);
     amxc_var_add_key(cstring_t, &signal_data, "path", index_path);
     if(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE) {
-        const amxc_htable_t *table_data = amxc_var_constcast(amxc_htable_t, data);
-        amxc_htable_it_t *hit = amxc_htable_get_first(table_data);
+        const amxc_htable_t* table_data = amxc_var_constcast(amxc_htable_t, data);
+        amxc_htable_it_t* hit = amxc_htable_get_first(table_data);
         while(hit) {
-            amxc_var_t *part = amxc_var_from_htable_it(hit);
-            const char *key = amxc_htable_it_get_key(hit);
+            amxc_var_t* part = amxc_var_from_htable_it(hit);
+            const char* key = amxc_htable_it_get_key(hit);
             amxc_var_set_key(&signal_data, key, part, AMXC_VAR_FLAG_DEFAULT);
             hit = amxc_htable_get_first(table_data);
         }
@@ -379,7 +382,7 @@ exit:
     return;
 }
 
-void AMXD_PRIVATE amxd_dm_set_derived_from(amxd_object_t * const object) {
+void AMXD_PRIVATE amxd_dm_set_derived_from(amxd_object_t* const object) {
     amxd_object_type_t type = amxd_object_get_type(object);
     switch(type) {
     case amxd_object_singleton:

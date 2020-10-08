@@ -78,10 +78,10 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-static amxd_status_t amxd_function_arg_init(amxd_func_arg_t * const arg,
-                                            const char *name,
+static amxd_status_t amxd_function_arg_init(amxd_func_arg_t* const arg,
+                                            const char* name,
                                             uint32_t type,
-                                            amxc_var_t *default_value) {
+                                            amxc_var_t* default_value) {
     amxd_status_t retval = amxd_status_unknown_error;
 
     amxc_llist_it_init(&arg->it);
@@ -107,7 +107,7 @@ exit:
     return retval;
 }
 
-static uint32_t amxd_function_arg_get_attributes(const amxd_func_arg_t * const arg) {
+static uint32_t amxd_function_arg_get_attributes(const amxd_func_arg_t* const arg) {
     uint32_t attributes = 0;
 
     attributes |= arg->attr.in << amxd_aattr_in;
@@ -118,7 +118,7 @@ static uint32_t amxd_function_arg_get_attributes(const amxd_func_arg_t * const a
     return attributes;
 }
 
-static void amxd_function_arg_set_attributes(amxd_func_arg_t * const arg,
+static void amxd_function_arg_set_attributes(amxd_func_arg_t* const arg,
                                              const uint32_t attr) {
     arg->attr.in = (attr & (1 << amxd_aattr_in)) == 0 ? 0 : 1;
     arg->attr.out = (attr & (1 << amxd_aattr_out)) == 0 ? 0 : 1;
@@ -126,12 +126,12 @@ static void amxd_function_arg_set_attributes(amxd_func_arg_t * const arg,
     arg->attr.strict = (attr & (1 << amxd_aattr_strict)) == 0 ? 0 : 1;
 }
 
-static bool amxd_function_arg_valid_name(amxd_function_t *func,
-                                         const char *name) {
+static bool amxd_function_arg_valid_name(amxd_function_t* func,
+                                         const char* name) {
     bool retval = true;
 
     amxc_llist_for_each(it, (&func->args)) {
-        amxd_func_arg_t *arg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
+        amxd_func_arg_t* arg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
         if(strcmp(arg->name, name) == 0) {
             retval = false;
             break;
@@ -141,7 +141,7 @@ static bool amxd_function_arg_valid_name(amxd_function_t *func,
     return retval;
 }
 
-void AMXD_PRIVATE amxd_function_arg_clean(amxd_func_arg_t * const arg) {
+void AMXD_PRIVATE amxd_function_arg_clean(amxd_func_arg_t* const arg) {
     amxc_llist_it_take(&arg->it);
 
     amxc_var_clean(&arg->default_value);
@@ -149,12 +149,12 @@ void AMXD_PRIVATE amxd_function_arg_clean(amxd_func_arg_t * const arg) {
     arg->name = NULL;
 }
 
-amxd_status_t amxd_function_new_arg(amxd_function_t *func,
-                                    const char *name,
+amxd_status_t amxd_function_new_arg(amxd_function_t* func,
+                                    const char* name,
                                     const uint32_t type,
-                                    amxc_var_t *default_value) {
+                                    amxc_var_t* default_value) {
     amxd_status_t retval = amxd_status_unknown_error;
-    amxd_func_arg_t *arg = NULL;
+    amxd_func_arg_t* arg = NULL;
     when_null(func, exit);
 
     when_str_empty_status(name, exit, retval = amxd_status_invalid_name);
@@ -162,7 +162,7 @@ amxd_status_t amxd_function_new_arg(amxd_function_t *func,
                      exit,
                      retval = amxd_status_invalid_name);
 
-    arg = (amxd_func_arg_t *) calloc(1, sizeof(amxd_func_arg_t));
+    arg = (amxd_func_arg_t*) calloc(1, sizeof(amxd_func_arg_t));
     when_null(arg, exit);
 
     retval = amxd_function_arg_init(arg, name, type, default_value);
@@ -177,8 +177,8 @@ exit:
     return retval;
 }
 
-void amxd_function_del_arg(amxd_function_t *func, const char *name) {
-    amxd_func_arg_t *arg = NULL;
+void amxd_function_del_arg(amxd_function_t* func, const char* name) {
+    amxd_func_arg_t* arg = NULL;
     when_null(func, exit);
     when_str_empty(name, exit);
 
@@ -192,13 +192,13 @@ exit:
     return;
 }
 
-amxd_status_t amxd_function_arg_set_attr(amxd_function_t * const func,
-                                         const char *name,
+amxd_status_t amxd_function_arg_set_attr(amxd_function_t* const func,
+                                         const char* name,
                                          const amxd_aattr_id_t attr,
                                          const bool enable) {
     amxd_status_t retval = amxd_status_unknown_error;
     uint32_t flags = 0;
-    amxd_func_arg_t *arg = NULL;
+    amxd_func_arg_t* arg = NULL;
     when_null(func, exit);
 
     when_true_status(attr < 0 || attr > amxd_aattr_max,
@@ -229,13 +229,13 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_function_arg_set_attrs(amxd_function_t *func,
-                                          const char *name,
+amxd_status_t amxd_function_arg_set_attrs(amxd_function_t* func,
+                                          const char* name,
                                           const uint32_t bitmask,
                                           bool enable) {
     amxd_status_t retval = amxd_status_unknown_error;
     uint32_t flags = 0;
-    amxd_func_arg_t *arg = NULL;
+    amxd_func_arg_t* arg = NULL;
     uint32_t all = 0;
 
     for(int i = 0; i <= amxd_aattr_max; i++) {
@@ -269,11 +269,11 @@ exit:
     return retval;
 }
 
-bool amxd_function_arg_is_attr_set(const amxd_function_t * const func,
-                                   const char *name,
+bool amxd_function_arg_is_attr_set(const amxd_function_t* const func,
+                                   const char* name,
                                    const amxd_aattr_id_t attr) {
     uint32_t flags = 0;
-    amxd_func_arg_t *arg = NULL;
+    amxd_func_arg_t* arg = NULL;
     bool retval = false;
     when_null(func, exit);
     when_true(attr < 0 || attr > amxd_aattr_max, exit);
@@ -287,12 +287,12 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_function_arg_describe(amxd_func_arg_t * const arg,
-                                         amxc_var_t * const value) {
+amxd_status_t amxd_function_arg_describe(amxd_func_arg_t* const arg,
+                                         amxc_var_t* const value) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_var_t *table = NULL;
+    amxc_var_t* table = NULL;
     uint32_t attrs = 0;
-    static const char *attr_name[] = {
+    static const char* attr_name[] = {
         "in",
         "out",
         "mandatory",

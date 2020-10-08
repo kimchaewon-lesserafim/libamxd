@@ -66,59 +66,59 @@ extern "C"
 {
 #endif
 
-amxd_status_t amxd_path_init(amxd_path_t *path,
-                             const char *object_path);
+amxd_status_t amxd_path_init(amxd_path_t* path,
+                             const char* object_path);
 
-void amxd_path_clean(amxd_path_t *path);
+void amxd_path_clean(amxd_path_t* path);
 
-amxd_status_t amxd_path_new(amxd_path_t **path,
-                            const char *object_path);
+amxd_status_t amxd_path_new(amxd_path_t** path,
+                            const char* object_path);
 
-void amxd_path_delete(amxd_path_t **path);
+void amxd_path_delete(amxd_path_t** path);
 
-void amxd_path_reset(amxd_path_t *path);
+void amxd_path_reset(amxd_path_t* path);
 
-amxd_status_t amxd_path_vsetf(amxd_path_t *path,
+amxd_status_t amxd_path_vsetf(amxd_path_t* path,
                               bool add_dot,
-                              const char *obj_path,
+                              const char* obj_path,
                               va_list args);
 
-amxd_status_t amxd_path_setf(amxd_path_t *path,
+amxd_status_t amxd_path_setf(amxd_path_t* path,
                              bool add_dot,
-                             const char *obj_path, ...);
+                             const char* obj_path, ...);
 
-const char *amxd_path_get(amxd_path_t *path, int flags);
+const char* amxd_path_get(amxd_path_t* path, int flags);
 
-const char *amxd_path_get_param(amxd_path_t *path);
+const char* amxd_path_get_param(amxd_path_t* path);
 
-char *amxd_path_get_first(amxd_path_t *path, bool remove);
+char* amxd_path_get_first(amxd_path_t* path, bool remove);
 
-char *amxd_path_get_fixed_part(amxd_path_t *path, bool remove);
+char* amxd_path_get_fixed_part(amxd_path_t* path, bool remove);
 
-char *amxd_path_get_supported_path(amxd_path_t *path);
+char* amxd_path_get_supported_path(amxd_path_t* path);
 
 static inline
-bool amxd_path_get_type(amxd_path_t *path) {
+bool amxd_path_get_type(amxd_path_t* path) {
     return path == NULL ? amxd_path_invalid : path->type;
 }
 
 static inline
-bool amxd_path_is_valid(amxd_path_t *path) {
+bool amxd_path_is_valid(amxd_path_t* path) {
     return path == NULL ? false : (path->type != amxd_path_invalid);
 }
 
 static inline
-bool amxd_path_is_search_path(amxd_path_t *path) {
+bool amxd_path_is_search_path(amxd_path_t* path) {
     return path == NULL ? false : (path->type == amxd_path_search);
 }
 
 static inline
-bool amxd_path_is_supported_path(amxd_path_t *path) {
+bool amxd_path_is_supported_path(amxd_path_t* path) {
     return path == NULL ? false : (path->type == amxd_path_supported);
 }
 
 static inline
-bool amxd_path_is_object_path(amxd_path_t *path) {
+bool amxd_path_is_object_path(amxd_path_t* path) {
     return path == NULL ? false : (path->type == amxd_path_object);
 }
 

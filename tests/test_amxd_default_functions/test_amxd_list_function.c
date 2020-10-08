@@ -80,13 +80,13 @@
 
 #include "test_amxd_default_functions.h"
 
-void test_amxd_list_function_all(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_list_function_all(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t retval;
     amxc_var_t args;
-    amxc_var_t *part = NULL;
+    amxc_var_t* part = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);
@@ -163,13 +163,13 @@ void test_amxd_list_function_all(UNUSED void **state) {
     test_clean_dm();
 }
 
-void test_amxd_list_function_all_with_cb(UNUSED void **state) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_list_function_all_with_cb(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t retval;
     amxc_var_t args;
-    amxc_var_t *part = NULL;
+    amxc_var_t* part = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);
@@ -248,12 +248,12 @@ void test_amxd_list_function_all_with_cb(UNUSED void **state) {
     test_clean_dm();
 }
 
-void test_amxd_list_function_parts(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_list_function_parts(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
     amxc_var_t retval;
     amxc_var_t args;
-    amxc_var_t *part = NULL;
+    amxc_var_t* part = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);

@@ -81,10 +81,10 @@
 
 static amxd_dm_t dm;
 
-void test_can_set_max_instances(UNUSED void **state) {
-    amxd_object_t *root = NULL;
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_can_set_max_instances(UNUSED void** state) {
+    amxd_object_t* root = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
 
     assert_int_equal(amxd_object_new(&root, amxd_object_singleton, "Root"), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, root), 0);

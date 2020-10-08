@@ -69,138 +69,138 @@ extern "C"
 #include <stdint.h>
 #include <amxd/amxd_types.h>
 
-amxd_status_t amxd_action_param_read(amxd_object_t *object,
-                                     amxd_param_t *param,
+amxd_status_t amxd_action_param_read(amxd_object_t* object,
+                                     amxd_param_t* param,
                                      amxd_action_t reason,
-                                     const amxc_var_t * const args,
-                                     amxc_var_t * const retval,
-                                     void *priv);
+                                     const amxc_var_t* const args,
+                                     amxc_var_t* const retval,
+                                     void* priv);
 
-amxd_status_t amxd_action_param_read_hidden_value(amxd_object_t *object,
-                                                  amxd_param_t *param,
+amxd_status_t amxd_action_param_read_hidden_value(amxd_object_t* object,
+                                                  amxd_param_t* param,
                                                   amxd_action_t reason,
-                                                  const amxc_var_t * const args,
-                                                  amxc_var_t * const retval,
-                                                  void *priv);
+                                                  const amxc_var_t* const args,
+                                                  amxc_var_t* const retval,
+                                                  void* priv);
 
-amxd_status_t amxd_action_param_write(amxd_object_t *object,
-                                      amxd_param_t *param,
+amxd_status_t amxd_action_param_write(amxd_object_t* object,
+                                      amxd_param_t* param,
                                       amxd_action_t reason,
-                                      const amxc_var_t * const args,
-                                      amxc_var_t * const retval,
-                                      void *priv);
+                                      const amxc_var_t* const args,
+                                      amxc_var_t* const retval,
+                                      void* priv);
 
-amxd_status_t amxd_action_param_validate(amxd_object_t *object,
-                                         amxd_param_t *param,
+amxd_status_t amxd_action_param_validate(amxd_object_t* object,
+                                         amxd_param_t* param,
                                          amxd_action_t reason,
-                                         const amxc_var_t * const args,
-                                         amxc_var_t * const retval,
-                                         void *priv);
+                                         const amxc_var_t* const args,
+                                         amxc_var_t* const retval,
+                                         void* priv);
 
-amxd_status_t amxd_action_param_check_range(amxd_object_t *object,
-                                            amxd_param_t *param,
+amxd_status_t amxd_action_param_check_range(amxd_object_t* object,
+                                            amxd_param_t* param,
                                             amxd_action_t reason,
-                                            const amxc_var_t * const args,
-                                            amxc_var_t * const retval,
-                                            void *priv);
+                                            const amxc_var_t* const args,
+                                            amxc_var_t* const retval,
+                                            void* priv);
 
-amxd_status_t amxd_action_param_check_minimum(amxd_object_t *object,
-                                              amxd_param_t *param,
+amxd_status_t amxd_action_param_check_minimum(amxd_object_t* object,
+                                              amxd_param_t* param,
                                               amxd_action_t reason,
-                                              const amxc_var_t * const args,
-                                              amxc_var_t * const retval,
-                                              void *priv);
+                                              const amxc_var_t* const args,
+                                              amxc_var_t* const retval,
+                                              void* priv);
 
-amxd_status_t amxd_action_param_check_maximum(amxd_object_t *object,
-                                              amxd_param_t *param,
+amxd_status_t amxd_action_param_check_maximum(amxd_object_t* object,
+                                              amxd_param_t* param,
                                               amxd_action_t reason,
-                                              const amxc_var_t * const args,
-                                              amxc_var_t * const retval,
-                                              void *priv);
+                                              const amxc_var_t* const args,
+                                              amxc_var_t* const retval,
+                                              void* priv);
 
-amxd_status_t amxd_action_param_check_enum(amxd_object_t *object,
-                                           amxd_param_t *param,
+amxd_status_t amxd_action_param_check_enum(amxd_object_t* object,
+                                           amxd_param_t* param,
                                            amxd_action_t reason,
-                                           const amxc_var_t * const args,
-                                           amxc_var_t * const retval,
-                                           void *priv);
+                                           const amxc_var_t* const args,
+                                           amxc_var_t* const retval,
+                                           void* priv);
 
-amxd_status_t amxd_action_param_check_is_in(amxd_object_t *object,
-                                            amxd_param_t *param,
+amxd_status_t amxd_action_param_check_is_in(amxd_object_t* object,
+                                            amxd_param_t* param,
                                             amxd_action_t reason,
-                                            const amxc_var_t * const args,
-                                            amxc_var_t * const retval,
-                                            void *priv);
+                                            const amxc_var_t* const args,
+                                            amxc_var_t* const retval,
+                                            void* priv);
 
-amxd_status_t amxd_action_param_describe(amxd_object_t *object,
-                                         amxd_param_t *param,
+amxd_status_t amxd_action_param_describe(amxd_object_t* object,
+                                         amxd_param_t* param,
                                          amxd_action_t reason,
-                                         const amxc_var_t * const args,
-                                         amxc_var_t * const retval,
-                                         void *priv);
+                                         const amxc_var_t* const args,
+                                         amxc_var_t* const retval,
+                                         void* priv);
 
-amxd_status_t amxd_action_param_destroy(amxd_object_t *object,
-                                        amxd_param_t *param,
+amxd_status_t amxd_action_param_destroy(amxd_object_t* object,
+                                        amxd_param_t* param,
                                         amxd_action_t reason,
-                                        const amxc_var_t * const args,
-                                        amxc_var_t * const retval,
-                                        void *priv);
+                                        const amxc_var_t* const args,
+                                        amxc_var_t* const retval,
+                                        void* priv);
 
-amxd_status_t amxd_action_object_list(amxd_object_t * const object,
-                                      amxd_param_t * const param,
+amxd_status_t amxd_action_object_list(amxd_object_t* const object,
+                                      amxd_param_t* const param,
                                       amxd_action_t reason,
-                                      const amxc_var_t * const args,
-                                      amxc_var_t * const retval,
-                                      void *priv);
+                                      const amxc_var_t* const args,
+                                      amxc_var_t* const retval,
+                                      void* priv);
 
-amxd_status_t amxd_action_object_describe(amxd_object_t *object,
-                                          amxd_param_t *param,
+amxd_status_t amxd_action_object_describe(amxd_object_t* object,
+                                          amxd_param_t* param,
                                           amxd_action_t reason,
-                                          const amxc_var_t * const args,
-                                          amxc_var_t * const retval,
-                                          void *priv);
+                                          const amxc_var_t* const args,
+                                          amxc_var_t* const retval,
+                                          void* priv);
 
-amxd_status_t amxd_action_object_read(amxd_object_t * const object,
-                                      amxd_param_t * const param,
+amxd_status_t amxd_action_object_read(amxd_object_t* const object,
+                                      amxd_param_t* const param,
                                       amxd_action_t reason,
-                                      const amxc_var_t * const args,
-                                      amxc_var_t * const retval,
-                                      void *priv);
+                                      const amxc_var_t* const args,
+                                      amxc_var_t* const retval,
+                                      void* priv);
 
-amxd_status_t amxd_action_object_write(amxd_object_t * const object,
-                                       amxd_param_t * const param,
+amxd_status_t amxd_action_object_write(amxd_object_t* const object,
+                                       amxd_param_t* const param,
                                        amxd_action_t reason,
-                                       const amxc_var_t * const args,
-                                       amxc_var_t * const retval,
-                                       void *priv);
+                                       const amxc_var_t* const args,
+                                       amxc_var_t* const retval,
+                                       void* priv);
 
-amxd_status_t amxd_action_object_add_inst(amxd_object_t * const object,
-                                          amxd_param_t * const param,
+amxd_status_t amxd_action_object_add_inst(amxd_object_t* const object,
+                                          amxd_param_t* const param,
                                           amxd_action_t reason,
-                                          const amxc_var_t * const args,
-                                          amxc_var_t * const retval,
-                                          void *priv);
+                                          const amxc_var_t* const args,
+                                          amxc_var_t* const retval,
+                                          void* priv);
 
-amxd_status_t amxd_action_object_del_inst(amxd_object_t * const object,
-                                          amxd_param_t * const param,
+amxd_status_t amxd_action_object_del_inst(amxd_object_t* const object,
+                                          amxd_param_t* const param,
                                           amxd_action_t reason,
-                                          const amxc_var_t * const args,
-                                          amxc_var_t * const retval,
-                                          void *priv);
+                                          const amxc_var_t* const args,
+                                          amxc_var_t* const retval,
+                                          void* priv);
 
-amxd_status_t amxd_action_object_destroy(amxd_object_t *object,
-                                         amxd_param_t * const param,
+amxd_status_t amxd_action_object_destroy(amxd_object_t* object,
+                                         amxd_param_t* const param,
                                          amxd_action_t reason,
-                                         const amxc_var_t * const args,
-                                         amxc_var_t * const retval,
-                                         void *priv);
+                                         const amxc_var_t* const args,
+                                         amxc_var_t* const retval,
+                                         void* priv);
 
-amxd_status_t amxd_action_object_validate(amxd_object_t * const object,
-                                          amxd_param_t * const param,
+amxd_status_t amxd_action_object_validate(amxd_object_t* const object,
+                                          amxd_param_t* const param,
                                           amxd_action_t reason,
-                                          const amxc_var_t * const args,
-                                          amxc_var_t * const retval,
-                                          void *priv);
+                                          const amxc_var_t* const args,
+                                          amxc_var_t* const retval,
+                                          void* priv);
 #ifdef __cplusplus
 }
 #endif

@@ -69,19 +69,19 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-amxd_status_t amxd_param_add_action_cb(amxd_param_t * const param,
+amxd_status_t amxd_param_add_action_cb(amxd_param_t* const param,
                                        const amxd_action_t reason,
                                        amxd_action_fn_t fn,
-                                       void *priv) {
+                                       void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_dm_cb_t *cb = NULL;
+    amxd_dm_cb_t* cb = NULL;
     when_null(param, exit);
     when_null(fn, exit);
 
     cb = amxd_get_action(&param->cb_fns, reason, fn);
     when_true(cb != NULL, exit);
 
-    cb = (amxd_dm_cb_t *) calloc(1, sizeof(amxd_dm_cb_t));
+    cb = (amxd_dm_cb_t*) calloc(1, sizeof(amxd_dm_cb_t));
     when_null(cb, exit);
 
     cb->fn = fn;
@@ -95,11 +95,11 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_param_remove_action_cb(amxd_param_t * const param,
+amxd_status_t amxd_param_remove_action_cb(amxd_param_t* const param,
                                           const amxd_action_t reason,
                                           amxd_action_fn_t fn) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_dm_cb_t *cb = NULL;
+    amxd_dm_cb_t* cb = NULL;
     when_null(param, exit);
     when_null(fn, exit);
 
@@ -115,11 +115,11 @@ exit:
     return status;
 }
 
-bool amxd_param_has_action_cb(amxd_param_t * const param,
+bool amxd_param_has_action_cb(amxd_param_t* const param,
                               const amxd_action_t reason,
                               amxd_action_fn_t fn) {
     bool has_cb = false;
-    amxd_dm_cb_t *cb = NULL;
+    amxd_dm_cb_t* cb = NULL;
     when_null(param, exit);
     when_null(fn, exit);
 
@@ -132,10 +132,10 @@ exit:
     return has_cb;
 }
 
-void *amxd_param_get_action_cb_data(amxd_param_t * const param,
+void* amxd_param_get_action_cb_data(amxd_param_t* const param,
                                     const amxd_action_t reason,
                                     amxd_action_fn_t fn) {
-    amxd_dm_cb_t *cb = NULL;
+    amxd_dm_cb_t* cb = NULL;
     when_null(param, exit);
     when_null(fn, exit);
 
@@ -149,11 +149,11 @@ exit:
     }
 }
 
-void amxd_param_set_action_cb_data(amxd_param_t * const param,
+void amxd_param_set_action_cb_data(amxd_param_t* const param,
                                    const amxd_action_t reason,
                                    amxd_action_fn_t fn,
-                                   void *data) {
-    amxd_dm_cb_t *cb = NULL;
+                                   void* data) {
+    amxd_dm_cb_t* cb = NULL;
     when_null(param, exit);
     when_null(fn, exit);
 

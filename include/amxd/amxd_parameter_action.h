@@ -69,27 +69,27 @@ extern "C"
 #include <stdint.h>
 #include <amxd/amxd_types.h>
 
-amxd_status_t amxd_param_add_action_cb(amxd_param_t * const param,
+amxd_status_t amxd_param_add_action_cb(amxd_param_t* const param,
                                        const amxd_action_t reason,
                                        amxd_action_fn_t fn,
-                                       void *priv);
+                                       void* priv);
 
-amxd_status_t amxd_param_remove_action_cb(amxd_param_t * const param,
+amxd_status_t amxd_param_remove_action_cb(amxd_param_t* const param,
                                           const amxd_action_t reason,
                                           amxd_action_fn_t fn);
 
-bool amxd_param_has_action_cb(amxd_param_t * const param,
+bool amxd_param_has_action_cb(amxd_param_t* const param,
                               const amxd_action_t reason,
                               amxd_action_fn_t fn);
 
-void *amxd_param_get_action_cb_data(amxd_param_t * const param,
+void* amxd_param_get_action_cb_data(amxd_param_t* const param,
                                     const amxd_action_t reason,
                                     amxd_action_fn_t fn);
 
-void amxd_param_set_action_cb_data(amxd_param_t * const param,
+void amxd_param_set_action_cb_data(amxd_param_t* const param,
                                    const amxd_action_t reason,
                                    amxd_action_fn_t fn,
-                                   void *data);
+                                   void* data);
 
 #ifdef __cplusplus
 }

@@ -79,11 +79,11 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static void amxd_describe_object_usp(amxc_var_t *object_data,
-                                     amxc_var_t *retval) {
+static void amxd_describe_object_usp(amxc_var_t* object_data,
+                                     amxc_var_t* retval) {
     uint32_t access = 1;
     uint32_t obj_type = GET_UINT32(object_data, "type_id");
-    amxc_var_t *attrs = GET_ARG(object_data, "attributes");
+    amxc_var_t* attrs = GET_ARG(object_data, "attributes");
 
     if(GET_BOOL(attrs, "read-only")) {
         access = 0;
@@ -94,10 +94,10 @@ static void amxd_describe_object_usp(amxc_var_t *object_data,
     }
 }
 
-static void amxd_describe_param_usp(amxc_var_t *param_data,
-                                    amxc_var_t *retval) {
-    amxc_var_t *attrs = GET_ARG(param_data, "attributes");
-    amxc_var_t *name = GET_ARG(param_data, "name");
+static void amxd_describe_param_usp(amxc_var_t* param_data,
+                                    amxc_var_t* retval) {
+    amxc_var_t* attrs = GET_ARG(param_data, "attributes");
+    amxc_var_t* name = GET_ARG(param_data, "name");
 
     amxc_var_set_key(retval, "param_name", name, AMXC_VAR_FLAG_DEFAULT);
     if(GET_BOOL(attrs, "read-only")) {
@@ -109,19 +109,19 @@ static void amxd_describe_param_usp(amxc_var_t *param_data,
     amxc_var_delete(&attrs);
 }
 
-static void amxd_describe_func_usp(amxc_var_t *func_data,
-                                   amxc_var_t *retval) {
-    amxc_string_t *name = amxc_var_take(amxc_string_t, GET_ARG(func_data, "name"));
-    amxc_var_t *args = GET_ARG(func_data, "arguments");
-    amxc_var_t *out_args = NULL;
-    amxc_var_t *in_args = NULL;
+static void amxd_describe_func_usp(amxc_var_t* func_data,
+                                   amxc_var_t* retval) {
+    amxc_string_t* name = amxc_var_take(amxc_string_t, GET_ARG(func_data, "name"));
+    amxc_var_t* args = GET_ARG(func_data, "arguments");
+    amxc_var_t* out_args = NULL;
+    amxc_var_t* in_args = NULL;
 
     amxc_string_append(name, "()", 2);
     amxc_var_add_key(cstring_t, retval, "command_name", amxc_string_get(name, 0));
     out_args = amxc_var_add_key(amxc_llist_t, retval, "output_arg_names", NULL);
     in_args = amxc_var_add_key(amxc_llist_t, retval, "input_arg_names", NULL);
     amxc_var_for_each(arg, args) {
-        amxc_var_t *arg_attrs = GET_ARG(arg, "attributes");
+        amxc_var_t* arg_attrs = GET_ARG(arg, "attributes");
         if(GET_BOOL(arg_attrs, "out")) {
             amxc_var_add(cstring_t, out_args, GET_CHAR(arg, "name"));
         }
@@ -132,9 +132,9 @@ static void amxd_describe_func_usp(amxc_var_t *func_data,
     amxc_string_delete(&name);
 }
 
-static void amxd_get_supported_add_data(amxd_object_t * const object,
-                                        amxc_var_t *data,
-                                        get_supported_args_t *sup) {
+static void amxd_get_supported_add_data(amxd_object_t* const object,
+                                        amxc_var_t* data,
+                                        get_supported_args_t* sup) {
     uint32_t flags = 0;
     amxc_var_t object_data;
 
@@ -149,25 +149,25 @@ static void amxd_get_supported_add_data(amxd_object_t * const object,
 
     amxd_describe_object_usp(&object_data, data);
     if(sup->params) {
-        const amxc_htable_t *params
+        const amxc_htable_t* params
             = amxc_var_constcast(amxc_htable_t, GET_ARG(&object_data, "parameters"));
-        amxc_var_t *usp_params
+        amxc_var_t* usp_params
             = amxc_var_add_key(amxc_llist_t, data, "supported_params", NULL);
         amxc_htable_for_each(it, params) {
-            amxc_var_t *param = amxc_var_from_htable_it(it);
-            amxc_var_t *usp_param = amxc_var_add(amxc_htable_t, usp_params, NULL);
+            amxc_var_t* param = amxc_var_from_htable_it(it);
+            amxc_var_t* usp_param = amxc_var_add(amxc_htable_t, usp_params, NULL);
             amxd_describe_param_usp(param, usp_param);
         }
     }
 
     if(sup->functions) {
-        const amxc_htable_t *funcs
+        const amxc_htable_t* funcs
             = amxc_var_constcast(amxc_htable_t, GET_ARG(&object_data, "functions"));
-        amxc_var_t *usp_funcs
+        amxc_var_t* usp_funcs
             = amxc_var_add_key(amxc_llist_t, data, "supported_commands", NULL);
         amxc_htable_for_each(it, funcs) {
-            amxc_var_t *func = amxc_var_from_htable_it(it);
-            amxc_var_t *usp_func = amxc_var_add(amxc_htable_t, usp_funcs, NULL);
+            amxc_var_t* func = amxc_var_from_htable_it(it);
+            amxc_var_t* usp_func = amxc_var_add(amxc_htable_t, usp_funcs, NULL);
             amxd_describe_func_usp(func, usp_func);
         }
     }
@@ -175,26 +175,26 @@ static void amxd_get_supported_add_data(amxd_object_t * const object,
     amxc_var_clean(&object_data);
 }
 
-static bool amxd_get_supported_filter(amxd_object_t * const object,
+static bool amxd_get_supported_filter(amxd_object_t* const object,
                                       AMXD_UNUSED int32_t depth,
-                                      AMXD_UNUSED void *priv) {
+                                      AMXD_UNUSED void* priv) {
     return (amxd_object_get_type(object) != amxd_object_instance);
 }
 
-static void amxd_get_supported_impl(amxd_object_t * const object,
+static void amxd_get_supported_impl(amxd_object_t* const object,
                                     AMXD_UNUSED int32_t depth,
-                                    void *priv) {
-    get_supported_args_t *sup = (get_supported_args_t *) priv;
-    char *sup_path = amxd_object_get_path(object,
+                                    void* priv) {
+    get_supported_args_t* sup = (get_supported_args_t*) priv;
+    char* sup_path = amxd_object_get_path(object,
                                           AMXD_OBJECT_TERMINATE |
                                           AMXD_OBJECT_SUPPORTED);
-    amxc_var_t *data = amxc_var_add_key(amxc_htable_t, sup->ret, sup_path, NULL);
+    amxc_var_t* data = amxc_var_add_key(amxc_htable_t, sup->ret, sup_path, NULL);
     amxd_get_supported_add_data(object, data, sup);
     free(sup_path);
 }
 
-amxd_status_t amxd_get_supported(amxd_object_t *object,
-                                 get_supported_args_t *sup,
+amxd_status_t amxd_get_supported(amxd_object_t* object,
+                                 get_supported_args_t* sup,
                                  bool recursive) {
     amxd_status_t status = amxd_status_ok;
 
@@ -207,10 +207,10 @@ amxd_status_t amxd_get_supported(amxd_object_t *object,
                                    INT32_MAX,
                                    sup);
     } else {
-        char *sup_path = amxd_object_get_path(object,
+        char* sup_path = amxd_object_get_path(object,
                                               AMXD_OBJECT_TERMINATE |
                                               AMXD_OBJECT_SUPPORTED);
-        amxc_var_t *data = amxc_var_add_key(amxc_htable_t, sup->ret, sup_path, NULL);
+        amxc_var_t* data = amxc_var_add_key(amxc_htable_t, sup->ret, sup_path, NULL);
         amxd_get_supported_add_data(object, data, sup);
         free(sup_path);
     }

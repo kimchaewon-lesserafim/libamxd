@@ -61,7 +61,7 @@
 #ifndef __TEST_AMXD_ACTION_OBJECT_VALIDATE_H__
 #define __TEST_AMXD_ACTION_OBJECT_VALIDATE_H__
 
-void test_amxd_object_validate(void **state);
-void test_amxd_object_validate_with_cb(void **state);
+void test_amxd_object_validate(void** state);
+void test_amxd_object_validate_with_cb(void** state);
 
 #endif // __TEST_AMXD_ACTION_OBJECT_VALIDATE_H__

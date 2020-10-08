@@ -69,70 +69,70 @@ extern "C"
 #include <stdint.h>
 #include <amxd/amxd_types.h>
 
-amxd_status_t amxd_function_new(amxd_function_t **func,  // dm function definition
-                                const char *name,        // the function name that will be visible in dm
+amxd_status_t amxd_function_new(amxd_function_t** func,  // dm function definition
+                                const char* name,        // the function name that will be visible in dm
                                 const uint32_t ret_type, // return type of the function, must match an existing amxc_var_type_id
                                 amxd_object_fn_t impl);  //
 
-void amxd_function_delete(amxd_function_t **func);
-amxd_status_t amxd_function_copy(amxd_function_t **dest,
-                                 const amxd_function_t * const source);
+void amxd_function_delete(amxd_function_t** func);
+amxd_status_t amxd_function_copy(amxd_function_t** dest,
+                                 const amxd_function_t* const source);
 
 // query the function
-amxd_object_t *amxd_function_get_owner(const amxd_function_t * const func);      // returns object were definition is
-amxd_function_t *amxd_function_get_base(const amxd_function_t * const func);     // if func is in derived object, get the func implemantion of the base, otherwise the same
-const char *amxd_function_get_name(const amxd_function_t * const func);
+amxd_object_t* amxd_function_get_owner(const amxd_function_t* const func);       // returns object were definition is
+amxd_function_t* amxd_function_get_base(const amxd_function_t* const func);      // if func is in derived object, get the func implemantion of the base, otherwise the same
+const char* amxd_function_get_name(const amxd_function_t* const func);
 
 static inline
-uint32_t amxd_function_get_type(const amxd_function_t * const func) {
+uint32_t amxd_function_get_type(const amxd_function_t* const func) {
     return func == NULL ? AMXC_VAR_ID_NULL : func->ret_type;
 }
 
-amxd_status_t amxd_function_set_attr(amxd_function_t *func,
+amxd_status_t amxd_function_set_attr(amxd_function_t* func,
                                      const amxd_fattr_id_t attr,
                                      const bool enable);
 
-amxd_status_t amxd_function_set_attrs(amxd_function_t *func,
+amxd_status_t amxd_function_set_attrs(amxd_function_t* func,
                                       const uint32_t bitmask,
                                       bool enable);
 
-uint32_t amxd_function_get_attrs(const amxd_function_t * const func);
+uint32_t amxd_function_get_attrs(const amxd_function_t* const func);
 
-bool amxd_function_is_attr_set(const amxd_function_t * const func,
+bool amxd_function_is_attr_set(const amxd_function_t* const func,
                                const amxd_fattr_id_t attr);
 
-amxd_status_t amxd_function_set_impl(amxd_function_t * const func,
+amxd_status_t amxd_function_set_impl(amxd_function_t* const func,
                                      amxd_object_fn_t impl);
 
-amxd_status_t amxd_function_describe(amxd_function_t * const func,
-                                     amxc_var_t * const value);
+amxd_status_t amxd_function_describe(amxd_function_t* const func,
+                                     amxc_var_t* const value);
 
 // function arguments
-amxd_status_t amxd_function_new_arg(amxd_function_t *func,
-                                    const char *name,
+amxd_status_t amxd_function_new_arg(amxd_function_t* func,
+                                    const char* name,
                                     const uint32_t type,
-                                    amxc_var_t *default_value);
-void amxd_function_del_arg(amxd_function_t *func, const char *name);
+                                    amxc_var_t* default_value);
+void amxd_function_del_arg(amxd_function_t* func, const char* name);
 
-amxd_func_arg_t *amxd_function_get_arg(const amxd_function_t * const func,
-                                       const char *name);
+amxd_func_arg_t* amxd_function_get_arg(const amxd_function_t* const func,
+                                       const char* name);
 
-amxd_status_t amxd_function_arg_set_attr(amxd_function_t * const func,
-                                         const char *name,
+amxd_status_t amxd_function_arg_set_attr(amxd_function_t* const func,
+                                         const char* name,
                                          const amxd_aattr_id_t attr,
                                          const bool enable);
 
-amxd_status_t amxd_function_arg_set_attrs(amxd_function_t *func,
-                                          const char *name,
+amxd_status_t amxd_function_arg_set_attrs(amxd_function_t* func,
+                                          const char* name,
                                           const uint32_t bitmask,
                                           bool enable);
 
-bool amxd_function_arg_is_attr_set(const amxd_function_t * const func,
-                                   const char *name,
+bool amxd_function_arg_is_attr_set(const amxd_function_t* const func,
+                                   const char* name,
                                    const amxd_aattr_id_t attr);
 
-amxd_status_t amxd_function_arg_describe(amxd_func_arg_t * const arg,
-                                         amxc_var_t * const value);
+amxd_status_t amxd_function_arg_describe(amxd_func_arg_t* const arg,
+                                         amxc_var_t* const value);
 
 #ifdef __cplusplus
 }

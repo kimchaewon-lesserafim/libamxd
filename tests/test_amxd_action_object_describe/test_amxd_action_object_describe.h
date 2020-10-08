@@ -61,8 +61,8 @@
 #ifndef __TEST_AMXD_ACTION_OBJECT_DESCRIBE_H__
 #define __TEST_AMXD_ACTION_OBJECT_DESCRIBE_H__
 
-void test_amxd_object_describe(void **state);
-void test_amxd_object_describe_params(void **state);
-void test_amxd_object_describe_functions(void **state);
+void test_amxd_object_describe(void** state);
+void test_amxd_object_describe_params(void** state);
+void test_amxd_object_describe_functions(void** state);
 
 #endif // __TEST_AMXD_ACTION_OBJECT_DESCRIBE_H__

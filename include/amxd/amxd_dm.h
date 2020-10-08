@@ -101,7 +101,7 @@ extern "C"
    @return
    Returns amxd_status_ok if successful.
  */
-amxd_status_t amxd_dm_new(amxd_dm_t **dm);
+amxd_status_t amxd_dm_new(amxd_dm_t** dm);
 
 /**
    @ingroup amxd_dm
@@ -119,7 +119,7 @@ amxd_status_t amxd_dm_new(amxd_dm_t **dm);
    @param dm a pointer to the location where the pointer to the data model is
              store.
  */
-void amxd_dm_delete(amxd_dm_t **dm);
+void amxd_dm_delete(amxd_dm_t** dm);
 
 /**
    @ingroup amxd_dm
@@ -139,7 +139,7 @@ void amxd_dm_delete(amxd_dm_t **dm);
    @return
    Returns amxd_status_ok if successful.
  */
-amxd_status_t amxd_dm_init(amxd_dm_t *dm);
+amxd_status_t amxd_dm_init(amxd_dm_t* dm);
 
 /**
    @ingroup amxd_dm
@@ -152,13 +152,13 @@ amxd_status_t amxd_dm_init(amxd_dm_t *dm);
 
    @param dm the pointer to the data model structure
  */
-void amxd_dm_clean(amxd_dm_t *dm);
+void amxd_dm_clean(amxd_dm_t* dm);
 
-amxd_status_t amxd_dm_store_mib(amxd_dm_t * const dm,
-                                amxd_object_t * const object);
+amxd_status_t amxd_dm_store_mib(amxd_dm_t* const dm,
+                                amxd_object_t* const object);
 
-amxd_object_t *amxd_dm_get_mib(amxd_dm_t * const dm,
-                               const char *name);
+amxd_object_t* amxd_dm_get_mib(amxd_dm_t* const dm,
+                               const char* name);
 
 /**
    @ingroup amxd_dm
@@ -180,8 +180,8 @@ amxd_object_t *amxd_dm_get_mib(amxd_dm_t * const dm,
    @return
    Returns amxd_status_ok if successful.
  */
-amxd_status_t amxd_dm_add_root_object(amxd_dm_t * const dm,
-                                      amxd_object_t * const object);
+amxd_status_t amxd_dm_add_root_object(amxd_dm_t* const dm,
+                                      amxd_object_t* const object);
 
 /**
    @ingroup amxd_dm
@@ -199,7 +199,7 @@ amxd_status_t amxd_dm_add_root_object(amxd_dm_t * const dm,
    @return
    Returns amxd_status_ok if successful.
  */
-amxd_status_t amxd_dm_remove_root_object(amxd_dm_t * const dm, const char *name);
+amxd_status_t amxd_dm_remove_root_object(amxd_dm_t* const dm, const char* name);
 
 /**
    @ingroup amxd_dm
@@ -215,15 +215,17 @@ amxd_status_t amxd_dm_remove_root_object(amxd_dm_t * const dm, const char *name)
    Returns the pointer to the root object of the data model or NULL if the
    data model pointer (dm) is NULL.
  */
-amxd_object_t *amxd_dm_get_root(amxd_dm_t * const dm);
+amxd_object_t* amxd_dm_get_root(amxd_dm_t* const dm);
 
-amxd_object_t *amxd_dm_findf(amxd_dm_t * const dm,
-                             const char *abs_path,
+amxd_object_t* amxd_dm_get_object(amxd_dm_t* const dm, const char* name);
+
+amxd_object_t* amxd_dm_findf(amxd_dm_t* const dm,
+                             const char* abs_path,
                              ...) __attribute__ ((format(printf, 2, 3)));
 
-amxd_status_t amxd_dm_resolve_pathf(amxd_dm_t * const dm,
-                                    amxc_llist_t *paths,
-                                    const char *abs_path,
+amxd_status_t amxd_dm_resolve_pathf(amxd_dm_t* const dm,
+                                    amxc_llist_t* paths,
+                                    const char* abs_path,
                                     ...)  __attribute__ ((format(printf, 3, 4)));
 /**
    @ingroup amxd_dm
@@ -251,8 +253,8 @@ amxd_status_t amxd_dm_resolve_pathf(amxd_dm_t * const dm,
    @return
    The path to the object, or NULL
  */
-const char *amxd_dm_signal_get_path(amxd_dm_t * const dm,
-                                    const amxc_var_t * const signal_data);
+const char* amxd_dm_signal_get_path(amxd_dm_t* const dm,
+                                    const amxc_var_t* const signal_data);
 
 /**
    @ingroup amxd_dm
@@ -280,16 +282,16 @@ const char *amxd_dm_signal_get_path(amxd_dm_t * const dm,
    @return
    Pointer to the data model object or NULL.
  */
-amxd_object_t *amxd_dm_signal_get_object(amxd_dm_t * const dm,
-                                         const amxc_var_t * const signal_data);
+amxd_object_t* amxd_dm_signal_get_object(amxd_dm_t* const dm,
+                                         const amxc_var_t* const signal_data);
 
-amxd_status_t amxd_dm_invoke_action(amxd_object_t *object,
-                                    amxd_param_t *param,
+amxd_status_t amxd_dm_invoke_action(amxd_object_t* object,
+                                    amxd_param_t* param,
                                     amxd_action_t reason,
-                                    const amxc_var_t * const args,
-                                    amxc_var_t * const retval);
+                                    const amxc_var_t* const args,
+                                    amxc_var_t* const retval);
 static inline
-amxd_status_t amxd_dm_get_status(amxd_dm_t *dm) {
+amxd_status_t amxd_dm_get_status(amxd_dm_t* dm) {
     return dm == NULL ? amxd_status_invalid_arg : dm->status;
 }
 

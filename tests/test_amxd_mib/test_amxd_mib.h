@@ -61,15 +61,16 @@
 #ifndef __TEST_AMXD_MIB_H__
 #define __TEST_AMXD_MIB_H__
 
-void test_can_define_and_store_mib(void **state);
-void test_can_add_remove_mib_to_from_object(void **state);
-void test_can_add_multiple_mibs(void **state);
-void test_add_mib_fails_when_duplicates(void **state);
-void test_add_mib_fails_when_object_not_in_dm(void **state);
-void test_functions_check_input_args(void **state);
-void test_get_root_of_mib_is_null(void **state);
-void test_set_attrs_on_mib_fails(void **state);
-void test_add_mib_to_object_fails_when_leads_to_function_duplicate(void **state);
-void test_add_mib_can_override_function(void **state);
+void test_can_define_and_store_mib(void** state);
+void test_can_add_remove_mib_to_from_object(void** state);
+void test_can_add_multiple_mibs(void** state);
+void test_add_mib_fails_when_duplicates(void** state);
+void test_add_mib_fails_when_object_not_in_dm(void** state);
+void test_functions_check_input_args(void** state);
+void test_get_root_of_mib_is_null(void** state);
+void test_set_attrs_on_mib_fails(void** state);
+void test_add_mib_to_object_fails_when_leads_to_function_duplicate(void** state);
+void test_add_mib_can_override_function(void** state);
+void test_add_mib_to_instance(void** state);
 
 #endif // __TEST_AMXD_MIB_H__

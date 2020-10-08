@@ -61,7 +61,7 @@
 #ifndef __TEST_AMXD_PARAMETER_ACTION_H__
 #define __TEST_AMXD_PARAMETER_ACTION_H__
 
-void test_amxd_param_add_action_cb(void **state);
-void test_amxd_param_remove_action_cb(void **state);
+void test_amxd_param_add_action_cb(void** state);
+void test_amxd_param_remove_action_cb(void** state);
 
 #endif // __TEST_AMXD_PARAMETER_ACTION_H__

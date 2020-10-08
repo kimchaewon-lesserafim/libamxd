@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 1.1.0 - 2020-10-02(13:38:23 +0000)
+
+### Changes
+
+- Update code style
+- Add api function amxd_dm_get_object
+- Add ^ symbol in path for go up in hierarchy
+
+### New
+
+- It must be possible to get a sub-tree recursive
+
+### Fixes 
+
+- Mibs are not correctly added to instance objects
+
 ## Release 1.0.7 - 2020-09-23(10:34:42 +0000)
 
 ### New

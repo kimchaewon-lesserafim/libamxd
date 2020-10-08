@@ -70,30 +70,30 @@ extern "C"
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_function.h>
 
-amxd_status_t amxd_object_add_function(amxd_object_t * const object,
-                                       amxd_function_t * const func);
+amxd_status_t amxd_object_add_function(amxd_object_t* const object,
+                                       amxd_function_t* const func);
 
-amxd_status_t amxd_object_change_function(amxd_object_t * const object,
-                                          const char *name,
+amxd_status_t amxd_object_change_function(amxd_object_t* const object,
+                                          const char* name,
                                           amxd_object_fn_t impl);
 
-amxd_function_t *amxd_object_get_function(const amxd_object_t * const object,
-                                          const char *name);
+amxd_function_t* amxd_object_get_function(const amxd_object_t* const object,
+                                          const char* name);
 
-amxd_status_t amxd_object_list_functions(amxd_object_t * const object,
-                                         amxc_var_t * const list,
+amxd_status_t amxd_object_list_functions(amxd_object_t* const object,
+                                         amxc_var_t* const list,
                                          amxd_dm_access_t access);
 
-amxd_status_t amxd_object_describe_functions(amxd_object_t * const object,
-                                             amxc_var_t * const value,
+amxd_status_t amxd_object_describe_functions(amxd_object_t* const object,
+                                             amxc_var_t* const value,
                                              amxd_dm_access_t access);
 
-amxd_status_t amxd_object_invoke_function(amxd_object_t * const object,
-                                          const char *func_name,
-                                          amxc_var_t * const args,
-                                          amxc_var_t * const ret);
+amxd_status_t amxd_object_invoke_function(amxd_object_t* const object,
+                                          const char* func_name,
+                                          amxc_var_t* const args,
+                                          amxc_var_t* const ret);
 
-uint32_t amxd_object_get_function_count(amxd_object_t * const object,
+uint32_t amxd_object_get_function_count(amxd_object_t* const object,
                                         amxd_dm_access_t access);
 
 #ifdef __cplusplus

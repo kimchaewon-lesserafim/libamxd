@@ -84,12 +84,12 @@
 
 static amxd_dm_t dm;
 
-static amxd_status_t amxd_test_validate(amxd_object_t * const object,
-                                        UNUSED amxd_param_t * const p,
+static amxd_status_t amxd_test_validate(amxd_object_t* const object,
+                                        UNUSED amxd_param_t* const p,
                                         amxd_action_t reason,
-                                        UNUSED const amxc_var_t * const args,
-                                        UNUSED amxc_var_t * const retval,
-                                        UNUSED void *priv) {
+                                        UNUSED const amxc_var_t* const args,
+                                        UNUSED amxc_var_t* const retval,
+                                        UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     uint32_t ivalue = 0;
     bool bvalue = false;
@@ -110,10 +110,10 @@ static amxd_status_t amxd_test_validate(amxd_object_t * const object,
     return status;
 }
 
-static amxd_object_t *test_build_dm(void) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_param_t *param = NULL;
+static amxd_object_t* test_build_dm(void) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -143,9 +143,9 @@ static amxd_object_t *test_build_dm(void) {
     return template;
 }
 
-void test_amxd_object_validate(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_validate(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
 
     template = test_build_dm();
 
@@ -166,9 +166,9 @@ void test_amxd_object_validate(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_object_validate_with_cb(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_object_validate_with_cb(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
 
     template = test_build_dm();
     amxd_object_add_action_cb(template, action_object_validate, amxd_action_object_validate, NULL);

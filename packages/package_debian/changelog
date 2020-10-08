@@ -1,3 +1,13 @@
+libamxd (1.1.0) unstable; urgency=medium
+
+  * Update code style
+  * Add api function amxd_dm_get_object
+  * Add ^ symbol in path for go up in hierarchy
+  * It must be possible to get a sub-tree recursive
+  * Mibs are not correctly added to instance objects
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 02 Oct 2020 13:38:28 +0000
+
 libamxd (1.0.7) unstable; urgency=medium
 
   * Add function to get first part of path

@@ -79,12 +79,12 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static void amxd_object_remove_mib_params(amxd_object_t * const object,
-                                          amxd_object_t * const mib) {
+static void amxd_object_remove_mib_params(amxd_object_t* const object,
+                                          amxd_object_t* const mib) {
     amxc_llist_for_each(it, (&mib->parameters)) {
-        amxd_param_t *mib_param = amxc_llist_it_get_data(it, amxd_param_t, it);
-        const char *param_name = amxd_param_get_name(mib_param);
-        amxd_param_t *obj_param = amxd_object_get_param_def(object, param_name);
+        amxd_param_t* mib_param = amxc_llist_it_get_data(it, amxd_param_t, it);
+        const char* param_name = amxd_param_get_name(mib_param);
+        amxd_param_t* obj_param = amxd_object_get_param_def(object, param_name);
         if(obj_param == NULL) {
             continue;
         }
@@ -92,12 +92,12 @@ static void amxd_object_remove_mib_params(amxd_object_t * const object,
     }
 }
 
-static void amxd_object_remove_mib_functions(amxd_object_t * const object,
-                                             amxd_object_t * const mib) {
+static void amxd_object_remove_mib_functions(amxd_object_t* const object,
+                                             amxd_object_t* const mib) {
     amxc_llist_for_each(it, (&mib->functions)) {
-        amxd_function_t *mib_func = amxc_llist_it_get_data(it, amxd_function_t, it);
-        const char *func_name = amxd_function_get_name(mib_func);
-        amxd_function_t *obj_func = amxd_object_get_function(object, func_name);
+        amxd_function_t* mib_func = amxc_llist_it_get_data(it, amxd_function_t, it);
+        const char* func_name = amxd_function_get_name(mib_func);
+        amxd_function_t* obj_func = amxd_object_get_function(object, func_name);
         if(obj_func == NULL) {
             continue;
         }
@@ -105,12 +105,12 @@ static void amxd_object_remove_mib_functions(amxd_object_t * const object,
     }
 }
 
-static void amxd_object_remove_mib_objects(amxd_object_t * const object,
-                                           amxd_object_t * const mib) {
+static void amxd_object_remove_mib_objects(amxd_object_t* const object,
+                                           amxd_object_t* const mib) {
     amxc_llist_for_each(it, (&mib->objects)) {
-        amxd_object_t *mib_obj = amxc_llist_it_get_data(it, amxd_object_t, it);
-        const char *obj_name = amxd_object_get_name(mib_obj, AMXD_OBJECT_NAMED);
-        amxd_object_t *obj_child = amxd_object_get_child(object, obj_name);
+        amxd_object_t* mib_obj = amxc_llist_it_get_data(it, amxd_object_t, it);
+        const char* obj_name = amxd_object_get_name(mib_obj, AMXD_OBJECT_NAMED);
+        amxd_object_t* obj_child = amxd_object_get_child(object, obj_name);
         if(obj_child == NULL) {
             continue;
         }
@@ -118,11 +118,11 @@ static void amxd_object_remove_mib_objects(amxd_object_t * const object,
     }
 }
 
-static void amxd_object_clear_mib(amxd_object_t * const object,
-                                  const char *mib_name) {
-    amxc_array_it_t *ait = amxc_array_get_first(&object->mib_names);
+static void amxd_object_clear_mib(amxd_object_t* const object,
+                                  const char* mib_name) {
+    amxc_array_it_t* ait = amxc_array_get_first(&object->mib_names);
     while(ait != NULL) {
-        const char *name = (const char *) amxc_array_it_get_data(ait);
+        const char* name = (const char*) amxc_array_it_get_data(ait);
         if(name != NULL) {
             if(strcmp(name, mib_name) == 0) {
                 amxc_array_it_take_data(ait);
@@ -133,27 +133,27 @@ static void amxd_object_clear_mib(amxd_object_t * const object,
     }
 }
 
-static bool amxd_object_can_add_mib(amxd_object_t * const object,
-                                    amxd_object_t * const mib) {
+static bool amxd_object_can_add_mib(amxd_object_t* const object,
+                                    amxd_object_t* const mib) {
     bool retval = false;
     amxc_llist_for_each(it, (&mib->objects)) {
-        amxd_object_t *mib_obj = amxc_llist_it_get_data(it, amxd_object_t, it);
-        const char *obj_name = amxd_object_get_name(mib_obj, AMXD_OBJECT_NAMED);
-        amxd_object_t *obj_child = amxd_object_get_child(object, obj_name);
+        amxd_object_t* mib_obj = amxc_llist_it_get_data(it, amxd_object_t, it);
+        const char* obj_name = amxd_object_get_name(mib_obj, AMXD_OBJECT_NAMED);
+        amxd_object_t* obj_child = amxd_object_get_child(object, obj_name);
         when_true(obj_child != NULL, exit);
     }
 
     amxc_llist_for_each(it, (&mib->parameters)) {
-        amxd_param_t *mib_param = amxc_llist_it_get_data(it, amxd_param_t, it);
-        const char *param_name = amxd_param_get_name(mib_param);
-        amxd_param_t *obj_param = amxd_object_get_param_def(object, param_name);
+        amxd_param_t* mib_param = amxc_llist_it_get_data(it, amxd_param_t, it);
+        const char* param_name = amxd_param_get_name(mib_param);
+        amxd_param_t* obj_param = amxd_object_get_param_def(object, param_name);
         when_true(obj_param != NULL, exit);
     }
 
     amxc_llist_for_each(it, (&mib->functions)) {
-        amxd_function_t *mib_func = amxc_llist_it_get_data(it, amxd_function_t, it);
-        const char *func_name = amxd_function_get_name(mib_func);
-        amxd_function_t *obj_func = amxd_object_get_self_func(object, func_name);
+        amxd_function_t* mib_func = amxc_llist_it_get_data(it, amxd_function_t, it);
+        const char* func_name = amxd_function_get_name(mib_func);
+        amxd_function_t* obj_func = amxd_object_get_self_func(object, func_name);
         when_true(obj_func != NULL, exit);
     }
 
@@ -162,17 +162,17 @@ exit:
     return retval;
 }
 
-bool amxd_object_has_mib(amxd_object_t *object,
-                         const char *mib_name) {
+bool amxd_object_has_mib(amxd_object_t* object,
+                         const char* mib_name) {
     bool retval = false;
-    amxc_array_it_t *ait = NULL;
+    amxc_array_it_t* ait = NULL;
 
     when_null(object, exit);
     when_str_empty(mib_name, exit);
 
     ait = amxc_array_get_first(&object->mib_names);
     while(ait != NULL) {
-        const char *name = (const char *) amxc_array_it_get_data(ait);
+        const char* name = (const char*) amxc_array_it_get_data(ait);
         if(name != NULL) {
             if(strcmp(name, mib_name) == 0) {
                 retval = true;
@@ -186,12 +186,12 @@ exit:
     return retval;
 }
 
-amxd_status_t amxd_object_add_mib(amxd_object_t * const object,
-                                  const char *mib_name) {
+amxd_status_t amxd_object_add_mib(amxd_object_t* const object,
+                                  const char* mib_name) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_dm_t *dm = amxd_object_get_dm(object);
-    amxd_object_t *mib = amxd_dm_get_mib(dm, mib_name);
-    amxc_array_it_t *ait = NULL;
+    amxd_dm_t* dm = amxd_object_get_dm(object);
+    amxd_object_t* mib = amxd_dm_get_mib(dm, mib_name);
+    amxc_array_it_t* ait = NULL;
 
     when_null(dm, exit);
     when_null_status(mib, exit, status = amxd_status_object_not_found);
@@ -208,9 +208,9 @@ amxd_status_t amxd_object_add_mib(amxd_object_t * const object,
     mib_name = amxd_object_get_name(mib, AMXD_OBJECT_NAMED);
     ait = amxc_array_get_first_free(&object->mib_names);
     if(ait == NULL) {
-        amxc_array_append_data(&object->mib_names, (void *) mib_name);
+        amxc_array_append_data(&object->mib_names, (void*) mib_name);
     } else {
-        amxc_array_it_set_data(ait, (void *) mib_name);
+        amxc_array_it_set_data(ait, (void*) mib_name);
     }
 
     status = amxd_status_ok;
@@ -219,11 +219,11 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_object_remove_mib(amxd_object_t * const object,
-                                     const char *mib_name) {
+amxd_status_t amxd_object_remove_mib(amxd_object_t* const object,
+                                     const char* mib_name) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_dm_t *dm = amxd_object_get_dm(object);
-    amxd_object_t *mib = amxd_dm_get_mib(dm, mib_name);
+    amxd_dm_t* dm = amxd_object_get_dm(object);
+    amxd_object_t* mib = amxd_dm_get_mib(dm, mib_name);
 
     when_null(dm, exit);
     when_null_status(mib, exit, status = amxd_status_object_not_found);
@@ -238,7 +238,7 @@ exit:
     return status;
 }
 
-void amxd_mib_delete(amxd_object_t **mib) {
+void amxd_mib_delete(amxd_object_t** mib) {
     when_null(mib, exit);
     when_null(*mib, exit);
 

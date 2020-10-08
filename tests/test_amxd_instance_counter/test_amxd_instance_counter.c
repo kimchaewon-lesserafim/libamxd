@@ -84,10 +84,10 @@
 
 static amxd_dm_t dm;
 
-static amxd_object_t *test_build_dm(void) {
-    amxd_object_t *object = NULL;
-    amxd_object_t *template = NULL;
-    amxd_object_t *subobject = NULL;
+static amxd_object_t* test_build_dm(void) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* subobject = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -117,11 +117,11 @@ static amxd_object_t *test_build_dm(void) {
     return template;
 }
 
-void test_amxd_set_counter(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *childtemplate = NULL;
-    amxd_object_t *main_obj = NULL;
-    amxd_param_t *counter = NULL;
+void test_amxd_set_counter(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* childtemplate = NULL;
+    amxd_object_t* main_obj = NULL;
+    amxd_param_t* counter = NULL;
 
     template = test_build_dm();
     main_obj = amxd_object_get_parent(template);
@@ -156,10 +156,10 @@ void test_amxd_set_counter(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_set_counter_invalid(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *main_obj = NULL;
-    amxd_param_t *counter = NULL;
+void test_amxd_set_counter_invalid(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* main_obj = NULL;
+    amxd_param_t* counter = NULL;
 
     template = test_build_dm();
     main_obj = amxd_object_get_parent(template);
@@ -179,11 +179,11 @@ void test_amxd_set_counter_invalid(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_counter_has_correct_value(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *childtemplate = NULL;
-    amxd_object_t *main_obj = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_counter_has_correct_value(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* childtemplate = NULL;
+    amxd_object_t* main_obj = NULL;
+    amxd_object_t* instance = NULL;
 
     template = test_build_dm();
     main_obj = amxd_object_get_parent(template);
@@ -210,10 +210,10 @@ void test_amxd_counter_has_correct_value(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_counter_changes(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *main_obj = NULL;
-    amxd_object_t *instance = NULL;
+void test_amxd_counter_changes(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* main_obj = NULL;
+    amxd_object_t* instance = NULL;
     amxd_trans_t trans;
 
 
@@ -224,11 +224,11 @@ void test_amxd_counter_changes(UNUSED void **state) {
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "MainObject1.Template");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
     assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
     amxd_trans_clean(&trans);
@@ -248,11 +248,11 @@ void test_amxd_counter_changes(UNUSED void **state) {
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "MainObject4.Template.1.Child.ChildTemplate");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
     assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
     amxd_trans_clean(&trans);
@@ -282,9 +282,9 @@ void test_amxd_counter_changes(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_counter_is_removed_when_template_deleted(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *main_obj = NULL;
+void test_amxd_counter_is_removed_when_template_deleted(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* main_obj = NULL;
 
     template = test_build_dm();
     main_obj = amxd_object_get_parent(template);
@@ -301,10 +301,10 @@ void test_amxd_counter_is_removed_when_template_deleted(UNUSED void **state) {
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_counter_stops_counting_when_attribute_is_removed(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *main_obj = NULL;
-    amxd_param_t *param = NULL;
+void test_amxd_counter_stops_counting_when_attribute_is_removed(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* main_obj = NULL;
+    amxd_param_t* param = NULL;
     amxd_trans_t trans;
 
 
@@ -315,11 +315,11 @@ void test_amxd_counter_stops_counting_when_attribute_is_removed(UNUSED void **st
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "MainObject1.Template");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
     assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
     amxd_trans_clean(&trans);
@@ -335,11 +335,11 @@ void test_amxd_counter_stops_counting_when_attribute_is_removed(UNUSED void **st
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "MainObject1.Template");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
     assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
     amxd_trans_clean(&trans);
@@ -352,10 +352,10 @@ void test_amxd_counter_stops_counting_when_attribute_is_removed(UNUSED void **st
     amxd_dm_clean(&dm);
 }
 
-void test_amxd_counter_is_not_changed_on_any_event(UNUSED void **state) {
-    amxd_object_t *template = NULL;
-    amxd_object_t *main_obj = NULL;
-    amxd_param_t *param = NULL;
+void test_amxd_counter_is_not_changed_on_any_event(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* main_obj = NULL;
+    amxd_param_t* param = NULL;
     amxd_trans_t trans;
 
     template = test_build_dm();
@@ -365,11 +365,11 @@ void test_amxd_counter_is_not_changed_on_any_event(UNUSED void **state) {
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "MainObject1.Template");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_select_pathf(&trans, "..");
+    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
     assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
     amxd_trans_clean(&trans);

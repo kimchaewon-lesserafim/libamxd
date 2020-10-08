@@ -61,15 +61,15 @@
 #ifndef __TEST_AMXD_OBJECT_ACTION_H__
 #define __TEST_AMXD_OBJECT_ACTION_H__
 
-void test_amxd_object_add_action_cb(void **state);
-void test_amxd_object_add_action_cb_invalid_args(void **state);
-void test_amxd_object_remove_action_cb(void **state);
-void test_amxd_object_remove_action_cb_invalid_args(void **state);
+void test_amxd_object_add_action_cb(void** state);
+void test_amxd_object_add_action_cb_invalid_args(void** state);
+void test_amxd_object_remove_action_cb(void** state);
+void test_amxd_object_remove_action_cb_invalid_args(void** state);
 
-void test_amxd_object_recursive_set(void **state);
-void test_amxd_object_recursive_del_inst_valid(void **state);
-void test_amxd_object_recursive_del_inst_invalid(void **state);
-void test_amxd_object_recursive_destroy_valid(void **state);
-void test_amxd_object_recursive_destroy_invalid(void **state);
+void test_amxd_object_recursive_set(void** state);
+void test_amxd_object_recursive_del_inst_valid(void** state);
+void test_amxd_object_recursive_del_inst_invalid(void** state);
+void test_amxd_object_recursive_destroy_valid(void** state);
+void test_amxd_object_recursive_destroy_invalid(void** state);
 
 #endif // __TEST_AMXD_OBJECT_ACTION_H__

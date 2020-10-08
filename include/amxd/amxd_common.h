@@ -72,9 +72,9 @@ extern "C"
 #define IS_BIT_SET(b, f) ((b & (1 << f)) != 0)
 #define IS_SET(b, f) ((b & f) == f)
 
-const char *amxd_status_string(const amxd_status_t status);
+const char* amxd_status_string(const amxd_status_t status);
 
-bool amxd_name_is_valid(const char *name);
+bool amxd_name_is_valid(const char* name);
 
 #ifdef __cplusplus
 }
