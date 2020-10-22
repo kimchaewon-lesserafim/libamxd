@@ -95,6 +95,7 @@ static amxd_status_t amxd_function_init(amxd_function_t* const func,
     func->attr.templ = 0;
     func->attr.instance = 0;
     func->attr.priv = 0;
+    func->attr.prot = 0;
 
     if((ret_type == AMXC_VAR_ID_ANY) ||
        ( amxc_var_get_type(ret_type) != NULL)) {
@@ -130,15 +131,17 @@ static uint32_t amxd_function_get_attributes(const amxd_function_t* const func) 
     attributes |= func->attr.templ << amxd_fattr_template;
     attributes |= func->attr.instance << amxd_fattr_instance;
     attributes |= func->attr.priv << amxd_fattr_private;
+    attributes |= func->attr.prot << amxd_fattr_protected;
 
     return attributes;
 }
 
 static void amxd_function_set_attributes(amxd_function_t* const func,
                                          const uint32_t attr) {
-    func->attr.templ = (attr & (1 << amxd_fattr_template)) == 0 ? 0 : 1;
-    func->attr.instance = (attr & (1 << amxd_fattr_instance)) == 0 ? 0 : 1;
-    func->attr.priv = (attr & (1 << amxd_fattr_private)) == 0 ? 0 : 1;
+    func->attr.templ = IS_BIT_SET(attr, amxd_fattr_template);
+    func->attr.instance = IS_BIT_SET(attr, amxd_fattr_instance);
+    func->attr.priv = IS_BIT_SET(attr, amxd_fattr_private);
+    func->attr.prot = IS_BIT_SET(attr, amxd_fattr_protected);
 }
 
 amxd_status_t amxd_function_new(amxd_function_t** func,
@@ -310,6 +313,7 @@ uint32_t amxd_function_get_attrs(const amxd_function_t* const func) {
     attributes |= func->attr.templ << amxd_fattr_template;
     attributes |= func->attr.instance << amxd_fattr_instance;
     attributes |= func->attr.priv << amxd_fattr_private;
+    attributes |= func->attr.prot << amxd_fattr_protected;
 
 exit:
     return attributes;

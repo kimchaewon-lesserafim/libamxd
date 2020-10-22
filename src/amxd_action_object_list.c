@@ -168,10 +168,15 @@ static amxd_status_t amxd_action_list_objs(amxd_object_t* const object,
                                            AMXD_UNUSED const amxc_var_t* args,
                                            amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
+    amxd_dm_access_t access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
+
     amxc_llist_for_each(it, (&object->objects)) {
         amxd_object_t* child = amxc_llist_it_get_data(it, amxd_object_t, it);
         const char* name = amxd_object_get_name(child, AMXD_OBJECT_NAMED);
-        amxc_var_add(cstring_t, retval, name);
+        uint32_t attrs = amxd_object_get_attrs(child);
+        if(amxd_action_can_access_object(attrs, access)) {
+            amxc_var_add(cstring_t, retval, name);
+        }
     }
     status = amxd_status_ok;
 
@@ -243,6 +248,7 @@ amxd_status_t amxd_action_object_list(amxd_object_t* const object,
                                       amxc_var_t* const retval,
                                       AMXD_UNUSED void* priv) {
     amxd_status_t status = amxd_status_invalid_function_argument;
+    amxd_dm_access_t access = amxd_dm_access_public;
     static list_parts_t parts[4] = {
         { "parameters", amxd_action_list_params},
         { "functions", amxd_action_list_funcs},
@@ -260,6 +266,11 @@ amxd_status_t amxd_action_object_list(amxd_object_t* const object,
                      amxc_var_type_of(args) != AMXC_VAR_ID_HTABLE,
                      exit,
                      status = amxd_status_invalid_function_argument);
+
+    access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
+    when_true_status(!amxd_action_verify_access(object, access),
+                     exit,
+                     status = amxd_status_object_not_found);
 
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
     for(uint32_t i = 0; i < 4; i++) {

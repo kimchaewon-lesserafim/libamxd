@@ -191,7 +191,8 @@ typedef enum _amxd_oattr_id {
                                  can be added when an object is locked. Attributes
                                  of the object can not be changed anymore after
                                  locking the object*/
-    amxd_oattr_max = amxd_oattr_locked
+    amxd_oattr_protected,
+    amxd_oattr_max = amxd_oattr_protected
 } amxd_oattr_id_t;
 
 typedef enum _amxd_direction {
@@ -206,6 +207,7 @@ typedef struct _amxd_object_attr {
     uint32_t persistent : 1;            // object is persistent if in dm tree, dm save will store the object
     uint32_t priv : 1;                  // object is private - not visible to remote clients
     uint32_t locked : 1;                // object is locked - not possible to add new functions or parameters
+    uint32_t prot : 1;                  // object is not visible from external sources
 } amxd_object_attr_t;
 
 struct _amxd_object {
@@ -280,7 +282,8 @@ typedef enum _amxd_fattr_id {
     amxd_fattr_template,                // can be called on template objects
     amxd_fattr_instance,                // can be called on instance objects
     amxd_fattr_private,                 // is not visible to remote clients
-    amxd_fattr_max = amxd_fattr_private
+    amxd_fattr_protected,
+    amxd_fattr_max = amxd_fattr_protected
 } amxd_fattr_id_t;
 
 typedef struct _amxd_func_attr {
@@ -288,6 +291,7 @@ typedef struct _amxd_func_attr {
     uint32_t instance : 1;           // function can be called on instance objects
                                      // REMARK: functions on singleton objects should ignore these flags
     uint32_t priv : 1;               // function is private - not visible to remote clients
+    uint32_t prot : 1;               // not visible from external sources (web-ui, usp, ...)
 } amxd_func_attr_t;
 
 struct _amxd_function {
@@ -319,7 +323,8 @@ typedef enum _amxd_pattr_id {
     amxd_pattr_counter,
     amxd_pattr_key,
     amxd_pattr_unique,
-    amxd_pattr_max = amxd_pattr_unique
+    amxd_pattr_protected,
+    amxd_pattr_max = amxd_pattr_protected
 } amxd_pattr_id_t;
 
 typedef struct _amxd_param_attr {
@@ -335,6 +340,7 @@ typedef struct _amxd_param_attr {
     uint32_t counter : 1;            // the parameter is an instance counter
     uint32_t key : 1;                // the parameter is a key parameter
     uint32_t unique : 1;             // Can only be set in combination with the key attribute
+    uint32_t prot : 1;               // Not visible from external sources (web-ui, usp, ...)
 } amxd_param_attr_t;
 
 typedef struct _amxd_param_rw {

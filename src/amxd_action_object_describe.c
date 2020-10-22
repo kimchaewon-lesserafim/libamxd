@@ -78,7 +78,7 @@ static amxd_status_t amxd_descibe_object_impl(amxd_object_t* object,
     uint32_t obj_type = amxd_object_get_type(object);
 
     static const char* attr_name[] = {
-        "read-only", "persistent", "private", "locked",
+        "read-only", "persistent", "private", "locked", "protected"
     };
     static const char* type_name[] = {
         "root", "singleton", "template", "instance", "mib", "invalid",
@@ -196,6 +196,7 @@ amxd_status_t amxd_action_object_describe(amxd_object_t* object,
                                           amxc_var_t* const retval,
                                           AMXD_UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
+    amxd_dm_access_t access = amxd_dm_access_public;
     static list_parts_t parts[4] = {
         { "parameters", amxd_describe_params},
         { "functions", amxd_describe_funcs},
@@ -206,6 +207,12 @@ amxd_status_t amxd_action_object_describe(amxd_object_t* object,
     when_true_status(reason != action_object_describe,
                      exit,
                      status = amxd_status_function_not_implemented);
+
+    access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
+
+    when_true_status(!amxd_action_verify_access(object, access),
+                     exit,
+                     status = amxd_status_object_not_found);
 
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
     amxd_descibe_object_impl(object, args, retval);

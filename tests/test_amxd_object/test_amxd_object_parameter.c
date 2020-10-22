@@ -234,7 +234,7 @@ void test_amxd_object_get_parameter_value(UNUSED void** state) {
 
     assert_int_equal(amxd_object_get_param(template, "templ_param", &value), 0);
     assert_int_equal(amxc_var_type_of(&value), AMXC_VAR_ID_CSTRING);
-    assert_int_not_equal(amxd_object_get_param(template, "inst_param", &value), 0);
+    assert_int_equal(amxd_object_get_param(template, "inst_param", &value), 0);
     assert_int_equal(amxd_object_get_param(template, "param", &value), 0);
     assert_int_equal(amxc_var_type_of(&value), AMXC_VAR_ID_UINT32);
 
@@ -375,7 +375,7 @@ void test_amxd_object_get_parameter_value_with_cb(UNUSED void** state) {
 
     assert_int_equal(amxd_object_get_param(template, "templ_param", &value), 0);
     assert_int_equal(amxc_var_type_of(&value), AMXC_VAR_ID_CSTRING);
-    assert_int_not_equal(amxd_object_get_param(template, "inst_param", &value), 0);
+    assert_int_equal(amxd_object_get_param(template, "inst_param", &value), 0);
     assert_int_equal(amxd_object_get_param(template, "param", &value), 0);
     assert_int_equal(amxc_var_type_of(&value), AMXC_VAR_ID_UINT32);
 
@@ -388,7 +388,7 @@ void test_amxd_object_get_parameter_value_with_cb(UNUSED void** state) {
 
     assert_int_equal(amxd_object_get_param(template, "templ_param", &value), 0);
     assert_int_equal(amxc_var_type_of(&value), AMXC_VAR_ID_CSTRING);
-    assert_int_not_equal(amxd_object_get_param(template, "inst_param", &value), 0);
+    assert_int_equal(amxd_object_get_param(template, "inst_param", &value), 0);
     assert_int_equal(amxd_object_get_param(template, "param", &value), 0);
     assert_int_equal(amxc_var_type_of(&value), AMXC_VAR_ID_UINT32);
 
@@ -629,12 +629,12 @@ void test_amxd_object_get_parameters_value(UNUSED void** state) {
 
     assert_int_equal(amxd_object_get_params(template, &params, amxd_dm_access_protected), 0);
     assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &params)), 2);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &params)), 3);
 
     assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     assert_int_equal(amxd_object_get_params(template, &params, amxd_dm_access_protected), 0);
     assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &params)), 2); // 2 template parameters
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &params)), 3); // 2 template parameters
 
     assert_int_equal(amxd_object_get_params(instance, &params, amxd_dm_access_protected), 0);
     assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
@@ -686,12 +686,12 @@ void test_amxd_object_get_parameters_value_with_cb(UNUSED void** state) {
 
     assert_int_equal(amxd_object_get_params(template, &params, amxd_dm_access_protected), 0);
     assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &params)), 2);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &params)), 3);
 
     assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
     assert_int_equal(amxd_object_get_params(template, &params, amxd_dm_access_protected), 0);
     assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &params)), 2); // 2 template parameters
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &params)), 3); // 2 template parameters
 
     assert_int_equal(amxd_object_get_params(instance, &params, amxd_dm_access_protected), 0);
     assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
@@ -754,7 +754,7 @@ void test_amxd_object_list_parameters(UNUSED void** state) {
     assert_int_equal(amxc_var_type_of(&plist), AMXC_VAR_ID_LIST);
     index = 0;
     amxc_llist_for_each(it, (amxc_var_constcast(amxc_llist_t, &plist))) {
-        const char* names[2] = { "templ_param", "param" };
+        const char* names[3] = { "templ_param", "inst_param", "param" };
         amxc_var_t* param_name = amxc_var_from_llist_it(it);
         assert_int_equal(amxc_var_type_of(param_name), AMXC_VAR_ID_CSTRING);
         assert_string_equal(amxc_var_constcast(cstring_t, param_name), names[index]);
@@ -835,7 +835,7 @@ void test_amxd_object_count_parameters(UNUSED void** state) {
 
     assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
-    assert_int_equal(amxd_object_get_param_count(template, amxd_dm_access_protected), 2);
+    assert_int_equal(amxd_object_get_param_count(template, amxd_dm_access_protected), 3);
     assert_int_equal(amxd_object_get_param_count(instance, amxd_dm_access_protected), 2);
     assert_int_equal(amxd_object_get_param_count(object, amxd_dm_access_protected), 2);
     assert_int_equal(amxd_object_get_param_count(object, amxd_dm_access_private), 3);
@@ -862,7 +862,7 @@ void test_amxd_object_count_parameters_with_cb(UNUSED void** state) {
 
     assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
-    assert_int_equal(amxd_object_get_param_count(template, amxd_dm_access_protected), 2);
+    assert_int_equal(amxd_object_get_param_count(template, amxd_dm_access_protected), 3);
     assert_int_equal(amxd_object_get_param_count(instance, amxd_dm_access_protected), 2);
     assert_int_equal(amxd_object_get_param_count(object, amxd_dm_access_protected), 2);
     assert_int_equal(amxd_object_get_param_count(object, amxd_dm_access_private), 3);

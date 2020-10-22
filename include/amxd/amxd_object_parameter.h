@@ -70,28 +70,222 @@ extern "C"
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_parameter.h>
 
+/**
+   @ingroup amxd_object
+   @defgroup amxd_object_parameters Parameters
+ */
+
+/**
+   @ingroup amxd_object_parameters
+   @brief
+   Helper macro for setting a value
+
+   This helper macro sets a value for a certain parameter
+
+   @param type the data type, must be a valid parameter type,
+               or must be convertable to a valid parameter type
+   @param object pointer to a data model object
+   @param name parameter name
+   @param value the new value, must match the given type
+ */
 #define amxd_object_set_value(type, object, name, value) \
     amxd_object_set_ ## type(object, name, value)
+
+/**
+   @ingroup amxd_object_parameters
+   @brief
+   Helper macro for getting a value
+
+   This helper macro gets a value, using a type indicator
+
+   @param type the data type that must be returned
+   @param object pointer to a data model object
+   @param name parameter name
+   @param status optional pointer to a amxd_status_t or NULL
+ */
 #define amxd_object_get_value(type, object, name, status) \
     amxd_object_get_ ## type(object, name, status)
 
+/**
+   @ingroup amxd_object_parameters
+   @brief
+   Adds a parameter definition to an object
+
+   The parameter definition can be created using @ref amxd_param_new.
+
+   Adding the parameter definition to an object fails when:
+   - The parameter definition was already added to an object
+   - The @ref amxd_oattr_locked atrtribute was set on the object
+   - The parameter definition is a key parameter and the object is a mult-instance
+     object with instances, is an instance object, is a singleton object,  is
+     a mib definition.
+   - The object contains already a parameter with the same name
+
+   When adding a parameter definition to a multi-instance object or an instance
+   object and none of the following parameters attributes are set:
+   - @ref amxd_pattr_instance
+   - @ref amxd_pattr_template
+   The @ref amxd_pattr_instance attribute is set automatically.
+
+   @param object pointer to a data model object, the parameter definition is
+                 added to this object
+   @param param pointer to the parameter definition
+
+   @return
+   - amxd_status_ok: parameter definition is added to the data model object
+   - amxd_status_duplicate: parameter definition can not be added, another
+                            parameter exists with the same name
+   - amxd_status_invalid_attr: parameter can not be added because the object
+                               and parameter attributes do not match
+   - amxd_status_unknown_error: any other error
+ */
 amxd_status_t amxd_object_add_param(amxd_object_t* const object,
                                     amxd_param_t* const param);
 
+/**
+   @ingroup amxd_object_parameters
+   @brief
+   Gets a parameter definition from an object
+
+   @param object pointer to a data model object
+   @param name name of the parameter
+
+   @return
+   a pointer to a parameter definition or NULL if no parameter definition is
+   found for the given name.
+ */
 amxd_param_t* amxd_object_get_param_def(const amxd_object_t* const object,
                                         const char* name);
 
+/**
+   @ingroup amxd_object_parameters
+   @brief
+   Sets a value for a parameter in a data model object
+
+   When the type of the new value doesn't match the type of the parameter
+   definition, the new value is converted to the type of the parameter.
+
+   This function invokes an @ref action_object_write and can change read-only
+   parameters or private and protected parameters.
+
+   The default implementation of the @ref action_object_write will set the new
+   value if possible. The following sets are not allowed and will fail:
+   - set a value of an instance parameter on a multi-instance object
+   - set a value of a template parameter on a instance object.
+
+   The new parameter value is also validated, the @ref action_param_validate is
+   invoked before applying the value to the parameter. The set fails if the
+   provided value is not valid for the parameter.
+
+   The behavior of this function depends on the implementation of
+   - action @ref action_object_write for the given object
+   - action @ref action_param_validate for the given parameter definition
+
+   @note
+   No object validation is done, it is the responsibility of the caller of this
+   function to check if the object is valid after setting the value.
+
+   As an alternative to set a single parameter value of an object the macro
+   @ref amxd_object_set_value can be used.
+
+   @param object pointer to a data model object
+   @param name name of the parameter
+   @param value the new value
+
+   @return
+   amxd_status_ok when the new value is set correctly.
+ */
 amxd_status_t amxd_object_set_param(amxd_object_t* const object,
                                     const char* name,
                                     amxc_var_t* const value);
 
+/**
+   @ingroup amxd_object_parameters
+   @brief
+   Sets multiple parameter values in a data model object
+
+   The behavior of this function is the same as @ref amxd_object_set_param.
+   The only differences is that the value arguments is a variant containing
+   a hash table where the keys are considered parameter names.
+
+   When the object is a template object, it is possible to pass for each instance
+   or some instances a separate hash table as value in the top level table, the
+   key must be the name of the instance.
+
+   When a parameter or instance is not found the function fails.
+
+   @param object pointer to a data model object
+   @param values a variant containing a hash table where the keys are the
+                 parameter names and the values the new values for the
+                 parameters.
+
+   @return
+   amxd_status_ok when the new value is set correctly.
+ */
 amxd_status_t amxd_object_set_params(amxd_object_t* const object,
                                      amxc_var_t* const values);
 
+/**
+   @ingroup amxd_object_parameters
+   @brief
+   Gets a single parameter value
+
+   This function invokes an @ref action_object_read and can read private and
+   protected parameters.
+
+   The default implementation of the @ref action_object_read will fetch the real
+   value of the paranmeter.
+
+   The @ref action_object_read implementation can be overriden.
+
+   As an alternative to get a single parameter value of an object the macro
+   @ref amxd_object_get_value can be used.
+
+   @param object pointer to a data model object
+   @param name the name of the parameter
+   @param value an initialized variant, the value of the parameter will be
+                copied in this variant.
+
+   @return
+   amxd_status_ok when the new value is set correctly.
+ */
 amxd_status_t amxd_object_get_param(amxd_object_t* const object,
                                     const char* name,
                                     amxc_var_t* const value);
 
+/**
+   @ingroup amxd_object_parameters
+   @brief
+   Gets all parameter values of an object.
+
+   This function invokes an @ref action_object_read and can read private and
+   protected parameters, depending on the provided access value.
+
+   The default implementation of the @ref action_object_read will fetch the real
+   value of the paranmeters.
+
+   The @ref action_object_read implementation can be overriden.
+
+   A provided variant will be initialized to a variant containing a hash table.
+   For each parameter a key - value pair is added, The key is the parameter name
+   and the value is the parameter value. The type is matching the parameter
+   type.
+
+   Using the access value, it is possible to filter out some parameters.
+   When providing @ref amxd_dm_access_public, no private or protected parameters
+   are returned, when using @ref amxd_dm_access_protected no private parameters
+   are returned.
+
+   @param object pointer to a data model object
+   @param params an initialized variant, the variant will be initialized to the
+                 hash table type, the value of the parameters will be
+                 copied in this hash table.
+   @param access can be set to @ref amxd_dm_access_public, @ref amxd_dm_access_protected,
+                 or @ref amxd_dm_access_private
+
+   @return
+   amxd_status_ok when the new value is set correctly.
+ */
 amxd_status_t amxd_object_get_params(amxd_object_t* const object,
                                      amxc_var_t* const params,
                                      amxd_dm_access_t access);
@@ -163,6 +357,66 @@ amxd_status_t amxd_object_set_bool(amxd_object_t* const object,
 
     amxc_var_init(&new_value);
     amxc_var_set(bool, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+static inline
+amxd_status_t amxd_object_set_int8_t(amxd_object_t* const object,
+                                     const char* name,
+                                     int8_t value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(int8_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+static inline
+amxd_status_t amxd_object_set_uint8_t(amxd_object_t* const object,
+                                      const char* name,
+                                      uint8_t value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(uint8_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+static inline
+amxd_status_t amxd_object_set_int16_t(amxd_object_t* const object,
+                                      const char* name,
+                                      int16_t value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(int16_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+static inline
+amxd_status_t amxd_object_set_uint16_t(amxd_object_t* const object,
+                                       const char* name,
+                                       uint16_t value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(uint16_t, &new_value, value);
     status = amxd_object_set_param(object, name, &new_value);
 
     amxc_var_clean(&new_value);

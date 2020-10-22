@@ -156,6 +156,9 @@ amxd_status_t amxd_action_object_read(amxd_object_t* const object,
                      status = amxd_status_invalid_function_argument);
     params = amxc_var_constcast(amxc_llist_t, temp);
     access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
+    when_true_status(!amxd_action_verify_access(object, access),
+                     exit,
+                     status = amxd_status_object_not_found);
 
     if(amxc_llist_is_empty(params)) {
         status = amxd_action_get_values(object, access, retval);

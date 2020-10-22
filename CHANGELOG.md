@@ -8,6 +8,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 1.1.2 - 2020-10-19(19:04:22 +0000)
+
+### New
+
+- Add 8 and 16 bit integer support to transactions
+
+### Fixes 
+
+- Instances are added when invalid values are provided
+
+## Release 1.1.1 - 2020-10-14(07:10:06 +0000)
+
+### New
+
+- Add support for 8 and 16 bit integers parameters in data model
+- Add protected attribute for parameters, functions and parameters
+
+### Fixes
+
+- Corrected spelling mistake in docs of amxd_object_findf
+
+### Changes
+
+- Added API documentation
+
 ## Release 1.1.0 - 2020-10-02(13:38:23 +0000)
 
 ### Changes

@@ -82,10 +82,11 @@
 
 static void amxd_object_set_attributes(amxd_object_t* const object,
                                        const uint32_t attr) {
-    object->attr.read_only = (attr & (1 << amxd_oattr_read_only)) == 0 ? 0 : 1;
-    object->attr.persistent = (attr & (1 << amxd_oattr_persistent)) == 0 ? 0 : 1;
-    object->attr.priv = (attr & (1 << amxd_oattr_private)) == 0 ? 0 : 1;
-    object->attr.locked = (attr & (1 << amxd_oattr_locked)) == 0 ? 0 : 1;
+    object->attr.read_only = IS_BIT_SET(attr, amxd_oattr_read_only);
+    object->attr.persistent = IS_BIT_SET(attr, amxd_oattr_persistent);
+    object->attr.priv = IS_BIT_SET(attr, amxd_oattr_private);
+    object->attr.prot = IS_BIT_SET(attr, amxd_oattr_protected);
+    object->attr.locked = IS_BIT_SET(attr, amxd_oattr_locked);
 }
 
 static bool amxd_object_type_is_valid(const amxd_object_type_t type) {
@@ -350,6 +351,7 @@ uint32_t amxd_object_get_attrs(const amxd_object_t* const object) {
     attributes |= object->attr.read_only << amxd_oattr_read_only;
     attributes |= object->attr.persistent << amxd_oattr_persistent;
     attributes |= object->attr.priv << amxd_oattr_private;
+    attributes |= object->attr.prot << amxd_oattr_protected;
     attributes |= object->attr.locked << amxd_oattr_locked;
 
 exit:

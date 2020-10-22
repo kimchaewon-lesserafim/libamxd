@@ -163,7 +163,11 @@ amxd_status_t amxd_action_object_write(amxd_object_t* const object,
     temp = amxc_var_get_key(args, "set_read_only", AMXC_VAR_FLAG_DEFAULT);
     set_read_only = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
 
-    status = amxd_action_set_values(object, access, set_read_only, params);
+    if(amxd_action_verify_access(object, access)) {
+        status = amxd_action_set_values(object, access, set_read_only, params);
+    } else {
+        status = amxd_status_object_not_found;
+    }
 
 exit:
     amxc_var_clean(retval);

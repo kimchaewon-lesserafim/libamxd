@@ -85,12 +85,60 @@
 
 static amxd_dm_t dm;
 
+static amxd_status_t test_cleanup_data(amxd_object_t* const object,
+                                       amxd_param_t* const param,
+                                       amxd_action_t reason,
+                                       UNUSED const amxc_var_t* const args,
+                                       UNUSED amxc_var_t* const retval,
+                                       void* priv) {
+    amxd_status_t status = amxd_status_ok;
+    amxc_var_t* data = (amxc_var_t*) priv;
+
+    if((reason != action_object_destroy) &&
+       ( reason != action_param_destroy)) {
+        status = amxd_status_function_not_implemented;
+        goto exit;
+    }
+
+    // action private data must not be removed when the action is used
+    // on derivced objects.
+    // only remove action data when the action is owned by the object or
+    // parameter on which the action is called.
+    if(reason == action_object_destroy) {
+        if(amxd_object_has_action_cb(object, reason, test_cleanup_data)) {
+            amxc_var_delete(&data);
+            amxd_object_set_action_cb_data(object, reason, test_cleanup_data, NULL);
+        }
+    } else {
+        if(amxd_param_has_action_cb(param, reason, test_cleanup_data)) {
+            amxc_var_delete(&data);
+            amxd_param_set_action_cb_data(param, reason, test_cleanup_data, NULL);
+        }
+    }
+
+exit:
+    return status;
+}
+
 static amxd_object_t* test_build_dm(void) {
     amxd_object_t* object = NULL;
     amxd_object_t* template = NULL;
     amxd_param_t* param = NULL;
+    amxc_var_t* data = NULL;
+
+    amxc_var_new(&data);
+    amxc_var_set(int64_t, data, 10);
 
     assert_int_equal(amxd_dm_init(&dm), 0);
+
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "MyRoot"), 0);
+    assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
+    assert_int_equal(amxd_object_new(&template, amxd_object_template, "MyTemplate"), 0);
+    assert_int_equal(amxd_object_add_object(object, template), 0);
+    assert_int_equal(amxd_param_new(&param, "param", AMXC_VAR_ID_UINT32), 0);
+    amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_minimum, (void*) data);
+    amxd_param_add_action_cb(param, action_param_destroy, test_cleanup_data, data);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
 
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "parent"), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, template), 0);
@@ -203,6 +251,8 @@ void test_amxd_object_add(UNUSED void** state) {
     amxc_var_add_key(cstring_t, &args, "name", "MyTestInst");
     amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
     assert_int_not_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
+    instance = amxd_object_get_instance(template, "MyTestInst", 0);
+    assert_ptr_not_equal(instance, NULL);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
@@ -212,6 +262,8 @@ void test_amxd_object_add(UNUSED void** state) {
     amxc_var_add_key(cstring_t, &args, "name", "MyTestInst2");
     amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
     assert_int_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
+    instance = amxd_object_get_instance(template, "MyTestInst2", 0);
+    assert_ptr_not_equal(instance, NULL);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
@@ -223,7 +275,7 @@ void test_amxd_object_add(UNUSED void** state) {
     amxc_var_add_key(bool, &args, "set_read_only", false);
     assert_int_not_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
     instance = amxd_object_get_instance(template, "MyTestInst3", 0);
-    assert_ptr_not_equal(instance, NULL);
+    assert_ptr_equal(instance, NULL);
 
     amxc_var_clean(&args);
     amxc_var_clean(&retval);
@@ -241,6 +293,32 @@ void test_does_not_segfault_when_add_inst_action_is_misbehaving(UNUSED void** st
     amxd_trans_select_object(&transaction, template);
     amxd_trans_add_inst(&transaction, 0, NULL);
     assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
+
+    amxd_trans_clean(&transaction);
+    amxd_dm_clean(&dm);
+}
+
+void test_instance_add_fails_when_invalid_values_provided(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_object_t* object = NULL;
+
+    test_build_dm();
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_set_value(uint32_t, &transaction, "param", 11);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    object = amxd_dm_findf(&dm, "MyRoot.MyTemplate.1.");
+    assert_non_null(object);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_set_value(uint32_t, &transaction, "param", 1);
+    assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
+    object = amxd_dm_findf(&dm, "MyRoot.MyTemplate.2.");
+    assert_null(object);
 
     amxd_trans_clean(&transaction);
     amxd_dm_clean(&dm);

@@ -71,6 +71,11 @@ extern "C"
 
 /**
    @ingroup amxd_object
+   @defgroup amxd_object_hierarchy Hierarchical Tree
+ */
+
+/**
+   @ingroup amxd_object_hierarchy
    @brief
    Definition of object filter function.
 
@@ -96,7 +101,7 @@ typedef bool (* amxd_object_filter_fn_t) (amxd_object_t* const object,
                                           int32_t depth,
                                           void* priv);
 /**
-   @ingroup amxd_object
+   @ingroup amxd_object_hierarchy
    @brief
    Definition of object walk callback function.
 
@@ -117,11 +122,32 @@ typedef void (* amxd_object_cb_fn_t) (amxd_object_t* const object,
                                       int32_t depth,
                                       void* priv);
 
+/**
+   @ingroup amxd_object_hierarchy
+   @brief
+   Definition of instance callback function.
+
+   Often certain tasks need to be performed for some or all instances of a
+   multi-instance object. Using @ref amxd_object_for_all it is easy to
+   iterate over all instances and provide an expression filter.
+
+   The @ref amxd_object_for_all takes a callback function that must match
+   with this signature. The provided callback is called for each matching
+   instance object.
+
+   @param templ the multi-instance object
+   @param instance the matching instance object
+   @param priv Some private data, can be any pointer, as given to
+               @ref amxd_object_for_all
+
+   @return
+   true when object must be include, false when it must be filtered out.
+ */
 typedef int (* amxd_instance_cb_t) (amxd_object_t* templ,
                                     amxd_object_t* instance,
                                     void* priv);
 /**
-   @ingroup amxd_object
+   @ingroup amxd_object_hierarchy
    @brief
    Adds an object in the data model tree
 
@@ -134,8 +160,8 @@ typedef int (* amxd_instance_cb_t) (amxd_object_t* templ,
    in a data model tree or when not, it must be of the type @ref amxd_object_mib
 
    An object can only have one parent object. The name of the child object
-   must be unique for the parent object. A parent can not have two child objects
-   with the same name.
+   must be unique in the context of the parent object. A parent can not have
+   two child objects with the same name.
 
    Adding an object to the root of the data model can be done using
    @ref amxd_dm_add_root_object
@@ -151,7 +177,7 @@ amxd_status_t amxd_object_add_object(amxd_object_t* const parent,
                                      amxd_object_t* const child);
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_object_hierarchy
    @brief
    Get the parent object
 
@@ -159,8 +185,21 @@ amxd_status_t amxd_object_add_object(amxd_object_t* const parent,
 
    The following objects will not have a parent object:
    - mib objects - @ref amxd_object_mib
-   - the data model root object - ref amxd_object_root
+   - the data model root object - @ref amxd_object_root
    - objects that are not in the data model hierarchical object tree
+
+   If there is a need to go up multiple-levels in the hierarchical tree,
+   this function can be called multiple times or as an alternative @ref
+   amxd_object_findf can be used.
+
+   @code{.c}
+       // assume that curobj = "Ethernet.Interace.1"
+       // going up to levels can be done like:
+       amxd_object_t *pp = amxd_object_get_parent(amxd_object_get_parent(curobj));
+
+       // alternativly use amxd_object_findf
+       amxd_object_t *pp = amxd_object_findf(curobj, "^.^.");
+   @endcode
 
    @param object the object pointer
 
@@ -171,7 +210,7 @@ amxd_status_t amxd_object_add_object(amxd_object_t* const parent,
 amxd_object_t* amxd_object_get_parent(const amxd_object_t* const object);
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_object_hierarchy
    @brief
    Get the data model root
 
@@ -193,7 +232,7 @@ amxd_object_t* amxd_object_get_parent(const amxd_object_t* const object);
 amxd_object_t* amxd_object_get_root(const amxd_object_t* const object);
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_object_hierarchy
    @brief
    Get the data model
 
@@ -209,7 +248,7 @@ amxd_object_t* amxd_object_get_root(const amxd_object_t* const object);
 amxd_dm_t* amxd_object_get_dm(const amxd_object_t* const object);
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_object_hierarchy
    @brief
    Get a child of the object
 
@@ -217,7 +256,8 @@ amxd_dm_t* amxd_object_get_dm(const amxd_object_t* const object);
 
    @note
    If this function is called using a template object pointer it is not
-   searching through the instances.
+   searching through the instances, use @ref amxd_object_get_instance to
+   find an instance or @ref amxd_object_get
 
    @param object the object pointer
    @param name the child name
@@ -230,7 +270,7 @@ amxd_object_t* amxd_object_get_child(const amxd_object_t* object,
                                      const char* name);
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_object_hierarchy
    @brief
    Get an instance of the template object
 
@@ -245,20 +285,26 @@ amxd_object_t* amxd_object_get_child(const amxd_object_t* object,
    done using the index. The index can be 0, then the search is done using the
    name. If both are given the name is checked first.
 
+   Calling this function on a singleton object has not effect and a NULL pointer
+   is returned.
+
    @param object the object pointer
    @param name the instance name or NULL
    @param index the instance index or NULL
 
    @return
-   Returns the object pointer of the child matching the name or NULL if there
-   is no instance object with the given name.
+   Returns the object pointer of the child matching the name or index, NULL if
+   there is no instance object with the given name or index.
+
+   @see @ref amxd_object_get_instance, @ref amxd_object_get
+
  */
 amxd_object_t* amxd_object_get_instance(const amxd_object_t* object,
                                         const char* name,
                                         uint32_t index);
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_object_hierarchy
    @brief
    Get an instance or child of an object
 
@@ -279,76 +325,178 @@ amxd_object_t* amxd_object_get_instance(const amxd_object_t* object,
    @return
    Returns the object pointer of the child or instance matching the name or NULL
    if there is no child  or instance object with the given name.
+
+   @see @ref amxd_object_get_child, @ref amxd_object_get_instance
  */
 amxd_object_t* amxd_object_get(const amxd_object_t* object,
                                const char* name);
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_object_hierarchy
    @brief
-   Find an object in the data model tree, sarting from an object
+   Find an object in the data model tree, starting from an object
 
-   Using a starting point, searches the data model object tree. The path is in
-   dotted notation. Instance names or indexes can be used. Instance names
-   and indexes can be put between square brackets ('[' and ']').
+   Using a starting point, searches the data model object tree. The path is
+   relative to the starting point object, The path can be a search path.
 
-   If no square brackets are used for instance names/indexes, the search is first
-   done in the child objects and then in the list of instances (for template
-   objects).
+   A search path is a path that contains search criteria for addressing a set of
+   multi-instance objects. A search path may contain a search expression or
+   wildcard.
 
-   Spaces in the relative path are ingored.
+   Wildcard and search criteria can only be specified on instance objects.
+
+   Spaces in the path are ingored.
+
+   Indexes or object names can be used to address instance objects.
+
+   @note
+   If a search path with expressions or wildcards is used and multiple objects
+   match the search path, this function will fail. To get a list of all matching
+   objects use @ref amxd_object_resolve_pathf
 
    @param object the start object pointer
    @param rel_path the relative object path, supports printf format
+                  can be a search path.
 
    @return
    Returns the object pointer of the found object or NULL if no matching
-   object is found.
+   object is found or mulitple matching objects are found.
  */
 amxd_object_t* amxd_object_findf(amxd_object_t* object,
                                  const char* rel_path,
                                  ...) __attribute__ ((format(printf, 2, 3)));
 
+/**
+   @ingroup amxd_object_hierarchy
+   @brief
+   Resolves a search path into a list of matching object paths
 
+   Using a starting point, searches the data model object tree. The path is
+   relative to the starting point object, The path can be a search path.
+
+   A search path is a path that contains search criteria for addressing a set of
+   multi-instance objects. A search path may contain a search expression or
+   wildcard.
+
+   Wildcard and search criteria can only be specified on instance objects.
+
+   Spaces in the path are ingored.
+
+   Indexes or object names can be used to address instance objects.
+
+   @param object the start object pointer
+   @param paths an initialized linked list, the matching object paths are added
+                to this list
+   @param rel_path the relative (search) path. Supports printf formatting
+
+   @return
+   amxd_status_ok if matching objects are found.
+ */
 amxd_status_t amxd_object_resolve_pathf(amxd_object_t* object,
                                         amxc_llist_t* paths,
                                         const char* rel_path,
                                         ...)  __attribute__ ((format(printf, 3, 4)));
 /**
-   @ingroup amxd_object
+   @ingroup amxd_object_hierarchy
    @brief
    Get the full path of the object.
 
-   For instances the name or index is used depending on the flags given.
+   For instances the name or index is used depending on the flags given,
+   @ref AMXD_OBJECT_INDEXED or @ref AMXD_OBJECT_NAMED, these flags are mutually
+   exlusive. If both are given the index path is returned.
+
    To make clear that a part of the path is refering to an instance object,
    the flag @ref AMXD_OBJECT_EXTENDED can be used to put the name or index
    of the instance object between square brackets.
 
-   The flags are only used for instance object types, for all other types the
-   flags are ignored.
+   When @ref AMXD_OBJECT_REGEXP is used in the flags the returned path is a
+   regular expression(all dots are escaped).
+
+   When @ref AMXD_OBJECT_TERMINATE is used in the flags the object path is
+   terminated with a dot.
+
+   When @ref AMXD_OBJECT_SUPPORTED is used in the flags all instance are
+   replaced with the placeholder '{i}'. The placeholder '{i}' is automatically
+   added behind each multi-instance object in the path.
 
    @note
    This function allocates memory to store the full path. The memory must be
-   freed if not needed anymore.
+   freed using "free" if not needed anymore.
 
    @param object the object pointer
-   @param flags can be one of @ref AMXD_OBJECT_NAMED, @ref AMXD_OBJECT_INDEXED,
-                @ref AMXD_OBJECT_EXTENDED (seprated by |)
+   @param flags bit map of @ref AMXD_OBJECT_INDEXED, @ref AMXD_OBJECT_NAMED,
+                @ref AMXD_OBJECT_EXTENDED, @ref AMXD_OBJECT_REGEXP,
+                @ref AMXD_OBJECT_TERMINATE, @ref AMXD_OBJECT_SUPPORTED separated
+                with '|'
 
    @return
    Returns the full path of the object or NULL.
  */
 char* amxd_object_get_path(const amxd_object_t* object, const uint32_t flags);
 
+/**
+   @ingroup amxd_object_hierarchy
+   @brief
+   Get the relative path of the object.
+
+   For instances the name or index is used depending on the flags given,
+   @ref AMXD_OBJECT_INDEXED or @ref AMXD_OBJECT_NAMED, these flags are mutually
+   exlusive. If both are given the index path is returned.
+
+   To make clear that a part of the path is refering to an instance object,
+   the flag @ref AMXD_OBJECT_EXTENDED can be used to put the name or index
+   of the instance object between square brackets.
+
+   When @ref AMXD_OBJECT_REGEXP is used in the flags the returned path is a
+   regular expression(all dots are escaped).
+
+   When @ref AMXD_OBJECT_TERMINATE is used in the flags the object path is
+   terminated with a dot.
+
+   When @ref AMXD_OBJECT_SUPPORTED is used in the flags all instance are
+   replaced with the placeholder '{i}'. The placeholder '{i}' is automatically
+   added behind each multi-instance object in the path.
+
+   The path returned is relative to the given parent object. The parent
+   object must be in the upper hierarchy of the child object.
+
+   If the provided parent is not in the upper hierarchy of the given child object
+   the function fails and returns a NULL pointer.
+
+   @note
+   This function allocates memory to store the full path. The memory must be
+   freed using "free" if not needed anymore.
+
+   @param child the object pointer for which a relative path is requested
+   @param parent the object pointer of the "parent" object.
+   @param flags bit map of @ref AMXD_OBJECT_INDEXED, @ref AMXD_OBJECT_NAMED,
+                @ref AMXD_OBJECT_EXTENDED, @ref AMXD_OBJECT_REGEXP,
+                @ref AMXD_OBJECT_TERMINATE, @ref AMXD_OBJECT_SUPPORTED separated
+                with '|'
+
+   @return
+   Returns the relative path of the child object or NULL.
+ */
 char* amxd_object_get_rel_path(const amxd_object_t* child,
                                const amxd_object_t* parent,
                                const uint32_t flags);
 
+/**
+   @ingroup amxd_object_hierarchy
+   @brief
+   Checks if the child object is in the hierarchical tree of the parent object.
+
+   @param child the object pointer for which a relative path is requested
+   @param parent the object pointer of the "parent" object.
+
+   @return
+   true when the child object is a child of the parent object
+ */
 bool amxd_object_is_child_of(const amxd_object_t* const child,
                              const amxd_object_t* const parent);
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_object_hierarchy
    @brief
    Iterates over all objects in the data model tree
 
@@ -380,6 +528,28 @@ void amxd_object_hierarchy_walk(amxd_object_t* const object,
                                 int32_t depth,
                                 void* priv);
 
+/**
+   @ingroup amxd_object_hierarchy
+   @brief
+   Executes a task for all matching instances of a multi-instance object
+
+   Loops over all instances of the multi-instance object and calls a callback
+   function for each matching instance.
+
+   For each instance that is matching the expression given in the search path,
+   the callback function is called. The callback function takes three arguments
+   1. The multi-instance object pointer
+   2. The matching instance object pointer
+   3. The private data pointer
+
+   @param templ pointer to the multi-instance object
+   @param spath search path, used to match the instances
+   @param fn the task calback function
+   @param priv private data pointer, is passed to the callback function as is
+
+   @return
+   true when the child object is a child of the parent object
+ */
 void amxd_object_for_all(amxd_object_t* templ,
                          const char* spath,
                          amxd_instance_cb_t fn,

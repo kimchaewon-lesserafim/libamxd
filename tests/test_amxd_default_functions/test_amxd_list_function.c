@@ -102,7 +102,7 @@ void test_amxd_list_function_all(UNUSED void** state) {
     part = amxc_var_get_path(&retval, "parameters", AMXC_VAR_FLAG_DEFAULT);
     assert_ptr_not_equal(part, NULL);
     assert_int_equal(amxc_var_type_of(part), AMXC_VAR_ID_LIST);
-    assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, part)), 2);
+    assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, part)), 3);
     part = amxc_var_get_path(&retval, "functions", AMXC_VAR_FLAG_DEFAULT);
     assert_ptr_not_equal(part, NULL);
     assert_int_equal(amxc_var_type_of(part), AMXC_VAR_ID_LIST);
@@ -187,7 +187,7 @@ void test_amxd_list_function_all_with_cb(UNUSED void** state) {
     part = amxc_var_get_path(&retval, "parameters", AMXC_VAR_FLAG_DEFAULT);
     assert_ptr_not_equal(part, NULL);
     assert_int_equal(amxc_var_type_of(part), AMXC_VAR_ID_LIST);
-    assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, part)), 2);
+    assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, part)), 3);
     part = amxc_var_get_path(&retval, "functions", AMXC_VAR_FLAG_DEFAULT);
     assert_ptr_not_equal(part, NULL);
     assert_int_equal(amxc_var_type_of(part), AMXC_VAR_ID_LIST);
@@ -272,7 +272,7 @@ void test_amxd_list_function_parts(UNUSED void** state) {
     part = amxc_var_get_path(&retval, "parameters", AMXC_VAR_FLAG_DEFAULT);
     assert_ptr_not_equal(part, NULL);
     assert_int_equal(amxc_var_type_of(part), AMXC_VAR_ID_LIST);
-    assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, part)), 2);
+    assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, part)), 3);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(bool, &args, "parameters", false);

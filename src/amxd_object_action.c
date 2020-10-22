@@ -186,7 +186,8 @@ bool amxd_action_can_add_function(uint32_t func_attrs,
     }
     switch(access) {
     case amxd_dm_access_public:
-        if(IS_BIT_SET(func_attrs, amxd_fattr_private)) {
+        if(IS_BIT_SET(func_attrs, amxd_fattr_private) ||
+           IS_BIT_SET(func_attrs, amxd_fattr_protected)) {
             goto exit;
         }
         if((type == amxd_object_template) &&
@@ -225,7 +226,8 @@ bool amxd_action_can_add_param(uint32_t param_attrs,
     }
     switch(access) {
     case amxd_dm_access_public:
-        if(IS_BIT_SET(param_attrs, amxd_pattr_private)) {
+        if(IS_BIT_SET(param_attrs, amxd_pattr_private) ||
+           IS_BIT_SET(param_attrs, amxd_pattr_protected)) {
             goto exit;
         }
         if((type == amxd_object_template) &&
@@ -243,13 +245,51 @@ bool amxd_action_can_add_param(uint32_t param_attrs,
     case amxd_dm_access_private:
         break;
     }
-    if((type == amxd_object_template) &&
-       !IS_BIT_SET(param_attrs, amxd_pattr_template)) {
+
+    retval = true;
+
+exit:
+    return retval;
+}
+
+bool amxd_action_can_access_object(uint32_t object_attrs,
+                                   amxd_dm_access_t access) {
+    bool retval = false;
+    switch(access) {
+    case amxd_dm_access_public:
+        if(IS_BIT_SET(object_attrs, amxd_oattr_private) ||
+           IS_BIT_SET(object_attrs, amxd_oattr_protected)) {
+            goto exit;
+        }
+        retval = true;
         goto exit;
+        break;
+    case amxd_dm_access_protected:
+        if(IS_BIT_SET(object_attrs, amxd_oattr_private)) {
+            goto exit;
+        }
+        break;
+    case amxd_dm_access_private:
+        break;
     }
 
     retval = true;
 
 exit:
+    return retval;
+}
+
+bool amxd_action_verify_access(amxd_object_t* object,
+                               amxd_dm_access_t access) {
+    uint32_t obj_attrs = amxd_object_get_attrs(object);
+    bool retval = amxd_action_can_access_object(obj_attrs, access);
+
+    if(retval) {
+        amxd_object_t* parent = amxd_object_get_parent(object);
+        if(parent != NULL) {
+            retval = amxd_action_verify_access(parent, access);
+        }
+    }
+
     return retval;
 }

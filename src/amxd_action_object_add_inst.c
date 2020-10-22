@@ -121,7 +121,10 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t* const templ,
 
     // when adding a new instance, read-only parameters can be set
     status = amxd_action_set_values(instance, amxd_dm_access_protected, true, params);
-    when_failed(status, exit);
+    if(status != amxd_status_ok) {
+        amxd_object_delete(&instance);
+        goto exit;
+    }
 
     amxd_action_add_inst_build_retval(instance, retval);
 
@@ -168,6 +171,10 @@ amxd_status_t amxd_action_object_add_inst(amxd_object_t* const object,
     access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
     temp = amxc_var_get_key(args, "set_read_only", AMXC_VAR_FLAG_DEFAULT);
     set_ro = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
+
+    when_true_status(!amxd_action_verify_access(object, access),
+                     exit,
+                     status = amxd_status_object_not_found);
 
     status = amxd_action_add_inst(object, key, index, params, access, set_ro, retval);
 

@@ -120,10 +120,10 @@ static uint32_t amxd_function_arg_get_attributes(const amxd_func_arg_t* const ar
 
 static void amxd_function_arg_set_attributes(amxd_func_arg_t* const arg,
                                              const uint32_t attr) {
-    arg->attr.in = (attr & (1 << amxd_aattr_in)) == 0 ? 0 : 1;
-    arg->attr.out = (attr & (1 << amxd_aattr_out)) == 0 ? 0 : 1;
-    arg->attr.mandatory = (attr & (1 << amxd_aattr_mandatory)) == 0 ? 0 : 1;
-    arg->attr.strict = (attr & (1 << amxd_aattr_strict)) == 0 ? 0 : 1;
+    arg->attr.in = IS_BIT_SET(attr, amxd_aattr_in);
+    arg->attr.out = IS_BIT_SET(attr, amxd_aattr_out);
+    arg->attr.mandatory = IS_BIT_SET(attr, amxd_aattr_mandatory);
+    arg->attr.strict = IS_BIT_SET(attr, amxd_aattr_strict);
 }
 
 static bool amxd_function_arg_valid_name(amxd_function_t* func,

@@ -99,6 +99,12 @@ bool amxd_action_can_add_param(uint32_t param_attrs,
                                const amxd_object_type_t type,
                                amxd_dm_access_t access);
 
+bool amxd_action_can_access_object(uint32_t object_attrs,
+                                   amxd_dm_access_t access);
+
+bool amxd_action_verify_access(amxd_object_t* object,
+                               amxd_dm_access_t access);
+
 #ifdef __cplusplus
 }
 #endif

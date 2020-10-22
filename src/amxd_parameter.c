@@ -101,6 +101,7 @@ static amxd_status_t amxd_param_init(amxd_param_t* const param,
     param->attr.templ = 0;
     param->attr.instance = 0;
     param->attr.priv = 0;
+    param->attr.prot = 0;
     param->attr.read_only = 0;
     param->attr.persistent = 0;
     param->attr.variable = 0;
@@ -189,6 +190,7 @@ static amxd_status_t amxd_param_set_attributes(amxd_param_t* const param,
     param->attr.templ = IS_BIT_SET(attr, amxd_fattr_template);
     param->attr.instance = IS_BIT_SET(attr, amxd_fattr_instance);
     param->attr.priv = IS_BIT_SET(attr, amxd_fattr_private);
+    param->attr.prot = IS_BIT_SET(attr, amxd_fattr_protected);
     param->attr.read_only = IS_BIT_SET(attr, amxd_pattr_read_only);
     param->attr.persistent = IS_BIT_SET(attr, amxd_pattr_persistent);
     param->attr.variable = IS_BIT_SET(attr, amxd_pattr_variable);
@@ -389,6 +391,7 @@ uint32_t amxd_param_get_attrs(const amxd_param_t* const param) {
     attributes |= param->attr.templ << amxd_pattr_template;
     attributes |= param->attr.instance << amxd_pattr_instance;
     attributes |= param->attr.priv << amxd_pattr_private;
+    attributes |= param->attr.prot << amxd_pattr_protected;
     attributes |= param->attr.read_only << amxd_pattr_read_only;
     attributes |= param->attr.persistent << amxd_pattr_persistent;
     attributes |= param->attr.variable << amxd_pattr_variable;

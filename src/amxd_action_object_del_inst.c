@@ -129,6 +129,10 @@ amxd_status_t amxd_action_object_del_inst(amxd_object_t* const object,
     temp = amxc_var_get_key(args, "set_read_only", AMXC_VAR_FLAG_DEFAULT);
     set_ro = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
 
+    when_true_status(!amxd_action_verify_access(object, access),
+                     exit,
+                     status = amxd_status_object_not_found);
+
     status = amxd_action_del_inst(object, key, index, access, set_ro);
 
     amxc_var_clean(retval);

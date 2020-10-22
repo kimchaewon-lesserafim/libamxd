@@ -63,5 +63,6 @@
 
 void test_amxd_object_add(void** state);
 void test_does_not_segfault_when_add_inst_action_is_misbehaving(void** state);
+void test_instance_add_fails_when_invalid_values_provided(void** state);
 
 #endif // __TEST_AMXD_ACTION_OBJECT_ADD_H__

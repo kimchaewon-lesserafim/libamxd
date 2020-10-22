@@ -429,6 +429,9 @@ void amxd_trans_clean(amxd_trans_t* const trans) {
     amxc_llist_clean(&trans->validate, amxd_trans_free_validate_it);
     amxc_var_clean(&trans->retvals);
 
+    trans->status = amxd_status_ok;
+    trans->fail_index = -1;
+
 exit:
     return;
 }
@@ -473,10 +476,10 @@ amxd_status_t amxd_trans_set_attr(amxd_trans_t* trans,
         trans->access = amxd_dm_access_public;
         break;
     case amxd_tattr_change_prot:
-        trans->access = amxd_dm_access_protected;
+        trans->access = enable ? amxd_dm_access_protected : amxd_dm_access_public;
         break;
     case amxd_tattr_change_priv:
-        trans->access = amxd_dm_access_private;
+        trans->access = enable ? amxd_dm_access_private : amxd_dm_access_public;
         break;
     default:
         goto exit;
