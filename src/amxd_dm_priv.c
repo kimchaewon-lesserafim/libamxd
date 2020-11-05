@@ -99,6 +99,9 @@ static amxd_status_t amxd_object_add_list_func(amxd_object_t* object) {
     when_failed(retval, exit);
     retval = amxd_function_new_arg(func, "instances", AMXC_VAR_ID_BOOL, &def_val);
     when_failed(retval, exit);
+    amxc_var_set(uint32_t, &def_val, amxd_dm_access_protected);
+    retval = amxd_function_new_arg(func, "access", AMXC_VAR_ID_UINT32, &def_val);
+    when_failed(retval, exit);
 
     retval = amxd_object_add_function(object, func);
 
@@ -269,6 +272,9 @@ static amxd_status_t amxd_object_add_describe_func(amxd_object_t* object) {
     retval = amxd_function_new_arg(func, "parameters", AMXC_VAR_ID_BOOL, &def_val);
     when_failed(retval, exit);
     retval = amxd_function_new_arg(func, "functions", AMXC_VAR_ID_BOOL, &def_val);
+    when_failed(retval, exit);
+    amxc_var_set(uint32_t, &def_val, amxd_dm_access_protected);
+    retval = amxd_function_new_arg(func, "access", AMXC_VAR_ID_UINT32, &def_val);
     when_failed(retval, exit);
     retval = amxd_object_add_function(object, func);
 

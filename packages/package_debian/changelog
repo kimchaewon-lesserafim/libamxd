@@ -1,3 +1,18 @@
+libamxd (1.1.4) unstable; urgency=medium
+
+  * Remove name and index from instance paths in describe return struct
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Sun, 01 Nov 2020 21:39:51 +0000
+
+libamxd (1.1.3) unstable; urgency=medium
+
+  * Add access arguments to describe and list functions
+  * Extend describe functionality
+  * Status codes to string conversion not complete
+  * Automatic instance counters are not correctly added to instances
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 27 Oct 2020 17:48:23 +0000
+
 libamxd (1.1.2) unstable; urgency=medium
 
   * Add 8 and 16 bit integer support to transactions

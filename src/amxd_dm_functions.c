@@ -168,7 +168,6 @@ amxd_status_t amxd_object_func_list(amxd_object_t* object,
     amxd_status_t retval = amxd_status_unknown_error;
     amxd_def_funcs_remove_args(args);
 
-    amxc_var_add_key(uint32_t, args, "access", amxd_dm_access_protected);
     retval = amxd_dm_invoke_action(object,
                                    NULL,
                                    action_object_list,
@@ -184,9 +183,7 @@ amxd_status_t amxd_object_func_describe(amxd_object_t* object,
                                         amxc_var_t* ret) {
 
     amxd_status_t retval = amxd_status_unknown_error;
-
     amxd_def_funcs_remove_args(args);
-    amxc_var_add_key(uint32_t, args, "access", amxd_dm_access_protected);
 
     retval = amxd_dm_invoke_action(object,
                                    NULL,

@@ -140,6 +140,9 @@ void test_amxd_object_describe(UNUSED void** state) {
     assert_ptr_not_equal(amxc_var_get_path(&retval, "attributes.persistent", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "type_name", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "type_id", AMXC_VAR_FLAG_DEFAULT), NULL);
+    assert_ptr_not_equal(amxc_var_get_path(&retval, "path", AMXC_VAR_FLAG_DEFAULT), NULL);
+    assert_ptr_not_equal(amxc_var_get_path(&retval, "object", AMXC_VAR_FLAG_DEFAULT), NULL);
+    assert_ptr_equal(amxc_var_get_path(&retval, "index", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "parameters.templ_param", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "parameters.templ_param.attributes", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "parameters.templ_param.attributes.private", AMXC_VAR_FLAG_DEFAULT), NULL);
@@ -176,6 +179,9 @@ void test_amxd_object_describe(UNUSED void** state) {
     assert_ptr_not_equal(amxc_var_get_path(&retval, "attributes.persistent", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "type_name", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "type_id", AMXC_VAR_FLAG_DEFAULT), NULL);
+    assert_ptr_not_equal(amxc_var_get_path(&retval, "path", AMXC_VAR_FLAG_DEFAULT), NULL);
+    assert_ptr_not_equal(amxc_var_get_path(&retval, "object", AMXC_VAR_FLAG_DEFAULT), NULL);
+    assert_ptr_not_equal(amxc_var_get_path(&retval, "index", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "parameters.inst_param", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "parameters.inst_param.attributes", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "parameters.inst_param.attributes.private", AMXC_VAR_FLAG_DEFAULT), NULL);

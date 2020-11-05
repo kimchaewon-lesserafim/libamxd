@@ -8,6 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 1.1.4 - 2020-11-01(21:39:46 +0000)
+
+### Fixes
+
+- Remove name and index from instance paths in describe return struct
+
+## Release 1.1.3 - 2020-10-27(17:48:17 +0000)
+
+### Changes
+
+- Add access arguments to describe and list functions
+- Extend describe functionality
+
+### Fixes
+
+- Status codes to string conversion not complete
+- Automatic instance counters are not correctly added to instances
+
 ## Release 1.1.2 - 2020-10-19(19:04:22 +0000)
 
 ### New

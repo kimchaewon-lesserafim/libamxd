@@ -355,6 +355,7 @@ amxd_status_t amxd_function_describe(amxd_function_t* const func,
         "template",
         "instance",
         "private",
+        "protected",
     };
 
     when_null(func, exit);

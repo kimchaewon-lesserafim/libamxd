@@ -84,9 +84,15 @@ static const char* amxd_error_str[] = {
     "invalid value",
     "invalid action",
     "invalid type",
+    "duplicate",
     "operation deferred",
     "is read only",
     "missing key value",
+    "file not found",
+    "invalid argument",
+    "out of memory",
+    "invalid recursion detected",
+    "invalid path",
     "last",
 };
 

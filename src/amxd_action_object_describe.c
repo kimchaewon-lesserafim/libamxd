@@ -58,6 +58,8 @@
 **
 ****************************************************************************/
 
+#include <stdlib.h>
+
 #include <amxc/amxc.h>
 #include <amxp/amxp_signal.h>
 
@@ -76,6 +78,21 @@ static amxd_status_t amxd_descibe_object_impl(amxd_object_t* object,
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* data = NULL;
     uint32_t obj_type = amxd_object_get_type(object);
+    amxd_object_t* parent = amxd_object_get_parent(object);
+    char* path = NULL;
+    char* obj = NULL;
+
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        path = amxd_object_get_path(parent,
+                                    AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+        obj = amxd_object_get_path(parent,
+                                   AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
+    } else {
+        path = amxd_object_get_path(object,
+                                    AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+        obj = amxd_object_get_path(object,
+                                   AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
+    }
 
     static const char* attr_name[] = {
         "read-only", "persistent", "private", "locked", "protected"
@@ -90,6 +107,11 @@ static amxd_status_t amxd_descibe_object_impl(amxd_object_t* object,
                      amxd_object_get_name(object, AMXD_OBJECT_NAMED));
     amxc_var_add_key(uint32_t, retval, "type_id", obj_type);
     amxc_var_add_key(cstring_t, retval, "type_name", type_name[obj_type]);
+    amxc_var_add_key(cstring_t, retval, "path", path == NULL ? "" : path);
+    amxc_var_add_key(cstring_t, retval, "object", obj == NULL ? "" : obj);
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        amxc_var_add_key(uint32_t, retval, "index", amxd_object_get_index(object));
+    }
 
     data = amxc_var_add_key(amxc_htable_t, retval, "attributes", NULL);
     for(int i = 0; i <= amxd_oattr_max; i++) {
@@ -99,6 +121,8 @@ static amxd_status_t amxd_descibe_object_impl(amxd_object_t* object,
                          amxd_object_is_attr_set(object, (amxd_oattr_id_t) i));
     }
 
+    free(path);
+    free(obj);
     status = amxd_status_ok;
 
     return status;

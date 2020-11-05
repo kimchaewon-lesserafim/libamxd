@@ -311,6 +311,7 @@ void test_instance_add_fails_when_invalid_values_provided(UNUSED void** state) {
     assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
     object = amxd_dm_findf(&dm, "MyRoot.MyTemplate.1.");
     assert_non_null(object);
+    amxd_trans_clean(&transaction);
 
     amxd_trans_init(&transaction);
     amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate");

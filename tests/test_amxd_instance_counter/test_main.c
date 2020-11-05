@@ -74,6 +74,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_counter_is_removed_when_template_deleted),
         cmocka_unit_test(test_amxd_counter_stops_counting_when_attribute_is_removed),
         cmocka_unit_test(test_amxd_counter_is_not_changed_on_any_event),
+        cmocka_unit_test(test_amxd_counter_has_correct_attributes),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

@@ -87,7 +87,8 @@ amxd_status_t amxd_action_param_describe(AMXD_UNUSED amxd_object_t* object,
         "volatile",
         "counter",
         "key",
-        "unique"
+        "unique",
+        "protected"
     };
 
     when_null(param, exit);

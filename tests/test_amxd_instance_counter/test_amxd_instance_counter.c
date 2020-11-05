@@ -113,6 +113,13 @@ static amxd_object_t* test_build_dm(void) {
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "ChildTemplate"), 0);
     assert_int_equal(amxd_object_add_object(object, template), 0);
 
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "MainObject5"), 0);
+    assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
+    assert_int_equal(amxd_object_new(&template, amxd_object_template, "Template"), 0);
+    assert_int_equal(amxd_object_add_object(object, template), 0);
+    assert_int_equal(amxd_object_new(&object, amxd_object_template, "Template"), 0);
+    assert_int_equal(amxd_object_add_object(template, object), 0);
+
     template = amxd_dm_findf(&dm, "MainObject1.Template");
     return template;
 }
@@ -392,4 +399,42 @@ void test_amxd_counter_is_not_changed_on_any_event(UNUSED void** state) {
     assert_int_equal(amxd_object_get_value(uint32_t, main_obj, "TemplateInstances", NULL), 4);
 
     amxd_dm_clean(&dm);
+}
+
+void test_amxd_counter_has_correct_attributes(UNUSED void** state) {
+    amxd_object_t* sub_template = NULL;
+    amxd_object_t* top = NULL;
+    amxd_param_t* param = NULL;
+    amxd_trans_t trans;
+
+    test_build_dm();
+    sub_template = amxd_dm_findf(&dm, "MainObject5.Template.Template");
+    top = amxd_dm_findf(&dm, "MainObject5.Template");
+
+    assert_int_equal(amxd_object_set_counter(sub_template, "NumberOfInstances"), 0);
+    param = amxd_object_get_param_def(top, "NumberOfInstances");
+    amxd_param_set_attr(param, amxd_pattr_protected, true);
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "MainObject5.Template");
+    amxd_trans_add_inst(&trans, 0, NULL);
+    amxd_trans_select_pathf(&trans, ".Template");
+    amxd_trans_add_inst(&trans, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    amxd_trans_clean(&trans);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    top = amxd_dm_findf(&dm, "MainObject5.Template.1");
+    param = amxd_object_get_param_def(top, "NumberOfInstances");
+    assert_ptr_not_equal(param, NULL);
+    assert_true(amxd_param_is_attr_set(param, amxd_pattr_counter));
+    assert_true(amxd_param_is_attr_set(param, amxd_pattr_read_only));
+    assert_true(amxd_param_is_attr_set(param, amxd_pattr_instance));
+    assert_true(amxd_param_is_attr_set(param, amxd_pattr_protected));
+    assert_int_equal(amxd_object_get_value(uint32_t, top, "NumberOfInstances", NULL), 1);
+
+
+    amxd_dm_clean(&dm);
+
 }

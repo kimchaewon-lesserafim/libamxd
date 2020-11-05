@@ -245,6 +245,7 @@ amxd_status_t amxd_object_copy_params(amxd_object_t* const dst,
     amxc_llist_for_each(it, (&src->parameters)) {
         amxd_param_t* base = amxc_llist_it_get_data(it, amxd_param_t, it);
         amxd_param_t* derived = NULL;
+        uint32_t attrs = amxd_param_get_attrs(base);
         if(!src_is_mib &&
            dst_is_inst &&
            !amxd_param_is_attr_set(base, amxd_pattr_instance)) {
@@ -254,11 +255,11 @@ amxd_status_t amxd_object_copy_params(amxd_object_t* const dst,
             amxd_object_t* counted = amxd_object_get_child(dst, (char*) base->priv);
             retval = amxd_object_set_counter(counted, amxd_param_get_name(base));
             when_failed(retval, exit);
+            derived = amxd_object_get_param_def(dst, amxd_param_get_name(base));
         } else {
             retval = amxd_param_copy(&derived, base);
             when_failed(retval, exit);
             if(src_is_mib && (dst_is_inst || dst_is_templ)) {
-                uint32_t attrs = amxd_param_get_attrs(base);
                 if(!IS_BIT_SET(attrs, amxd_pattr_instance) &&
                    !IS_BIT_SET(attrs, amxd_pattr_template)) {
                     amxd_param_set_attr(derived, amxd_pattr_instance, true);
@@ -272,6 +273,7 @@ amxd_status_t amxd_object_copy_params(amxd_object_t* const dst,
             }
             amxc_llist_append(&dst->parameters, &derived->it);
         }
+        amxd_param_set_attrs(derived, attrs, true);
     }
 
     retval = amxd_status_ok;
