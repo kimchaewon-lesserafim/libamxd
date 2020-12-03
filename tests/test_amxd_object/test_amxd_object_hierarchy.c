@@ -250,6 +250,7 @@ void test_amxd_object_get_child(UNUSED void** state) {
     assert_int_equal(amxd_object_new_instance(&instance, child1, "sub-child", 0, NULL), 0);
 
     assert_ptr_equal(amxd_object_get_child(parent, "child"), child1);
+    assert_ptr_equal(amxd_object_get_child(parent, "chi"), NULL);
     assert_ptr_equal(amxd_object_get_child(parent, "invalid"), NULL);
     assert_ptr_equal(amxd_object_get_child(child1, "test"), NULL);
     assert_ptr_equal(amxd_object_get_child(child1, "sub-child"), child2);
@@ -289,6 +290,7 @@ void test_amxd_object_get_instance(UNUSED void** state) {
     assert_ptr_equal(amxd_object_get_instance(parent, "invalid", 0), NULL);
     assert_ptr_equal(amxd_object_get_instance(child1, "test", 0), NULL);
     assert_ptr_equal(amxd_object_get_instance(child1, "sub-child", 0), instance);
+    assert_ptr_equal(amxd_object_get_instance(child1, "sub", 0), NULL);
     assert_ptr_equal(amxd_object_get_instance(child1, NULL, 1), instance);
     assert_ptr_equal(amxd_object_get_instance(child1, "", 1), instance);
     assert_ptr_equal(amxd_object_get_instance(amxd_dm_get_root(&dm), "parent", 0), NULL);

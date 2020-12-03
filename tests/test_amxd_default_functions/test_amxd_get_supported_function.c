@@ -82,12 +82,8 @@
 
 void test_amxd_get_supported_function(UNUSED void** state) {
     amxd_object_t* template = NULL;
-    //amxd_object_t *instance = NULL;
     amxc_var_t retval;
     amxc_var_t args;
-    //amxc_var_t *params = NULL;
-    //amxd_status_t status = amxd_status_ok;
-    //uint32_t int_value = 0;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);
@@ -100,7 +96,7 @@ void test_amxd_get_supported_function(UNUSED void** state) {
     amxc_var_dump(&retval, STDOUT_FILENO);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(bool, &args, "recursive", true);
+    amxc_var_add_key(bool, &args, "first_level_only", false);
     amxc_var_add_key(bool, &args, "functions", true);
     amxc_var_add_key(bool, &args, "parameters", true);
     amxc_var_add_key(bool, &args, "events", true);

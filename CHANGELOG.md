@@ -8,6 +8,69 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 1.2.2 - 2020-11-30(15:41:32 +0000)
+
+### Changes
+
+- Update makefiles
+
+### Fixes 
+
+- When defining arguments the in attribute must now be set explicitly
+
+## Release 1.2.1 - 2020-11-30(10:07:11 +0000)
+
+### Fixes
+
+- Hotfix: parameter attributes are not correctly set
+
+## Release 1.2.0 - 2020-11-29(16:49:20 +0000)
+
+### Changes
+
+- Update dependencies in gitlib CI yml file
+
+## Release 1.1.8 - 2020-11-25(19:02:31 +0000)
+
+### Changes
+
+- The get supported datamodel arguments should be more in line with USP
+
+### Fixes
+
+- Invalid object retrieval using partial name
+
+## Release 1.1.7 - 2020-11-25(09:02:52 +0000)
+
+### Changes
+
+- Modify implementation of default data model get function
+- Get operator on multi-instance objects with depth 0 fails
+
+## Release 1.1.6 - 2020-11-23(11:13:01 +0000)
+
+### Changes
+
+- Make the default data model RPC functions more USP compliant
+- Update readme
+- List and describe functions take rel_path into account
+- Get supported handles rel_path argument
+- Delete returns array of all deleted objects
+- Creates correct response for add instance
+- Parameters values for set and add can be a relative parameter path
+- Adds 'rel_path' argument to all default data model functions
+- Update readme
+
+## Release 1.1.5 - 2020-11-16(12:42:26 +0000)
+
+### Changes
+
+- Updates gitlab CI/CD yml file
+
+### Fixes
+
+- Virtual root object does not contain any functions
+
 ## Release 1.1.4 - 2020-11-01(21:39:46 +0000)
 
 ### Fixes

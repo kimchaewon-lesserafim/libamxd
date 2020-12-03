@@ -61,9 +61,9 @@
 #ifndef __TEST_AMXD_OBJECT_H__
 #define __TEST_AMXD_OBJECT_H__
 
-#define SINGELTON_DEFAULT_FUNCS 5
+#define SINGELTON_DEFAULT_FUNCS 7
 #define TEMPLATE_DEFAULT_FUNCS  7
-#define INSTANCE_DEFAULT_FUNCS  5
+#define INSTANCE_DEFAULT_FUNCS  7
 
 void test_amxd_object_new_singleton(void** state);
 void test_amxd_object_new_template(void** state);

@@ -86,9 +86,7 @@ void amxd_def_funcs_remove_args(amxc_var_t* args) {
     };
 
     for(int i = 0; invalid_args[i] != NULL; i++) {
-        amxc_var_t* arg = amxc_var_get_key(args,
-                                           invalid_args[i],
-                                           AMXC_VAR_FLAG_DEFAULT);
+        amxc_var_t* arg = GET_ARG(args, invalid_args[i]);
         amxc_var_delete(&arg);
     }
 
@@ -97,76 +95,18 @@ void amxd_def_funcs_remove_args(amxc_var_t* args) {
     }
 }
 
-amxd_status_t amxd_object_func_set(amxd_object_t* object,
-                                   AMXD_UNUSED amxd_function_t* func,
-                                   amxc_var_t* args,
-                                   amxc_var_t* ret) {
-    amxd_status_t retval = amxd_status_unknown_error;
-    amxd_trans_t transaction;
-
-    amxd_def_funcs_remove_args(args);
-    amxd_trans_init(&transaction);
-
-    amxd_trans_select_object(&transaction, object);
-    amxd_trans_add_action(&transaction, action_object_write, args);
-    retval = amxd_trans_apply(&transaction, amxd_object_get_dm(object));
-
-    amxd_trans_clean(&transaction);
-    amxc_var_clean(ret);
-    return retval;
-}
-
-amxd_status_t amxd_object_func_add(amxd_object_t* object,
-                                   AMXD_UNUSED amxd_function_t* func,
-                                   amxc_var_t* args,
-                                   amxc_var_t* ret) {
-    amxd_status_t retval = amxd_status_unknown_error;
-    amxd_trans_t transaction;
-
-    amxd_def_funcs_remove_args(args);
-    amxd_trans_init(&transaction);
-
-    amxc_var_clean(ret);
-    amxd_trans_select_object(&transaction, object);
-    amxd_trans_add_action(&transaction, action_object_add_inst, args);
-    retval = amxd_trans_apply(&transaction, amxd_object_get_dm(object));
-
-    if(retval == amxd_status_ok) {
-        amxc_var_copy(ret,
-                      amxc_var_get_path(&transaction.retvals,
-                                        "1",
-                                        AMXC_VAR_FLAG_DEFAULT));
-    }
-    amxd_trans_clean(&transaction);
-    return retval;
-}
-
-amxd_status_t amxd_object_func_del(amxd_object_t* object,
-                                   AMXD_UNUSED amxd_function_t* func,
-                                   amxc_var_t* args,
-                                   amxc_var_t* ret) {
-
-    amxd_status_t retval = amxd_status_unknown_error;
-    amxd_trans_t transaction;
-
-    amxd_def_funcs_remove_args(args);
-    amxd_trans_init(&transaction);
-
-    amxd_trans_select_object(&transaction, object);
-    amxd_trans_add_action(&transaction, action_object_del_inst, args);
-    retval = amxd_trans_apply(&transaction, amxd_object_get_dm(object));
-
-    amxd_trans_clean(&transaction);
-    amxc_var_clean(ret);
-    return retval;
-}
-
 amxd_status_t amxd_object_func_list(amxd_object_t* object,
                                     AMXD_UNUSED amxd_function_t* func,
                                     amxc_var_t* args,
                                     amxc_var_t* ret) {
     amxd_status_t retval = amxd_status_unknown_error;
+    const char* rel_path = GET_CHAR(args, "rel_path");
     amxd_def_funcs_remove_args(args);
+
+    if((rel_path != NULL) && (*rel_path != 0)) {
+        object = amxd_object_findf(object, "%s", rel_path);
+        when_null_status(object, exit, retval = amxd_status_object_not_found);
+    }
 
     retval = amxd_dm_invoke_action(object,
                                    NULL,
@@ -174,6 +114,7 @@ amxd_status_t amxd_object_func_list(amxd_object_t* object,
                                    args,
                                    ret);
 
+exit:
     return retval;
 }
 
@@ -183,7 +124,13 @@ amxd_status_t amxd_object_func_describe(amxd_object_t* object,
                                         amxc_var_t* ret) {
 
     amxd_status_t retval = amxd_status_unknown_error;
+    const char* rel_path = GET_CHAR(args, "rel_path");
     amxd_def_funcs_remove_args(args);
+
+    if((rel_path != NULL) && (*rel_path != 0)) {
+        object = amxd_object_findf(object, "%s", rel_path);
+        when_null_status(object, exit, retval = amxd_status_object_not_found);
+    }
 
     retval = amxd_dm_invoke_action(object,
                                    NULL,
@@ -191,23 +138,7 @@ amxd_status_t amxd_object_func_describe(amxd_object_t* object,
                                    args,
                                    ret);
 
+exit:
     return retval;
 }
 
-amxd_status_t amxd_object_func_get_supported(amxd_object_t* object,
-                                             AMXD_UNUSED amxd_function_t* func,
-                                             amxc_var_t* args,
-                                             amxc_var_t* ret) {
-    amxd_status_t retval = amxd_status_unknown_error;
-    bool recursive = amxc_var_dyncast(bool, GET_ARG(args, "recursive"));
-
-    get_supported_args_t sup;
-    sup.functions = amxc_var_dyncast(bool, GET_ARG(args, "functions"));
-    sup.params = amxc_var_dyncast(bool, GET_ARG(args, "parameters"));
-    sup.events = amxc_var_dyncast(bool, GET_ARG(args, "events"));
-    sup.ret = ret;
-
-    retval = amxd_get_supported(object, &sup, recursive);
-
-    return retval;
-}

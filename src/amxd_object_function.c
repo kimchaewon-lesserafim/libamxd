@@ -215,7 +215,6 @@ amxd_function_t* amxd_object_get_function(const amxd_object_t* const object,
 
     when_null(object, exit);
     when_str_empty(name, exit);
-    when_true(object->type == amxd_object_root, exit);
 
     func = amxd_object_get_self_func(object, name);
 

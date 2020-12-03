@@ -78,7 +78,6 @@
 #include "amxd_dm_priv.h"
 
 typedef struct _amxd_get {
-    amxd_object_t* base_obj;
     amxc_var_t* response;
     amxc_var_t* args;
 } amxd_get_t;
@@ -102,55 +101,19 @@ static void amxd_get_subobject(amxd_object_t* const object,
                                void* priv) {
     amxd_get_t* data = (amxd_get_t*) priv;
     amxc_var_t* sub_obj = NULL;
-    char* rel_path = NULL;
+    amxd_status_t status = amxd_status_ok;
+    char* path = NULL;
 
     when_true(amxd_object_get_type(object) == amxd_object_template, exit);
-    rel_path = amxd_object_get_rel_path(object,
-                                        data->base_obj,
-                                        AMXD_OBJECT_TERMINATE |
-                                        AMXD_OBJECT_INDEXED);
-    sub_obj = amxc_var_add_key(amxc_htable_t, data->response, rel_path, NULL);
-    amxd_dm_invoke_action(object, NULL, action_object_read, data->args, sub_obj);
-
-exit:
-    free(rel_path);
-}
-
-static amxd_status_t amxd_get_add_subobjects(amxd_object_t* resolved_obj,
-                                             amxc_var_t* args,
-                                             amxc_var_t* resolved,
-                                             int32_t depth
-                                             ) {
-    amxd_status_t status = amxd_status_ok;
-    amxd_get_t response = {
-        .base_obj = resolved_obj,
-        .response = resolved,
-        .args = args
-    };
-
-    if(amxd_object_get_type(resolved_obj) == amxd_object_template) {
-        amxd_object_for_each(instance, obj_it, resolved_obj) {
-            amxd_object_t* obj = amxc_container_of(obj_it, amxd_object_t, it);
-            amxd_object_hierarchy_walk(obj,
-                                       amxd_direction_down,
-                                       amxd_get_filter,
-                                       amxd_get_subobject,
-                                       depth,
-                                       &response);
-        }
-    } else {
-        amxd_object_for_each(child, obj_it, resolved_obj) {
-            amxd_object_t* obj = amxc_container_of(obj_it, amxd_object_t, it);
-            amxd_object_hierarchy_walk(obj,
-                                       amxd_direction_down,
-                                       amxd_get_filter,
-                                       amxd_get_subobject,
-                                       depth,
-                                       &response);
-        }
+    path = amxd_object_get_path(object, AMXD_OBJECT_TERMINATE | AMXD_OBJECT_INDEXED);
+    sub_obj = amxc_var_add_key(amxc_htable_t, data->response, path, NULL);
+    status = amxd_dm_invoke_action(object, NULL, action_object_read, data->args, sub_obj);
+    if(status != amxd_status_ok) {
+        amxc_var_delete(&sub_obj);
     }
 
-    return status;
+exit:
+    free(path);
 }
 
 static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
@@ -159,28 +122,31 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
                                             amxc_var_t* ret) {
     amxd_status_t status = amxd_status_ok;
     int32_t depth = amxc_var_dyncast(int32_t, GET_ARG(args, "depth"));
+    amxd_get_t data = {
+        .response = ret,
+        .args = args
+    };
+
+    if(depth < 0) {
+        depth = INT32_MAX;
+    }
 
     amxc_llist_for_each(it, paths) {
         amxd_object_t* object = NULL;
         amxc_string_t* real_path = amxc_string_from_llist_it(it);
         const char* str_rp = NULL;
-        amxc_var_t* resolved = NULL;
 
         str_rp = amxc_string_get(real_path, 0);
         object = amxd_dm_findf(dm, "%s", str_rp);
-        resolved = amxc_var_add_key(amxc_htable_t, ret, str_rp, NULL);
-        status = amxd_dm_invoke_action(object,
-                                       NULL,
-                                       action_object_read,
-                                       args,
-                                       resolved);
-        if(depth > 0) {
-            amxd_get_add_subobjects(object, args, resolved, depth - 1);
-        }
-        when_failed(status, exit);
+
+        amxd_object_hierarchy_walk(object,
+                                   amxd_direction_down,
+                                   amxd_get_filter,
+                                   amxd_get_subobject,
+                                   depth,
+                                   &data);
     }
 
-exit:
     return status;
 }
 

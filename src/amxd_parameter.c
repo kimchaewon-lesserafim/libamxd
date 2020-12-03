@@ -187,10 +187,10 @@ static amxd_status_t amxd_param_set_attributes(amxd_param_t* const param,
     status = amxd_param_check_key_attr(param, attr);
     when_failed(status, exit);
 
-    param->attr.templ = IS_BIT_SET(attr, amxd_fattr_template);
-    param->attr.instance = IS_BIT_SET(attr, amxd_fattr_instance);
-    param->attr.priv = IS_BIT_SET(attr, amxd_fattr_private);
-    param->attr.prot = IS_BIT_SET(attr, amxd_fattr_protected);
+    param->attr.templ = IS_BIT_SET(attr, amxd_pattr_template);
+    param->attr.instance = IS_BIT_SET(attr, amxd_pattr_instance);
+    param->attr.priv = IS_BIT_SET(attr, amxd_pattr_private);
+    param->attr.prot = IS_BIT_SET(attr, amxd_pattr_protected);
     param->attr.read_only = IS_BIT_SET(attr, amxd_pattr_read_only);
     param->attr.persistent = IS_BIT_SET(attr, amxd_pattr_persistent);
     param->attr.variable = IS_BIT_SET(attr, amxd_pattr_variable);

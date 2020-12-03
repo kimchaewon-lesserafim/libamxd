@@ -128,7 +128,7 @@ void test_amxd_function_arg_attributes(UNUSED void** state) {
     assert_int_equal(amxd_function_new(&function, "templ_func", AMXC_VAR_ID_CSTRING, test_func), 0);
     assert_int_equal(amxd_function_new_arg(function, "arg1", AMXC_VAR_ID_UINT32, NULL), 0);
 
-    assert_true(amxd_function_arg_is_attr_set(function, "arg1", amxd_aattr_in));
+    assert_false(amxd_function_arg_is_attr_set(function, "arg1", amxd_aattr_in));
     assert_false(amxd_function_arg_is_attr_set(function, "arg1", amxd_aattr_out));
     assert_false(amxd_function_arg_is_attr_set(function, "arg1", amxd_aattr_mandatory));
     assert_false(amxd_function_arg_is_attr_set(function, "arg1", amxd_aattr_strict));

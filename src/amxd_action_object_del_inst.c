@@ -79,6 +79,9 @@ static amxd_status_t amxd_action_del_inst(amxd_object_t* const templ,
     amxd_status_t status = amxd_status_unknown_error;
     amxd_object_t* instance = NULL;
 
+    when_true_status(amxd_object_get_type(templ) != amxd_object_template,
+                     exit,
+                     status = amxd_status_invalid_type);
     when_true_status(amxd_object_is_attr_set(templ, amxd_oattr_read_only) &&
                      !set_ro,
                      exit,

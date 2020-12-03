@@ -65,6 +65,7 @@
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_path.h>
 
 #include "amxd_priv.h"
 #include "amxd_assert.h"
@@ -102,6 +103,9 @@ amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t* const object,
                                                   const amxc_var_t* values) {
     amxd_status_t status = amxd_status_unknown_error;
     const amxc_htable_t* params = amxc_var_constcast(amxc_htable_t, values);
+    amxd_path_t path;
+    amxd_path_init(&path, NULL);
+
     amxc_htable_for_each(it, params) {
         const char* name = amxc_htable_it_get_key(it);
         amxc_var_t* value = amxc_var_from_htable_it(it);
@@ -116,11 +120,14 @@ amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t* const object,
             when_failed(status, exit);
         } else {
             amxd_param_t* param = NULL;
-            param = amxd_object_get_param_def(object, name);
+            amxd_path_setf(&path, false, "%s", name);
+            amxd_object_t* subobject = amxd_object_findf(object, "%s", amxd_path_get(&path, 0));
+            param = amxd_object_get_param_def(subobject, amxd_path_get_param(&path));
+            amxd_path_reset(&path);
             when_null_status(param,
                              exit,
                              status = amxd_status_parameter_not_found);
-            status = amxd_can_set_parameter(object, param, ro, access);
+            status = amxd_can_set_parameter(subobject, param, ro, access);
             when_failed(status, exit);
             status = amxd_param_set_value(param, value);
             when_failed(status, exit);
@@ -129,6 +136,7 @@ amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t* const object,
     status = amxd_status_ok;
 
 exit:
+    amxd_path_clean(&path);
     return status;
 }
 

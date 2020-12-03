@@ -91,8 +91,7 @@ static amxd_status_t amxd_function_arg_init(amxd_func_arg_t* const arg,
         arg->name = strdup(name);
         when_null(arg->name, exit);
 
-        // By default all arguments are in arguments.
-        arg->attr.in = 1;
+        arg->attr.in = 0;
         arg->attr.out = 0;
         arg->attr.mandatory = 0;
         arg->attr.strict = 0;

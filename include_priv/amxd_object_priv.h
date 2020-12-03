@@ -125,7 +125,7 @@ amxd_status_t AMXD_PRIVATE amxd_object_build_key_expr(amxc_var_t* const templ_pa
 
 amxd_status_t AMXD_PRIVATE amxd_get_supported(amxd_object_t* object,
                                               get_supported_args_t* sup,
-                                              bool recursive);
+                                              bool first_level_only);
 
 #ifdef __cplusplus
 }

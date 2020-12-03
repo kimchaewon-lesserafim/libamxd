@@ -274,6 +274,10 @@ amxd_status_t amxd_path_init(amxd_path_t* path,
 
     if(object_path != NULL) {
         when_failed(amxc_string_setf(&path->path, "%s", object_path), exit);
+        if((path->path.last_used > 0) &&
+           ( path->path.buffer[path->path.last_used - 1] == '*')) {
+            amxc_string_append(&path->path, ".", 1);
+        }
     }
 
     status = amxd_path_split(path, NULL);
@@ -357,6 +361,10 @@ amxd_status_t amxd_path_vsetf(amxd_path_t* path,
         if(path->path.buffer[path->path.last_used - 1] != '.') {
             amxc_string_append(&path->path, ".", 1);
         }
+    }
+    if(!amxc_string_is_empty(&path->path) &&
+       ( path->path.buffer[path->path.last_used - 1] == '*')) {
+        amxc_string_append(&path->path, ".", 1);
     }
 
     status = amxd_path_split(path, NULL);

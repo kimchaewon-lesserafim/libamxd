@@ -265,19 +265,22 @@ exit:
 amxd_object_t* amxd_object_get_child(const amxd_object_t* object,
                                      const char* name) {
     amxd_object_t* result = NULL;
-
+    int length = 0;
     when_null(object, exit);
     when_str_empty(name, exit);
 
+    length = strlen(name);
+    if(name[length - 1] == '.') {
+        length--;
+    }
+
     amxc_llist_for_each(it, (&object->objects)) {
         const char* n = NULL;
-        int length = strlen(name);
-        if(name[length - 1] == '.') {
-            length--;
-        }
+        int nlen = 0;
         result = amxc_llist_it_get_data(it, amxd_object_t, it);
         n = amxd_object_get_name(result, AMXD_OBJECT_NAMED);
-        if(strncmp(n, name, length) == 0) {
+        nlen = strlen(n);
+        if((nlen == length) && (strncmp(n, name, length) == 0)) {
             break;
         }
         result = NULL;
@@ -291,19 +294,23 @@ amxd_object_t* amxd_object_get_instance(const amxd_object_t* object,
                                         const char* name,
                                         uint32_t index) {
     amxd_object_t* result = NULL;
-
+    int length = 0;
     when_null(object, exit);
+
+    if(name && name[0]) {
+        length = strlen(name);
+        if(name[length - 1] == '.') {
+            length--;
+        }
+    }
 
     amxc_llist_for_each(it, (&object->instances)) {
         const char* n = NULL;
         result = amxc_llist_it_get_data(it, amxd_object_t, it);
         n = amxd_object_get_name(result, AMXD_OBJECT_NAMED);
         if((name != NULL) && (name[0] != 0)) {
-            int length = strlen(name);
-            if(name[length - 1] == '.') {
-                length--;
-            }
-            if(strncmp(n, name, length) == 0) {
+            int nlen = strlen(n);
+            if((nlen == length) && (strncmp(n, name, length) == 0)) {
                 break;
             }
         } else {

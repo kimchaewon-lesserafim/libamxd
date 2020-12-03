@@ -83,10 +83,87 @@ static void amxd_action_add_inst_build_retval(amxd_object_t* instance,
                                               amxc_var_t* retval) {
     uint32_t index = amxd_object_get_index(instance);
     const char* name = amxd_object_get_name(instance, AMXD_OBJECT_NAMED);
+    char* object = amxd_object_get_path(instance, AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
+    char* path = amxd_object_get_path(instance, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    amxc_var_t* parameters = NULL;
+    const amxc_htable_t* ht_parameters = NULL;
 
+    /* build the return value of the add instance action
+       the return value is a variant containing a htable
+       the variant contains this structure:
+       {
+            index      : <the new index>,
+            name       : <the new name>,
+            path       : <the full absolute path with indeces>
+            object     : <the full absolute path with names>,
+            parameters : <a hash table containig all key parameters and the values>
+            {
+                <KEY_PARAM1> : <KEY_PARAM1_VALUE>,
+                <KEY_PARAM2> : <KEY_PARAM2_VALUE>,
+                ...
+                <KEY_PARAMn> : <KEY_PARAMn_VALUE>
+            }
+        }
+     */
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, retval, "index", index);
     amxc_var_add_key(cstring_t, retval, "name", name);
+    amxc_var_add_key(cstring_t, retval, "path", path);
+    amxc_var_add_key(cstring_t, retval, "object", object);
+    parameters = amxc_var_add_key(amxc_htable_t, retval, "parameters", NULL);
+
+    /* Fetch the description of all parameters in the object and filter out
+       the key parameters.
+
+       The parameters variant (which is an htable) will contain all parameters
+       after the call to amxd_object_describe_params.
+       Each element will have as the key the name of the parameter and the value
+       is a hash table containing all meta data of the parameter, including the
+       attributes.
+
+       The returned description for each parameter has this format
+       <PARAM_NAME>   :
+       {
+            attributes :
+            {
+                instance   : <true or false>,
+                read-only  : <true or false>,
+                volatile   : <true or false>,
+                counter    : <true or false>,
+                unique     : <true or false>,
+                private    : <true or false>,
+                template   : <true or false>,
+                protected  : <true or false>,
+                key        : <true or false>,
+                persistent : <true or false>
+            },
+            value      : <PARAM_VALUE>,
+            name       : <PARAM_NAME>,
+            type_name  : <PARAM_TYPE_NAME>,
+            type_id    : <PARAM_TYPE_ID>
+       }
+       All parameters for which the "key" attribute is not set are deleted from
+       the parameters hash table (using amxc_var_delete)
+
+       All parameters for which the "key" attribute is set are updated.
+           - the value of the parameter is taken from the description (field value)
+           - the value of the parameter is updated (this will remove the description)
+     */
+    amxd_object_describe_params(instance, parameters, amxd_dm_access_private);
+    ht_parameters = amxc_var_constcast(amxc_htable_t, parameters);
+    amxc_htable_for_each(it, ht_parameters) {
+        const char* param_name = amxc_htable_it_get_key(it);
+        amxc_var_t* param_description = amxc_var_from_htable_it(it);
+        bool is_key = GETP_BOOL(param_description, "attributes.key");
+        if(is_key) {
+            amxc_var_t* param_value = amxc_var_take_key(param_description, "value");
+            amxc_var_set_key(parameters, param_name, param_value, AMXC_VAR_FLAG_UPDATE);
+        } else {
+            amxc_var_delete(&param_description);
+        }
+    }
+    free(path);
+    free(object);
 }
 
 static amxd_status_t amxd_action_add_inst(amxd_object_t* const templ,

@@ -195,11 +195,11 @@ static void amxd_get_supported_impl(amxd_object_t* const object,
 
 amxd_status_t amxd_get_supported(amxd_object_t* object,
                                  get_supported_args_t* sup,
-                                 bool recursive) {
+                                 bool first_level_only) {
     amxd_status_t status = amxd_status_ok;
 
     amxc_var_set_type(sup->ret, AMXC_VAR_ID_HTABLE);
-    if(recursive) {
+    if(!first_level_only) {
         amxd_object_hierarchy_walk(object,
                                    amxd_direction_down,
                                    amxd_get_supported_filter,

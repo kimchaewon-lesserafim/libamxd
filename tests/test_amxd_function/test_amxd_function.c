@@ -372,10 +372,13 @@ void test_amxd_function_are_args_valid(UNUSED void** state) {
     assert_int_equal(amxd_function_new(&function, "my_func", AMXC_VAR_ID_CSTRING, test_func), 0);
     assert_int_equal(amxd_function_new_arg(function, "arg1", AMXC_VAR_ID_UINT32, NULL), 0);
     amxd_function_arg_set_attr(function, "arg1", amxd_aattr_mandatory, true);
+    amxd_function_arg_set_attr(function, "arg1", amxd_aattr_in, true);
     assert_int_equal(amxd_function_new_arg(function, "arg2", AMXC_VAR_ID_UINT32, &def_val), 0);
     amxd_function_arg_set_attr(function, "arg2", amxd_aattr_strict, true);
+    amxd_function_arg_set_attr(function, "arg2", amxd_aattr_in, true);
     amxc_var_set(cstring_t, &def_val, "Hello");
     assert_int_equal(amxd_function_new_arg(function, "arg3", AMXC_VAR_ID_CSTRING, &def_val), 0);
+    amxd_function_arg_set_attr(function, "arg3", amxd_aattr_in, true);
     assert_int_equal(amxd_function_new_arg(function, "arg4", AMXC_VAR_ID_BOOL, NULL), 0);
     amxd_function_arg_set_attr(function, "arg4", amxd_aattr_out, true);
     amxd_function_arg_set_attr(function, "arg4", amxd_aattr_in, false);
