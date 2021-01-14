@@ -227,6 +227,12 @@ amxd_status_t amxd_dm_resolve_pathf(amxd_dm_t* const dm,
                                     amxc_llist_t* paths,
                                     const char* abs_path,
                                     ...)  __attribute__ ((format(printf, 3, 4)));
+
+amxd_status_t amxd_dm_resolve_pathf_ext(amxd_dm_t* const dm,
+                                        bool* key_path,
+                                        amxc_llist_t* paths,
+                                        const char* abs_path,
+                                        ...) __attribute__ ((format(printf, 4, 5)));
 /**
    @ingroup amxd_dm
    @brief

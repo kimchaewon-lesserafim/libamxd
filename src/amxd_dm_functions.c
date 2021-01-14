@@ -142,3 +142,26 @@ exit:
     return retval;
 }
 
+amxd_status_t amxd_object_func_exec(amxd_object_t* object,
+                                    AMXD_UNUSED amxd_function_t* func,
+                                    amxc_var_t* args,
+                                    amxc_var_t* ret) {
+
+    amxd_status_t retval = amxd_status_unknown_error;
+    const char* rel_path = GET_CHAR(args, "rel_path");
+    const char* method = GET_CHAR(args, "method");
+    amxc_var_t* method_args = GET_ARG(args, "args");
+
+    amxd_def_funcs_remove_args(args);
+
+    if((rel_path != NULL) && (*rel_path != 0)) {
+        object = amxd_object_findf(object, "%s", rel_path);
+        when_null_status(object, exit, retval = amxd_status_object_not_found);
+    }
+
+    retval = amxd_object_invoke_function(object, method, method_args, ret);
+
+exit:
+    return retval;
+}
+

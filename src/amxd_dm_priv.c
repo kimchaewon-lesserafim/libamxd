@@ -178,11 +178,11 @@ static amxd_status_t amxd_object_add_get_supported_func(amxd_object_t* object) {
     amxd_function_arg_set_attr(func, "first_level_only", amxd_aattr_in, true);
     when_failed(retval, exit);
     amxc_var_set(bool, &def_val, false);
-    retval = amxd_function_new_arg(func, "functions", AMXC_VAR_ID_BOOL, &def_val);
-    amxd_function_arg_set_attr(func, "functions", amxd_aattr_in, true);
-    when_failed(retval, exit);
     retval = amxd_function_new_arg(func, "parameters", AMXC_VAR_ID_BOOL, &def_val);
     amxd_function_arg_set_attr(func, "parameters", amxd_aattr_in, true);
+    when_failed(retval, exit);
+    retval = amxd_function_new_arg(func, "functions", AMXC_VAR_ID_BOOL, &def_val);
+    amxd_function_arg_set_attr(func, "functions", amxd_aattr_in, true);
     when_failed(retval, exit);
     retval = amxd_function_new_arg(func, "events", AMXC_VAR_ID_BOOL, &def_val);
     amxd_function_arg_set_attr(func, "events", amxd_aattr_in, true);
@@ -327,13 +327,56 @@ static amxd_status_t amxd_object_add_describe_func(amxd_object_t* object) {
     amxd_function_set_attr(func, amxd_fattr_instance, true);
     amxd_function_set_attr(func, amxd_fattr_protected, true);
     retval = amxd_function_new_arg(func, "parameters", AMXC_VAR_ID_BOOL, &def_val);
+    amxd_function_arg_set_attr(func, "functions", amxd_aattr_in, true);
     when_failed(retval, exit);
     retval = amxd_function_new_arg(func, "functions", AMXC_VAR_ID_BOOL, &def_val);
     amxd_function_arg_set_attr(func, "functions", amxd_aattr_in, true);
     when_failed(retval, exit);
+    retval = amxd_function_new_arg(func, "objects", AMXC_VAR_ID_BOOL, &def_val);
+    amxd_function_arg_set_attr(func, "objects", amxd_aattr_in, true);
+    when_failed(retval, exit);
+    retval = amxd_function_new_arg(func, "instances", AMXC_VAR_ID_BOOL, &def_val);
+    amxd_function_arg_set_attr(func, "instances", amxd_aattr_in, true);
+    when_failed(retval, exit);
     amxc_var_set(uint32_t, &def_val, amxd_dm_access_protected);
     retval = amxd_function_new_arg(func, "access", AMXC_VAR_ID_UINT32, &def_val);
     amxd_function_arg_set_attr(func, "access", amxd_aattr_in, true);
+    when_failed(retval, exit);
+    amxc_var_set(cstring_t, &def_val, "");
+    retval = amxd_function_new_arg(func, "rel_path", AMXC_VAR_ID_CSTRING, &def_val);
+    amxd_function_arg_set_attr(func, "rel_path", amxd_aattr_in, true);
+    amxd_function_arg_set_attr(func, "rel_path", amxd_aattr_strict, true);
+    when_failed(retval, exit);
+
+    retval = amxd_object_add_function(object, func);
+
+exit:
+    amxc_var_clean(&def_val);
+    return retval;
+}
+
+static amxd_status_t amxd_object_add_exec_func(amxd_object_t* object) {
+    amxd_status_t retval = amxd_status_unknown_error;
+    amxd_function_t* func = NULL;
+    amxc_var_t def_val;
+
+    amxc_var_init(&def_val);
+    amxc_var_set(bool, &def_val, false);
+
+    retval = amxd_function_new(&func, "exec", AMXC_VAR_ID_ANY, amxd_object_func_exec);
+    when_failed(retval, exit);
+    amxd_function_set_attr(func, amxd_fattr_template, true);
+    amxd_function_set_attr(func, amxd_fattr_instance, true);
+    amxd_function_set_attr(func, amxd_fattr_protected, true);
+    retval = amxd_function_new_arg(func, "method", AMXC_VAR_ID_CSTRING, NULL);
+    amxd_function_arg_set_attr(func, "method", amxd_aattr_in, true);
+    amxd_function_arg_set_attr(func, "method", amxd_aattr_mandatory, true);
+    amxd_function_arg_set_attr(func, "method", amxd_aattr_strict, true);
+    when_failed(retval, exit);
+    amxc_var_set_type(&def_val, AMXC_VAR_ID_HTABLE);
+    retval = amxd_function_new_arg(func, "args", AMXC_VAR_ID_HTABLE, &def_val);
+    amxd_function_arg_set_attr(func, "args", amxd_aattr_in, true);
+    amxd_function_arg_set_attr(func, "args", amxd_aattr_strict, true);
     when_failed(retval, exit);
     amxc_var_set(cstring_t, &def_val, "");
     retval = amxd_function_new_arg(func, "rel_path", AMXC_VAR_ID_CSTRING, &def_val);
@@ -411,6 +454,10 @@ amxd_status_t AMXD_PRIVATE amxd_dm_base_add_funcs(amxd_object_t* object) {
 
     // del (inst) function
     retval = amxd_object_add_del_func(object);
+    when_failed(retval, exit);
+
+    // del (inst) function
+    retval = amxd_object_add_exec_func(object);
 
 exit:
     return retval;

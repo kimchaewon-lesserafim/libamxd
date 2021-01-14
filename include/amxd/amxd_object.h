@@ -186,6 +186,8 @@ extern "C"
  */
 #define AMXD_OBJECT_SUPPORTED       0x10
 
+#define AMXD_OBJECT_AUTO_PATH       0x20
+
 /**
    @ingroup amxd_object
 

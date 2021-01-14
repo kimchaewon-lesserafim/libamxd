@@ -396,6 +396,40 @@ amxd_status_t amxd_object_resolve_pathf(amxd_object_t* object,
                                         amxc_llist_t* paths,
                                         const char* rel_path,
                                         ...)  __attribute__ ((format(printf, 3, 4)));
+
+/**
+   @ingroup amxd_object_hierarchy
+   @brief
+   Resolves a search path into a list of matching object paths
+
+   Using a starting point, searches the data model object tree. The path is
+   relative to the starting point object, The path can be a search path.
+
+   A search path is a path that contains search criteria for addressing a set of
+   multi-instance objects. A search path may contain a search expression or
+   wildcard.
+
+   Wildcard and search criteria can only be specified on instance objects.
+
+   Spaces in the path are ingored.
+
+   Indexes or object names can be used to address instance objects.
+
+   @param object the start object pointer
+   @param key_path will be set to true when that paths are key paths
+   @param paths an initialized linked list, the matching object paths are added
+                to this list
+   @param rel_path the relative (search) path. Supports printf formatting
+
+   @return
+   amxd_status_ok if matching objects are found.
+ */
+amxd_status_t amxd_object_resolve_pathf_ext(amxd_object_t* object,
+                                            bool* key_path,
+                                            amxc_llist_t* paths,
+                                            const char* rel_path,
+                                            ...) __attribute__ ((format(printf, 4, 5)));
+
 /**
    @ingroup amxd_object_hierarchy
    @brief

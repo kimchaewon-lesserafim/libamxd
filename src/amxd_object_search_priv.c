@@ -81,11 +81,13 @@
 #include "amxd_assert.h"
 
 static amxd_status_t amxd_object_resolve_next(amxd_object_t* const object,
+                                              bool* key_path,
                                               amxc_llist_t* paths,
                                               amxc_llist_it_t* part);
 
 static
 amxd_object_t* amxd_template_find(amxd_object_t* const object,
+                                  bool* key_path,
                                   const char* const path,
                                   amxd_status_t* status) {
     amxd_object_t* result = NULL;
@@ -104,6 +106,9 @@ amxd_object_t* amxd_template_find(amxd_object_t* const object,
         result = amxd_object_get_instance(object, NULL, index);
     } else {
         result = amxd_object_get_instance(object, path, 0);
+        if(result != NULL) {
+            *key_path = true;
+        }
     }
     if(result == NULL) {
         *status = amxd_status_object_not_found;
@@ -115,6 +120,7 @@ exit:
 
 static
 amxd_object_t* amxd_object_find(amxd_object_t* const object,
+                                bool* key_path,
                                 const char* path,
                                 amxd_status_t* status) {
     amxd_object_t* result = object;
@@ -127,7 +133,7 @@ amxd_object_t* amxd_object_find(amxd_object_t* const object,
     if(child != NULL) {
         result = child;
     } else {
-        result = amxd_template_find(object, path, status);
+        result = amxd_template_find(object, key_path, path, status);
     }
 
 exit:
@@ -139,6 +145,7 @@ exit:
 
 static
 amxd_object_t* amxd_template_find_instance(amxd_object_t* templ,
+                                           bool* key_path,
                                            char* str_part,
                                            amxd_status_t* status) {
     amxd_object_t* result = NULL;
@@ -157,7 +164,7 @@ amxd_object_t* amxd_template_find_instance(amxd_object_t* templ,
         str_part[length - 1] = 0;
     }
 
-    tmp = amxd_template_find(templ, str_part + offset, status);
+    tmp = amxd_template_find(templ, key_path, str_part + offset, status);
     if(tmp != NULL) {
         result = tmp;
         goto exit;
@@ -195,6 +202,7 @@ exit:
 
 static
 amxd_status_t amxd_resolve_add_path_or_continue(amxd_object_t* object,
+                                                bool* key_path,
                                                 amxc_llist_t* paths,
                                                 amxc_llist_it_t* next) {
     amxd_status_t status = amxd_status_ok;
@@ -209,7 +217,7 @@ amxd_status_t amxd_resolve_add_path_or_continue(amxd_object_t* object,
         amxc_string_push_buffer(obj_path, path, strlen(path) + 1);
         amxc_llist_append(paths, &obj_path->it);
     } else {
-        status = amxd_object_resolve_next(object, paths, next);
+        status = amxd_object_resolve_next(object, key_path, paths, next);
     }
 
 exit:
@@ -218,12 +226,13 @@ exit:
 
 static
 amxd_status_t amxd_template_add_all_instances(amxd_object_t* object,
+                                              bool* key_path,
                                               amxc_llist_t* paths,
                                               amxc_llist_it_t* part) {
     amxd_status_t status = amxd_status_ok;
     amxd_object_for_each(instance, it, object) {
         amxd_object_t* instance = amxc_container_of(it, amxd_object_t, it);
-        status = amxd_resolve_add_path_or_continue(instance, paths, part->next);
+        status = amxd_resolve_add_path_or_continue(instance, key_path, paths, part->next);
         when_failed(status, exit);
     }
 
@@ -233,6 +242,7 @@ exit:
 
 static
 amxd_status_t amxd_template_add_matching_instances(amxd_object_t* object,
+                                                   bool* key_path,
                                                    amxc_llist_t* paths,
                                                    amxc_llist_it_t* part) {
     amxd_status_t status = amxd_status_ok;
@@ -243,9 +253,9 @@ amxd_status_t amxd_template_add_matching_instances(amxd_object_t* object,
     int length = strlen(txt_part);
     txt_part[length - 1] = 0;
 
-    tmp = amxd_template_find(object, txt_part + 1, &status);
+    tmp = amxd_template_find(object, key_path, txt_part + 1, &status);
     if(tmp != NULL) {
-        status = amxd_resolve_add_path_or_continue(tmp, paths, part->next);
+        status = amxd_resolve_add_path_or_continue(tmp, key_path, paths, part->next);
         goto exit;
     }
 
@@ -261,7 +271,7 @@ amxd_status_t amxd_template_add_matching_instances(amxd_object_t* object,
     status = amxd_status_ok;
     object = amxd_object_find_instance(object, &expr);
     while(object != NULL) {
-        status = amxd_resolve_add_path_or_continue(object, paths, part->next);
+        status = amxd_resolve_add_path_or_continue(object, key_path, paths, part->next);
         when_failed_status(status, exit, amxp_expr_clean(&expr));
         object = amxd_object_find_next_instance(object, &expr);
     }
@@ -275,6 +285,7 @@ exit:
 
 static
 amxd_status_t amxd_object_resolve_instances(amxd_object_t* const object,
+                                            bool* key_path,
                                             amxc_llist_t* paths,
                                             amxc_llist_it_t* part) {
     amxd_status_t status = amxd_status_ok;
@@ -282,9 +293,9 @@ amxd_status_t amxd_object_resolve_instances(amxd_object_t* const object,
     const char* str_part = amxc_var_constcast(cstring_t, var_part);
 
     if(str_part[0] == '*') {
-        status = amxd_template_add_all_instances(object, paths, part);
+        status = amxd_template_add_all_instances(object, key_path, paths, part);
     } else {
-        status = amxd_template_add_matching_instances(object, paths, part);
+        status = amxd_template_add_matching_instances(object, key_path, paths, part);
     }
 
     return status;
@@ -292,6 +303,7 @@ amxd_status_t amxd_object_resolve_instances(amxd_object_t* const object,
 
 static
 amxd_status_t amxd_object_resolve_next(amxd_object_t* const object,
+                                       bool* key_path,
                                        amxc_llist_t* paths,
                                        amxc_llist_it_t* part) {
     amxd_status_t status = amxd_status_ok;
@@ -309,15 +321,15 @@ amxd_status_t amxd_object_resolve_next(amxd_object_t* const object,
             status = amxd_status_invalid_path;
             goto exit;
         }
-        status = amxd_object_resolve_instances(object, paths, part);
+        status = amxd_object_resolve_instances(object, key_path, paths, part);
         break;
     case '.':
-        status = amxd_resolve_add_path_or_continue(result, paths, part->next);
+        status = amxd_resolve_add_path_or_continue(result, key_path, paths, part->next);
         break;
     default:
-        result = amxd_object_find(result, str_part, &status);
+        result = amxd_object_find(result, key_path, str_part, &status);
         if(result != NULL) {
-            status = amxd_resolve_add_path_or_continue(result, paths, part->next);
+            status = amxd_resolve_add_path_or_continue(result, key_path, paths, part->next);
         }
         break;
     }
@@ -327,6 +339,7 @@ exit:
 }
 
 amxd_object_t* amxd_object_find_internal(amxd_object_t* const object,
+                                         bool* key_path,
                                          amxd_path_t* path,
                                          amxd_status_t* status) {
     amxd_object_t* result = object;
@@ -350,19 +363,19 @@ amxd_object_t* amxd_object_find_internal(amxd_object_t* const object,
                 *status = amxd_status_invalid_path;
                 result = NULL;
             } else {
-                result = amxd_template_find_instance(result, str_part, status);
+                result = amxd_template_find_instance(result, key_path, str_part, status);
             }
             break;
         case '.':
             if(str_part[1] != 0) {
-                result = amxd_object_find(result, str_part + 1, status);
+                result = amxd_object_find(result, key_path, str_part + 1, status);
             }
             break;
         case '^':
             result = amxd_object_get_parent(result);
             break;
         default:
-            result = amxd_object_find(result, str_part, status);
+            result = amxd_object_find(result, key_path, str_part, status);
             break;
         }
         amxc_var_push(cstring_t, var, str_part);
@@ -375,6 +388,7 @@ exit:
 }
 
 amxd_status_t amxd_object_resolve_internal(amxd_object_t* const object,
+                                           bool* key_path,
                                            amxc_llist_t* paths,
                                            amxd_path_t* path) {
     amxd_status_t status = amxd_status_ok;
@@ -384,9 +398,9 @@ amxd_status_t amxd_object_resolve_internal(amxd_object_t* const object,
     lparts = amxc_var_constcast(amxc_llist_t, &path->parts);
     path_part_it = amxc_llist_get_first(lparts);
     if(path_part_it != NULL) {
-        status = amxd_object_resolve_next(object, paths, path_part_it);
+        status = amxd_object_resolve_next(object, key_path, paths, path_part_it);
     } else {
-        status = amxd_resolve_add_path_or_continue(object, paths, NULL);
+        status = amxd_resolve_add_path_or_continue(object, key_path, paths, NULL);
     }
     when_failed(status, exit);
 

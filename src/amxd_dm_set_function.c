@@ -78,11 +78,12 @@
 #include "amxd_dm_priv.h"
 
 static void amxd_add_set(amxd_object_t* object,
+                         bool key_path,
                          amxd_trans_t* transaction,
                          amxc_var_t* args,
                          amxc_var_t* retval) {
-    char* path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED |
-                                      AMXD_OBJECT_TERMINATE);
+    uint32_t flags = key_path ? AMXD_OBJECT_NAMED : AMXD_OBJECT_INDEXED;
+    char* path = amxd_object_get_path(object, flags | AMXD_OBJECT_TERMINATE);
     amxc_var_t* var_params = GET_ARG(args, "parameters");
     const amxc_htable_t* hparams = amxc_var_constcast(amxc_htable_t, var_params);
     amxc_var_t* updated_params = NULL;
@@ -110,6 +111,7 @@ amxd_status_t amxd_object_func_set(amxd_object_t* object,
     amxc_llist_t paths;
     amxd_dm_t* dm = amxd_object_get_dm(object);
     amxd_trans_t transaction;
+    bool key_path = false;
 
     amxd_def_funcs_remove_args(args);
     amxd_trans_init(&transaction);
@@ -117,15 +119,15 @@ amxd_status_t amxd_object_func_set(amxd_object_t* object,
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
 
     if((rel_path != NULL) && (*rel_path != 0)) {
-        retval = amxd_object_resolve_pathf(object, &paths, "%s", rel_path);
+        retval = amxd_object_resolve_pathf_ext(object, &key_path, &paths, "%s", rel_path);
         when_failed(retval, exit);
         amxc_llist_for_each(it, (&paths)) {
             amxc_string_t* path = amxc_string_from_llist_it(it);
             object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
-            amxd_add_set(object, &transaction, args, ret);
+            amxd_add_set(object, key_path, &transaction, args, ret);
         }
     } else {
-        amxd_add_set(object, &transaction, args, ret);
+        amxd_add_set(object, key_path, &transaction, args, ret);
     }
 
     retval = amxd_trans_apply(&transaction, amxd_object_get_dm(object));

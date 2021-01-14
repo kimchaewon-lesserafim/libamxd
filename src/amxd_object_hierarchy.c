@@ -352,6 +352,7 @@ amxd_object_t* amxd_object_findf(amxd_object_t* const object,
     amxd_status_t status = amxd_status_ok;
     amxd_path_t path;
     va_list args;
+    bool key_path = false;
 
     amxd_path_init(&path, NULL);
 
@@ -364,7 +365,7 @@ amxd_object_t* amxd_object_findf(amxd_object_t* const object,
     va_end(args);
     when_failed(status, exit);
 
-    result = amxd_object_find_internal(object, &path, &status);
+    result = amxd_object_find_internal(object, &key_path, &path, &status);
 
 exit:
     if(dm != NULL) {
@@ -381,6 +382,7 @@ amxd_status_t amxd_object_resolve_pathf(amxd_object_t* object,
     amxd_status_t status = amxd_status_unknown_error;
     amxd_path_t path;
     va_list args;
+    bool key_path = false;
 
     amxd_path_init(&path, NULL);
 
@@ -392,7 +394,36 @@ amxd_status_t amxd_object_resolve_pathf(amxd_object_t* object,
     va_end(args);
     when_failed(status, exit);
 
-    status = amxd_object_resolve_internal(object, paths, &path);
+    status = amxd_object_resolve_internal(object, &key_path, paths, &path);
+
+exit:
+    amxd_path_clean(&path);
+    return status;
+}
+
+amxd_status_t amxd_object_resolve_pathf_ext(amxd_object_t* object,
+                                            bool* key_path,
+                                            amxc_llist_t* paths,
+                                            const char* rel_path,
+                                            ...) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxd_path_t path;
+    va_list args;
+
+    amxd_path_init(&path, NULL);
+
+    when_null(key_path, exit);
+    when_null(object, exit);
+    when_str_empty(rel_path, exit);
+
+    *key_path = false;
+
+    va_start(args, rel_path);
+    status = amxd_path_vsetf(&path, true, rel_path, args);
+    va_end(args);
+    when_failed(status, exit);
+
+    status = amxd_object_resolve_internal(object, key_path, paths, &path);
 
 exit:
     amxd_path_clean(&path);

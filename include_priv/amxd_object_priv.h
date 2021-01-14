@@ -90,10 +90,12 @@ void AMXD_PRIVATE amxd_object_clean(amxd_object_t* const object);
 void AMXD_PRIVATE amxd_object_free(amxd_object_t** object);
 
 amxd_object_t* AMXD_PRIVATE amxd_object_find_internal(amxd_object_t* const object,
+                                                      bool* key_path,
                                                       amxd_path_t* path,
                                                       amxd_status_t* status);
 
 amxd_status_t AMXD_PRIVATE amxd_object_resolve_internal(amxd_object_t* const object,
+                                                        bool* key_path,
                                                         amxc_llist_t* paths,
                                                         amxd_path_t* path);
 

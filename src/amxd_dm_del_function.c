@@ -77,6 +77,11 @@
 #include "amxd_object_priv.h"
 #include "amxd_dm_priv.h"
 
+typedef struct _del_data {
+    amxc_var_t* retval;
+    bool key_path;
+} del_data_t;
+
 static bool amxd_object_del_rv_filter(amxd_object_t* const object,
                                       AMXD_UNUSED int32_t depth,
                                       AMXD_UNUSED void* priv) {
@@ -90,21 +95,27 @@ static bool amxd_object_del_rv_filter(amxd_object_t* const object,
 static void amxd_object_del_rv(amxd_object_t* const object,
                                AMXD_UNUSED int32_t depth,
                                void* priv) {
-    amxc_var_t* retval = (amxc_var_t*) priv;
-    char* path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED |
-                                      AMXD_OBJECT_TERMINATE);
+    del_data_t* data = (del_data_t*) priv;
+    amxc_var_t* retval = data->retval;
+    uint32_t flags = data->key_path ? AMXD_OBJECT_NAMED : AMXD_OBJECT_INDEXED;
+    char* path = amxd_object_get_path(object, flags | AMXD_OBJECT_TERMINATE);
 
     amxc_var_add(cstring_t, retval, path);
     free(path);
 }
 
 static void amxd_add_del_instance(amxd_object_t* object,
+                                  bool key_path,
                                   amxd_trans_t* transaction,
                                   amxc_var_t* args,
                                   amxc_var_t* retval) {
     amxc_var_t* var_index = GET_ARG(args, "index");
     uint32_t index = 0;
     const char* name = NULL;
+    del_data_t data = {
+        .retval = retval,
+        .key_path = key_path
+    };
 
     if(amxd_object_get_type(object) == amxd_object_instance) {
         if(var_index == NULL) {
@@ -127,7 +138,7 @@ static void amxd_add_del_instance(amxd_object_t* object,
                                amxd_object_del_rv_filter,
                                amxd_object_del_rv,
                                INT32_MAX,
-                               retval);
+                               &data);
 }
 
 amxd_status_t amxd_object_func_del(amxd_object_t* object,
@@ -140,6 +151,7 @@ amxd_status_t amxd_object_func_del(amxd_object_t* object,
     amxc_llist_t paths;
     amxd_trans_t transaction;
     amxd_dm_t* dm = amxd_object_get_dm(object);
+    bool key_path = false;
 
     amxd_def_funcs_remove_args(args);
     amxd_trans_init(&transaction);
@@ -147,15 +159,15 @@ amxd_status_t amxd_object_func_del(amxd_object_t* object,
     amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
 
     if((rel_path != NULL) && (*rel_path != 0)) {
-        retval = amxd_object_resolve_pathf(object, &paths, "%s", rel_path);
+        retval = amxd_object_resolve_pathf_ext(object, &key_path, &paths, "%s", rel_path);
         when_failed(retval, exit);
         amxc_llist_for_each(it, (&paths)) {
             amxc_string_t* path = amxc_string_from_llist_it(it);
             object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
-            amxd_add_del_instance(object, &transaction, args, ret);
+            amxd_add_del_instance(object, key_path, &transaction, args, ret);
         }
     } else {
-        amxd_add_del_instance(object, &transaction, args, ret);
+        amxd_add_del_instance(object, key_path, &transaction, args, ret);
     }
 
     retval = amxd_trans_apply(&transaction, dm);

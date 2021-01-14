@@ -93,6 +93,8 @@ const char* amxd_path_get_param(amxd_path_t* path);
 
 char* amxd_path_get_first(amxd_path_t* path, bool remove);
 
+char* amxd_path_get_last(amxd_path_t* path, bool remove);
+
 char* amxd_path_get_fixed_part(amxd_path_t* path, bool remove);
 
 char* amxd_path_get_supported_path(amxd_path_t* path);

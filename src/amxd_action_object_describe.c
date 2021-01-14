@@ -191,6 +191,46 @@ static amxd_status_t amxd_describe_funcs(amxd_object_t* object,
     return status;
 }
 
+static amxd_status_t amxd_describe_objects(amxd_object_t* object,
+                                           AMXD_UNUSED const amxc_var_t* args,
+                                           amxc_var_t* const retval) {
+    amxd_status_t status = amxd_status_ok;
+    amxc_var_t* data = NULL;
+
+    if(amxd_object_get_type(object) == amxd_object_template) {
+        goto exit;
+    }
+
+    data = amxc_var_add_key(amxc_llist_t, retval, "objects", NULL);
+    amxc_llist_for_each(it, (&object->objects)) {
+        amxd_object_t* child = amxc_llist_it_get_data(it, amxd_object_t, it);
+        amxc_var_add(cstring_t, data, amxd_object_get_name(child, AMXD_OBJECT_NAMED));
+    }
+
+exit:
+    return status;
+}
+
+static amxd_status_t amxd_describe_instances(amxd_object_t* object,
+                                             AMXD_UNUSED const amxc_var_t* args,
+                                             amxc_var_t* const retval) {
+    amxd_status_t status = amxd_status_ok;
+    amxc_var_t* data = NULL;
+
+    if(amxd_object_get_type(object) != amxd_object_template) {
+        goto exit;
+    }
+
+    data = amxc_var_add_key(amxc_llist_t, retval, "instances", NULL);
+    amxc_llist_for_each(it, (&object->instances)) {
+        amxd_object_t* child = amxc_llist_it_get_data(it, amxd_object_t, it);
+        amxc_var_add(cstring_t, data, amxd_object_get_name(child, AMXD_OBJECT_INDEXED));
+    }
+
+exit:
+    return status;
+}
+
 static amxd_status_t amxd_object_describe_item(amxd_object_t* const object,
                                                amxc_var_t* const value,
                                                uint32_t flags,
@@ -224,6 +264,8 @@ amxd_status_t amxd_action_object_describe(amxd_object_t* object,
     static list_parts_t parts[4] = {
         { "parameters", amxd_describe_params},
         { "functions", amxd_describe_funcs},
+        { "objects", amxd_describe_objects},
+        { "instances", amxd_describe_instances},
     };
     when_null(object, exit);
     when_null(retval, exit);
@@ -241,7 +283,7 @@ amxd_status_t amxd_action_object_describe(amxd_object_t* object,
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
     amxd_descibe_object_impl(object, args, retval);
 
-    for(uint32_t i = 0; i < 2; i++) {
+    for(uint32_t i = 0; i < 4; i++) {
         if(amxd_must_add(args, parts[i].name, object)) {
             status = parts[i].fn(object, args, retval);
             when_failed(status, exit);
@@ -269,6 +311,8 @@ amxd_status_t amxd_object_describe(amxd_object_t* const object,
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(bool, &args, "parameters", flags & AMXD_OBJECT_PARAM);
     amxc_var_add_key(bool, &args, "functions", flags & AMXD_OBJECT_FUNC);
+    amxc_var_add_key(bool, &args, "objects", flags & AMXD_OBJECT_CHILD);
+    amxc_var_add_key(bool, &args, "instances", flags & AMXD_OBJECT_INSTANCE);
     amxc_var_add_key(uint32_t, &args, "access", access);
 
     retval = amxd_dm_invoke_action(object,

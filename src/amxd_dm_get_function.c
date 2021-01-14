@@ -80,6 +80,7 @@
 typedef struct _amxd_get {
     amxc_var_t* response;
     amxc_var_t* args;
+    bool key_path;
 } amxd_get_t;
 
 static bool amxd_get_filter(amxd_object_t* const object,
@@ -103,9 +104,10 @@ static void amxd_get_subobject(amxd_object_t* const object,
     amxc_var_t* sub_obj = NULL;
     amxd_status_t status = amxd_status_ok;
     char* path = NULL;
+    uint32_t flags = data->key_path ? AMXD_OBJECT_NAMED : AMXD_OBJECT_INDEXED;
 
     when_true(amxd_object_get_type(object) == amxd_object_template, exit);
-    path = amxd_object_get_path(object, AMXD_OBJECT_TERMINATE | AMXD_OBJECT_INDEXED);
+    path = amxd_object_get_path(object, AMXD_OBJECT_TERMINATE | flags);
     sub_obj = amxc_var_add_key(amxc_htable_t, data->response, path, NULL);
     status = amxd_dm_invoke_action(object, NULL, action_object_read, data->args, sub_obj);
     if(status != amxd_status_ok) {
@@ -117,6 +119,7 @@ exit:
 }
 
 static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
+                                            bool key_path,
                                             amxc_llist_t* paths,
                                             amxc_var_t* args,
                                             amxc_var_t* ret) {
@@ -124,7 +127,8 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
     int32_t depth = amxc_var_dyncast(int32_t, GET_ARG(args, "depth"));
     amxd_get_t data = {
         .response = ret,
-        .args = args
+        .args = args,
+        .key_path = key_path
     };
 
     if(depth < 0) {
@@ -162,6 +166,7 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
     const char* object_path = NULL;
     const char* parameter = NULL;
     amxc_llist_t paths;
+    bool key_path = false;
 
     amxc_llist_init(&paths);
     amxd_def_funcs_remove_args(args);
@@ -175,9 +180,9 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
     }
 
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
-    retval = amxd_object_resolve_pathf(object, &paths, "%s", object_path);
+    retval = amxd_object_resolve_pathf_ext(object, &key_path, &paths, "%s", object_path);
     when_failed(retval, exit);
-    retval = amxd_get_fill_response(dm, &paths, args, ret);
+    retval = amxd_get_fill_response(dm, key_path, &paths, args, ret);
     if(amxc_htable_is_empty(amxc_var_constcast(amxc_htable_t, ret))) {
         retval = amxd_status_object_not_found;
     }
