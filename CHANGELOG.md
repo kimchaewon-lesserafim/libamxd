@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 1.2.4 - 2021-01-18(14:54:10 +0000)
+
+### New
+
+- Auto generate make files using build agnostic files
+
+### Changes
+
+- Return empty array when no instances are deleted and no error code
+- Instance add/delete events must clearly provide the key parameters
+
+### Fixes
+
+- Only include objects in static library
+- Sets correct type of parameter values in set function
+
 ## Release 1.2.3 - 2021-01-04(14:52:08 +0000)
 
 ### Changes

@@ -95,8 +95,11 @@ static void amxd_add_set(amxd_object_t* object,
     amxc_htable_for_each(it, hparams) {
         const char* param_name = amxc_htable_it_get_key(it);
         amxc_var_t* val = amxc_var_from_htable_it(it);
-
-        amxc_var_set_key(updated_params, param_name, val, AMXC_VAR_FLAG_COPY);
+        amxd_param_t* param = amxd_object_get_param_def(object, param_name);
+        if(param != NULL) {
+            amxc_var_cast(val, amxd_param_get_type(param));
+            amxc_var_set_key(updated_params, param_name, val, AMXC_VAR_FLAG_COPY);
+        }
     }
 
     free(path);

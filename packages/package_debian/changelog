@@ -1,3 +1,13 @@
+libamxd (1.2.4) unstable; urgency=medium
+
+  * Auto generate make files using build agnostic files
+  * Return empty array when no instances are deleted and no error code
+  * Instance add/delete events must clearly provide the key parameters
+  * Only include objects in static library
+  * Sets correct type of parameter values in set function
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 18 Jan 2021 14:54:16 +0000
+
 libamxd (1.2.3) unstable; urgency=medium
 
   * Improve introspection (describe)

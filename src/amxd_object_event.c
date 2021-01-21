@@ -132,6 +132,8 @@ static void amxd_object_instance_sig_data(amxd_object_t* object,
     amxc_var_add_key(cstring_t, data, "name", object->name);
     params = amxc_var_add_key(amxc_htable_t, data, "parameters", NULL);
     amxd_object_get_params(object, params, amxd_dm_access_protected);
+    params = amxc_var_add_key(amxc_htable_t, data, "keys", NULL);
+    amxd_object_get_key_params(object, params, amxd_dm_access_protected);
 }
 
 static bool amxd_object_event_filter(amxd_object_t* const object,
