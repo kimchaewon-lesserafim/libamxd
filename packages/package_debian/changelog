@@ -1,3 +1,15 @@
+libamxd (1.2.6) unstable; urgency=medium
+
+  * When selecting a NULL object in a transaction, the transaction apply crashes
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Sun, 31 Jan 2021 15:51:52 +0000
+
+libamxd (1.2.5) unstable; urgency=medium
+
+  * Updates versions of libamxc and libamxp for CI/CD pipelines
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Thu, 28 Jan 2021 08:56:34 +0000
+
 libamxd (1.2.4) unstable; urgency=medium
 
   * Auto generate make files using build agnostic files

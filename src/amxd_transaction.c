@@ -149,11 +149,17 @@ static amxd_object_t* amxd_trans_select(amxd_dm_t* dm,
     amxc_var_t* var_path = amxc_var_get_key(data, "path", AMXC_VAR_FLAG_DEFAULT);
     const char* path = amxc_var_constcast(cstring_t, var_path);
 
+    if((path == NULL) || (*path == 0)) {
+        goto exit;
+    }
+
     if(path[0] == '.') {
         result = amxd_object_findf(object, "%s", path + 1);
     } else {
         result = amxd_dm_findf(dm, "%s", path);
     }
+
+exit:
     return result;
 }
 
@@ -568,7 +574,6 @@ amxd_status_t amxd_trans_select_object(amxd_trans_t* const trans,
     amxd_trans_action_t* action = NULL;
 
     when_null(trans, exit);
-    when_null(object, exit);
 
     full_path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
     action = amxd_trans_new_action(trans, action_any);
@@ -578,6 +583,8 @@ amxd_status_t amxd_trans_select_object(amxd_trans_t* const trans,
                                "path",
                                full_path),
               exit);
+
+    when_null(object, exit);
 
     status = amxd_status_ok;
 

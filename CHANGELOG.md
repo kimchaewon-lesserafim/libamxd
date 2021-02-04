@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 1.2.6 - 2021-01-31(15:51:47 +0000)
+
+### Fixes 
+
+- When selecting a NULL object in a transaction, the transaction apply crashes
+
+## Release 1.2.5 - 2021-01-28(08:56:23 +0000)
+
+### Changes
+
+- Updates versions of libamxc and libamxp for CI/CD pipelines
+
 ## Release 1.2.4 - 2021-01-18(14:54:10 +0000)
 
 ### New

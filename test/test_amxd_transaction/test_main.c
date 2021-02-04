@@ -79,6 +79,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_transaction_add_inst),
         cmocka_unit_test(test_amxd_transaction_del_inst),
         cmocka_unit_test(test_amxd_transaction_apply),
+        cmocka_unit_test(test_amxd_transaction_on_null_object),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

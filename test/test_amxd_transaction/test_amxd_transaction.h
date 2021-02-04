@@ -73,5 +73,6 @@ void test_amxd_transaction_set_param(void** state);
 void test_amxd_transaction_add_inst(void** state);
 void test_amxd_transaction_del_inst(void** state);
 void test_amxd_transaction_apply(void** state);
+void test_amxd_transaction_on_null_object(void** state);
 
 #endif // __TEST_AMXD_TRANSACION_H__

@@ -618,3 +618,24 @@ void test_amxd_transaction_apply(UNUSED void** state) {
 
     test_clean_dm();
 }
+
+void test_amxd_transaction_on_null_object(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxc_var_t var;
+
+    amxc_var_init(&var);
+    amxc_var_set(cstring_t, &var, "Hello");
+
+    test_build_dm();
+
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    amxd_trans_select_object(&transaction, NULL);
+    amxd_trans_set_param(&transaction, "ExternalIPAddress", &var);
+    amxd_trans_apply(&transaction, test_get_dm());
+
+    amxd_trans_clean(&transaction);
+
+    test_clean_dm();
+
+    amxc_var_clean(&var);
+}
