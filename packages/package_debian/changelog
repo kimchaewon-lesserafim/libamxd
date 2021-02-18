@@ -1,3 +1,9 @@
+libamxd (1.2.7) unstable; urgency=medium
+
+  * Step-up versions of libamxc and libamxp for CI
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Sun, 14 Feb 2021 08:09:35 +0000
+
 libamxd (1.2.6) unstable; urgency=medium
 
   * When selecting a NULL object in a transaction, the transaction apply crashes
