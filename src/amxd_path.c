@@ -545,3 +545,23 @@ exit:
     amxc_string_clean(&sup_path);
     return supported;
 }
+
+uint32_t amxd_path_get_depth(const amxd_path_t* const path) {
+    uint32_t level = 0;
+
+    when_null(path, exit);
+    when_true(amxc_var_type_of(&path->parts) != AMXC_VAR_ID_LIST, exit);
+
+    amxc_var_for_each(path_part, (&path->parts)) {
+        int length = 0;
+        const char* path_str = amxc_var_constcast(cstring_t, path_part);
+        length = strlen(path_str);
+        if((path_str[0] == '.') && (length == 1)) {
+            continue;
+        }
+        level++;
+    }
+
+exit:
+    return level;
+}

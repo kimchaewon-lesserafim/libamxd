@@ -259,15 +259,27 @@ amxd_status_t amxd_object_copy_params(amxd_object_t* const dst,
         } else {
             retval = amxd_param_copy(&derived, base);
             when_failed(retval, exit);
-            if(src_is_mib && (dst_is_inst || dst_is_templ)) {
-                if(!IS_BIT_SET(attrs, amxd_pattr_instance) &&
-                   !IS_BIT_SET(attrs, amxd_pattr_template)) {
-                    amxd_param_set_attr(derived, amxd_pattr_instance, true);
-                }
-                if(dst_is_inst) {
-                    if(!amxd_param_is_attr_set(derived, amxd_pattr_instance)) {
-                        amxd_param_delete(&derived);
+            if(src_is_mib) {
+                amxc_llist_iterate(cb_it, (&base->cb_fns)) {
+                    amxd_dm_cb_t* mib_cb = amxc_llist_it_get_data(cb_it, amxd_dm_cb_t, it);
+                    if(mib_cb->reason == action_param_destroy) {
                         continue;
+                    }
+                    amxd_param_add_action_cb(derived,
+                                             mib_cb->reason,
+                                             mib_cb->fn,
+                                             mib_cb->priv);
+                }
+                if(dst_is_inst || dst_is_templ) {
+                    if(!IS_BIT_SET(attrs, amxd_pattr_instance) &&
+                       !IS_BIT_SET(attrs, amxd_pattr_template)) {
+                        amxd_param_set_attr(derived, amxd_pattr_instance, true);
+                    }
+                    if(dst_is_inst) {
+                        if(!amxd_param_is_attr_set(derived, amxd_pattr_instance)) {
+                            amxd_param_delete(&derived);
+                            continue;
+                        }
                     }
                 }
             }

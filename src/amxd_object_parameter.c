@@ -245,3 +245,439 @@ exit:
     amxc_var_clean(&list);
     return count;
 }
+
+amxd_status_t amxd_object_set_cstring_t(amxd_object_t* const object,
+                                        const char* name,
+                                        const char* value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(cstring_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+amxd_status_t amxd_object_set_csv_string_t(amxd_object_t* const object,
+                                           const char* name,
+                                           const char* value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(csv_string_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+amxd_status_t amxd_object_set_ssv_string_t(amxd_object_t* const object,
+                                           const char* name,
+                                           const char* value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(ssv_string_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+amxd_status_t amxd_object_set_bool(amxd_object_t* const object,
+                                   const char* name,
+                                   bool value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(bool, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+amxd_status_t amxd_object_set_int8_t(amxd_object_t* const object,
+                                     const char* name,
+                                     int8_t value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(int8_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+amxd_status_t amxd_object_set_uint8_t(amxd_object_t* const object,
+                                      const char* name,
+                                      uint8_t value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(uint8_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+amxd_status_t amxd_object_set_int16_t(amxd_object_t* const object,
+                                      const char* name,
+                                      int16_t value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(int16_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+amxd_status_t amxd_object_set_uint16_t(amxd_object_t* const object,
+                                       const char* name,
+                                       uint16_t value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(uint16_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+amxd_status_t amxd_object_set_int32_t(amxd_object_t* const object,
+                                      const char* name,
+                                      int32_t value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(int32_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+amxd_status_t amxd_object_set_uint32_t(amxd_object_t* const object,
+                                       const char* name,
+                                       uint32_t value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(uint32_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+amxd_status_t amxd_object_set_int64_t(amxd_object_t* const object,
+                                      const char* name,
+                                      int64_t value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(int64_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+amxd_status_t amxd_object_set_uint64_t(amxd_object_t* const object,
+                                       const char* name,
+                                       uint64_t value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(uint64_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+amxd_status_t amxd_object_set_double(amxd_object_t* const object,
+                                     const char* name,
+                                     double value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(double, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+amxd_status_t amxd_object_set_amxc_ts_t(amxd_object_t* const object,
+                                        const char* name,
+                                        amxc_ts_t* value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(amxc_ts_t, &new_value, value);
+    status = amxd_object_set_param(object, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+char* amxd_object_get_cstring_t(amxd_object_t* const object,
+                                const char* name,
+                                amxd_status_t* status) {
+    amxd_status_t s = amxd_status_unknown_error;
+    char* retval = NULL;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    s = amxd_object_get_param(object, name, &value);
+    if(s == amxd_status_ok) {
+        retval = amxc_var_dyncast(cstring_t, &value);
+    }
+
+    if(status != NULL) {
+        *status = s;
+    }
+    amxc_var_clean(&value);
+    return retval;
+}
+
+bool amxd_object_get_bool(amxd_object_t* const object,
+                          const char* name,
+                          amxd_status_t* status) {
+    amxd_status_t s = amxd_status_unknown_error;
+    bool retval = false;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    s = amxd_object_get_param(object, name, &value);
+    if(s == amxd_status_ok) {
+        retval = amxc_var_dyncast(bool, &value);
+    }
+
+    if(status != NULL) {
+        *status = s;
+    }
+    amxc_var_clean(&value);
+    return retval;
+}
+
+int8_t amxd_object_get_int8_t(amxd_object_t* const object,
+                              const char* name,
+                              amxd_status_t* status) {
+    amxd_status_t s = amxd_status_unknown_error;
+    int8_t retval = 0;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    s = amxd_object_get_param(object, name, &value);
+    if(s == amxd_status_ok) {
+        retval = amxc_var_dyncast(int8_t, &value);
+    }
+
+    if(status != NULL) {
+        *status = s;
+    }
+    amxc_var_clean(&value);
+    return retval;
+}
+
+uint8_t amxd_object_get_uint8_t(amxd_object_t* const object,
+                                const char* name,
+                                amxd_status_t* status) {
+    amxd_status_t s = amxd_status_unknown_error;
+    uint8_t retval = 0;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    s = amxd_object_get_param(object, name, &value);
+    if(s == amxd_status_ok) {
+        retval = amxc_var_dyncast(uint8_t, &value);
+    }
+
+    if(status != NULL) {
+        *status = s;
+    }
+    amxc_var_clean(&value);
+    return retval;
+}
+
+int16_t amxd_object_get_int16_t(amxd_object_t* const object,
+                                const char* name,
+                                amxd_status_t* status) {
+    amxd_status_t s = amxd_status_unknown_error;
+    int16_t retval = 0;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    s = amxd_object_get_param(object, name, &value);
+    if(s == amxd_status_ok) {
+        retval = amxc_var_dyncast(int16_t, &value);
+    }
+
+    if(status != NULL) {
+        *status = s;
+    }
+    amxc_var_clean(&value);
+    return retval;
+}
+
+uint16_t amxd_object_get_uint16_t(amxd_object_t* const object,
+                                  const char* name,
+                                  amxd_status_t* status) {
+    amxd_status_t s = amxd_status_unknown_error;
+    uint16_t retval = 0;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    s = amxd_object_get_param(object, name, &value);
+    if(s == amxd_status_ok) {
+        retval = amxc_var_dyncast(uint16_t, &value);
+    }
+
+    if(status != NULL) {
+        *status = s;
+    }
+    amxc_var_clean(&value);
+    return retval;
+}
+
+int32_t amxd_object_get_int32_t(amxd_object_t* const object,
+                                const char* name,
+                                amxd_status_t* status) {
+    amxd_status_t s = amxd_status_unknown_error;
+    int32_t retval = 0;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    s = amxd_object_get_param(object, name, &value);
+    if(s == amxd_status_ok) {
+        retval = amxc_var_dyncast(int32_t, &value);
+    }
+
+    if(status != NULL) {
+        *status = s;
+    }
+    amxc_var_clean(&value);
+    return retval;
+}
+
+uint32_t amxd_object_get_uint32_t(amxd_object_t* const object,
+                                  const char* name,
+                                  amxd_status_t* status) {
+    amxd_status_t s = amxd_status_unknown_error;
+    uint32_t retval = 0;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    s = amxd_object_get_param(object, name, &value);
+    if(s == amxd_status_ok) {
+        retval = amxc_var_dyncast(uint32_t, &value);
+    }
+
+    if(status != NULL) {
+        *status = s;
+    }
+    amxc_var_clean(&value);
+    return retval;
+}
+
+int64_t amxd_object_get_int64_t(amxd_object_t* const object,
+                                const char* name,
+                                amxd_status_t* status) {
+    amxd_status_t s = amxd_status_unknown_error;
+    int64_t retval = 0;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    s = amxd_object_get_param(object, name, &value);
+    if(s == amxd_status_ok) {
+        retval = amxc_var_dyncast(int64_t, &value);
+    }
+
+    if(status != NULL) {
+        *status = s;
+    }
+    amxc_var_clean(&value);
+    return retval;
+}
+
+uint64_t amxd_object_get_uint64_t(amxd_object_t* const object,
+                                  const char* name,
+                                  amxd_status_t* status) {
+    amxd_status_t s = amxd_status_unknown_error;
+    uint64_t retval = 0;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    s = amxd_object_get_param(object, name, &value);
+    if(s == amxd_status_ok) {
+        retval = amxc_var_dyncast(uint64_t, &value);
+    }
+
+    if(status != NULL) {
+        *status = s;
+    }
+    amxc_var_clean(&value);
+    return retval;
+}
+
+double amxd_object_get_double(amxd_object_t* const object,
+                              const char* name,
+                              amxd_status_t* status) {
+    amxd_status_t s = amxd_status_unknown_error;
+    double retval = 0;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    s = amxd_object_get_param(object, name, &value);
+    if(s == amxd_status_ok) {
+        retval = amxc_var_dyncast(double, &value);
+    }
+
+    if(status != NULL) {
+        *status = s;
+    }
+    amxc_var_clean(&value);
+    return retval;
+}
+
+amxc_ts_t* amxd_object_get_amxc_ts_t(amxd_object_t* const object,
+                                     const char* name,
+                                     amxd_status_t* status) {
+    amxd_status_t s = amxd_status_unknown_error;
+    amxc_ts_t* retval = NULL;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    s = amxd_object_get_param(object, name, &value);
+    if(s == amxd_status_ok) {
+        retval = amxc_var_dyncast(amxc_ts_t, &value);
+    }
+
+    if(status != NULL) {
+        *status = s;
+    }
+    amxc_var_clean(&value);
+    return retval;
+}

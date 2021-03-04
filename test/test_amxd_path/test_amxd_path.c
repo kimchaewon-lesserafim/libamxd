@@ -358,3 +358,47 @@ void test_get_fixed_part(UNUSED void** state) {
 
     amxd_path_clean(&path);
 }
+
+void test_get_first(UNUSED void** state) {
+    amxd_path_t path;
+    char* part = NULL;
+
+    assert_int_equal(amxd_path_init(&path, "Device.WiFi.AccessPoint.2.AssociatedDevice."), 0);
+    part = amxd_path_get_first(&path, false);
+    assert_string_equal(part, "Device.");
+    free(part);
+
+    part = amxd_path_get_first(&path, true);
+    assert_string_equal(part, "Device.");
+    free(part);
+
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "WiFi.AccessPoint.2.AssociatedDevice.");
+
+    part = amxd_path_get_first(&path, true);
+    assert_string_equal(part, "WiFi.");
+    free(part);
+
+    assert_null(amxd_path_get_first(NULL, true));
+
+    amxd_path_clean(&path);
+}
+
+void test_get_depth(UNUSED void** state) {
+    amxd_path_t path;
+
+    assert_int_equal(amxd_path_init(&path, "Device.WiFi.AccessPoint.2.AssociatedDevice."), 0);
+    assert_int_equal(amxd_path_get_depth(&path), 5);
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.*.AssociatedDevice.");
+    assert_int_equal(amxd_path_get_depth(&path), 5);
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.[Enabled == true].AssociatedDevice.");
+    assert_int_equal(amxd_path_get_depth(&path), 5);
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.[Stats.BytesRceived > 100].");
+    assert_int_equal(amxd_path_get_depth(&path), 4);
+
+    assert_int_equal(amxd_path_get_depth(NULL), 0);
+
+    amxd_path_clean(&path);
+}

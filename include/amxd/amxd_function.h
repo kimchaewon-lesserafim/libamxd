@@ -69,68 +69,489 @@ extern "C"
 #include <stdint.h>
 #include <amxd/amxd_types.h>
 
-amxd_status_t amxd_function_new(amxd_function_t** func,  // dm function definition
-                                const char* name,        // the function name that will be visible in dm
-                                const uint32_t ret_type, // return type of the function, must match an existing amxc_var_type_id
-                                amxd_object_fn_t impl);  //
 
+/**
+   @file
+   @brief
+   Ambiorix Data Model RPC methods API header file
+ */
+
+/**
+   @defgroup amxd_rpc_methods Define RPC methods
+ */
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Data model RPC method constructor function
+
+   Allocates memory for a new data model rpc method and initializes the struct
+   @ref _amxd_function.
+
+   Creates a RPC method definition. Each RPC method has a return type and must
+   be one of the available amxc variant types. A name must be provided as well.
+
+   When adding the rpc method to an object using @ref amxd_object_add_function the
+   name of the RPC method should not exist in that object as a RPC method.
+
+   Optionally a function pointer can be provided. If no function implementation
+   is set, the function definition exists, but calling the function will fail.
+
+   Function implementation must match with this prototype definition:
+
+   @code
+   typedef amxd_status_t (* amxd_object_fn_t) (amxd_object_t* object,
+                                               amxd_function_t* func,
+                                               amxc_var_t* args,
+                                               amxc_var_t* ret);
+
+   @endcode
+
+   To be able to call the function it must be added to an object.
+
+   When the RPC method definition is not added to any data model object, the
+   pointer must be freed using @ref amxd_function_delete.
+
+   When the RPC method definition is added to a data model object, it will be
+   automatically freed when the object that contains the method is deleted.
+
+   @param func pointer to a pointer to the new RPC method definition
+   @param name the name of the RPC method
+   @param ret_type the return type of the RPC method, must be a valid amxc variant type
+   @param impl pointer to the implementation function
+
+   @return
+   amxd_status_ok when the function definition is created, or another status when
+   an error has occurred.
+ */
+amxd_status_t amxd_function_new(amxd_function_t** func,
+                                const char* name,
+                                const uint32_t ret_type,
+                                amxd_object_fn_t impl);
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Data model RPC method destructor function
+
+   Frees all memory allocated to store the RPC method definition.
+
+   If the RPC method was added to a data model object using
+   @ref amxd_object_add_function, the RPC method is removed from that object.
+
+   @warning
+   Removing a RPC method from an object will affect all derived objects as well.
+
+   @param func pointer to a pointer to the RPC method definition
+ */
 void amxd_function_delete(amxd_function_t** func);
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Data model RPC method copy constructor function
+
+   Makes an exact deep copy a RPC method definition.
+
+   The newly created RPC method definition will not be added to any data model
+   object, that can be done using @ref amxd_object_add_function
+
+   @note
+   Derived objects are always inheriting the methods.
+
+   @param dest pointer to a pointer to the new RPC method definition (the copy)
+   @param source pointer to a RPC method definition
+
+   @return
+   amxd_status_ok when the function definition is created, or another status when
+   an error has occurred.
+ */
 amxd_status_t amxd_function_copy(amxd_function_t** dest,
                                  const amxd_function_t* const source);
 
-// query the function
-amxd_object_t* amxd_function_get_owner(const amxd_function_t* const func);       // returns object were definition is
-amxd_function_t* amxd_function_get_base(const amxd_function_t* const func);      // if func is in derived object, get the func implemantion of the base, otherwise the same
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Get the object pointer of the object containing the function definition
+
+   When using a derived object, the object containing the function defintion
+   can be different than the object where the function definition pointer
+   was retrieved from.
+
+   It is possible to change the implementation of the method in a derived object.
+   This can be done using @ref amxd_object_change_function. When changing the
+   implementation in a derived object, a copy of the function definition is
+   created and stored in the derived object. To retrieve the base implementation
+   use @ref amxd_function_get_base.
+
+   @param func pointer to a function definition
+
+   @return
+   The object pointer containing the method definition, or NULL if the
+   object definition is not owned by an object.
+ */
+amxd_object_t* amxd_function_get_owner(const amxd_function_t* const func);
+
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Get the base function definition of an overridden function
+
+   In derived objects it is possible to override methods and set a different
+   implementation. Using this function the base definition from which the method
+   is derived is returned.
+
+   @param func pointer to a function definition
+
+   @return
+   The function definition pointer of the base definition, if there is no
+   base definition, the given definition pointer is returned.
+ */
+amxd_function_t* amxd_function_get_base(const amxd_function_t* const func);
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Get the name of a method
+
+   Returns the name of the method. There is no need to free the returned pointer.
+
+   @param func pointer to a function definition
+
+   @return
+   The name of the method.
+ */
 const char* amxd_function_get_name(const amxd_function_t* const func);
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Gets the return type of a method
+
+   Returns the return type of a method. The return type matches with a
+   amxc variant type.
+
+   @param func pointer to a function definition
+
+   @return
+   The return type of the method.
+ */
 static inline
 uint32_t amxd_function_get_type(const amxd_function_t* const func) {
     return func == NULL ? AMXC_VAR_ID_NULL : func->ret_type;
 }
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Sets or unsets a method attribute
+
+   The following attributes can be set - unset:
+   - @ref amxd_fattr_template
+   - @ref amxd_fattr_instance
+   - @ref amxd_fattr_private
+   - @ref amxd_fattr_protected
+
+   @note
+   The attributes @ref amxd_fattr_template and @ref amxd_fattr_instance are
+   ignored when the method is added to a singleton object.
+
+   @param func pointer to a function definition
+   @param attr the attribute id
+   @param enable when true, sets the attribute, when false unsets the attribute
+
+   @return
+   Returns amxd_status_ok when attribute is changed, any other when failed
+ */
 amxd_status_t amxd_function_set_attr(amxd_function_t* func,
                                      const amxd_fattr_id_t attr,
                                      const bool enable);
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Sets or unsets method attributes using a bitmap
+
+   The following attributes can be set - unset:
+   - @ref amxd_fattr_template
+   - @ref amxd_fattr_instance
+   - @ref amxd_fattr_private
+   - @ref amxd_fattr_protected
+
+   Use the macro @ref SET_BIT to transform the attribute id to a bit.
+   The bits can be joined together using the bitwise or operator '|'
+
+   @code{.c}
+       amxd_function_set_attrs(func,
+                               SET_BIT(amxd_fattr_template) |
+                               SET_BIT(amxd_fattr_instance),
+                               true);
+   @endcode
+
+   When setting or unsetting one single attribute the function
+   @ref amxd_function_set_attr can be used.
+
+   @note
+   The attributes @ref amxd_fattr_template and @ref amxd_fattr_instance are
+   ignored when the method is added to a singleton object.
+
+   @param func pointer to a function definition
+   @param bitmask the function attribute bitmask
+   @param enable when true, sets the attributes, when false unsets the attributes
+
+   @return
+   Returns amxd_status_ok when attributes are changed, any other status when failed
+ */
 amxd_status_t amxd_function_set_attrs(amxd_function_t* func,
                                       const uint32_t bitmask,
                                       bool enable);
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Gets the set attributes of a RPC method
+
+   This function returns the set attributes of a method as a bitmask.
+   To verify if a certain attribute is set, use the macro @ref IS_BIT_SET.
+
+   @code{.c}
+       uint32_t attrs = amxd_function_get_attrs(func);
+
+       if(IS_BIT_SET(attrs, amxd_fattr_instance)) {
+           // do something
+       }
+   @endcode
+
+   To verify that one single attribute is set the function
+   @ref amxd_function_is_attr_set can be used.
+
+   @param func pointer to a function definition
+
+   @return
+   Returns the attributes set on the method as a bitmask.
+ */
 uint32_t amxd_function_get_attrs(const amxd_function_t* const func);
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Checks if a method attribute is set
+
+   The following attribute identifiers can be checked
+   - @ref amxd_fattr_template
+   - @ref amxd_fattr_instance
+   - @ref amxd_fattr_private
+   - @ref amxd_fattr_protected
+
+   @param func pointer to a function definition
+   @param attr the method attribute id
+
+   @return
+   Returns true if attribute is set and false when unset
+ */
 bool amxd_function_is_attr_set(const amxd_function_t* const func,
                                const amxd_fattr_id_t attr);
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Set an implementation for a RPC method.
+
+   Data model object can contain methods. Remote clients can invoke these methods.
+   An implementation must be set, the implementation must match with this
+   prototype:
+
+   @code{.c}
+   amxd_status_t <FUNCTION NAME>(amxd_object_t* object,
+                                 amxd_function_t* func,
+                                 amxc_var_t* args,
+                                 amxc_var_t* ret);
+   @endcode
+
+   @note
+   When changing the method implementation with this function, and the method
+   is added to an object that has derived objects the implementation is changed
+   for all these object. To change the implementation for one single derived
+   object use @ref amxd_object_change_function.
+
+   @param func pointer to a function definition
+   @param impl function pointer to the implementation
+
+   @return
+   Returns amxd_status_ok when implementation is set, any other status code
+   when failed.
+ */
 amxd_status_t amxd_function_set_impl(amxd_function_t* const func,
                                      amxd_object_fn_t impl);
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Fetches the full RPC method definition in a variant
+
+   It can be very handy to get the full definition of the RPC method.
+
+   This function is mainly intended for introspection.
+
+   @param func pointer to a function definition
+   @param value variant where the RPC method defintion can be stored
+
+   @return
+   amxd_status_ok when the function implementation is set, or another status when
+   an error has occurred.
+ */
 amxd_status_t amxd_function_describe(amxd_function_t* const func,
                                      amxc_var_t* const value);
 
-// function arguments
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Adds an argument definition to a RPC method definition.
+
+   @param func pointer to a function definition
+   @param name the argument name
+   @param type the argument type, must be one of the amxc variant types
+   @param default_value a default value for the argument
+
+   @return
+   amxd_status_ok when the argument is added to the RPC method, or another
+   status when an error has occurred.
+ */
 amxd_status_t amxd_function_new_arg(amxd_function_t* func,
                                     const char* name,
                                     const uint32_t type,
                                     amxc_var_t* default_value);
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Removes an argument definition from a RPC method definition.
+
+   @param func pointer to a function definition
+   @param name the argument name
+
+   @return
+   amxd_status_ok when the argument is removed from the RPC method, or another
+   status when an error has occurred.
+ */
 void amxd_function_del_arg(amxd_function_t* func, const char* name);
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Gets the argument definition of a RPC method.
+
+   @param func pointer to a function definition
+   @param name the argument name
+
+   @return
+   amxd_status_ok when the argument is removed from the RPC method, or another
+   status when an error has occurred.
+ */
 amxd_func_arg_t* amxd_function_get_arg(const amxd_function_t* const func,
                                        const char* name);
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Sets or unsets a method argument attribute
+
+   The following attributes can be set - unset:
+   - @ref amxd_aattr_in
+   - @ref amxd_aattr_out
+   - @ref amxd_aattr_mandatory
+   - @ref amxd_aattr_strict
+
+   @param func pointer to a function definition
+   @param name the argument name
+   @param attr the attribute id
+   @param enable when true, sets the attribute, when false unsets the attribute
+
+   @return
+   Returns amxd_status_ok when attribute is changed, any other when failed
+ */
 amxd_status_t amxd_function_arg_set_attr(amxd_function_t* const func,
                                          const char* name,
                                          const amxd_aattr_id_t attr,
                                          const bool enable);
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Sets or unsets method argument attributes using a bitmap
+
+   The following attributes can be set - unset:
+   - @ref amxd_aattr_in
+   - @ref amxd_aattr_out
+   - @ref amxd_aattr_mandatory
+   - @ref amxd_aattr_strict
+
+   Use the macro @ref SET_BIT to transform the attribute id to a bit.
+   The bits can be joined together using the bitwise or operator '|'
+
+   @code{.c}
+       amxd_function_arg_set_attrs(func,
+                                   "number",
+                                   SET_BIT(amxd_aattr_in) |
+                                   SET_BIT(amxd_aattr_strict),
+                                   true);
+   @endcode
+
+   When setting or unsetting one single attribute the function
+   @ref amxd_function_arg_set_attr can be used.
+
+   @param func pointer to a function definition
+   @param name the argument name
+   @param bitmask the function attribute bitmask
+   @param enable when true, sets the attributes, when false unsets the attributes
+
+   @return
+   Returns amxd_status_ok when attributes are changed, any other status when failed
+ */
 amxd_status_t amxd_function_arg_set_attrs(amxd_function_t* func,
                                           const char* name,
                                           const uint32_t bitmask,
                                           bool enable);
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Checks if a method argument attribute is set
+
+   The following attribute identifiers can be checked
+   - @ref amxd_aattr_in
+   - @ref amxd_aattr_out
+   - @ref amxd_aattr_mandatory
+   - @ref amxd_aattr_strict
+
+   @param func pointer to a function definition
+   @param name the argument name
+   @param attr the method attribute id
+
+   @return
+   Returns true if attribute is set and false when unset
+ */
 bool amxd_function_arg_is_attr_set(const amxd_function_t* const func,
                                    const char* name,
                                    const amxd_aattr_id_t attr);
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Fetches the argument definition in a variant
+
+   It can be very handy to get the full definition of the argument.
+
+   This function is mainly intended for introspection.
+
+   @param arg pointer to a argument definition
+   @param value variant where the argument defintion can be stored
+
+   @return
+   amxd_status_ok when the function implementation is set, or another status when
+   an error has occurred.
+ */
 amxd_status_t amxd_function_arg_describe(amxd_func_arg_t* const arg,
                                          amxc_var_t* const value);
 

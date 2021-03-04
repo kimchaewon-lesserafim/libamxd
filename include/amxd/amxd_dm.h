@@ -75,10 +75,8 @@ extern "C"
  */
 
 /**
-   @ingroup amxd_data_model
    @defgroup amxd_dm Data Model
  */
-
 
 /**
    @ingroup amxd_dm

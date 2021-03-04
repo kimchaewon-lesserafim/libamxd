@@ -78,6 +78,8 @@ int main(void) {
         cmocka_unit_test(test_can_clean_supported_path),
         cmocka_unit_test(test_is_invalid_path),
         cmocka_unit_test(test_get_fixed_part),
+        cmocka_unit_test(test_get_first),
+        cmocka_unit_test(test_get_depth),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

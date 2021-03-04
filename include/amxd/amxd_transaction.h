@@ -75,7 +75,6 @@ extern "C"
  */
 
 /**
-   @ingroup amxd_data_model
    @defgroup amxd_transaction Transactions
 
    @brief

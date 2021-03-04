@@ -72,5 +72,7 @@ void test_is_supported_path(void** state);
 void test_can_clean_supported_path(void** state);
 void test_is_invalid_path(void** state);
 void test_get_fixed_part(void** state);
+void test_get_first(void** state);
+void test_get_depth(void** state);
 
 #endif // __TEST_AMXD_PATH_H__

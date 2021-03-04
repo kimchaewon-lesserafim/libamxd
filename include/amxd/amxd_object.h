@@ -81,8 +81,7 @@ extern "C"
  */
 
 /**
-   @ingroup amxd_data_model
-   @defgroup amxd_object Objects
+   @defgroup amxd_object Data Model Objects
  */
 
 /**
@@ -92,7 +91,7 @@ extern "C"
 
    This helper macro can iterator over:
    - all parameters of an object, specify parameter as type
-   - all functions of an object, specifiy function as type
+   - all functions of an object, specify function as type
    - all instances of an template object, specify instance as type
    - all child objects of an object, specify object as type
 
@@ -113,7 +112,7 @@ extern "C"
         _next = amxc_llist_it_get_next(it))
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_data_model_types
 
    @brief
    Name and path format flag - default behavior, use name for instance objects
@@ -125,7 +124,7 @@ extern "C"
 #define AMXD_OBJECT_NAMED           0x00
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_data_model_types
 
    @brief
    Name and path format flag - use index for instance objects
@@ -137,7 +136,7 @@ extern "C"
 #define AMXD_OBJECT_INDEXED         0x01
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_data_model_types
 
    @brief
    Path format flag - set name or index of instrance objects between '[' and  ']'
@@ -149,7 +148,7 @@ extern "C"
 #define AMXD_OBJECT_EXTENDED        0x02
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_data_model_types
 
    @brief
    Path format flag - create path that can be used as regular expression
@@ -163,7 +162,7 @@ extern "C"
 #define AMXD_OBJECT_REGEXP          0x04
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_data_model_types
 
    @brief
    Path format flag - when set the object path is terminated with a dot
@@ -175,7 +174,7 @@ extern "C"
 #define AMXD_OBJECT_TERMINATE       0x08
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_data_model_types
 
    @brief
    Path format flag - adds {i} as placeholder for an instance object
@@ -189,7 +188,7 @@ extern "C"
 #define AMXD_OBJECT_AUTO_PATH       0x20
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_data_model_types
 
    @brief
    List and describe flag
@@ -205,7 +204,7 @@ extern "C"
 #define AMXD_OBJECT_PARAM            0x01
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_data_model_types
 
    @brief
    List and describe flag
@@ -221,7 +220,7 @@ extern "C"
 #define AMXD_OBJECT_FUNC             0x02
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_data_model_types
 
    @brief
    List flag
@@ -234,7 +233,7 @@ extern "C"
 #define AMXD_OBJECT_CHILD            0x04
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_data_model_types
 
    @brief
    List flag
@@ -248,7 +247,7 @@ extern "C"
 #define AMXD_OBJECT_INSTANCE         0x08
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_data_model_types
 
    @brief
    List and describe flag
@@ -262,7 +261,7 @@ extern "C"
 #define AMXD_OBJECT_NO_BASE          0x10
 
 /**
-   @ingroup amxd_object
+   @ingroup amxd_data_model_types
 
    @brief
    List and describe flag
@@ -589,7 +588,7 @@ amxd_status_t amxd_object_set_attrs(amxd_object_t* const object,
        }
    @endcode
 
-   The verify that one single attribute is set the function
+   To verify that one single attribute is set the function
    @ref amxd_object_is_attr_set can be used.
 
    @param object the object pointer
@@ -609,6 +608,7 @@ uint32_t amxd_object_get_attrs(const amxd_object_t* const object);
    - @ref amxd_oattr_persistent
    - @ref amxd_oattr_private
    - @ref amxd_oattr_locked
+   - @ref amxd_oattr_protected
 
    @param object the object pointer
    @param attr the object attribute id
@@ -619,12 +619,89 @@ uint32_t amxd_object_get_attrs(const amxd_object_t* const object);
 bool amxd_object_is_attr_set(const amxd_object_t* const object,
                              const amxd_oattr_id_t attr);
 
+/**
+   @ingroup amxd_object
+   @defgroup amxd_object_mibs Data Model Objects MIBs
+ */
+
+/**
+   @ingroup amxd_object_mibs
+   @brief
+   Checks if a mib has been added to a data model object
+
+   Verifies if the mib with the given name is applied on the object
+
+   if a mib with the given name does not exists, this function returns false.
+
+   @param object the object pointer
+   @param mib_name the mib name
+
+   @return
+   Returns true if mib was set on the object, false otherwise
+ */
 bool amxd_object_has_mib(amxd_object_t* object,
                          const char* mib_name);
 
+/**
+   @ingroup amxd_object_mibs
+   @brief
+   Adds a mib to an object
+
+   When it is possible adds a mib with the given name to an object.
+
+   When there is no mib defined with the given name this functions returns
+   an error.
+
+   When the mib was already added to the object this function returns an error.
+
+   A mib can not be added to an object when there are name conflicts:
+   - when the mib contains a parameter with the same name as a parameter in the
+     object
+   - when the mib contains a child object with the same name as a child object in
+     the object
+   - when the mib contains a method with the same name as a method in the object
+
+   When a mib is applied to an object, the object has been extended and will
+   contain the parameters, methods and child objects as defined in the mib.
+
+   The mib can be removed from the object using @ref amxd_object_remove_mib
+
+   @param object the object pointer
+   @param mib_name the mib name
+
+   @return
+   Returns amxd_status_ok when the mib is applied to the object.
+   Returns amxd_status_object_not_found when there is no mib with the given name.
+   Returns amxd_status_duplicate when the mib can not be applied due to naming
+   conflicts.
+ */
 amxd_status_t amxd_object_add_mib(amxd_object_t* const object,
                                   const char* mib_name);
 
+/**
+   @ingroup amxd_object_mibs
+   @brief
+   Removes a mib from an object
+
+   Removes a mib with the given name from the object.
+
+   Removing a mib will remove all parameters, methods and child objects from
+   the object as defined in the mib.
+
+   All data stored in the parameters will be lost.
+
+   If there is no mib found with the given name this function returns an error.
+
+   If the mib with the given name was not set on the object, this function returns
+   amxd_status_ok.
+
+   @param object the object pointer
+   @param mib_name the mib name
+
+   @return
+   Returns amxd_status_ok when the mib is removed from the object.
+   Returns amxd_status_object_not_found when there is no mib with the given name.
+ */
 amxd_status_t amxd_object_remove_mib(amxd_object_t* const object,
                                      const char* mib_name);
 

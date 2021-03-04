@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 1.2.8 - 2021-02-25(13:46:10 +0000)
+
+### Changes
+
+- Migrate to new licenses format (baf)
+- Add doxygen documentation to functions
+- Large inline functions should be moved to implementation files
+
+### Fixes
+
+- There seems to be an inconsistency between parameters setters and getters for objects.
 ## Release 1.2.7 - 2021-02-14(08:09:31 +0000)
 
 ### Changes

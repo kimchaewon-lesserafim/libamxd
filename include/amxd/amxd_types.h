@@ -74,6 +74,10 @@ extern "C"
 #define AMXD_INLINE
 #endif
 
+/**
+   @defgroup amxd_data_model_types Data model structures, enums, typedefs
+ */
+
 //-----------------------------------------------------------------------------
 // common typedefs, struct, enums
 typedef enum _amxd_status {
@@ -121,10 +125,21 @@ typedef enum _amxd_action {
     action_object_destroy,  // remove and clean up an object (any)
 } amxd_action_t;
 
+/**
+   @ingroup amxd_data_model_types
+   @brief
+   Access level.
+ */
 typedef enum _amxd_dm_access {
-    amxd_dm_access_public,
-    amxd_dm_access_protected,
-    amxd_dm_access_private
+    amxd_dm_access_public,    /**< public access, all services or applications working
+                                  on behalf of external applications like browser,
+                                  usp agent, ... - should use this access level*/
+    amxd_dm_access_protected, /**< protected access, all services or applications
+                                  running in the same environment can use this access level*/
+    amxd_dm_access_private    /**< private access, the process owning a data model
+                                  can use private access to access private members
+                                  of the data model. Remote process can never
+                                  use private access.*/
 } amxd_dm_access_t;
 
 typedef struct _amxd_object amxd_object_t;
@@ -148,13 +163,13 @@ typedef struct _amxd_dm_cb {
 //-----------------------------------------------------------------------------
 // object related typedefs, structs & enums
 /**
- * @ingroup amxd_object
- * @brief
- * The different object types.
- *
- * Each object is of one of these types.
- * Some of these types can be used in the constructor functions to specify
- * the type of object you want to create,
+   @ingroup amxd_data_model_types
+   @brief
+   The different object types.
+
+   Each object is of one of these types.
+   Some of these types can be used in the constructor functions to specify
+   the type of object you want to create,
  */
 typedef enum _amxd_object_type {
     amxd_object_root,       /**< The root object, only one exists for each data
@@ -173,16 +188,14 @@ typedef enum _amxd_object_type {
 } amxd_object_type_t;
 
 /**
- * @ingroup amxd_object
- * @brief
- * The object attributes
- *
+   @ingroup amxd_data_model_types
+   @brief
+   The object attributes
  */
 typedef enum _amxd_oattr_id {
     amxd_oattr_read_only,   /**< The object is read only */
     amxd_oattr_persistent,  /**< The object is persistent and should be stored
-                                 in local persistent storage when
-                                 @ref amxd_dm_save is called*/
+                                 in local persistent storage the object is saved*/
     amxd_oattr_private,     /**< The object is private. It can only used internally
                                  in the application, remote clients will have
                                  no access to it, the object will not be visible
@@ -255,11 +268,16 @@ typedef amxd_status_t (* amxd_object_fn_t) (amxd_object_t* object, // object the
                                             amxc_var_t* args,      // incoming arguments (type = htable), can be used as out arguments
                                             amxc_var_t* ret);      // the return value
 
+/**
+   @ingroup amxd_data_model_types
+   @brief
+   The method argument attributes
+ */
 typedef enum _amxd_aattr_id {
-    amxd_aattr_in,                      // in argument
-    amxd_aattr_out,                     // out argument
-    amxd_aattr_mandatory,               // mandatory argument
-    amxd_aattr_strict,                  // strict typed (incomming value type must match defined type)
+    amxd_aattr_in,                      /**< is an in argument */
+    amxd_aattr_out,                     /**< is an out argument */
+    amxd_aattr_mandatory,               /**< argument is mandatory */
+    amxd_aattr_strict,                  /**< argument type is strict, no conversions are applied */
     amxd_aattr_max = amxd_aattr_strict
 } amxd_aattr_id_t;
 
@@ -278,11 +296,22 @@ typedef struct _amxd_func_arg {
     amxc_var_t default_value;          // default value for optional arguments
 } amxd_func_arg_t;
 
+/**
+   @ingroup amxd_data_model_types
+   @brief
+   The method attributes
+ */
 typedef enum _amxd_fattr_id {
-    amxd_fattr_template,                // can be called on template objects
-    amxd_fattr_instance,                // can be called on instance objects
-    amxd_fattr_private,                 // is not visible to remote clients
-    amxd_fattr_protected,
+    amxd_fattr_template,    /**< Method can be called on template objects */
+    amxd_fattr_instance,    /**< Method can be called on instance objects */
+    amxd_fattr_private,     /**< The method is private. It can only used internally
+                                 in the application, remote clients will have
+                                 no access to it, the object will not be visible
+                                 in introspection.*/
+    amxd_fattr_protected,   /**< The method is protected. External clients (webui,
+                                 usp controlleers, ...) can not call this method.
+                                 Other process on the system can call the method.
+                             */
     amxd_fattr_max = amxd_fattr_protected
 } amxd_fattr_id_t;
 
@@ -294,18 +323,25 @@ typedef struct _amxd_func_attr {
     uint32_t prot : 1;               // not visible from external sources (web-ui, usp, ...)
 } amxd_func_attr_t;
 
+/**
+   @ingroup amxd_data_model_types
+   @brief
+   RPC method structure
+
+   Holds the RPC method definition.
+ */
 struct _amxd_function {
-    amxc_llist_it_t it;                // it.list points to the list containing functions in the objects
-    amxd_func_attr_t attr;             // function attributes
-    char* name;                        // function name
-    uint32_t ret_type;                 // function return type, muist be a amxc_var_id
-    amxc_llist_t args;                 // function arguments definition
-    amxd_object_fn_t impl;             // function implementation (when null = not implemented)
+    amxc_llist_it_t it;                //< it.list points to the list containing functions in the objects
+    amxd_func_attr_t attr;             //< function attributes
+    char* name;                        //< function name
+    uint32_t ret_type;                 //< function return type, must be a amxc_var_id
+    amxc_llist_t args;                 //< function arguments definition
+    amxd_object_fn_t impl;             //< function implementation (when null = not implemented)
 };
 //-----------------------------------------------------------------------------
 
 //-----------------------------------------------------------------------------
-// parameter releated typedefs, structs & enums
+// parameter related typedefs, structs & enums
 typedef amxd_status_t (* amxd_param_read_fn_t) (amxd_param_t* param,      // the parameter
                                                 amxc_var_t* value,
                                                 void* priv);              // private data
@@ -334,7 +370,7 @@ typedef struct _amxd_param_attr {
     uint32_t priv : 1;               // parameter is private - not visible to remote clients
     uint32_t read_only : 1;          // parameter is read-only for remote clients
     uint32_t persistent : 1;         // parameter is persistent and should be stored in local
-                                     // storage when @ref amxd_dm_save is called
+                                     // storage when the containing object is saved
     uint32_t variable : 1;           // the parameter is volatile, no events are send
                                      // rw funcs must be set
     uint32_t counter : 1;            // the parameter is an instance counter
