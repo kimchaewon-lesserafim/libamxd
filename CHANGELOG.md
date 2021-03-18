@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 1.2.9 - 2021-03-10(11:46:22 +0000)
+
+### Changes
+
+- Step-up versions of libamxc and libamxp for CI
+- It must be possible to limit number of instances with a parameter reference
+- It must be possible to filter parameters on attributes
+
 ## Release 1.2.8 - 2021-02-25(13:46:10 +0000)
 
 ### Changes

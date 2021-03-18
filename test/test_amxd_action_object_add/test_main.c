@@ -70,6 +70,8 @@ int main(void) {
         cmocka_unit_test(test_amxd_object_add),
         cmocka_unit_test(test_does_not_segfault_when_add_inst_action_is_misbehaving),
         cmocka_unit_test(test_instance_add_fails_when_invalid_values_provided),
+        cmocka_unit_test(test_instance_add_fails_when_max_instances_reached),
+        cmocka_unit_test(test_instance_add_fails_when_max_instances_reached_with_param_ref),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

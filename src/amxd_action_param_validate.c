@@ -66,6 +66,7 @@
 
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_dm.h>
+#include <amxd/amxd_path.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_parameter.h>
 #include <amxd/amxd_object_parameter.h>
@@ -78,6 +79,18 @@ static amxd_status_t amxd_param_check_minimum(amxd_param_t* param,
                                               amxc_var_t* data,
                                               const amxc_var_t* value) {
     amxd_status_t status = amxd_status_ok;
+    amxc_var_t def_val;
+    amxc_var_init(&def_val);
+    amxc_var_copy(&def_val, data);
+    if(amxc_var_cast(&def_val, amxd_param_get_type(param)) != 0) {
+        amxc_var_set_type(&def_val, amxd_param_get_type(param));
+    }
+
+    if(amxc_var_type_of(data) == AMXC_VAR_ID_CSTRING) {
+        amxd_object_t* object = amxd_param_get_owner(param);
+        amxc_var_t* ref_value = amxd_resolve_param_ref(amxd_object_get_dm(object), data);
+        data = ref_value == NULL ? &def_val : ref_value;
+    }
 
     if(amxd_param_get_type(param) == AMXC_VAR_ID_CSTRING) {
         int64_t min = amxc_var_dyncast(int64_t, data);
@@ -95,6 +108,7 @@ static amxd_status_t amxd_param_check_minimum(amxd_param_t* param,
         }
     }
 
+    amxc_var_clean(&def_val);
     return status;
 }
 
@@ -102,6 +116,18 @@ static amxd_status_t amxd_param_check_maximum(amxd_param_t* param,
                                               amxc_var_t* data,
                                               const amxc_var_t* value) {
     amxd_status_t status = amxd_status_ok;
+    amxc_var_t def_val;
+    amxc_var_init(&def_val);
+    amxc_var_copy(&def_val, data);
+    if(amxc_var_cast(&def_val, amxd_param_get_type(param)) != 0) {
+        amxc_var_set_type(&def_val, amxd_param_get_type(param));
+    }
+
+    if(amxc_var_type_of(data) == AMXC_VAR_ID_CSTRING) {
+        amxd_object_t* object = amxd_param_get_owner(param);
+        amxc_var_t* ref_value = amxd_resolve_param_ref(amxd_object_get_dm(object), data);
+        data = ref_value == NULL ? data : ref_value;
+    }
 
     if(amxd_param_get_type(param) == AMXC_VAR_ID_CSTRING) {
         int64_t max = amxc_var_dyncast(int64_t, data);
@@ -119,12 +145,12 @@ static amxd_status_t amxd_param_check_maximum(amxd_param_t* param,
         }
     }
 
+    amxc_var_clean(&def_val);
     return status;
 }
 
-static amxc_var_t* amxd_resolve_param_ref(amxd_dm_t* dm,
-                                          amxc_var_t* ref) {
-
+amxc_var_t* AMXD_PRIVATE amxd_resolve_param_ref(amxd_dm_t* dm,
+                                                amxc_var_t* ref) {
     amxd_object_t* ref_object = NULL;
     amxd_param_t* ref_param = NULL;
     amxc_var_t* ref_value = NULL;

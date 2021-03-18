@@ -1,3 +1,11 @@
+libamxd (1.2.9) unstable; urgency=medium
+
+  * Step-up versions of libamxc and libamxp for CI
+  * It must be possible to limit number of instances with a parameter reference
+  * It must be possible to filter parameters on attributes
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Wed, 10 Mar 2021 11:46:28 +0000
+
 libamxd (1.2.8) unstable; urgency=medium
 
   * Migrate to new licenses format (baf)

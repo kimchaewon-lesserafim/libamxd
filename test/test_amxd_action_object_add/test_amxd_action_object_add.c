@@ -125,20 +125,35 @@ static amxd_object_t* test_build_dm(void) {
     amxd_object_t* template = NULL;
     amxd_param_t* param = NULL;
     amxc_var_t* data = NULL;
+    amxc_var_t* max = NULL;
+    amxc_var_t* max_param = NULL;
 
     amxc_var_new(&data);
+    amxc_var_new(&max);
+    amxc_var_new(&max_param);
     amxc_var_set(int64_t, data, 10);
+    amxc_var_set(int32_t, max, 3);
+    amxc_var_set(cstring_t, max_param, "MyRoot.Max");
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "MyRoot"), 0);
+    assert_int_equal(amxd_param_new(&param, "Max", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+    amxc_var_set(uint32_t, &param->value, 2);
     assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
+
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "MyTemplate"), 0);
+    amxd_object_add_action_cb(template, action_object_add_inst, amxd_action_object_add_inst, (void*) max);
     assert_int_equal(amxd_object_add_object(object, template), 0);
     assert_int_equal(amxd_param_new(&param, "param", AMXC_VAR_ID_UINT32), 0);
     amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_minimum, (void*) data);
     amxd_param_add_action_cb(param, action_param_destroy, test_cleanup_data, data);
     assert_int_equal(amxd_object_add_param(template, param), 0);
+
+    assert_int_equal(amxd_object_new(&template, amxd_object_template, "MyTemplate2"), 0);
+    amxd_object_add_action_cb(template, action_object_add_inst, amxd_action_object_add_inst, (void*) max_param);
+    assert_int_equal(amxd_object_add_object(object, template), 0);
 
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "parent"), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, template), 0);
@@ -320,6 +335,52 @@ void test_instance_add_fails_when_invalid_values_provided(UNUSED void** state) {
     assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
     object = amxd_dm_findf(&dm, "MyRoot.MyTemplate.2.");
     assert_null(object);
+
+    amxd_trans_clean(&transaction);
+    amxd_dm_clean(&dm);
+}
+
+void test_instance_add_fails_when_max_instances_reached(UNUSED void** state) {
+    amxd_trans_t transaction;
+
+    test_build_dm();
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    amxd_trans_clean(&transaction);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
+
+    amxd_trans_clean(&transaction);
+    amxd_dm_clean(&dm);
+}
+
+void test_instance_add_fails_when_max_instances_reached_with_param_ref(UNUSED void** state) {
+    amxd_trans_t transaction;
+
+    test_build_dm();
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate2");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    amxd_trans_clean(&transaction);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate2");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
 
     amxd_trans_clean(&transaction);
     amxd_dm_clean(&dm);

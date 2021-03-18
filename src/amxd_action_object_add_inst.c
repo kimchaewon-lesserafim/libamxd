@@ -234,7 +234,13 @@ amxd_status_t amxd_action_object_add_inst(amxd_object_t* const object,
 
     if(max != NULL) {
         uint32_t instances = amxd_object_get_instance_count(object);
-        if(instances >= amxc_var_dyncast(uint32_t, max)) {
+        uint32_t max_inst = 0;
+        if(amxc_var_type_of(max) == AMXC_VAR_ID_CSTRING) {
+            amxc_var_t* ref_value = amxd_resolve_param_ref(amxd_object_get_dm(object), max);
+            max = ref_value == NULL ? max : ref_value;
+        }
+        max_inst = amxc_var_dyncast(uint32_t, max);
+        if((max_inst != 0) && (instances >= max_inst)) {
             status = amxd_status_invalid_value;
             goto exit;
         }

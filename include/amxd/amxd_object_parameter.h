@@ -290,6 +290,11 @@ amxd_status_t amxd_object_get_params(amxd_object_t* const object,
                                      amxc_var_t* const params,
                                      amxd_dm_access_t access);
 
+amxd_status_t amxd_object_get_params_with_attr(amxd_object_t* const object,
+                                               amxc_var_t* const params,
+                                               uint32_t attrs,
+                                               amxd_dm_access_t access);
+
 amxd_status_t amxd_object_get_key_params(amxd_object_t* const object,
                                          amxc_var_t* const params,
                                          amxd_dm_access_t access);
