@@ -122,6 +122,8 @@ void test_amxd_object_get_parameters_value_with_cb(void** state);
 void test_amxd_object_list_parameters(void** state);
 void test_amxd_object_count_parameters(void** state);
 void test_amxd_object_count_parameters_with_cb(void** state);
+void test_amxd_object_get_params_filtered(void** state);
+void test_amxd_object_get_params_invalid_expr_filter(void** state);
 
 void test_can_set_max_instances(void** state);
 

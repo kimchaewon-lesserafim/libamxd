@@ -197,7 +197,9 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t* const templ,
     when_failed(status, exit);
 
     // when adding a new instance, read-only parameters can be set
-    status = amxd_action_set_values(instance, amxd_dm_access_protected, true, params);
+    // TODO: allow partial
+    status = amxd_action_set_values(instance, amxd_dm_access_protected, true,
+                                    false, params, retval);
     if(status != amxd_status_ok) {
         amxd_object_delete(&instance);
         goto exit;

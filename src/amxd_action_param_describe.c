@@ -62,12 +62,46 @@
 #include <amxp/amxp_signal.h>
 
 #include <amxd/amxd_types.h>
+#include <amxd/amxd_common.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_parameter.h>
 
 #include "amxd_priv.h"
 #include "amxd_assert.h"
+
+void amxd_param_build_description(amxc_var_t* description,
+                                  const char* name,
+                                  uint32_t type_id,
+                                  uint32_t attrs,
+                                  amxc_var_t* flags) {
+    static const char* attr_name[] = {
+        "template", "instance", "private", "read-only", "persistent",
+        "volatile", "counter", "key", "unique", "protected"
+    };
+    amxc_var_t* subvar = NULL;
+    amxc_var_set_type(description, AMXC_VAR_ID_HTABLE);
+
+    amxc_var_add_key(cstring_t, description, "name", name);
+    amxc_var_add_key(uint32_t, description, "type_id", type_id);
+    amxc_var_add_key(cstring_t, description, "type_name", amxc_var_get_type_name_from_id(type_id));
+    amxc_var_add_new_key(description, "value");
+    subvar = amxc_var_add_key(amxc_htable_t, description, "attributes", NULL);
+    for(int i = 0; i <= amxd_pattr_max; i++) {
+        amxc_var_add_key(bool, subvar, attr_name[i], IS_BIT_SET(attrs, i));
+    }
+    subvar = amxc_var_add_key(amxc_llist_t, description, "flags", NULL);
+    if(flags != NULL) {
+        const amxc_htable_t* ht_flags = amxc_var_constcast(amxc_htable_t, flags);
+        amxc_htable_iterate(it, ht_flags) {
+            amxc_var_t* flag = amxc_var_from_htable_it(it);
+            if(amxc_var_dyncast(bool, flag)) {
+                amxc_var_add(cstring_t, subvar, amxc_htable_it_get_key(it));
+            }
+        }
+    }
+
+}
 
 amxd_status_t amxd_action_param_describe(AMXD_UNUSED amxd_object_t* object,
                                          amxd_param_t* param,
@@ -77,19 +111,6 @@ amxd_status_t amxd_action_param_describe(AMXD_UNUSED amxd_object_t* object,
                                          AMXD_UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* value = NULL;
-    amxc_var_t* attribs = NULL;
-    static const char* attr_name[] = {
-        "template",
-        "instance",
-        "private",
-        "read-only",
-        "persistent",
-        "volatile",
-        "counter",
-        "key",
-        "unique",
-        "protected"
-    };
 
     when_null(param, exit);
     when_null(retval, exit);
@@ -98,21 +119,14 @@ amxd_status_t amxd_action_param_describe(AMXD_UNUSED amxd_object_t* object,
                      exit,
                      status = amxd_status_function_not_implemented);
 
-    amxc_var_new(&value);
+    amxd_param_build_description(retval,
+                                 amxd_param_get_name(param),
+                                 amxd_param_get_type(param),
+                                 amxd_param_get_attrs(param),
+                                 param->flags);
 
+    value = amxc_var_get_key(retval, "value", AMXC_VAR_FLAG_DEFAULT);
     amxd_param_get_value(param, value);
-    amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, retval, "name", amxd_param_get_name(param));
-    amxc_var_add_key(uint32_t, retval, "type_id", amxc_var_type_of(value));
-    amxc_var_add_key(cstring_t, retval, "type_name", amxc_var_type_name_of(value));
-    amxc_var_set_key(retval, "value", value, AMXC_VAR_FLAG_DEFAULT);
-    attribs = amxc_var_add_key(amxc_htable_t, retval, "attributes", NULL);
-    for(int i = 0; i <= amxd_pattr_max; i++) {
-        amxc_var_add_key(bool,
-                         attribs,
-                         attr_name[i],
-                         amxd_param_is_attr_set(param, (amxd_pattr_id_t) i));
-    }
 
     status = amxd_status_ok;
 

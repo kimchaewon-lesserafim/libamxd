@@ -150,6 +150,10 @@ static amxd_status_t amxd_object_add_get_func(amxd_object_t* object) {
     retval = amxd_function_new_arg(func, "access", AMXC_VAR_ID_UINT32, &def_val);
     amxd_function_arg_set_attr(func, "access", amxd_aattr_in, true);
     when_failed(retval, exit);
+    retval = amxd_function_new_arg(func, "filter", AMXC_VAR_ID_CSTRING, NULL);
+    amxd_function_arg_set_attr(func, "filter", amxd_aattr_in, true);
+    amxd_function_arg_set_attr(func, "filter", amxd_aattr_strict, true);
+    when_failed(retval, exit);
 
     retval = amxd_object_add_function(object, func);
 

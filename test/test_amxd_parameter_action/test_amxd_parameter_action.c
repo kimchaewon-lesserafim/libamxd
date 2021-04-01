@@ -179,7 +179,7 @@ void test_amxd_param_add_action_cb(UNUSED void** state) {
     assert_int_equal(amxc_var_type_of(&value), AMXC_VAR_ID_CSTRING);
     assert_string_equal(amxc_var_constcast(cstring_t, &value), "Test Data");
 
-    assert_int_equal(called, 2);
+    assert_int_equal(called, 4);
 
     assert_int_not_equal(amxd_param_add_action_cb(NULL, action_param_read, amxd_action_param_test_cb, NULL), 0);
     assert_int_not_equal(amxd_param_add_action_cb(param, action_param_read, NULL, NULL), 0);
@@ -221,7 +221,7 @@ void test_amxd_param_remove_action_cb(UNUSED void** state) {
     assert_int_equal(amxc_var_type_of(&value), AMXC_VAR_ID_BOOL);
     assert_true(amxc_var_constcast(bool, &value) == false);
 
-    assert_int_equal(called, 1);
+    assert_int_equal(called, 2);
 
     assert_int_not_equal(amxd_param_remove_action_cb(NULL, action_param_read, amxd_action_param_test_cb), 0);
     assert_int_not_equal(amxd_param_remove_action_cb(param, action_param_write, NULL), 0);

@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 1.3.1 - 2021-03-29(17:19:39 +0000)
+
+### New
+
+- Transactions must be able to add mib to object
+
+## Release 1.3.0 - 2021-03-24(11:05:48 +0000)
+
+### Changes
+
+- Step-up version of libamxc for CI/CD
+- It must be possible to add tags or flags to parameters
+
 ## Release 1.2.9 - 2021-03-10(11:46:22 +0000)
 
 ### Changes

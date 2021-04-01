@@ -132,6 +132,12 @@ amxd_status_t amxd_action_param_check_is_in(amxd_object_t* object,
                                             amxc_var_t* const retval,
                                             void* priv);
 
+void amxd_param_build_description(amxc_var_t* description,
+                                  const char* name,
+                                  uint32_t type_id,
+                                  uint32_t attrs,
+                                  amxc_var_t* flags);
+
 amxd_status_t amxd_action_param_describe(amxd_object_t* object,
                                          amxd_param_t* param,
                                          amxd_action_t reason,
@@ -159,6 +165,9 @@ amxd_status_t amxd_action_object_describe(amxd_object_t* object,
                                           const amxc_var_t* const args,
                                           amxc_var_t* const retval,
                                           void* priv);
+
+amxd_status_t amxd_action_object_read_filter(amxc_string_t* filter,
+                                             const amxc_var_t* args);
 
 amxd_status_t amxd_action_object_read(amxd_object_t* const object,
                                       amxd_param_t* const param,

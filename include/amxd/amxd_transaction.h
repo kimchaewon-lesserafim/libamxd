@@ -411,6 +411,9 @@ amxd_status_t amxd_trans_del_inst(amxd_trans_t* const trans,
                                   const uint32_t index,
                                   const char* name);
 
+amxd_status_t amxd_trans_add_mib(amxd_trans_t* const trans,
+                                 const char* mib_name);
+
 /**
    @ingroup amxd_transaction
    @brief

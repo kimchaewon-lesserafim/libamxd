@@ -101,6 +101,12 @@ uint32_t amxd_param_get_attrs(const amxd_param_t* const param);
 bool amxd_param_is_attr_set(const amxd_param_t* const param,
                             const amxd_pattr_id_t attr);
 
+void amxd_param_set_flag(amxd_param_t* param, const char* flag);
+
+void amxd_param_unset_flag(amxd_param_t* param, const char* flag);
+
+bool amxd_param_has_flag(const amxd_param_t* const param, const char* flag);
+
 amxd_status_t amxd_param_set_value(amxd_param_t* const param,
                                    const amxc_var_t* const value);
 

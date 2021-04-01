@@ -99,7 +99,9 @@ void AMXD_PRIVATE amxd_function_arg_clean(amxd_func_arg_t* const arg);
 amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t* const object,
                                                   amxd_dm_access_t access,
                                                   bool ro,
-                                                  const amxc_var_t* values);
+                                                  bool allow_partial,
+                                                  const amxc_var_t* values,
+                                                  amxc_var_t* retval);
 
 void AMXD_PRIVATE amxd_param_free(amxd_param_t** param);
 

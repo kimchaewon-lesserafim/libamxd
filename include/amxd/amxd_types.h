@@ -123,6 +123,7 @@ typedef enum _amxd_action {
     action_object_add_inst, // add an instance
     action_object_del_inst, // verify instance can be deleted
     action_object_destroy,  // remove and clean up an object (any)
+    action_object_add_mib,  // extend the object with a known mib
 } amxd_action_t;
 
 /**
@@ -379,11 +380,6 @@ typedef struct _amxd_param_attr {
     uint32_t prot : 1;               // Not visible from external sources (web-ui, usp, ...)
 } amxd_param_attr_t;
 
-typedef struct _amxd_param_rw {
-    amxd_param_read_fn_t read_fn;
-    amxd_param_write_fn_t write_fn;
-} amxd_param_rw_t;
-
 struct _amxd_parameter {
     amxc_llist_it_t it;                // it.list points to the list containing parameters in the objects
     amxd_param_attr_t attr;            // parameter attributes
@@ -391,6 +387,7 @@ struct _amxd_parameter {
     amxc_var_t value;                  // parameter value
     amxc_llist_t cb_fns;               // action callback functions, see amxd_dm_cb_t
     void* priv;                        // private data
+    amxc_var_t* flags;                 // parameter flags
 };
 //-----------------------------------------------------------------------------
 

@@ -877,3 +877,103 @@ void test_amxd_object_count_parameters_with_cb(UNUSED void** state) {
     amxd_dm_clean(&dm);
 }
 
+void test_amxd_object_get_params_filtered(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_param_t* param = NULL;
+    amxc_var_t params;
+    int rv = 0;
+    const amxc_htable_t* ht_params = NULL;
+
+    amxc_var_init(&params);
+
+    template = test_build_dm();
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+    object = amxd_object_findf(template, "1.child.");
+    assert_non_null(object);
+    param = amxd_object_get_param_def(object, "child_param2");
+    assert_non_null(param);
+    amxd_param_set_flag(param, "bart");
+    assert_true(amxd_param_has_flag(param, "bart"));
+
+    rv = amxd_object_get_params_filtered(object, &params,
+                                         "'bart' in flags", amxd_dm_access_private);
+    assert_int_equal(rv, 0);
+    assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
+    ht_params = amxc_var_constcast(amxc_htable_t, &params);
+    assert_int_equal(amxc_htable_size(ht_params), 1);
+
+    rv = amxd_object_get_params_filtered(object, &params,
+                                         "name starts with 'child'", amxd_dm_access_private);
+    assert_int_equal(rv, 0);
+    assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
+    amxc_var_dump(&params, STDOUT_FILENO);
+    ht_params = amxc_var_constcast(amxc_htable_t, &params);
+    assert_int_equal(amxc_htable_size(ht_params), 3);
+
+    rv = amxd_object_get_params_filtered(object, &params,
+                                         "attributes.private == true", amxd_dm_access_private);
+    assert_int_equal(rv, 0);
+    assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
+    ht_params = amxc_var_constcast(amxc_htable_t, &params);
+    assert_int_equal(amxc_htable_size(ht_params), 1);
+
+    rv = amxd_object_get_params_filtered(object, &params, NULL, amxd_dm_access_private);
+    assert_int_equal(rv, 0);
+    assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
+    ht_params = amxc_var_constcast(amxc_htable_t, &params);
+    assert_int_equal(amxc_htable_size(ht_params), 3);
+
+    rv = amxd_object_get_params_filtered(object, &params, "", amxd_dm_access_private);
+    assert_int_equal(rv, 0);
+    assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
+    ht_params = amxc_var_constcast(amxc_htable_t, &params);
+    assert_int_equal(amxc_htable_size(ht_params), 3);
+
+    rv = amxd_object_get_params_filtered(object, &params, "", amxd_dm_access_public);
+    assert_int_equal(rv, 0);
+    assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
+    ht_params = amxc_var_constcast(amxc_htable_t, &params);
+    assert_int_equal(amxc_htable_size(ht_params), 2);
+
+    amxc_var_clean(&params);
+    amxd_dm_clean(&dm);
+}
+
+void test_amxd_object_get_params_invalid_expr_filter(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxc_var_t params;
+    int rv = 0;
+    const amxc_htable_t* ht_params = NULL;
+
+    amxc_var_init(&params);
+
+    template = test_build_dm();
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+    object = amxd_object_findf(template, "1.child.");
+    assert_non_null(object);
+
+    rv = amxd_object_get_params_filtered(object, &params, "protocol > 100", amxd_dm_access_private);
+    assert_int_equal(rv, 0);
+    assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
+    ht_params = amxc_var_constcast(amxc_htable_t, &params);
+    assert_int_equal(amxc_htable_size(ht_params), 0);
+
+    rv = amxd_object_get_params_filtered(object, &params, "name <> 100", amxd_dm_access_private);
+    assert_int_not_equal(rv, 0);
+    assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_NULL);
+
+    rv = amxd_object_get_params_filtered(NULL, &params, NULL, amxd_dm_access_private);
+    assert_int_not_equal(rv, 0);
+    assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_NULL);
+
+    rv = amxd_object_get_params_filtered(object, NULL, NULL, amxd_dm_access_private);
+    assert_int_not_equal(rv, 0);
+    assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_NULL);
+
+    amxc_var_clean(&params);
+    amxd_dm_clean(&dm);
+}

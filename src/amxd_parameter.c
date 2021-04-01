@@ -97,6 +97,7 @@ static amxd_status_t amxd_param_init(amxd_param_t* const param,
     amxd_status_t retval = amxd_status_unknown_error;
 
     amxc_llist_it_init(&param->it);
+    amxc_llist_init(&param->cb_fns);
 
     param->attr.templ = 0;
     param->attr.instance = 0;
@@ -119,6 +120,7 @@ exit:
 static int amxd_param_clean(amxd_param_t* const param) {
     amxc_llist_it_take(&param->it);
     amxc_llist_clean(&param->cb_fns, amxd_param_free_cb_it);
+    amxc_var_delete(&param->flags);
 
     amxc_var_clean(&param->value);
     free(param->name);
@@ -306,6 +308,10 @@ amxd_status_t amxd_param_copy(amxd_param_t** dest,
                 exit);
     (*dest)->attr = source->attr;
     amxc_var_copy(&(*dest)->value, &source->value);
+    if(source->flags != NULL) {
+        amxc_var_new(&(*dest)->flags);
+        amxc_var_copy((*dest)->flags, source->flags);
+    }
 
     retval = amxd_status_ok;
 
@@ -412,6 +418,58 @@ bool amxd_param_is_attr_set(const amxd_param_t* const param,
 
     flags = amxd_param_get_attrs(param);
     retval = (flags & (1 << attr)) != 0 ? true : false;
+
+exit:
+    return retval;
+}
+
+void amxd_param_set_flag(amxd_param_t* param, const char* flag) {
+    amxc_var_t* param_flag = NULL;
+
+    when_null(param, exit);
+    if(param->flags == NULL) {
+        amxc_var_new(&param->flags);
+        amxc_var_set_type(param->flags, AMXC_VAR_ID_HTABLE);
+    }
+    param_flag = GET_ARG(param->flags, flag);
+    if(param_flag == NULL) {
+        amxc_var_add_key(bool, param->flags, flag, true);
+    } else {
+        amxc_var_set(bool, param_flag, true);
+    }
+
+exit:
+    return;
+}
+
+void amxd_param_unset_flag(amxd_param_t* param, const char* flag) {
+    amxc_var_t* param_flag = NULL;
+    const amxc_htable_t* ht_flags = NULL;
+
+    when_null(param, exit);
+    when_null(param->flags, exit);
+
+    ht_flags = amxc_var_constcast(amxc_htable_t, param->flags);
+    param_flag = GET_ARG(param->flags, flag);
+    amxc_var_delete(&param_flag);
+
+    if(amxc_htable_is_empty(ht_flags)) {
+        amxc_var_delete(&param->flags);
+    }
+
+exit:
+    return;
+}
+
+bool amxd_param_has_flag(const amxd_param_t* const param, const char* flag) {
+    bool retval = false;
+    const amxc_htable_t* ht_flags = NULL;
+
+    when_null(param, exit);
+    when_null(param->flags, exit);
+
+    ht_flags = amxc_var_constcast(amxc_htable_t, param->flags);
+    retval = amxc_htable_contains(ht_flags, flag);
 
 exit:
     return retval;

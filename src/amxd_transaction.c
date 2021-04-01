@@ -305,6 +305,14 @@ static amxd_status_t amxd_trans_invoke_action(amxd_trans_t* trans,
                          exit,
                          status = amxd_status_object_not_found);
         status = amxd_status_ok;
+    } else if(action->action == action_object_add_mib) {
+        if(!amxd_object_has_mib(trans->current, GET_CHAR(&action->data, "mib"))) {
+            when_failed_status(amxd_object_add_mib(trans->current, GET_CHAR(&action->data, "mib")),
+                               exit,
+                               status = amxd_status_object_not_found);
+        } else {
+            status = amxd_status_ok;
+        }
     } else {
         amxd_trans_action_start(trans, action, rollback);
         status = amxd_dm_invoke_action(trans->current,
@@ -705,6 +713,32 @@ amxd_status_t amxd_trans_del_inst(amxd_trans_t* const trans,
                                &action->data,
                                "name",
                                name == NULL ? "" : name),
+              exit);
+
+    status = amxd_status_ok;
+
+exit:
+    if(trans != NULL) {
+        trans->status = status;
+    }
+    return status;
+}
+
+amxd_status_t amxd_trans_add_mib(amxd_trans_t* const trans,
+                                 const char* mib_name) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxd_trans_action_t* action = NULL;
+
+    when_null(trans, exit);
+
+    action = amxd_trans_new_action(trans, action_object_add_mib);
+    when_null(action, exit);
+    when_str_empty(mib_name, exit);
+
+    when_null(amxc_var_add_key(cstring_t,
+                               &action->data,
+                               "mib",
+                               mib_name),
               exit);
 
     status = amxd_status_ok;

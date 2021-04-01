@@ -360,7 +360,8 @@ amxd_status_t amxd_object_new_instance(amxd_object_t** object,
     when_true(retval != amxd_status_ok, exit);
     retval = amxd_object_instantiate(object, templ, name, index, &templ_params, tmp_values);
     if(values == NULL) {
-        retval = amxd_action_set_values((*object), amxd_dm_access_protected, true, tmp_values);
+        retval = amxd_action_set_values((*object), amxd_dm_access_protected, true,
+                                        false, tmp_values, NULL);
     }
 
 exit:
