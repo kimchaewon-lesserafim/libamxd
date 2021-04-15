@@ -145,6 +145,7 @@ static amxd_object_t* test_build_dm(void) {
 
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "MyTemplate"), 0);
     amxd_object_add_action_cb(template, action_object_add_inst, amxd_action_object_add_inst, (void*) max);
+    amxd_object_add_action_cb(template, action_object_destroy, test_cleanup_data, (void*) max);
     assert_int_equal(amxd_object_add_object(object, template), 0);
     assert_int_equal(amxd_param_new(&param, "param", AMXC_VAR_ID_UINT32), 0);
     amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_minimum, (void*) data);
@@ -153,6 +154,7 @@ static amxd_object_t* test_build_dm(void) {
 
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "MyTemplate2"), 0);
     amxd_object_add_action_cb(template, action_object_add_inst, amxd_action_object_add_inst, (void*) max_param);
+    amxd_object_add_action_cb(template, action_object_destroy, test_cleanup_data, (void*) max_param);
     assert_int_equal(amxd_object_add_object(object, template), 0);
 
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "parent"), 0);

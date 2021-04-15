@@ -283,6 +283,51 @@ void test_can_clean_supported_path(UNUSED void** state) {
     amxd_path_clean(&path);
 }
 
+void test_build_supported_path_from_search_path(UNUSED void** state) {
+    amxd_path_t path;
+    char* sup_path = NULL;
+
+    assert_int_equal(amxd_path_init(&path, "Device.WiFi.AccessPoint.*.AssociatedDevice."), 0);
+    amxc_var_dump(&path.parts, STDOUT_FILENO);
+    sup_path = amxd_path_build_supported_path(&path);
+    assert_string_equal(sup_path, "Device.WiFi.AccessPoint.{i}.AssociatedDevice.");
+    free(sup_path);
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.[param == value].AssociatedDevice.*.");
+    sup_path = amxd_path_build_supported_path(&path);
+    assert_string_equal(sup_path, "Device.WiFi.AccessPoint.{i}.AssociatedDevice.{i}.");
+    free(sup_path);
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.[param == value].AssociatedDevice.*");
+    sup_path = amxd_path_build_supported_path(&path);
+    assert_string_equal(sup_path, "Device.WiFi.AccessPoint.{i}.AssociatedDevice.{i}.");
+    free(sup_path);
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.1.AssociatedDevice.*");
+    amxc_var_dump(&path.parts, STDOUT_FILENO);
+    sup_path = amxd_path_build_supported_path(&path);
+    assert_string_equal(sup_path, "Device.WiFi.AccessPoint.{i}.AssociatedDevice.{i}.");
+    free(sup_path);
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.1.AssociatedDevice.2.");
+    amxc_var_dump(&path.parts, STDOUT_FILENO);
+    sup_path = amxd_path_build_supported_path(&path);
+    assert_string_equal(sup_path, "Device.WiFi.AccessPoint.{i}.AssociatedDevice.{i}.");
+    free(sup_path);
+
+    printf("Path = Phonebook.Contact.[FirstName=='ward'].PhoneNumber.*\n");
+    amxd_path_setf(&path, false, "Phonebook.Contact.[FirstName=='ward'].PhoneNumber.*");
+    fflush(stdout);
+    amxc_var_dump(&path.parts, STDOUT_FILENO);
+    sup_path = amxd_path_build_supported_path(&path);
+    printf("Supported path = %s\n", sup_path);
+    fflush(stdout);
+    assert_string_equal(sup_path, "Phonebook.Contact.{i}.PhoneNumber.{i}.");
+    free(sup_path);
+
+    amxd_path_clean(&path);
+}
+
 void test_is_invalid_path(UNUSED void** state) {
     amxd_path_t path;
 
@@ -399,6 +444,50 @@ void test_get_depth(UNUSED void** state) {
     assert_int_equal(amxd_path_get_depth(&path), 4);
 
     assert_int_equal(amxd_path_get_depth(NULL), 0);
+
+    amxd_path_clean(&path);
+}
+
+void test_is_instance_path(UNUSED void** state) {
+    amxd_path_t path;
+
+    assert_int_equal(amxd_path_init(&path, "Device.WiFi.AccessPoint.2.AssociatedDevice."), 0);
+    assert_false(amxd_path_is_instance_path(&path));
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.*.AssociatedDevice.");
+    assert_false(amxd_path_is_instance_path(&path));
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.[Enabled == true].AssociatedDevice.");
+    assert_false(amxd_path_is_instance_path(&path));
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.[Enabled == true].AssociatedDevice.*.");
+    assert_true(amxd_path_is_instance_path(&path));
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.[Stats.BytesRceived > 100].");
+    assert_true(amxd_path_is_instance_path(&path));
+
+    amxd_path_setf(&path, false, "Phonebook.Contact. ");
+    assert_false(amxd_path_is_instance_path(&path));
+
+    amxd_path_setf(&path, false, "Phonebook.Contact.*");
+    assert_true(amxd_path_is_instance_path(&path));
+
+    amxd_path_setf(&path, false, "Phonebook.Contact.*.");
+    assert_true(amxd_path_is_instance_path(&path));
+
+    amxd_path_setf(&path, false, "Phonebook.Contact.1.");
+    assert_true(amxd_path_is_instance_path(&path));
+
+    amxd_path_setf(&path, false, "Phonebook.Contact.1");
+    assert_false(amxd_path_is_instance_path(&path));
+
+    amxd_path_setf(&path, false, "Phonebook.Contact.[FirstName == 'ward'].");
+    assert_true(amxd_path_is_instance_path(&path));
+
+    amxd_path_setf(&path, false, "Phonebook.Contact.1.FirstName");
+    assert_true(amxd_path_is_instance_path(&path));
+
+    assert_false(amxd_path_is_instance_path(NULL));
 
     amxd_path_clean(&path);
 }

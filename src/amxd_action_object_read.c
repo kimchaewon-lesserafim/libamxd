@@ -154,8 +154,8 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
         if(expression != NULL) {
             amxd_param_describe(param, &description);
             if(amxp_expr_eval_var(&expr, &description, &expr_status)) {
-                value = amxc_var_add_new_key(retval, name);
-                amxd_param_get_value(param, value);
+                value = GET_ARG(&description, "value");
+                amxc_var_set_key(retval, name, value, AMXC_VAR_FLAG_DEFAULT);
             }
         } else {
             value = amxc_var_add_new_key(retval, name);

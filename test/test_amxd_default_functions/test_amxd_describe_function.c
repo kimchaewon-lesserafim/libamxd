@@ -91,7 +91,7 @@ void test_amxd_describe_function(UNUSED void** state) {
     template = test_build_dm();
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(template, "describe", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_describe", &args, &retval), 0);
 
     amxc_var_clean(&args);
     amxc_var_clean(&retval);

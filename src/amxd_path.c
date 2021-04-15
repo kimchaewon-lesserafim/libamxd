@@ -546,6 +546,40 @@ exit:
     return supported;
 }
 
+char* amxd_path_build_supported_path(amxd_path_t* path) {
+    amxc_string_t sup_path;
+    char* supported = NULL;
+    amxc_string_init(&sup_path, 0);
+    char* endptr = NULL;
+
+    when_null(path, exit);
+
+    amxc_var_for_each(path_part, (&path->parts)) {
+        int length = 0;
+        const char* path_str = amxc_var_constcast(cstring_t, path_part);
+        if((path_str[0] == '*') || (path_str[0] == '[')) {
+            amxc_string_append(&sup_path, "{i}.", 4);
+            continue;
+        }
+        length = strlen(path_str);
+        if((path_str[0] == '.') && (length == 1)) {
+            continue;
+        }
+
+        strtoll(path_str, &endptr, 0);
+        if((endptr == path_str) || (*endptr != '.')) {
+            amxc_string_append(&sup_path, path_str, strlen(path_str));
+        } else {
+            amxc_string_append(&sup_path, "{i}.", 4);
+        }
+    }
+
+exit:
+    supported = amxc_string_take_buffer(&sup_path);
+    amxc_string_clean(&sup_path);
+    return supported;
+}
+
 uint32_t amxd_path_get_depth(const amxd_path_t* const path) {
     uint32_t level = 0;
 
@@ -564,4 +598,38 @@ uint32_t amxd_path_get_depth(const amxd_path_t* const path) {
 
 exit:
     return level;
+}
+
+bool amxd_path_is_instance_path(const amxd_path_t* const path) {
+    bool is_instance = false;
+    const amxc_llist_t* parts = NULL;
+    amxc_llist_it_t* part_it = NULL;
+    const char* part_txt = NULL;
+    char* endptr = NULL;
+
+    when_null(path, exit);
+    when_true(amxc_var_type_of(&path->parts) != AMXC_VAR_ID_LIST, exit);
+
+    parts = amxc_var_constcast(amxc_llist_t, &path->parts);
+    part_it = amxc_llist_get_last(parts);
+    when_null(part_it, exit);
+
+    part_txt = amxc_var_constcast(cstring_t, amxc_var_from_llist_it(part_it));
+    if((part_txt != NULL) && (*part_txt == '.')) {
+        part_it = amxc_llist_it_get_previous(part_it);
+        when_null(part_it, exit);
+        part_txt = amxc_var_constcast(cstring_t, amxc_var_from_llist_it(part_it));
+    }
+    when_null(part_txt, exit);
+
+    strtoll(part_txt, &endptr, 0);
+    if((endptr == NULL) || (*endptr == '.')) {
+        is_instance = true;
+    }
+    if((part_txt[0] == '[') || (part_txt[0] == '*')) {
+        is_instance = true;
+    }
+
+exit:
+    return is_instance;
 }

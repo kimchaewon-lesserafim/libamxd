@@ -91,7 +91,7 @@ void test_amxd_get_supported_function(UNUSED void** state) {
     template = test_build_dm();
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(template, "get_supported", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_get_supported", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     amxc_var_dump(&retval, STDOUT_FILENO);
 
@@ -100,7 +100,7 @@ void test_amxd_get_supported_function(UNUSED void** state) {
     amxc_var_add_key(bool, &args, "functions", true);
     amxc_var_add_key(bool, &args, "parameters", true);
     amxc_var_add_key(bool, &args, "events", true);
-    assert_int_equal(amxd_object_invoke_function(template, "get_supported", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_get_supported", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     amxc_var_dump(&retval, STDOUT_FILENO);
 

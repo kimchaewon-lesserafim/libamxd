@@ -173,7 +173,7 @@ void test_amxd_can_set_instance_object(UNUSED void** state) {
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "param1", "TEST");
-    assert_int_equal(amxd_object_invoke_function(template, "set", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_set", &args, &retval), 0);
 
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
 
@@ -197,13 +197,13 @@ void test_amxd_set_can_use_rel_path(UNUSED void** state) {
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "param1", "TEST");
     amxc_var_add_key(cstring_t, &args, "rel_path", "Template.*.");
-    assert_int_equal(amxd_object_invoke_function(root, "set", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(root, "_set", &args, &retval), 0);
 
     root = amxd_dm_findf(&dm, "Main.Template.");
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "param1", "TEST");
     amxc_var_add_key(cstring_t, &args, "rel_path", "[Alias == 'YAI1' || Alias == 'YAI2'].");
-    assert_int_equal(amxd_object_invoke_function(root, "set", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(root, "_set", &args, &retval), 0);
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);
@@ -225,7 +225,7 @@ void test_amxd_set_fails_with_invalid_rel_path(UNUSED void** state) {
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "param1", "TEST");
     amxc_var_add_key(cstring_t, &args, "rel_path", "NotExisting.Object.");
-    assert_int_not_equal(amxd_object_invoke_function(root, "set", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(root, "_set", &args, &retval), 0);
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);
@@ -248,7 +248,7 @@ void test_amxd_set_can_use_to_high_access(UNUSED void** state) {
     amxc_var_add_key(uint32_t, &args, "access", 100);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "param1", "TEST");
-    assert_int_equal(amxd_object_invoke_function(singleton, "set", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(singleton, "_set", &args, &retval), 0);
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);

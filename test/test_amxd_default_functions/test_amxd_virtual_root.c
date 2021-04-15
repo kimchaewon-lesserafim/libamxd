@@ -99,11 +99,11 @@ void test_amxd_root_has_get_function(UNUSED void** state) {
     root = amxd_dm_get_root(&dm);
     assert_non_null(root);
 
-    func = amxd_object_get_function(root, "get");
+    func = amxd_object_get_function(root, "_get");
     assert_non_null(func);
 
     amxc_var_add_key(cstring_t, &args, "rel_path", "MyRoot.");
-    assert_int_equal(amxd_object_invoke_function(root, "get", &args, &ret), amxd_status_ok);
+    assert_int_equal(amxd_object_invoke_function(root, "_get", &args, &ret), amxd_status_ok);
 
     amxc_var_dump(&ret, STDOUT_FILENO);
 

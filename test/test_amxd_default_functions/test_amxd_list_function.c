@@ -96,7 +96,7 @@ void test_amxd_list_function_all(UNUSED void** state) {
     assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(template, "list", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_list", &args, &retval), 0);
     amxc_var_dump(&retval, STDOUT_FILENO);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 4);
@@ -118,7 +118,7 @@ void test_amxd_list_function_all(UNUSED void** state) {
     assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, part)), 1);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(instance, "list", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(instance, "_list", &args, &retval), 0);
     amxc_var_dump(&retval, STDOUT_FILENO);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 3);
@@ -138,7 +138,7 @@ void test_amxd_list_function_all(UNUSED void** state) {
     assert_ptr_equal(part, NULL);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(object, "list", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(object, "_list", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 3);
     part = amxc_var_get_path(&retval, "parameters", AMXC_VAR_FLAG_DEFAULT);
@@ -158,7 +158,7 @@ void test_amxd_list_function_all(UNUSED void** state) {
 
     object = amxd_object_get_child(instance, "child");
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(object, "list", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(object, "_list", &args, &retval), 0);
 
     amxc_var_clean(&args);
     amxc_var_clean(&retval);
@@ -183,7 +183,7 @@ void test_amxd_list_function_all_with_cb(UNUSED void** state) {
     assert_int_equal(amxd_object_add_action_cb(object, action_object_list, amxd_action_object_list, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(template, "list", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_list", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 4);
     part = amxc_var_get_path(&retval, "parameters", AMXC_VAR_FLAG_DEFAULT);
@@ -204,7 +204,7 @@ void test_amxd_list_function_all_with_cb(UNUSED void** state) {
     assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, part)), 1);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(instance, "list", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(instance, "_list", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 3);
     part = amxc_var_get_path(&retval, "parameters", AMXC_VAR_FLAG_DEFAULT);
@@ -223,7 +223,7 @@ void test_amxd_list_function_all_with_cb(UNUSED void** state) {
     assert_ptr_equal(part, NULL);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(object, "list", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(object, "_list", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 3);
     part = amxc_var_get_path(&retval, "parameters", AMXC_VAR_FLAG_DEFAULT);
@@ -243,7 +243,7 @@ void test_amxd_list_function_all_with_cb(UNUSED void** state) {
 
     object = amxd_object_get_child(instance, "child");
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(object, "list", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(object, "_list", &args, &retval), 0);
 
     amxc_var_clean(&args);
     amxc_var_clean(&retval);
@@ -268,7 +268,7 @@ void test_amxd_list_function_parts(UNUSED void** state) {
     amxc_var_add_key(bool, &args, "functions", false);
     amxc_var_add_key(bool, &args, "objects", false);
     amxc_var_add_key(bool, &args, "instances", false);
-    assert_int_equal(amxd_object_invoke_function(template, "list", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_list", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 1);
     part = amxc_var_get_path(&retval, "parameters", AMXC_VAR_FLAG_DEFAULT);
@@ -281,7 +281,7 @@ void test_amxd_list_function_parts(UNUSED void** state) {
     amxc_var_add_key(bool, &args, "functions", true);
     amxc_var_add_key(bool, &args, "objects", false);
     amxc_var_add_key(bool, &args, "instances", false);
-    assert_int_equal(amxd_object_invoke_function(template, "list", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_list", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 1);
     part = amxc_var_get_path(&retval, "functions", AMXC_VAR_FLAG_DEFAULT);
@@ -294,7 +294,7 @@ void test_amxd_list_function_parts(UNUSED void** state) {
     amxc_var_add_key(bool, &args, "functions", false);
     amxc_var_add_key(bool, &args, "objects", true);
     amxc_var_add_key(bool, &args, "instances", false);
-    assert_int_equal(amxd_object_invoke_function(template, "list", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_list", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 1);
     part = amxc_var_get_path(&retval, "objects", AMXC_VAR_FLAG_DEFAULT);
@@ -307,7 +307,7 @@ void test_amxd_list_function_parts(UNUSED void** state) {
     amxc_var_add_key(bool, &args, "functions", false);
     amxc_var_add_key(bool, &args, "objects", false);
     amxc_var_add_key(bool, &args, "instances", true);
-    assert_int_equal(amxd_object_invoke_function(template, "list", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_list", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 1);
     part = amxc_var_get_path(&retval, "instances", AMXC_VAR_FLAG_DEFAULT);

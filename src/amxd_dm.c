@@ -174,7 +174,7 @@ static bool amxd_dm_can_invoke_action(int counter,
     bool retval = false;
     if(counter == 0) {
         retval = true;
-    } else {
+    } else if(counter < 10) {
         switch(reason) {
         case action_object_read:
         case action_object_list:
@@ -591,8 +591,8 @@ amxd_status_t amxd_dm_invoke_action(amxd_object_t* object,
         counter = &in_param_action;
         cb_fns = &param->cb_fns;
     } else {
-        when_true_status(in_param_action != 0 ||
-                         !amxd_dm_can_invoke_action(in_object_action, reason, current, object),
+        when_true_status(!amxd_dm_can_invoke_action(in_object_action + in_param_action,
+                                                    reason, current, object),
                          exit,
                          status = amxd_status_invalid_action);
         counter = &in_object_action;

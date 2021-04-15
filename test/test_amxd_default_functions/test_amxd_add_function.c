@@ -95,7 +95,7 @@ void test_amxd_add_function(UNUSED void** state) {
     template = test_build_dm();
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(template, "add", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_add", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_ptr_not_equal(amxc_var_get_key(&retval, "index", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_key(&retval, "name", AMXC_VAR_FLAG_DEFAULT), NULL);
@@ -107,7 +107,7 @@ void test_amxd_add_function(UNUSED void** state) {
     amxc_var_add_key(bool, params, "inst_param", "Test Data");
     amxc_var_add_key(uint32_t, params, "param", 666);
     amxc_var_add_key(uint32_t, &args, "index", 3);
-    assert_int_equal(amxd_object_invoke_function(template, "add", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_add", &args, &retval), 0);
     instance = amxd_object_get_instance(template, NULL, 3);
     assert_ptr_not_equal(instance, NULL);
     int_value = amxd_object_get_value(uint32_t, instance, "param", &status);
@@ -119,7 +119,7 @@ void test_amxd_add_function(UNUSED void** state) {
     amxc_var_add_key(bool, params, "inst_param", "Test Data");
     amxc_var_add_key(uint32_t, params, "param", 666);
     amxc_var_add_key(uint32_t, &args, "index", 3);
-    assert_int_not_equal(amxd_object_invoke_function(template, "add", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(template, "_add", &args, &retval), 0);
     assert_int_equal(amxd_object_get_instance_count(template), 2);
 
     amxc_var_clean(&args);
@@ -143,7 +143,7 @@ void test_amxd_add_function_with_cb(UNUSED void** state) {
     assert_int_equal(amxd_object_add_action_cb(template, action_object_add_inst, amxd_action_object_add_inst, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(template, "add", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_add", &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
     assert_ptr_not_equal(amxc_var_get_key(&retval, "index", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_key(&retval, "name", AMXC_VAR_FLAG_DEFAULT), NULL);
@@ -155,7 +155,7 @@ void test_amxd_add_function_with_cb(UNUSED void** state) {
     amxc_var_add_key(bool, params, "inst_param", "Test Data");
     amxc_var_add_key(uint32_t, params, "param", 666);
     amxc_var_add_key(uint32_t, &args, "index", 3);
-    assert_int_equal(amxd_object_invoke_function(template, "add", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_add", &args, &retval), 0);
     instance = amxd_object_get_instance(template, NULL, 3);
     assert_ptr_not_equal(instance, NULL);
     int_value = amxd_object_get_value(uint32_t, instance, "param", &status);
@@ -167,7 +167,7 @@ void test_amxd_add_function_with_cb(UNUSED void** state) {
     amxc_var_add_key(bool, params, "inst_param", "Test Data");
     amxc_var_add_key(uint32_t, params, "param", 666);
     amxc_var_add_key(uint32_t, &args, "index", 3);
-    assert_int_not_equal(amxd_object_invoke_function(template, "add", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(template, "_add", &args, &retval), 0);
     assert_int_equal(amxd_object_get_instance_count(template), 2);
 
     amxc_var_clean(&args);

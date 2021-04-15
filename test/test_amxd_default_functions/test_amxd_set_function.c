@@ -100,43 +100,43 @@ void test_amxd_set_function(UNUSED void** state) {
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "templ_param", "Test Data");
     amxc_var_add_key(cstring_t, params, "param", "1234");
-    assert_int_equal(amxd_object_invoke_function(template, "set", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_set", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(bool, params, "inst_param", "Test Data");
     amxc_var_add_key(uint32_t, params, "param", 666);
-    assert_int_equal(amxd_object_invoke_function(instance, "set", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(instance, "_set", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     params = amxc_var_add_key(amxc_htable_t, params, "Instance1", NULL);
     amxc_var_add_key(bool, params, "inst_param", "Some Other Test Data");
     amxc_var_add_key(uint32_t, params, "param", 999);
-    assert_int_equal(amxd_object_invoke_function(template, "set", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_set", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(bool, params, "templ_param", "Test Data");
     amxc_var_add_key(uint32_t, params, "param", 666);
-    assert_int_not_equal(amxd_object_invoke_function(instance, "set", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(instance, "_set", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "inst_param", "Test Data");
     amxc_var_add_key(cstring_t, params, "param", "1234");
-    assert_int_not_equal(amxd_object_invoke_function(template, "set", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(template, "_set", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "child_param", "Test Data");
     amxc_var_add_key(uint32_t, params, "child_param2", 1234);
-    assert_int_not_equal(amxd_object_invoke_function(object, "set", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(object, "_set", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(uint32_t, params, "child_param2", 1234);
-    assert_int_equal(amxd_object_invoke_function(object, "set", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(object, "_set", &args, &retval), 0);
 
     amxc_var_clean(&args);
     amxc_var_clean(&retval);
@@ -166,43 +166,43 @@ void test_amxd_set_function_with_cb(UNUSED void** state) {
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "templ_param", "Test Data");
     amxc_var_add_key(cstring_t, params, "param", "1234");
-    assert_int_equal(amxd_object_invoke_function(template, "set", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_set", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(bool, params, "inst_param", "Test Data");
     amxc_var_add_key(uint32_t, params, "param", 666);
-    assert_int_equal(amxd_object_invoke_function(instance, "set", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(instance, "_set", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     params = amxc_var_add_key(amxc_htable_t, params, "Instance1", NULL);
     amxc_var_add_key(bool, params, "inst_param", "Some Other Test Data");
     amxc_var_add_key(uint32_t, params, "param", 999);
-    assert_int_equal(amxd_object_invoke_function(template, "set", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_set", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(bool, params, "templ_param", "Test Data");
     amxc_var_add_key(uint32_t, params, "param", 666);
-    assert_int_not_equal(amxd_object_invoke_function(instance, "set", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(instance, "_set", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "inst_param", "Test Data");
     amxc_var_add_key(cstring_t, params, "param", "1234");
-    assert_int_not_equal(amxd_object_invoke_function(template, "set", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(template, "_set", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "child_param", "Test Data");
     amxc_var_add_key(uint32_t, params, "child_param2", 1234);
-    assert_int_not_equal(amxd_object_invoke_function(object, "set", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(object, "_set", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(uint32_t, params, "child_param2", 1234);
-    assert_int_equal(amxd_object_invoke_function(object, "set", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(object, "_set", &args, &retval), 0);
 
     amxc_var_clean(&args);
     amxc_var_clean(&retval);

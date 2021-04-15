@@ -161,7 +161,7 @@ void test_amxd_can_add_instance_object(UNUSED void** state) {
     assert_non_null(template);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(template, "add", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_add", &args, &retval), 0);
 
     assert_non_null(GET_ARG(&retval, "index"));
     assert_non_null(GET_ARG(&retval, "name"));
@@ -183,7 +183,7 @@ void test_amxd_add_can_use_rel_path(UNUSED void** state) {
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "rel_path", "Template.");
-    assert_int_equal(amxd_object_invoke_function(root, "add", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(root, "_add", &args, &retval), 0);
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);
@@ -202,7 +202,7 @@ void test_amxd_add_fails_with_invalid_rel_path(UNUSED void** state) {
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "rel_path", "NotExisting.Object.");
-    assert_int_not_equal(amxd_object_invoke_function(root, "add", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(root, "_add", &args, &retval), 0);
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);
@@ -222,7 +222,7 @@ void test_amxd_add_can_use_to_high_access(UNUSED void** state) {
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "access", 100);
-    assert_int_equal(amxd_object_invoke_function(singleton, "add", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(singleton, "_add", &args, &retval), 0);
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);
@@ -240,11 +240,11 @@ void test_amxd_add_fails_on_singleton(UNUSED void** state) {
     assert_non_null(object);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_not_equal(amxd_object_invoke_function(object, "add", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(object, "_add", &args, &retval), 0);
 
     object = amxd_dm_findf(&dm, "Main.");
     amxc_var_add_key(cstring_t, &args, "rel_path", "Singleton.");
-    assert_int_not_equal(amxd_object_invoke_function(object, "add", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(object, "_add", &args, &retval), 0);
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);

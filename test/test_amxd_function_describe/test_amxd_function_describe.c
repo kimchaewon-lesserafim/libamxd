@@ -161,7 +161,7 @@ void test_amxd_can_describe_singleton_object(UNUSED void** state) {
     assert_non_null(singleton);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(singleton, "describe", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(singleton, "_describe", &args, &retval), 0);
 
     assert_non_null(GET_ARG(&retval, "attributes"));
     assert_non_null(GETP_ARG(&retval, "attributes.private"));
@@ -207,7 +207,7 @@ void test_amxd_describe_can_use_rel_path(UNUSED void** state) {
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "rel_path", "Singleton.");
-    assert_int_equal(amxd_object_invoke_function(root, "describe", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(root, "_describe", &args, &retval), 0);
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);
@@ -226,7 +226,7 @@ void test_amxd_describe_fails_with_invalid_rel_path(UNUSED void** state) {
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "rel_path", "NotExisting.Object.");
-    assert_int_not_equal(amxd_object_invoke_function(root, "describe", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(root, "_describe", &args, &retval), 0);
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);
@@ -246,7 +246,7 @@ void test_amxd_describe_can_use_to_high_access(UNUSED void** state) {
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "access", 100);
-    assert_int_equal(amxd_object_invoke_function(singleton, "describe", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(singleton, "_describe", &args, &retval), 0);
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);

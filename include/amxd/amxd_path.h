@@ -99,6 +99,8 @@ char* amxd_path_get_fixed_part(amxd_path_t* path, bool remove);
 
 char* amxd_path_get_supported_path(amxd_path_t* path);
 
+char* amxd_path_build_supported_path(amxd_path_t* path);
+
 uint32_t amxd_path_get_depth(const amxd_path_t* const path);
 
 static inline
@@ -125,6 +127,8 @@ static inline
 bool amxd_path_is_object_path(amxd_path_t* path) {
     return path == NULL ? false : (path->type == amxd_path_object);
 }
+
+bool amxd_path_is_instance_path(const amxd_path_t* const path);
 
 #ifdef __cplusplus
 }

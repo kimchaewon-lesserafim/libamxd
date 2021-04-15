@@ -174,7 +174,7 @@ void test_amxd_can_del_instance_object(UNUSED void** state) {
     assert_non_null(object);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(object, "del", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(object, "_del", &args, &retval), 0);
     assert_int_equal(amxd_object_get_instance_count(template), 6);
 
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_LIST);
@@ -199,14 +199,14 @@ void test_amxd_del_can_use_rel_path(UNUSED void** state) {
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "rel_path", "Template.2.");
-    assert_int_equal(amxd_object_invoke_function(root, "del", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(root, "_del", &args, &retval), 0);
     assert_int_equal(amxd_object_get_instance_count(template), 5);
 
     root = amxd_dm_findf(&dm, "Main.Template.");
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "index", 3); // index should be ignored
     amxc_var_add_key(cstring_t, &args, "rel_path", "[Alias == 'YAI1' || Alias == 'YAI2'].");
-    assert_int_equal(amxd_object_invoke_function(root, "del", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(root, "_del", &args, &retval), 0);
     assert_int_equal(amxd_object_get_instance_count(template), 3);
 
     amxc_var_clean(&retval);
@@ -229,7 +229,7 @@ void test_amxd_del_fails_with_invalid_rel_path(UNUSED void** state) {
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "rel_path", "NotExisting.Object.");
-    assert_int_not_equal(amxd_object_invoke_function(root, "del", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(root, "_del", &args, &retval), 0);
     assert_int_equal(amxd_object_get_instance_count(template), 3);
     amxc_var_clean(&retval);
     amxc_var_clean(&args);
@@ -250,7 +250,7 @@ void test_amxd_del_can_use_to_high_access(UNUSED void** state) {
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "access", 100);
     amxc_var_add_key(cstring_t, &args, "name", "Test1");
-    assert_int_equal(amxd_object_invoke_function(template, "del", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_del", &args, &retval), 0);
     assert_int_equal(amxd_object_get_instance_count(template), 2);
 
     amxc_var_clean(&retval);
@@ -272,11 +272,11 @@ void test_amxd_del_fails_on_singleton(UNUSED void** state) {
     assert_non_null(template);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_not_equal(amxd_object_invoke_function(object, "del", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(object, "_del", &args, &retval), 0);
 
     object = amxd_dm_findf(&dm, "Main.");
     amxc_var_add_key(cstring_t, &args, "rel_path", "Singleton.");
-    assert_int_not_equal(amxd_object_invoke_function(object, "del", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(object, "_del", &args, &retval), 0);
     assert_int_equal(amxd_object_get_instance_count(template), 2);
 
     amxc_var_clean(&retval);
@@ -300,7 +300,7 @@ void test_amxd_can_delete_on_index_with_rel_path(UNUSED void** state) {
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "rel_path", "Template.");
     amxc_var_add_key(uint32_t, &args, "index", 4);
-    assert_int_equal(amxd_object_invoke_function(root, "del", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(root, "_del", &args, &retval), 0);
     assert_int_equal(amxd_object_get_instance_count(template), 1);
 
     amxc_var_clean(&retval);
@@ -324,7 +324,7 @@ void test_amxd_can_delete_on_name_with_rel_path(UNUSED void** state) {
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "rel_path", "Template.");
     amxc_var_add_key(cstring_t, &args, "name", "Test3");
-    assert_int_equal(amxd_object_invoke_function(root, "del", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(root, "_del", &args, &retval), 0);
     assert_int_equal(amxd_object_get_instance_count(template), 0);
 
     amxc_var_clean(&retval);

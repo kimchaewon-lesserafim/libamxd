@@ -125,11 +125,18 @@ amxd_status_t amxd_object_func_describe(amxd_object_t* object,
 
     amxd_status_t retval = amxd_status_unknown_error;
     const char* rel_path = GET_CHAR(args, "rel_path");
+    amxc_var_t* exists = GET_ARG(args, "exists");
     amxd_def_funcs_remove_args(args);
 
     if((rel_path != NULL) && (*rel_path != 0)) {
         object = amxd_object_findf(object, "%s", rel_path);
         when_null_status(object, exit, retval = amxd_status_object_not_found);
+    }
+
+    if((exists != NULL) && amxc_var_dyncast(bool, exists)) {
+        retval = amxd_status_ok;
+        amxc_var_set(bool, ret, true);
+        goto exit;
     }
 
     retval = amxd_dm_invoke_action(object,

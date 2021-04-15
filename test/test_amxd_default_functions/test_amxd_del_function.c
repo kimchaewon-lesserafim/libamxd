@@ -94,15 +94,15 @@ void test_amxd_del_function(UNUSED void** state) {
     amxd_object_new_instance(&instance, template, "test", 2, NULL);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_not_equal(amxd_object_invoke_function(template, "del", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(template, "_del", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "index", 1);
-    assert_int_equal(amxd_object_invoke_function(template, "del", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_del", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "name", "test");
-    assert_int_equal(amxd_object_invoke_function(template, "del", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_del", &args, &retval), 0);
 
     assert_int_equal(amxd_object_get_instance_count(template), 0);
 
@@ -126,18 +126,18 @@ void test_amxd_del_function_with_cb(UNUSED void** state) {
     assert_int_equal(amxd_object_add_action_cb(template, action_object_del_inst, amxd_action_object_del_inst, NULL), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_not_equal(amxd_object_invoke_function(template, "del", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(template, "_del", &args, &retval), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "index", 1);
-    assert_int_equal(amxd_object_invoke_function(template, "del", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_del", &args, &retval), 0);
     instance = amxd_object_get_instance(template, NULL, 1);
     assert_ptr_equal(instance, NULL);
 
     assert_int_equal(amxd_object_add_action_cb(template, action_object_destroy, amxd_action_object_destroy, NULL), 0);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "name", "test");
-    assert_int_equal(amxd_object_invoke_function(template, "del", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_del", &args, &retval), 0);
     instance = amxd_object_get_instance(template, "test", 0);
     assert_ptr_equal(instance, NULL);
 
