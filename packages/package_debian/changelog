@@ -1,3 +1,9 @@
+libamxd (2.0.1) unstable; urgency=medium
+
+  *  remove fakeroot dependency on host to build WRT image 
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 15 Apr 2021 20:02:16 +0000
+
 libamxd (2.0.0) unstable; urgency=medium
 
   * Fixes build supported path
