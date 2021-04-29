@@ -76,6 +76,7 @@
 
 #include "amxd_priv.h"
 #include "amxd_assert.h"
+#include "amxd_dm_priv.h"
 
 static void amxd_param_free_cb_it(amxc_llist_it_t* it) {
     amxd_dm_cb_t* cb = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);
@@ -424,38 +425,22 @@ exit:
 }
 
 void amxd_param_set_flag(amxd_param_t* param, const char* flag) {
-    amxc_var_t* param_flag = NULL;
-
     when_null(param, exit);
-    if(param->flags == NULL) {
-        amxc_var_new(&param->flags);
-        amxc_var_set_type(param->flags, AMXC_VAR_ID_HTABLE);
-    }
-    param_flag = GET_ARG(param->flags, flag);
-    if(param_flag == NULL) {
-        amxc_var_add_key(bool, param->flags, flag, true);
-    } else {
-        amxc_var_set(bool, param_flag, true);
-    }
+    when_null(flag, exit);
+    when_true(*flag == 0, exit);
+
+    amxd_common_set_flag(&param->flags, flag);
 
 exit:
     return;
 }
 
 void amxd_param_unset_flag(amxd_param_t* param, const char* flag) {
-    amxc_var_t* param_flag = NULL;
-    const amxc_htable_t* ht_flags = NULL;
-
     when_null(param, exit);
-    when_null(param->flags, exit);
+    when_null(flag, exit);
+    when_true(*flag == 0, exit);
 
-    ht_flags = amxc_var_constcast(amxc_htable_t, param->flags);
-    param_flag = GET_ARG(param->flags, flag);
-    amxc_var_delete(&param_flag);
-
-    if(amxc_htable_is_empty(ht_flags)) {
-        amxc_var_delete(&param->flags);
-    }
+    amxd_common_unset_flag(&param->flags, flag);
 
 exit:
     return;
@@ -463,13 +448,11 @@ exit:
 
 bool amxd_param_has_flag(const amxd_param_t* const param, const char* flag) {
     bool retval = false;
-    const amxc_htable_t* ht_flags = NULL;
-
     when_null(param, exit);
-    when_null(param->flags, exit);
+    when_null(flag, exit);
+    when_true(*flag == 0, exit);
 
-    ht_flags = amxc_var_constcast(amxc_htable_t, param->flags);
-    retval = amxc_htable_contains(ht_flags, flag);
+    retval = amxd_common_has_flag(param->flags, flag);
 
 exit:
     return retval;

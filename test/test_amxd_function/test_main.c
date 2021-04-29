@@ -79,6 +79,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_function_get_name_invalid),
         cmocka_unit_test(test_amxd_function_attributes),
         cmocka_unit_test(test_amxd_function_are_args_valid),
+        cmocka_unit_test(test_amxd_function_flags),
 
         cmocka_unit_test(test_amxd_function_new_del_arg),
         cmocka_unit_test(test_amxd_function_arg_attributes),

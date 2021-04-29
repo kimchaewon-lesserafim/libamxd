@@ -102,7 +102,7 @@ typedef enum _amxd_action {
 
 As mentioned before, in most cases it is not needed to implement an action callback, except for `validate` and `destroy` actions. There are of course use cases where you need to implement other (object) actions as well.
 
-For example (not a limited to):
+For example (not limited to):
 
 - A template object is linked to a database table and each instance represents a record from that table. In this case you need to override all object actions of that template object (not the instances). In this case you will also not use the amxd library data model parameters.
 - The (linux) system provides a C structure which needs to be mapped on data model parameters in a one-on-one relation. In this case you also can override all object actions. In this case you will also not use the amxd library data model parameters.
@@ -125,7 +125,7 @@ Such an `action` implementation is called an `action callback` function. For eac
 In general:
 
 - An object pointer is always provided for object actions, but not always for parameter actions.
-- A parameter pointer is only provided for parameter ations
+- A parameter pointer is only provided for parameter actions
 - The reason is always provided and is one of the values as defined in the `amxd_action_t` enum.
 - What the content is of the two variants `args` and `retval` depends on the action itself, for more details see the action section
 - The `priv` pointer is private user data as passed when registering the action callback.
@@ -346,7 +346,7 @@ You probably never need to override the default implementation of this action. M
 
 Action callback functions that implement this action must create an instance of a template object.
 
-The instance can be created with function `amxd_object_new_instance`. If the creation of the instance succeeds and later the sets of the parameter values fail, this action MUST not delete the newly created instance, but must provide the the `retrval` filled with correct content and return a status code other then `amxd_status_ok` or `amxd_status_function_not_implemented`. The created instance will be removed later when this action was part of a transaction.
+The instance can be created with function `amxd_object_new_instance`. If the creation of the instance succeeds and later the sets of the parameter values fail, this action MUST not delete the newly created instance, but must provide the `retval` filled with correct content and return a status code other then `amxd_status_ok` or `amxd_status_function_not_implemented`. The created instance will be removed later when this action was part of a transaction.
 
 The implementation SHOULD not invoke `action_object_validate`. If the action is part of a transaction, the validation action will be done later and the instance will be deleted if the validation fails.
 

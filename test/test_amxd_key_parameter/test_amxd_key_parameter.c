@@ -82,6 +82,7 @@
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_object_expression.h>
+#include <amxd/amxd_action.h>
 
 #include "test_amxd_key_parameter.h"
 
@@ -89,14 +90,56 @@
 
 static amxd_dm_t dm;
 
+static amxd_status_t amxd_param_cleanup_data(amxd_object_t* const object,
+                                             amxd_param_t* const param,
+                                             amxd_action_t reason,
+                                             UNUSED const amxc_var_t* const args,
+                                             UNUSED amxc_var_t* const retval,
+                                             void* priv) {
+    amxd_status_t status = amxd_status_ok;
+    amxc_var_t* data = (amxc_var_t*) priv;
+
+    if((reason != action_object_destroy) &&
+       ( reason != action_param_destroy)) {
+        status = amxd_status_function_not_implemented;
+        goto exit;
+    }
+
+    // action private data must not be removed when the action is used
+    // on derived objects.
+    // only remove action data when the action is owned by the object or
+    // parameter on which the action is called.
+    if(reason == action_object_destroy) {
+        if(amxd_object_has_action_cb(object, reason, amxd_param_cleanup_data)) {
+            amxc_var_delete(&data);
+            amxd_object_set_action_cb_data(object, reason, amxd_param_cleanup_data, NULL);
+        }
+    } else {
+        if(amxd_param_has_action_cb(param, reason, amxd_param_cleanup_data)) {
+            amxc_var_delete(&data);
+            amxd_param_set_action_cb_data(param, reason, amxd_param_cleanup_data, NULL);
+        }
+    }
+
+exit:
+    return status;
+}
+
+
 static void test_build_dm(void) {
     amxd_object_t* object = NULL;
     amxd_object_t* child_object = NULL;
     amxd_param_t* param = NULL;
     amxc_var_t value;
+    amxc_var_t* enum_data = NULL;
 
     amxc_var_init(&value);
     amxc_var_set(cstring_t, &value, "TestValue");
+
+    amxc_var_new(&enum_data);
+    amxc_var_set_type(enum_data, AMXC_VAR_ID_LIST);
+    amxc_var_add(cstring_t, enum_data, "UDP");
+    amxc_var_add(cstring_t, enum_data, "TCP");
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -108,13 +151,20 @@ static void test_build_dm(void) {
 
     assert_int_equal(amxd_object_new(&child_object, amxd_object_template, "ChildObject"), 0);
     assert_int_equal(amxd_object_add_object(object, child_object), 0);
-
     assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
     assert_int_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
     assert_int_equal(amxd_object_add_param(child_object, param), 0);
     assert_int_equal(amxd_param_new(&param, "Param2", AMXC_VAR_ID_BOOL), 0);
     assert_int_equal(amxd_object_add_param(child_object, param), 0);
     assert_int_equal(amxd_param_new(&param, "Param3", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(child_object, param), 0);
+
+    assert_int_equal(amxd_object_new(&child_object, amxd_object_template, "KeyValidateObject"), 0);
+    assert_int_equal(amxd_object_add_object(object, child_object), 0);
+    assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_enum, enum_data), 0);
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_destroy, amxd_param_cleanup_data, enum_data), 0);
     assert_int_equal(amxd_object_add_param(child_object, param), 0);
 
     assert_int_equal(amxd_object_new(&child_object, amxd_object_template, "UKeyObject"), 0);
@@ -378,6 +428,18 @@ void test_object_has_key_parameters(UNUSED void** state) {
     object = amxd_dm_findf(&dm, "MyObject.ChildObject");
     assert_ptr_not_equal(object, NULL);
     assert_true(amxd_object_has_keys(object));
+}
+
+void test_key_parameter_values_are_immutable(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+
+    object = amxd_dm_findf(&dm, "MyObject.ChildObject.1");
+    assert_ptr_not_equal(object, NULL);
+    assert_true(amxd_object_has_keys(object));
+
+    assert_int_not_equal(amxd_object_set_value(cstring_t, object, "ParamExtra", "MyNewValue"), 0);
+    assert_int_not_equal(amxd_object_set_value(cstring_t, object, "Param1", "MyNewValue"), 0);
+    assert_int_equal(amxd_object_set_value(uint32_t, object, "Param3", 500), 0);
 }
 
 void test_can_build_key_expression(UNUSED void** state) {
@@ -733,4 +795,19 @@ void test_can_find_instances_with_alias(UNUSED void** state) {
     finstance = amxd_dm_findf(&dm, "MyObject.AliasObject.[Alias == 'Unique.Alias.Name']");
     assert_non_null(finstance);
     assert_ptr_equal(finstance, instance);
+}
+
+void test_can_create_instances_with_keys_that_has_validation(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_object_t* object = NULL;
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyObject.KeyValidateObject");
+    amxd_trans_add_inst(&transaction, 1, NULL);
+    amxd_trans_set_value(cstring_t, &transaction, "Param1", "UDP");
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    object = amxd_dm_findf(&dm, "MyObject.KeyValidateObject.1");
+    assert_non_null(object);
+
+    amxd_trans_clean(&transaction);
 }

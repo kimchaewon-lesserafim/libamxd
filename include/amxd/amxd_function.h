@@ -356,6 +356,63 @@ bool amxd_function_is_attr_set(const amxd_function_t* const func,
 /**
    @ingroup amxd_rpc_methods
    @brief
+   Sets a flag on a function
+
+   A flag is any arbitrary string and can be set or unset.
+
+   The flags set on a function can be seen in the description data of the
+   function.
+
+   When a derived object overrides a function, the flags are reset for that
+   derived object.
+
+   @param func pointer to a function definition
+   @param flag the flag name
+ */
+void amxd_function_set_flag(amxd_function_t* func, const char* flag);
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Removes a flag from a function
+
+   A flag is any arbitrary string and can be set or unset.
+
+   The flags set on a function can be seen in the description data of the
+   function.
+
+   When a derived object overrides a function, the flags are reset for that
+   derived object.
+
+   @param func pointer to a function definition
+   @param flag the flag name
+ */
+void amxd_function_unset_flag(amxd_function_t* func, const char* flag);
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Checks if a flag is set
+
+   A flag is any arbitrary string and can be set or unset.
+
+   The flags set on a function can be seen in the description data of the
+   function.
+
+   When a derived object overrides a function, the flags are reset for that
+   derived object.
+
+   @param func pointer to a function definition
+   @param flag the flag name
+
+   @return
+   true when the flag is set
+ */
+bool amxd_function_has_flag(const amxd_function_t* const param, const char* flag);
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
    Set an implementation for a RPC method.
 
    Data model object can contain methods. Remote clients can invoke these methods.

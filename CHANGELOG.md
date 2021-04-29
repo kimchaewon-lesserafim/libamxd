@@ -8,6 +8,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.5 - 2021-04-23(18:38:52 +0000)
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
+## Release v2.0.4 - 2021-04-21(08:44:02 +0000)
+
+### Changes
+
+- It must be possible to add user flags to functions
+
+## Release v2.0.3 - 2021-04-19(13:20:28 +0000)
+
+### Fixes
+
+- enum_check fails if parameter has attribute %key
+
+## Release 2.0.2 - 2021-04-18(15:00:54 +0000)
+
+### Fixes
+
+- Parameters with attribute %key are not immutable 
+
 ## Release 2.0.1 - 2021-04-15(20:02:15 +0000)
 
 ### Changes

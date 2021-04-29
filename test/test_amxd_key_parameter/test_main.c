@@ -89,6 +89,7 @@ int main(void) {
         cmocka_unit_test(test_creation_fails_when_alias_value_is_wrong_type),
         cmocka_unit_test(test_creation_fails_when_alias_starts_with_number),
         cmocka_unit_test(test_can_find_instances_with_alias),
+        cmocka_unit_test(test_can_create_instances_with_keys_that_has_validation),
     };
     return cmocka_run_group_tests(tests, test_key_parameter_setup, test_key_parameter_teardown);
 }

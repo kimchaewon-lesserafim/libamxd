@@ -523,6 +523,55 @@ void AMXD_PRIVATE amxd_dm_set_derived_from(amxd_object_t* const object) {
     }
 }
 
+void AMXD_PRIVATE amxd_common_set_flag(amxc_var_t** flags, const char* flag) {
+    amxc_var_t* f = NULL;
+
+    if((*flags) == NULL) {
+        amxc_var_new(flags);
+        amxc_var_set_type((*flags), AMXC_VAR_ID_HTABLE);
+    }
+    f = GET_ARG((*flags), flag);
+    if(f == NULL) {
+        amxc_var_add_key(bool, (*flags), flag, true);
+    } else {
+        amxc_var_set(bool, f, true);
+    }
+
+    return;
+}
+
+void AMXD_PRIVATE amxd_common_unset_flag(amxc_var_t** flags, const char* flag) {
+    amxc_var_t* f = NULL;
+    const amxc_htable_t* ht_flags = NULL;
+
+    when_null((*flags), exit);
+
+    ht_flags = amxc_var_constcast(amxc_htable_t, *flags);
+    f = GET_ARG((*flags), flag);
+    amxc_var_delete(&f);
+
+    if(amxc_htable_is_empty(ht_flags)) {
+        amxc_var_delete(flags);
+    }
+
+exit:
+    return;
+}
+
+bool AMXD_PRIVATE amxd_common_has_flag(const amxc_var_t* const flags, const char* flag) {
+    bool retval = false;
+    const amxc_htable_t* ht_flags = NULL;
+
+    when_null(flags, exit);
+
+    ht_flags = amxc_var_constcast(amxc_htable_t, flags);
+    retval = amxc_htable_contains(ht_flags, flag);
+
+exit:
+    return retval;
+}
+
+
 AMXD_CONSTRUCTOR static void amxd_base_objects_init(void) {
     amxc_llist_init(&base_objects);
     amxd_object_init_base(&base_singleton, amxd_object_singleton);

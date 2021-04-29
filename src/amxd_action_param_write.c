@@ -97,7 +97,7 @@ amxd_status_t amxd_action_param_write(AMXD_UNUSED amxd_object_t* object,
 
     // key parameters are immutable, once written they can not be changed
     if(amxd_param_is_attr_set(param, amxd_pattr_key)) {
-        amxd_param_set_attr(param, amxd_pattr_read_only, true);
+        param->attr.read_only = 1;
     }
     status = amxd_status_ok;
 

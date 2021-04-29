@@ -338,6 +338,7 @@ struct _amxd_function {
     uint32_t ret_type;                 //< function return type, must be a amxc_var_id
     amxc_llist_t args;                 //< function arguments definition
     amxd_object_fn_t impl;             //< function implementation (when null = not implemented)
+    amxc_var_t* flags;                 //< function flags
 };
 //-----------------------------------------------------------------------------
 

@@ -433,3 +433,44 @@ void test_amxd_function_are_args_valid(UNUSED void** state) {
     amxc_var_clean(&def_val);
 }
 
+void test_amxd_function_flags(UNUSED void** state) {
+    amxd_function_t* function = NULL;
+    amxd_object_t* object = NULL;
+
+    amxc_var_t def_val;
+    amxc_var_t args;
+    amxc_var_t ret;
+    amxc_var_init(&def_val);
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_var_set(uint32_t, &def_val, 10);
+
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "test_object"), 0);
+
+    assert_int_equal(amxd_function_new(&function, "my_func", AMXC_VAR_ID_CSTRING, test_func), 0);
+    assert_int_equal(amxd_function_new_arg(function, "arg1", AMXC_VAR_ID_UINT32, NULL), 0);
+    amxd_function_arg_set_attr(function, "arg1", amxd_aattr_mandatory, true);
+    amxd_function_arg_set_attr(function, "arg1", amxd_aattr_in, true);
+    assert_int_equal(amxd_function_new_arg(function, "arg2", AMXC_VAR_ID_UINT32, &def_val), 0);
+    amxd_function_arg_set_attr(function, "arg2", amxd_aattr_strict, true);
+    amxd_function_arg_set_attr(function, "arg2", amxd_aattr_in, true);
+    amxc_var_set(cstring_t, &def_val, "Hello");
+    assert_int_equal(amxd_function_new_arg(function, "arg3", AMXC_VAR_ID_CSTRING, &def_val), 0);
+    amxd_function_arg_set_attr(function, "arg3", amxd_aattr_in, true);
+    assert_int_equal(amxd_function_new_arg(function, "arg4", AMXC_VAR_ID_BOOL, NULL), 0);
+    amxd_function_arg_set_attr(function, "arg4", amxd_aattr_out, true);
+    amxd_function_arg_set_attr(function, "arg4", amxd_aattr_in, false);
+
+    assert_int_equal(amxd_object_add_function(object, function), 0);
+
+    amxd_function_set_flag(function, "async");
+    assert_true(amxd_function_has_flag(function, "async"));
+    assert_false(amxd_function_has_flag(function, "storage"));
+    amxd_function_unset_flag(function, "async");
+    assert_false(amxd_function_has_flag(function, "async"));
+
+    amxc_var_clean(&args);
+
+    amxd_object_delete(&object);
+    amxc_var_clean(&def_val);
+}

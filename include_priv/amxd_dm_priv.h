@@ -81,6 +81,13 @@ void AMXD_PRIVATE amxd_dm_set_derived_from(amxd_object_t* const object);
 
 void AMXD_PRIVATE amxd_def_funcs_remove_args(amxc_var_t* args);
 
+void AMXD_PRIVATE amxd_common_set_flag(amxc_var_t** flags, const char* flag);
+
+void AMXD_PRIVATE amxd_common_unset_flag(amxc_var_t** flags, const char* flag);
+
+bool AMXD_PRIVATE amxd_common_has_flag(const amxc_var_t* const flags, const char* flag);
+
+
 #ifdef __cplusplus
 }
 #endif

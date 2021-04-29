@@ -68,6 +68,7 @@
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_path.h>
 #include <amxd/amxd_action.h>
+#include <amxd/amxd_object.h>
 #include <amxd/amxd_parameter.h>
 #include <amxd/amxd_object_parameter.h>
 #include <amxd/amxd_object_hierarchy.h>
@@ -239,6 +240,12 @@ amxd_status_t amxd_action_param_check_range(amxd_object_t* object,
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
 
+    if(amxd_param_is_attr_set(param, amxd_pattr_key) &&
+       ( amxd_object_get_type(object) == amxd_object_template)) {
+        status = amxd_status_ok;
+        goto exit;
+    }
+
     status = amxd_param_check_minimum(param, min_var, args);
     when_failed(status, exit);
 
@@ -262,6 +269,12 @@ amxd_status_t amxd_action_param_check_minimum(amxd_object_t* object,
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
 
+    if(amxd_param_is_attr_set(param, amxd_pattr_key) &&
+       ( amxd_object_get_type(object) == amxd_object_template)) {
+        status = amxd_status_ok;
+        goto exit;
+    }
+
     status = amxd_param_check_minimum(param, data, args);
     when_failed(status, exit);
 
@@ -281,6 +294,12 @@ amxd_status_t amxd_action_param_check_maximum(amxd_object_t* object,
     when_null_status(data, exit, status = amxd_status_invalid_value);
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
+
+    if(amxd_param_is_attr_set(param, amxd_pattr_key) &&
+       ( amxd_object_get_type(object) == amxd_object_template)) {
+        status = amxd_status_ok;
+        goto exit;
+    }
 
     status = amxd_param_check_maximum(param, data, args);
     when_failed(status, exit);
@@ -306,6 +325,12 @@ amxd_status_t amxd_action_param_check_enum(amxd_object_t* object,
 
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
+
+    if(amxd_param_is_attr_set(param, amxd_pattr_key) &&
+       ( amxd_object_get_type(object) == amxd_object_template)) {
+        status = amxd_status_ok;
+        goto exit;
+    }
 
     values = amxc_var_constcast(amxc_llist_t, data);
     amxc_llist_for_each(it, values) {
@@ -346,6 +371,12 @@ amxd_status_t amxd_action_param_check_is_in(amxd_object_t* object,
     status =
         amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
+
+    if(amxd_param_is_attr_set(param, amxd_pattr_key) &&
+       ( amxd_object_get_type(object) == amxd_object_template)) {
+        status = amxd_status_ok;
+        goto exit;
+    }
 
     ref_value = amxd_resolve_param_ref(dm, data);
     when_null_status(ref_value, exit, status = amxd_status_invalid_value);

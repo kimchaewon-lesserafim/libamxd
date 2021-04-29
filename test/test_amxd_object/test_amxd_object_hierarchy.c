@@ -445,6 +445,10 @@ void test_amxd_object_get_path(UNUSED void** state) {
     assert_string_equal(path, "parent.child.sub-child");
     free(path);
 
+    path = amxd_object_get_path(child2, AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
+    assert_string_equal(path, "parent.child.sub-child.");
+    free(path);
+
     path = amxd_object_get_path(instance, AMXD_OBJECT_NAMED | AMXD_OBJECT_EXTENDED);
     assert_string_equal(path, "parent.child.[sub-child]");
     free(path);

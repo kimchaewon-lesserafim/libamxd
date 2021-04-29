@@ -73,6 +73,7 @@ void test_amxd_function_get_base_invalid(void** state);
 void test_amxd_function_get_name_invalid(void** state);
 void test_amxd_function_attributes(void** state);
 void test_amxd_function_are_args_valid(void** state);
+void test_amxd_function_flags(void** state);
 
 void test_amxd_function_new_del_arg(void** state);
 void test_amxd_function_arg_attributes(void** state);

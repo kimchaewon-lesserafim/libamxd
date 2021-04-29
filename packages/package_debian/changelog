@@ -1,3 +1,27 @@
+libamxd (2.0.5) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 23 Apr 2021 18:38:52 +0000
+
+libamxd (2.0.4) unstable; urgency=medium
+
+  * It must be possible to add user flags to functions
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 21 Apr 2021 08:44:02 +0000
+
+libamxd (2.0.3) unstable; urgency=medium
+
+  * enum_check fails if parameter has attribute %key
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 19 Apr 2021 13:20:28 +0000
+
+libamxd (2.0.2) unstable; urgency=medium
+
+  * Parameters with attribute %key are not immutable 
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Sun, 18 Apr 2021 15:00:54 +0000
+
 libamxd (2.0.1) unstable; urgency=medium
 
   *  remove fakeroot dependency on host to build WRT image 

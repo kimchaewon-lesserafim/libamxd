@@ -77,6 +77,7 @@
 
 #include "amxd_priv.h"
 #include "amxd_assert.h"
+#include "amxd_dm_priv.h"
 
 static void amxd_function_free_arg_it(amxc_llist_it_t* it) {
     amxd_func_arg_t* arg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
@@ -116,6 +117,7 @@ exit:
 static int amxd_function_clean(amxd_function_t* const func) {
     amxc_llist_it_take(&func->it);
     amxc_llist_clean(&func->args, amxd_function_free_arg_it);
+    amxc_var_delete(&func->flags);
 
     free(func->name);
     func->name = NULL;
@@ -333,6 +335,40 @@ exit:
     return retval;
 }
 
+void amxd_function_set_flag(amxd_function_t* func, const char* flag) {
+    when_null(func, exit);
+    when_null(flag, exit);
+    when_true(*flag == 0, exit);
+
+    amxd_common_set_flag(&func->flags, flag);
+
+exit:
+    return;
+}
+
+void amxd_function_unset_flag(amxd_function_t* func, const char* flag) {
+    when_null(func, exit);
+    when_null(flag, exit);
+    when_true(*flag == 0, exit);
+
+    amxd_common_unset_flag(&func->flags, flag);
+
+exit:
+    return;
+}
+
+bool amxd_function_has_flag(const amxd_function_t* const func, const char* flag) {
+    bool retval = false;
+    when_null(func, exit);
+    when_null(flag, exit);
+    when_true(*flag == 0, exit);
+
+    retval = amxd_common_has_flag(func->flags, flag);
+
+exit:
+    return retval;
+}
+
 amxd_status_t amxd_function_set_impl(amxd_function_t* const func,
                                      amxd_object_fn_t impl) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -382,6 +418,17 @@ amxd_status_t amxd_function_describe(amxd_function_t* const func,
         amxd_func_arg_t* farg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
         amxc_var_t* arg = amxc_var_add(amxc_htable_t, table, NULL);
         amxd_function_arg_describe(farg, arg);
+    }
+
+    table = amxc_var_add_key(amxc_llist_t, value, "flags", NULL);
+    if(func->flags != NULL) {
+        const amxc_htable_t* ht_flags = amxc_var_constcast(amxc_htable_t, func->flags);
+        amxc_htable_iterate(it, ht_flags) {
+            amxc_var_t* flag = amxc_var_from_htable_it(it);
+            if(amxc_var_dyncast(bool, flag)) {
+                amxc_var_add(cstring_t, table, amxc_htable_it_get_key(it));
+            }
+        }
     }
 
     status = amxd_status_ok;
