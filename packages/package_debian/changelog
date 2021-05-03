@@ -31,12 +31,12 @@ libamxd (2.0.1) unstable; urgency=medium
 libamxd (2.0.0) unstable; urgency=medium
 
   * Fixes build supported path
-
+  * Correct copybara scrubbing order
   * Memory leaks in read test and to many reads when object action read is invoked
   * Adds test case for supported path builder
   * Improve check if objects exists using describe RPC
   * Build-in data model RPC methods can conflict with domain specific RPCs
-
+  * Move copybara to baf
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 08 Apr 2021 20:24:27 +0000
 
@@ -62,7 +62,7 @@ libamxd (1.2.9) unstable; urgency=medium
 
 libamxd (1.2.8) unstable; urgency=medium
 
-
+  * Migrate to new licenses format (baf)
   * Add doxygen documentation to functions
 
  -- Peter De Herdt <peter.deherdt@softathome.com>  Thu, 25 Feb 2021 13:46:19 +0000
@@ -417,7 +417,7 @@ libamxd (0.4.3) unstable; urgency=medium
 
 - Data model events can be triggered (immediate execution of callbacks)
 - Install libraries into target specific output directory
-
+- Copybara file
 - Document about usp support (tr369 + tr106)
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 26 Jun 2020 17:16:37 +0000

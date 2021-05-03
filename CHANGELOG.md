@@ -43,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixes
 
 - Fixes build supported path
-
+- Correct copybara scrubbing order
 - Memory leaks in read test and to many reads when object action read is invoked
 - Adds test case for supported path builder
 - Improve check if objects exists using describe RPC
@@ -54,7 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changes
 
-
+- Move copybara to baf
 
 ## Release 1.3.1 - 2021-03-29(17:19:39 +0000)
 
@@ -81,7 +81,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changes
 
-
+- Migrate to new licenses format (baf)
 - Add doxygen documentation to functions
 - Large inline functions should be moved to implementation files
 
@@ -519,7 +519,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### New
 
-
+- Copybara file
 - Document about usp support (tr369 + tr106)
 
 ## Release 0.4.2 - 2020-06-22(10:43:31 +0000)
