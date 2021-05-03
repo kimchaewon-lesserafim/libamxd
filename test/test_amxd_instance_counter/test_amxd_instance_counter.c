@@ -80,8 +80,7 @@
 
 #include "test_amxd_instance_counter.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static amxd_dm_t dm;
 
 static amxd_object_t* test_build_dm(void) {

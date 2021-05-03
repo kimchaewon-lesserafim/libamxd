@@ -176,13 +176,13 @@ static void amxd_get_supported_add_data(amxd_object_t* const object,
 }
 
 static bool amxd_get_supported_filter(amxd_object_t* const object,
-                                      AMXD_UNUSED int32_t depth,
-                                      AMXD_UNUSED void* priv) {
+                                      UNUSED int32_t depth,
+                                      UNUSED void* priv) {
     return (amxd_object_get_type(object) != amxd_object_instance);
 }
 
 static void amxd_get_supported_impl(amxd_object_t* const object,
-                                    AMXD_UNUSED int32_t depth,
+                                    UNUSED int32_t depth,
                                     void* priv) {
     get_supported_args_t* sup = (get_supported_args_t*) priv;
     char* sup_path = amxd_object_get_path(object,

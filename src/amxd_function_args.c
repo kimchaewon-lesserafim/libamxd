@@ -140,7 +140,7 @@ static bool amxd_function_arg_valid_name(amxd_function_t* func,
     return retval;
 }
 
-void AMXD_PRIVATE amxd_function_arg_clean(amxd_func_arg_t* const arg) {
+void PRIVATE amxd_function_arg_clean(amxd_func_arg_t* const arg) {
     amxc_llist_it_take(&arg->it);
 
     amxc_var_clean(&arg->default_value);

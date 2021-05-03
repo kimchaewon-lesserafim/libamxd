@@ -78,8 +78,7 @@
 
 #include "test_amxd_parameter.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 void test_amxd_parameter_new_delete(UNUSED void** state) {
     amxd_param_t* param = NULL;
 

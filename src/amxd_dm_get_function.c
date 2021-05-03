@@ -84,8 +84,8 @@ typedef struct _amxd_get {
 } amxd_get_t;
 
 static bool amxd_get_filter(amxd_object_t* const object,
-                            AMXD_UNUSED int32_t depth,
-                            AMXD_UNUSED void* priv) {
+                            UNUSED int32_t depth,
+                            UNUSED void* priv) {
     amxd_object_t* parent = NULL;
     if(amxd_object_get_type(object) == amxd_object_instance) {
         return true;
@@ -98,7 +98,7 @@ static bool amxd_get_filter(amxd_object_t* const object,
 }
 
 static void amxd_get_subobject(amxd_object_t* const object,
-                               AMXD_UNUSED int32_t depth,
+                               UNUSED int32_t depth,
                                void* priv) {
     amxd_get_t* data = (amxd_get_t*) priv;
     amxc_var_t* sub_obj = NULL;
@@ -155,7 +155,7 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
 }
 
 amxd_status_t amxd_object_func_get(amxd_object_t* object,
-                                   AMXD_UNUSED amxd_function_t* func,
+                                   UNUSED amxd_function_t* func,
                                    amxc_var_t* args,
                                    amxc_var_t* ret) {
     amxd_status_t retval = amxd_status_unknown_error;

@@ -83,8 +83,8 @@ typedef struct _del_data {
 } del_data_t;
 
 static bool amxd_object_del_rv_filter(amxd_object_t* const object,
-                                      AMXD_UNUSED int32_t depth,
-                                      AMXD_UNUSED void* priv) {
+                                      UNUSED int32_t depth,
+                                      UNUSED void* priv) {
     amxd_object_t* parent = amxd_object_get_parent(object);
     if(amxd_object_get_type(parent) == amxd_object_template) {
         return (amxd_object_get_type(object) == amxd_object_instance);
@@ -93,7 +93,7 @@ static bool amxd_object_del_rv_filter(amxd_object_t* const object,
 }
 
 static void amxd_object_del_rv(amxd_object_t* const object,
-                               AMXD_UNUSED int32_t depth,
+                               UNUSED int32_t depth,
                                void* priv) {
     del_data_t* data = (del_data_t*) priv;
     amxc_var_t* retval = data->retval;
@@ -196,7 +196,7 @@ static void amxd_add_del_instance(amxd_object_t* object,
 }
 
 amxd_status_t amxd_object_func_del(amxd_object_t* object,
-                                   AMXD_UNUSED amxd_function_t* func,
+                                   UNUSED amxd_function_t* func,
                                    amxc_var_t* args,
                                    amxc_var_t* ret) {
 

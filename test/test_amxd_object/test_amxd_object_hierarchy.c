@@ -77,8 +77,7 @@
 
 #include "test_amxd_object.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static amxd_dm_t dm;
 
 void test_amxd_object_add_object(UNUSED void** state) {

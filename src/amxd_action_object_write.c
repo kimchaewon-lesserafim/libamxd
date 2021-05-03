@@ -97,12 +97,12 @@ exit:
     return status;
 }
 
-amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t* const object,
-                                                  amxd_dm_access_t access,
-                                                  bool ro,
-                                                  bool allow_partial,
-                                                  const amxc_var_t* values,
-                                                  amxc_var_t* retval) {
+amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
+                                             amxd_dm_access_t access,
+                                             bool ro,
+                                             bool allow_partial,
+                                             const amxc_var_t* values,
+                                             amxc_var_t* retval) {
     amxd_status_t status = amxd_status_unknown_error;
     const amxc_htable_t* params = amxc_var_constcast(amxc_htable_t, values);
     amxd_path_t path;
@@ -145,11 +145,11 @@ exit:
 }
 
 amxd_status_t amxd_action_object_write(amxd_object_t* const object,
-                                       AMXD_UNUSED amxd_param_t* const p,
+                                       UNUSED amxd_param_t* const p,
                                        amxd_action_t reason,
                                        const amxc_var_t* const args,
                                        amxc_var_t* const retval,
-                                       AMXD_UNUSED void* priv) {
+                                       UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* params = NULL;
     amxd_dm_access_t access = amxd_dm_access_public;

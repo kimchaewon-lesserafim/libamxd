@@ -96,7 +96,7 @@ void amxd_def_funcs_remove_args(amxc_var_t* args) {
 }
 
 amxd_status_t amxd_object_func_list(amxd_object_t* object,
-                                    AMXD_UNUSED amxd_function_t* func,
+                                    UNUSED amxd_function_t* func,
                                     amxc_var_t* args,
                                     amxc_var_t* ret) {
     amxd_status_t retval = amxd_status_unknown_error;
@@ -119,7 +119,7 @@ exit:
 }
 
 amxd_status_t amxd_object_func_describe(amxd_object_t* object,
-                                        AMXD_UNUSED amxd_function_t* func,
+                                        UNUSED amxd_function_t* func,
                                         amxc_var_t* args,
                                         amxc_var_t* ret) {
 
@@ -150,7 +150,7 @@ exit:
 }
 
 amxd_status_t amxd_object_func_exec(amxd_object_t* object,
-                                    AMXD_UNUSED amxd_function_t* func,
+                                    UNUSED amxd_function_t* func,
                                     amxc_var_t* args,
                                     amxc_var_t* ret) {
 

@@ -77,8 +77,7 @@
 
 #include "test_amxd_object.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static amxd_dm_t dm;
 
 void test_can_set_max_instances(UNUSED void** state) {

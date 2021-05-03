@@ -78,8 +78,7 @@
 
 #include "test_amxd_function.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static amxd_status_t test_func(amxd_object_t* object,
                                amxd_function_t* func,
                                amxc_var_t* args,

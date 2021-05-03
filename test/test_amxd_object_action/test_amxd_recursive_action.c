@@ -82,8 +82,7 @@
 #include "amxd_object_priv.h"
 #include "test_amxd_object_action.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static amxd_dm_t dm;
 static amxd_object_t* test_parent = NULL;
 

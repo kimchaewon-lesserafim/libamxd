@@ -96,9 +96,9 @@ static const char* amxd_error_str[] = {
     "last",
 };
 
-amxd_dm_cb_t* AMXD_PRIVATE amxd_get_action(const amxc_llist_t* const cb_fns,
-                                           const amxd_action_t reason,
-                                           amxd_action_fn_t fn) {
+amxd_dm_cb_t* PRIVATE amxd_get_action(const amxc_llist_t* const cb_fns,
+                                      const amxd_action_t reason,
+                                      amxd_action_fn_t fn) {
     amxd_dm_cb_t* cb = NULL;
     amxc_llist_for_each(it, cb_fns) {
         cb = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);

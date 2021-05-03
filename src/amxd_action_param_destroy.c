@@ -72,11 +72,11 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-amxd_status_t AMXD_PRIVATE
-amxd_param_counter_destroy(AMXD_UNUSED amxd_object_t* const object,
+amxd_status_t PRIVATE
+amxd_param_counter_destroy(UNUSED amxd_object_t* const object,
                            amxd_param_t* param,
                            amxd_action_t reason,
-                           AMXD_UNUSED const amxc_var_t* const args,
+                           UNUSED const amxc_var_t* const args,
                            amxc_var_t* const retval,
                            void* priv) {
     amxd_status_t status = amxd_status_ok;
@@ -101,12 +101,12 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_action_param_destroy(AMXD_UNUSED amxd_object_t* object,
+amxd_status_t amxd_action_param_destroy(UNUSED amxd_object_t* object,
                                         amxd_param_t* param,
                                         amxd_action_t reason,
-                                        AMXD_UNUSED const amxc_var_t* const args,
+                                        UNUSED const amxc_var_t* const args,
                                         amxc_var_t* const retval,
-                                        AMXD_UNUSED void* priv) {
+                                        UNUSED void* priv) {
     amxd_status_t status = amxd_status_ok;
 
     when_null(param, exit);

@@ -150,8 +150,8 @@ static amxd_status_t amxd_param_check_maximum(amxd_param_t* param,
     return status;
 }
 
-amxc_var_t* AMXD_PRIVATE amxd_resolve_param_ref(amxd_dm_t* dm,
-                                                amxc_var_t* ref) {
+amxc_var_t* PRIVATE amxd_resolve_param_ref(amxd_dm_t* dm,
+                                           amxc_var_t* ref) {
     amxd_object_t* ref_object = NULL;
     amxd_param_t* ref_param = NULL;
     amxc_var_t* ref_value = NULL;
@@ -180,12 +180,12 @@ exit:
     return ref_value;
 }
 
-amxd_status_t amxd_action_param_validate(AMXD_UNUSED amxd_object_t* object,
+amxd_status_t amxd_action_param_validate(UNUSED amxd_object_t* object,
                                          amxd_param_t* param,
                                          amxd_action_t reason,
                                          const amxc_var_t* const args,
                                          amxc_var_t* const retval,
-                                         AMXD_UNUSED void* priv) {
+                                         UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t temp;
 

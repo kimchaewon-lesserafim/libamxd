@@ -65,19 +65,7 @@ extern "C"
 {
 #endif
 
-// doxygen has problems with these attributes
-#if !defined(USE_DOXYGEN)
-#define AMXD_PRIVATE __attribute__ ((visibility("hidden")))
-#define AMXD_UNUSED __attribute__((unused))
-#define AMXD_CONSTRUCTOR __attribute__((constructor))
-#define AMXD_DESTRUCTOR __attribute__((destructor))
-#define AMXD_WARN_UNUSED_RETURN __attribute__ ((warn_unused_result))
-#else
-#define AMXD_PRIVATE
-#define AMXD_CONSTRUCTOR
-#define AMXD_DESTRUCTOR
-#define AMXD_UNUSED
-#endif
+#include <amxc/amxc_macros.h>
 
 typedef amxd_status_t (* list_part_fn_t) (amxd_object_t* const object,
                                           const amxc_var_t* args,
@@ -90,39 +78,39 @@ typedef struct _list_parts {
 #define GET_FIELD(var, field) \
     amxc_var_get_path(var, field, AMXC_VAR_FLAG_DEFAULT)
 
-amxd_dm_cb_t* AMXD_PRIVATE amxd_get_action(const amxc_llist_t* const cb_fns,
-                                           const amxd_action_t reason,
-                                           amxd_action_fn_t fn);
+amxd_dm_cb_t* PRIVATE amxd_get_action(const amxc_llist_t* const cb_fns,
+                                      const amxd_action_t reason,
+                                      amxd_action_fn_t fn);
 
-void AMXD_PRIVATE amxd_function_arg_clean(amxd_func_arg_t* const arg);
+void PRIVATE amxd_function_arg_clean(amxd_func_arg_t* const arg);
 
-amxd_status_t AMXD_PRIVATE amxd_action_set_values(amxd_object_t* const object,
-                                                  amxd_dm_access_t access,
-                                                  bool ro,
-                                                  bool allow_partial,
-                                                  const amxc_var_t* values,
-                                                  amxc_var_t* retval);
+amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
+                                             amxd_dm_access_t access,
+                                             bool ro,
+                                             bool allow_partial,
+                                             const amxc_var_t* values,
+                                             amxc_var_t* retval);
 
-void AMXD_PRIVATE amxd_param_free(amxd_param_t** param);
+void PRIVATE amxd_param_free(amxd_param_t** param);
 
 
-void AMXD_PRIVATE amxd_param_counter_slot(const char* const sig_name,
-                                          const amxc_var_t* const data,
-                                          void* const priv);
+void PRIVATE amxd_param_counter_slot(const char* const sig_name,
+                                     const amxc_var_t* const data,
+                                     void* const priv);
 
-amxd_status_t AMXD_PRIVATE amxd_param_counter_destroy(amxd_object_t* const object,
-                                                      amxd_param_t* const param,
-                                                      amxd_action_t reason,
-                                                      const amxc_var_t* const args,
-                                                      amxc_var_t* const retval,
-                                                      void* priv);
+amxd_status_t PRIVATE amxd_param_counter_destroy(amxd_object_t* const object,
+                                                 amxd_param_t* const param,
+                                                 amxd_action_t reason,
+                                                 const amxc_var_t* const args,
+                                                 amxc_var_t* const retval,
+                                                 void* priv);
 
-amxc_var_t* AMXD_PRIVATE amxd_resolve_param_ref(amxd_dm_t* dm,
-                                                amxc_var_t* ref);
+amxc_var_t* PRIVATE amxd_resolve_param_ref(amxd_dm_t* dm,
+                                           amxc_var_t* ref);
 
-bool AMXD_PRIVATE amxd_must_add(const amxc_var_t* const args,
-                                const char* name,
-                                amxd_object_t* object);
+bool PRIVATE amxd_must_add(const amxc_var_t* const args,
+                           const char* name,
+                           amxd_object_t* object);
 
 
 #ifdef __cplusplus

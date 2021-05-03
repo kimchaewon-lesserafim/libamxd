@@ -84,8 +84,7 @@
 
 #include "test_amxd_object_event.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static amxd_dm_t dm;
 static int sfd;
 static sigset_t mask;

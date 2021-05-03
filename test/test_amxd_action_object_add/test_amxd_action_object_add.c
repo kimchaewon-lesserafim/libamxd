@@ -81,8 +81,7 @@
 
 #include "test_amxd_action_object_add.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static amxd_dm_t dm;
 
 static amxd_status_t test_cleanup_data(amxd_object_t* const object,

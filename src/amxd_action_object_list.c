@@ -165,7 +165,7 @@ static amxd_status_t amxd_action_list_funcs(amxd_object_t* const object,
 }
 
 static amxd_status_t amxd_action_list_objs(amxd_object_t* const object,
-                                           AMXD_UNUSED const amxc_var_t* args,
+                                           UNUSED const amxc_var_t* args,
                                            amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxd_dm_access_t access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
@@ -184,7 +184,7 @@ static amxd_status_t amxd_action_list_objs(amxd_object_t* const object,
 }
 
 static amxd_status_t amxd_action_list_insts(amxd_object_t* const object,
-                                            AMXD_UNUSED const amxc_var_t* args,
+                                            UNUSED const amxc_var_t* args,
                                             amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_llist_for_each(it, (&object->instances)) {
@@ -223,9 +223,9 @@ exit:
 }
 
 
-bool AMXD_PRIVATE amxd_must_add(const amxc_var_t* const args,
-                                const char* name,
-                                amxd_object_t* object) {
+bool PRIVATE amxd_must_add(const amxc_var_t* const args,
+                           const char* name,
+                           amxd_object_t* object) {
     bool retval = false;
     amxc_var_t* arg = amxc_var_get_key(args, name, AMXC_VAR_FLAG_DEFAULT);
 
@@ -242,11 +242,11 @@ bool AMXD_PRIVATE amxd_must_add(const amxc_var_t* const args,
 }
 
 amxd_status_t amxd_action_object_list(amxd_object_t* const object,
-                                      AMXD_UNUSED amxd_param_t* const p,
+                                      UNUSED amxd_param_t* const p,
                                       amxd_action_t reason,
                                       const amxc_var_t* const args,
                                       amxc_var_t* const retval,
-                                      AMXD_UNUSED void* priv) {
+                                      UNUSED void* priv) {
     amxd_status_t status = amxd_status_invalid_function_argument;
     amxd_dm_access_t access = amxd_dm_access_public;
     static list_parts_t parts[4] = {

@@ -80,8 +80,7 @@
 
 #include "test_amxd_function_get_supported.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static amxd_dm_t dm;
 
 int test_function_get_supported_setup(UNUSED void** state) {

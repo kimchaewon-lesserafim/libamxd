@@ -107,11 +107,11 @@ exit:
 }
 
 amxd_status_t amxd_action_object_del_inst(amxd_object_t* const object,
-                                          AMXD_UNUSED amxd_param_t* const p,
+                                          UNUSED amxd_param_t* const p,
                                           amxd_action_t reason,
                                           const amxc_var_t* const args,
                                           amxc_var_t* const retval,
-                                          AMXD_UNUSED void* priv) {
+                                          UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     uint32_t index = 0;
     char* key = NULL;

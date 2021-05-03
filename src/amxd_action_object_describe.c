@@ -73,7 +73,7 @@
 #include "amxd_assert.h"
 
 static amxd_status_t amxd_descibe_object_impl(amxd_object_t* object,
-                                              AMXD_UNUSED const amxc_var_t* args,
+                                              UNUSED const amxc_var_t* args,
                                               amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* data = NULL;
@@ -192,7 +192,7 @@ static amxd_status_t amxd_describe_funcs(amxd_object_t* object,
 }
 
 static amxd_status_t amxd_describe_objects(amxd_object_t* object,
-                                           AMXD_UNUSED const amxc_var_t* args,
+                                           UNUSED const amxc_var_t* args,
                                            amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_ok;
     amxc_var_t* data = NULL;
@@ -212,7 +212,7 @@ exit:
 }
 
 static amxd_status_t amxd_describe_instances(amxd_object_t* object,
-                                             AMXD_UNUSED const amxc_var_t* args,
+                                             UNUSED const amxc_var_t* args,
                                              amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_ok;
     amxc_var_t* data = NULL;
@@ -254,11 +254,11 @@ exit:
 }
 
 amxd_status_t amxd_action_object_describe(amxd_object_t* object,
-                                          AMXD_UNUSED amxd_param_t* param,
+                                          UNUSED amxd_param_t* param,
                                           amxd_action_t reason,
                                           const amxc_var_t* const args,
                                           amxc_var_t* const retval,
-                                          AMXD_UNUSED void* priv) {
+                                          UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxd_dm_access_t access = amxd_dm_access_public;
     static list_parts_t parts[4] = {

@@ -266,10 +266,10 @@ exit:
 }
 
 static amxd_status_t amxd_cleanup_max_instance(amxd_object_t* const object,
-                                               AMXD_UNUSED amxd_param_t* const param,
+                                               UNUSED amxd_param_t* const param,
                                                amxd_action_t reason,
-                                               AMXD_UNUSED const amxc_var_t* const args,
-                                               AMXD_UNUSED amxc_var_t* const retval,
+                                               UNUSED const amxc_var_t* const args,
+                                               UNUSED amxc_var_t* const retval,
                                                void* priv) {
     amxd_status_t status = amxd_status_ok;
     amxc_var_t* data = (amxc_var_t*) priv;

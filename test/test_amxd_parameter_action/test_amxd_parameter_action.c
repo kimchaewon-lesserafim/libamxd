@@ -80,8 +80,7 @@
 
 #include "test_amxd_parameter_action.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static amxd_dm_t dm;
 
 static amxd_action_t expected_reason;

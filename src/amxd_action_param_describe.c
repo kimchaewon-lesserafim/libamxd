@@ -103,12 +103,12 @@ void amxd_param_build_description(amxc_var_t* description,
 
 }
 
-amxd_status_t amxd_action_param_describe(AMXD_UNUSED amxd_object_t* object,
+amxd_status_t amxd_action_param_describe(UNUSED amxd_object_t* object,
                                          amxd_param_t* param,
                                          amxd_action_t reason,
-                                         AMXD_UNUSED const amxc_var_t* const args,
+                                         UNUSED const amxc_var_t* const args,
                                          amxc_var_t* const retval,
-                                         AMXD_UNUSED void* priv) {
+                                         UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* value = NULL;
 

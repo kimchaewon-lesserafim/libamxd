@@ -142,9 +142,9 @@ exit:
     return status;
 }
 
-amxd_status_t AMXD_PRIVATE amxd_object_build_key_expr(amxc_var_t* const templ_params,
-                                                      amxp_expr_t** expr,
-                                                      const amxc_htable_t* const data) {
+amxd_status_t PRIVATE amxd_object_build_key_expr(amxc_var_t* const templ_params,
+                                                 amxp_expr_t** expr,
+                                                 const amxc_htable_t* const data) {
     amxd_status_t status = amxd_status_unknown_error;
     amxp_expr_status_t expr_status = amxp_expr_status_ok;
     amxc_string_t str_expr;
@@ -169,7 +169,7 @@ exit:
     return status;
 }
 
-amxp_expr_status_t amxd_object_expr_get_field(AMXD_UNUSED amxp_expr_t* expr,
+amxp_expr_status_t amxd_object_expr_get_field(UNUSED amxp_expr_t* expr,
                                               amxc_var_t* value,
                                               const char* path,
                                               void* priv) {

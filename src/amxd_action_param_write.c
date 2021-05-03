@@ -69,12 +69,12 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-amxd_status_t amxd_action_param_write(AMXD_UNUSED amxd_object_t* object,
+amxd_status_t amxd_action_param_write(UNUSED amxd_object_t* object,
                                       amxd_param_t* param,
                                       amxd_action_t reason,
                                       const amxc_var_t* const args,
-                                      AMXD_UNUSED amxc_var_t* const retval,
-                                      AMXD_UNUSED void* priv) {
+                                      UNUSED amxc_var_t* const retval,
+                                      UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
 
     when_null(param, exit);

@@ -215,9 +215,9 @@ exit:
     return status;
 }
 
-void AMXD_PRIVATE amxd_param_counter_slot(const char* const sig_name,
-                                          AMXD_UNUSED const amxc_var_t* const data,
-                                          void* const priv) {
+void PRIVATE amxd_param_counter_slot(const char* const sig_name,
+                                     UNUSED const amxc_var_t* const data,
+                                     void* const priv) {
     amxd_param_t* counter = (amxd_param_t*) priv;
     amxd_object_t* owner = amxd_param_get_owner(counter);
     amxd_dm_t* dm = amxd_object_get_dm(owner);

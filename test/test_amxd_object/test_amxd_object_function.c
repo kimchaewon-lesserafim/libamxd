@@ -77,8 +77,7 @@
 
 #include "test_amxd_object.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static amxd_dm_t dm;
 static int count1 = 0;
 static int count2 = 0;

@@ -81,9 +81,9 @@
 #include "amxd_assert.h"
 
 static amxd_status_t amxd_object_delete_timer(amxd_object_t* object,
-                                              AMXD_UNUSED amxd_param_t* const p,
+                                              UNUSED amxd_param_t* const p,
                                               amxd_action_t reason,
-                                              AMXD_UNUSED const amxc_var_t* const args,
+                                              UNUSED const amxc_var_t* const args,
                                               amxc_var_t* const retval,
                                               void* priv) {
     amxd_status_t status = amxd_status_ok;
@@ -105,7 +105,7 @@ exit:
     return status;
 }
 
-static void amxd_periodic_inform(AMXD_UNUSED amxp_timer_t* timer, void* priv) {
+static void amxd_periodic_inform(UNUSED amxp_timer_t* timer, void* priv) {
     amxd_object_t* object = (amxd_object_t*) priv;
     amxc_var_t data;
     amxc_var_t* parameters = NULL;
@@ -137,8 +137,8 @@ static void amxd_object_instance_sig_data(amxd_object_t* object,
 }
 
 static bool amxd_object_event_filter(amxd_object_t* const object,
-                                     AMXD_UNUSED int32_t depth,
-                                     AMXD_UNUSED void* priv) {
+                                     UNUSED int32_t depth,
+                                     UNUSED void* priv) {
     bool retval = true;
     when_true(amxd_object_get_type(object) == amxd_object_root, exit);
 
@@ -152,7 +152,7 @@ exit:
 }
 
 static void amxd_object_send_event_add(amxd_object_t* const object,
-                                       AMXD_UNUSED int32_t depth,
+                                       UNUSED int32_t depth,
                                        void* priv) {
     bool* trigger = (bool*) priv;
     if(amxd_object_get_type(object) == amxd_object_instance) {
@@ -167,7 +167,7 @@ static void amxd_object_send_event_add(amxd_object_t* const object,
 }
 
 static void amxd_object_send_event_del(amxd_object_t* const object,
-                                       AMXD_UNUSED int32_t depth,
+                                       UNUSED int32_t depth,
                                        void* priv) {
     bool* trigger = (bool*) priv;
     if(amxd_object_get_type(object) == amxd_object_instance) {

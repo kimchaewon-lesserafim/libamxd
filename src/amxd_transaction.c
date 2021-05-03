@@ -184,7 +184,7 @@ static amxd_object_t* amxd_trans_select_instance(amxd_object_t* object,
 
 static void amxd_trans_revert_write(amxd_object_t* object,
                                     amxd_trans_t* rollback,
-                                    AMXD_UNUSED amxc_var_t* data) {
+                                    UNUSED amxc_var_t* data) {
     amxd_trans_action_t* action = amxd_trans_new_action(rollback, action_object_write);
     amxc_var_t* revert_params = NULL;
 

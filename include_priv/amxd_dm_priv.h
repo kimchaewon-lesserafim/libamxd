@@ -65,27 +65,27 @@ extern "C"
 {
 #endif
 
-void AMXD_PRIVATE amxd_object_init_base(amxd_object_t* const object,
-                                        const amxd_object_type_t type);
+void PRIVATE amxd_object_init_base(amxd_object_t* const object,
+                                   const amxd_object_type_t type);
 
-void AMXD_PRIVATE amxd_dm_event(const char* signal,
-                                const amxd_object_t* const object,
-                                amxc_var_t* const data,
-                                bool trigger);
+void PRIVATE amxd_dm_event(const char* signal,
+                           const amxd_object_t* const object,
+                           amxc_var_t* const data,
+                           bool trigger);
 
-bool AMXD_PRIVATE amxd_object_is_base(const amxd_object_t* const object);
+bool PRIVATE amxd_object_is_base(const amxd_object_t* const object);
 
-amxd_status_t AMXD_PRIVATE amxd_dm_base_add_funcs(amxd_object_t* object);
+amxd_status_t PRIVATE amxd_dm_base_add_funcs(amxd_object_t* object);
 
-void AMXD_PRIVATE amxd_dm_set_derived_from(amxd_object_t* const object);
+void PRIVATE amxd_dm_set_derived_from(amxd_object_t* const object);
 
-void AMXD_PRIVATE amxd_def_funcs_remove_args(amxc_var_t* args);
+void PRIVATE amxd_def_funcs_remove_args(amxc_var_t* args);
 
-void AMXD_PRIVATE amxd_common_set_flag(amxc_var_t** flags, const char* flag);
+void PRIVATE amxd_common_set_flag(amxc_var_t** flags, const char* flag);
 
-void AMXD_PRIVATE amxd_common_unset_flag(amxc_var_t** flags, const char* flag);
+void PRIVATE amxd_common_unset_flag(amxc_var_t** flags, const char* flag);
 
-bool AMXD_PRIVATE amxd_common_has_flag(const amxc_var_t* const flags, const char* flag);
+bool PRIVATE amxd_common_has_flag(const amxc_var_t* const flags, const char* flag);
 
 
 #ifdef __cplusplus

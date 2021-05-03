@@ -78,8 +78,7 @@
 
 #include "test_amxd_path.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 void test_can_create_delete_path(UNUSED void** state) {
     amxd_path_t* path = NULL;
 
