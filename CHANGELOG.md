@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.6 - 2021-05-04(07:50:07 +0000)
+
+### Changes
+
+- Use common macros from libamxc
+- Update dependencies in .gitlab-ci.yml
+
+### Other
+
+- Enable auto opensourcing
+
 ## Release v2.0.5 - 2021-04-23(18:38:52 +0000)
 
 ### Changes
