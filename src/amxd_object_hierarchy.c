@@ -133,9 +133,7 @@ static void amxd_path_prepend_instance(const amxd_object_t* object,
                                        const char* name,
                                        uint32_t length,
                                        const uint32_t flags) {
-    if((flags & AMXD_OBJECT_SUPPORTED) == AMXD_OBJECT_SUPPORTED) {
-        amxc_string_prepend(path, "{i}", 3);
-    } else {
+    if((flags & AMXD_OBJECT_SUPPORTED) != AMXD_OBJECT_SUPPORTED) {
         if((flags & AMXD_OBJECT_EXTENDED) == AMXD_OBJECT_EXTENDED) {
             if((flags & AMXD_OBJECT_REGEXP) == AMXD_OBJECT_REGEXP) {
                 amxc_string_prepend(path, "\\]", 2);
