@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.8 - 2021-05-21(11:51:34 +0000)
+
+### Fixes
+
+- amxd_object_get_path with flag AMXD_OBJECT_SUPPORTED returns wrong path on instances
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v2.0.7 - 2021-05-09(20:23:59 +0000)
 
 ### Changes
