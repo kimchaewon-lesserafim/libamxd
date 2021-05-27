@@ -72,6 +72,7 @@ int main(void) {
         cmocka_unit_test(test_instance_add_fails_when_invalid_values_provided),
         cmocka_unit_test(test_instance_add_fails_when_max_instances_reached),
         cmocka_unit_test(test_instance_add_fails_when_max_instances_reached_with_param_ref),
+        cmocka_unit_test(test_instance_index_overflow),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

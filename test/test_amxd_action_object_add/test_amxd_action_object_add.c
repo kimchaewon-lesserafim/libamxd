@@ -386,3 +386,40 @@ void test_instance_add_fails_when_max_instances_reached_with_param_ref(UNUSED vo
     amxd_trans_clean(&transaction);
     amxd_dm_clean(&dm);
 }
+
+void test_instance_index_overflow(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_object_t* instance = 0;
+
+    test_build_dm();
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyRoot.");
+    amxd_trans_set_value(uint32_t, &transaction, "Max", 5);
+    amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate2");
+    amxd_trans_add_inst(&transaction, UINT32_MAX, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    amxd_trans_clean(&transaction);
+
+    instance = amxd_dm_findf(&dm, "MyRoot.MyTemplate2.%u", UINT32_MAX);
+    assert_non_null(instance);
+    instance = amxd_dm_findf(&dm, "MyRoot.MyTemplate2.1");
+    assert_non_null(instance);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate2");
+    amxd_trans_add_inst(&transaction, UINT32_MAX - 1, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+
+    instance = amxd_dm_findf(&dm, "MyRoot.MyTemplate2.%u", UINT32_MAX - 1);
+    assert_non_null(instance);
+    instance = amxd_dm_findf(&dm, "MyRoot.MyTemplate2.2");
+    assert_non_null(instance);
+
+    amxd_trans_clean(&transaction);
+    amxd_dm_clean(&dm);
+}

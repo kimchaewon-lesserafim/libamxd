@@ -102,14 +102,19 @@ static bool amxd_template_has_index(const amxd_object_t* const templ,
                                     uint32_t index) {
     bool retval = false;
 
-    amxc_llist_for_each(it, (&templ->instances)) {
-        amxd_object_t* result = amxc_llist_it_get_data(it, amxd_object_t, it);
-        if(result->index == index) {
-            retval = true;
-            break;
+    if(index != 0) {
+        amxc_llist_for_each(it, (&templ->instances)) {
+            amxd_object_t* result = amxc_llist_it_get_data(it, amxd_object_t, it);
+            if(result->index == index) {
+                retval = true;
+                break;
+            }
         }
+    } else {
+        // index 0 is a special case, it can not be used as an index id
+        // it is considered always available.
+        retval = true;
     }
-
     return retval;
 }
 
@@ -206,13 +211,27 @@ static amxd_status_t amxd_object_instance_set_index_name(amxd_object_t* object,
                                                          const char* name,
                                                          uint32_t index) {
     amxd_status_t retval = amxd_status_unknown_error;
+    uint32_t index_try = 0;
+    int size_needed = 0;
 
-    object->index = index == 0 ? templ->last_index + 1 : index;
+    if(index == 0) {
+        while(amxd_template_has_index(templ, templ->last_index + 1)) {
+            index_try++;
+            templ->last_index++;
 
-    int size_needed = snprintf(NULL, 0, "%" PRId32, object->index);
+            if(index_try > 10) {
+                goto exit;
+            }
+        }
+        object->index = templ->last_index + 1;
+    } else {
+        object->index = index;
+    }
+
+    size_needed = snprintf(NULL, 0, "%" PRIu32, object->index);
     object->index_name = (char*) calloc(size_needed + 1, sizeof(char));
     when_null(object->index_name, exit);
-    snprintf(object->index_name, size_needed + 1, "%" PRId32, object->index);
+    snprintf(object->index_name, size_needed + 1, "%" PRIu32, object->index);
     if(object->name == NULL) {
         if((name == NULL) || (name[0] == 0)) {
             object->name = strdup(object->index_name);
@@ -355,10 +374,11 @@ amxd_status_t amxd_object_new_instance(amxd_object_t** object,
     }
     *object = NULL;
     retval = amxd_object_describe_params(templ, &templ_params, amxd_dm_access_private);
-    when_true(retval != amxd_status_ok, exit);
+    when_failed(retval, exit);
     retval = amxd_object_instance_validate_id(templ, &name, index, &templ_params, tmp_values);
-    when_true(retval != amxd_status_ok, exit);
+    when_failed(retval, exit);
     retval = amxd_object_instantiate(object, templ, name, index, &templ_params, tmp_values);
+    when_failed(retval, exit);
     if(values == NULL) {
         retval = amxd_action_set_values((*object), amxd_dm_access_protected, true,
                                         false, tmp_values, NULL);

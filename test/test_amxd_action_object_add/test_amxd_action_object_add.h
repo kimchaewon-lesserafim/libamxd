@@ -66,5 +66,6 @@ void test_does_not_segfault_when_add_inst_action_is_misbehaving(void** state);
 void test_instance_add_fails_when_invalid_values_provided(void** state);
 void test_instance_add_fails_when_max_instances_reached(void** state);
 void test_instance_add_fails_when_max_instances_reached_with_param_ref(void** state);
+void test_instance_index_overflow(void** state);
 
 #endif // __TEST_AMXD_ACTION_OBJECT_ADD_H__
