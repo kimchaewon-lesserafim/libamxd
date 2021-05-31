@@ -1,3 +1,11 @@
+libamxd (2.0.9) unstable; urgency=medium
+
+  * Negative object indexes and names can occur
+  * It must be possible to disable template information
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 31 May 2021 09:12:17 +0000
+
 libamxd (2.0.8) unstable; urgency=medium
 
   * amxd_object_get_path with flag AMXD_OBJECT_SUPPORTED returns wrong path on instances

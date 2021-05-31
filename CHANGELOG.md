@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.9 - 2021-05-31(09:12:16 +0000)
+
+### Fixes
+
+- Negative object indexes and names can occur
+
+### Changes
+
+- It must be possible to disable template information
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v2.0.8 - 2021-05-21(11:51:34 +0000)
 
 ### Fixes
