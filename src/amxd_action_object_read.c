@@ -148,7 +148,8 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
         amxc_var_t* value = NULL;
         if(!amxd_action_can_add_param(param_attrs,
                                       amxd_object_get_type(object),
-                                      access)) {
+                                      access,
+                                      true)) {
             continue;
         }
         if(expression != NULL) {

@@ -266,6 +266,19 @@ extern "C"
    @brief
    List and describe flag
 
+   When this flag is set, all parameters, functions and sub-objects are included.
+
+   This flag can be used in these functions:
+   - @ref amxd_object_list
+ */
+#define AMXD_TEMPLATE_INFO           0x20
+
+/**
+   @ingroup amxd_data_model_types
+
+   @brief
+   List and describe flag
+
    This combines all list and describe flags, except @ref AMXD_OBJECT_NO_BASE
  */
 #define AMXD_OBJECT_ALL \

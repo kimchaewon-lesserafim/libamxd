@@ -77,13 +77,14 @@ static amxd_status_t amxd_action_list_params(amxd_object_t* const object,
                                              const amxc_var_t* args,
                                              amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_dm_access_t access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
+    amxd_dm_access_t access = (amxd_dm_access_t) GET_UINT32(args, "access");
+    bool template_info = GET_BOOL(args, "template_info");
 
     amxc_llist_for_each(it, (&object->parameters)) {
         amxd_param_t* param = amxc_llist_it_get_data(it, amxd_param_t, it);
         const char* name = amxd_param_get_name(param);
         uint32_t param_attrs = amxd_param_get_attrs(param);
-        if(!amxd_action_can_add_param(param_attrs, object->type, access)) {
+        if(!amxd_action_can_add_param(param_attrs, object->type, access, template_info)) {
             continue;
         }
         amxc_var_add(cstring_t, retval, name);
@@ -109,6 +110,7 @@ static bool amxd_is_function_in_list(const amxc_llist_t* funcs,
 
 static void amxd_object_list_functions_impl(const amxd_object_t* object,
                                             amxd_dm_access_t access,
+                                            bool template_info,
                                             amxc_var_t* const funcs,
                                             const amxd_object_type_t type) {
     const amxc_llist_t* lfuncs = amxc_var_constcast(amxc_llist_t, funcs);
@@ -123,7 +125,7 @@ static void amxd_object_list_functions_impl(const amxd_object_t* object,
         const char* func_name = amxd_function_get_name(func);
         uint32_t func_attrs = amxd_function_get_attrs(func);
         if(!amxd_is_function_in_list(lfuncs, func_name) &&
-           amxd_action_can_add_function(func_attrs, type, access)) {
+           amxd_action_can_add_function(func_attrs, type, access, template_info)) {
             amxc_var_add(cstring_t, funcs, func_name);
         }
     }
@@ -132,6 +134,7 @@ static void amxd_object_list_functions_impl(const amxd_object_t* object,
         amxd_object_t* super = amxd_object_get_parent(object);
         amxd_object_list_functions_impl(super,
                                         access,
+                                        template_info,
                                         funcs,
                                         type);
     } else {
@@ -141,6 +144,7 @@ static void amxd_object_list_functions_impl(const amxd_object_t* object,
                                                      derived_objects);
             amxd_object_list_functions_impl(super,
                                             access,
+                                            template_info,
                                             funcs,
                                             type);
         }
@@ -155,8 +159,11 @@ static amxd_status_t amxd_action_list_funcs(amxd_object_t* const object,
                                             amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxd_dm_access_t access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
+    bool template_info = GET_BOOL(args, "template_info");
+
     amxd_object_list_functions_impl(object,
                                     access,
+                                    template_info,
                                     retval,
                                     object->type);
     status = amxd_status_ok;
@@ -169,13 +176,16 @@ static amxd_status_t amxd_action_list_objs(amxd_object_t* const object,
                                            amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxd_dm_access_t access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
+    bool template_info = GET_BOOL(args, "template_info");
 
-    amxc_llist_for_each(it, (&object->objects)) {
-        amxd_object_t* child = amxc_llist_it_get_data(it, amxd_object_t, it);
-        const char* name = amxd_object_get_name(child, AMXD_OBJECT_NAMED);
-        uint32_t attrs = amxd_object_get_attrs(child);
-        if(amxd_action_can_access_object(attrs, access)) {
-            amxc_var_add(cstring_t, retval, name);
+    if((amxd_object_get_type(object) != amxd_object_template) || template_info) {
+        amxc_llist_for_each(it, (&object->objects)) {
+            amxd_object_t* child = amxc_llist_it_get_data(it, amxd_object_t, it);
+            const char* name = amxd_object_get_name(child, AMXD_OBJECT_NAMED);
+            uint32_t attrs = amxd_object_get_attrs(child);
+            if(amxd_action_can_access_object(attrs, access)) {
+                amxc_var_add(cstring_t, retval, name);
+            }
         }
     }
     status = amxd_status_ok;
@@ -302,6 +312,7 @@ amxd_status_t amxd_object_list(amxd_object_t* const object,
     amxc_var_add_key(bool, &args, "functions", flags & AMXD_OBJECT_FUNC);
     amxc_var_add_key(bool, &args, "objects", flags & AMXD_OBJECT_CHILD);
     amxc_var_add_key(bool, &args, "instances", flags & AMXD_OBJECT_INSTANCE);
+    amxc_var_add_key(bool, &args, "template_info", flags & AMXD_TEMPLATE_INFO);
     amxc_var_add_key(uint32_t, &args, "access", access);
     retval = amxd_dm_invoke_action(object,
                                    NULL,
@@ -320,7 +331,7 @@ amxd_status_t amxd_object_list_params(amxd_object_t* const object,
                                       amxd_dm_access_t access) {
     return amxd_object_list_item(object,
                                  list,
-                                 AMXD_OBJECT_PARAM,
+                                 AMXD_OBJECT_PARAM | AMXD_TEMPLATE_INFO,
                                  access,
                                  "parameters");
 }
@@ -330,7 +341,7 @@ amxd_status_t amxd_object_list_functions(amxd_object_t* const object,
                                          amxd_dm_access_t access) {
     return amxd_object_list_item(object,
                                  list,
-                                 AMXD_OBJECT_FUNC,
+                                 AMXD_OBJECT_FUNC | AMXD_TEMPLATE_INFO,
                                  access,
                                  "functions");
 }

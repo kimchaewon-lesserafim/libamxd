@@ -142,7 +142,7 @@ static amxd_status_t amxd_describe_params(amxd_object_t* object,
         const char* name = amxd_param_get_name(param);
         uint32_t param_attrs = amxd_param_get_attrs(param);
         amxc_var_t* desc = NULL;
-        if(!amxd_action_can_add_param(param_attrs, type, access)) {
+        if(!amxd_action_can_add_param(param_attrs, type, access, true)) {
             continue;
         }
 

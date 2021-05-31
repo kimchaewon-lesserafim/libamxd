@@ -178,10 +178,16 @@ exit:
 
 bool amxd_action_can_add_function(uint32_t func_attrs,
                                   const amxd_object_type_t type,
-                                  amxd_dm_access_t access) {
+                                  amxd_dm_access_t access,
+                                  bool template_info) {
     bool retval = false;
     if((type == amxd_object_instance) &&
        !IS_BIT_SET(func_attrs, amxd_fattr_instance)) {
+        goto exit;
+    }
+    if((type == amxd_object_template) &&
+       !IS_BIT_SET(func_attrs, amxd_fattr_template) &&
+       !template_info) {
         goto exit;
     }
     switch(access) {
@@ -218,10 +224,16 @@ exit:
 
 bool amxd_action_can_add_param(uint32_t param_attrs,
                                const amxd_object_type_t type,
-                               amxd_dm_access_t access) {
+                               amxd_dm_access_t access,
+                               bool template_info) {
     bool retval = false;
     if((type == amxd_object_instance) &&
        !IS_BIT_SET(param_attrs, amxd_pattr_instance)) {
+        goto exit;
+    }
+    if((type == amxd_object_template) &&
+       !IS_BIT_SET(param_attrs, amxd_pattr_template) &&
+       !template_info) {
         goto exit;
     }
     switch(access) {

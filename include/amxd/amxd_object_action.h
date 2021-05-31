@@ -93,11 +93,13 @@ void amxd_object_set_action_cb_data(amxd_object_t* const object,
 
 bool amxd_action_can_add_function(uint32_t func_attrs,
                                   const amxd_object_type_t type,
-                                  amxd_dm_access_t access);
+                                  amxd_dm_access_t access,
+                                  bool template_info);
 
 bool amxd_action_can_add_param(uint32_t param_attrs,
                                const amxd_object_type_t type,
-                               amxd_dm_access_t access);
+                               amxd_dm_access_t access,
+                               bool template_info);
 
 bool amxd_action_can_access_object(uint32_t object_attrs,
                                    amxd_dm_access_t access);
