@@ -1,3 +1,9 @@
+libamxd (2.0.10) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 01 Jun 2021 06:51:38 +0000
+
 libamxd (2.0.9) unstable; urgency=medium
 
   * Negative object indexes and names can occur
