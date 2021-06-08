@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.11 - 2021-06-08(08:56:03 +0000)
+
+### Fixes
+
+- [tr181 plugins][makefile] Dangerous clean target for all tr181 components
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v2.0.10 - 2021-06-01(06:51:38 +0000)
 
 ### Changes
