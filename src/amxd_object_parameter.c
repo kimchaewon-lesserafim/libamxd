@@ -233,6 +233,17 @@ exit:
     return retval;
 }
 
+const amxc_var_t* amxd_object_get_param_value(amxd_object_t* object,
+                                              const char* name) {
+    amxc_var_t* value = NULL;
+    amxd_param_t* param = amxd_object_get_param_def(object, name);
+    if(param != NULL) {
+        value = &param->value;
+    }
+
+    return value;
+}
+
 uint32_t amxd_object_get_param_count(amxd_object_t* object, amxd_dm_access_t access) {
     uint32_t count = 0;
     amxc_var_t list;

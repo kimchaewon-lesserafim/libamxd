@@ -199,6 +199,12 @@ void test_amxd_object_get_parameter(UNUSED void** state) {
     assert_ptr_not_equal(param, NULL);
     assert_ptr_equal(amxd_param_get_owner(param), instance);
 
+    assert_ptr_equal(amxd_object_get_param_value(instance, "templ_param"), &param->value);
+    assert_null(amxd_object_get_param_value(instance, "NotExistingParam"));
+    assert_null(amxd_object_get_param_value(NULL, "templ_param"));
+    assert_null(amxd_object_get_param_value(instance, ""));
+    assert_null(amxd_object_get_param_value(instance, NULL));
+
     param = amxd_object_get_param_def(object, "child_param");
     assert_ptr_not_equal(param, NULL);
     assert_ptr_equal(amxd_param_get_owner(param), object);

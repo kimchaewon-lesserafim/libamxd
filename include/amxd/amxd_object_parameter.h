@@ -256,6 +256,24 @@ amxd_status_t amxd_object_get_param(amxd_object_t* const object,
 /**
    @ingroup amxd_object_parameters
    @brief
+   Gets the variant in which the parameter value is stored.
+
+   This function will return the pointer to the amxc_var_t structure in which
+   the value of the parameter is stored.
+
+   @param object pointer to a data model object
+   @param name the name of the parameter
+
+   @return
+   The pointer to the variant containing the parameters value or NULL if the
+   object doesn't contain a parameter with the given name.
+ */
+const amxc_var_t* amxd_object_get_param_value(amxd_object_t* object,
+                                              const char* name);
+
+/**
+   @ingroup amxd_object_parameters
+   @brief
    Gets all parameter values of an object.
 
    This function invokes an @ref action_object_read and can read private and
