@@ -182,38 +182,33 @@ static bool amxd_get_supported_filter(amxd_object_t* const object,
 }
 
 static void amxd_get_supported_impl(amxd_object_t* const object,
-                                    UNUSED int32_t depth,
+                                    int32_t depth,
                                     void* priv) {
     get_supported_args_t* sup = (get_supported_args_t*) priv;
     char* sup_path = amxd_object_get_path(object,
                                           AMXD_OBJECT_TERMINATE |
                                           AMXD_OBJECT_SUPPORTED);
     amxc_var_t* data = amxc_var_add_key(amxc_htable_t, sup->ret, sup_path, NULL);
+    if(sup->first_lvl && (depth == 0)) {
+        sup->functions = false;
+        sup->params = false;
+        sup->events = false;
+    }
     amxd_get_supported_add_data(object, data, sup);
     free(sup_path);
 }
 
 amxd_status_t amxd_get_supported(amxd_object_t* object,
-                                 get_supported_args_t* sup,
-                                 bool first_level_only) {
+                                 get_supported_args_t* sup) {
     amxd_status_t status = amxd_status_ok;
 
     amxc_var_set_type(sup->ret, AMXC_VAR_ID_HTABLE);
-    if(!first_level_only) {
-        amxd_object_hierarchy_walk(object,
-                                   amxd_direction_down,
-                                   amxd_get_supported_filter,
-                                   amxd_get_supported_impl,
-                                   INT32_MAX,
-                                   sup);
-    } else {
-        char* sup_path = amxd_object_get_path(object,
-                                              AMXD_OBJECT_TERMINATE |
-                                              AMXD_OBJECT_SUPPORTED);
-        amxc_var_t* data = amxc_var_add_key(amxc_htable_t, sup->ret, sup_path, NULL);
-        amxd_get_supported_add_data(object, data, sup);
-        free(sup_path);
-    }
+    amxd_object_hierarchy_walk(object,
+                               amxd_direction_down,
+                               amxd_get_supported_filter,
+                               amxd_get_supported_impl,
+                               sup->first_lvl ? 1 : INT32_MAX,
+                               sup);
 
     return status;
 }
