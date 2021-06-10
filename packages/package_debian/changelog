@@ -1,3 +1,10 @@
+libamxd (3.0.0) unstable; urgency=medium
+
+  * Search paths should only be expanded if there is a match
+  * GetSupportedDM does not return enough information when the first_level_only flag is set
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 10 Jun 2021 11:59:44 +0000
+
 libamxd (2.0.11) unstable; urgency=medium
 
   * [tr181 plugins][makefile] Dangerous clean target for all tr181 components

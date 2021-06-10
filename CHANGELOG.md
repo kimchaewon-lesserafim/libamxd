@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.0.0 - 2021-06-10(11:59:44 +0000)
+
+### Breaking
+
+- Search paths should only be expanded if there is a match
+
+### Fixes
+
+- GetSupportedDM does not return enough information when the first_level_only flag is set
+
 ## Release v2.0.11 - 2021-06-08(08:56:03 +0000)
 
 ### Fixes
