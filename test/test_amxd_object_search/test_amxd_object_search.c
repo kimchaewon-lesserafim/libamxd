@@ -328,7 +328,7 @@ void test_search_list_is_empty_when_no_objects_found(UNUSED void** state) {
     assert_int_not_equal(amxd_object_resolve_pathf(root_obj, &paths, "RootObject.TemplateObject.[Param3>100].NonExisting."), 0);
     assert_int_equal(amxc_llist_size(&paths), 0);
 
-    assert_int_not_equal(amxd_object_resolve_pathf(root_obj, &paths, "RootObject.TemplateObject.[Param3>500].ChildObject."), 0);
+    assert_int_equal(amxd_object_resolve_pathf(root_obj, &paths, "RootObject.TemplateObject.[Param3>500].ChildObject."), 0);
     assert_int_equal(amxc_llist_size(&paths), 0);
 }
 

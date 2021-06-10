@@ -589,6 +589,22 @@ void amxd_object_for_all(amxd_object_t* templ,
                          amxd_instance_cb_t fn,
                          void* priv);
 
+/**
+   @ingroup amxd_object_hierarchy
+   @brief
+   Checks if a path is in the supported data model.
+
+   This function checks if a given path is in the supported data model. It does
+   not verify if the instances exist.
+
+   @param object an object pointer, the starting point.
+   @param rel_path search path, used to match the instances
+
+   @return
+   true when the path is a supported path, false otherwise
+ */
+bool amxd_object_is_supported(amxd_object_t* object,
+                              const char* rel_path);
 static inline
 amxc_llist_it_t* amxd_object_first_instance(const amxd_object_t* const object) {
     return object == NULL ? NULL : amxc_llist_get_first(&object->instances);

@@ -952,7 +952,6 @@ void test_amxd_object_get_params_invalid_expr_filter(UNUSED void** state) {
     amxd_object_t* instance = NULL;
     amxc_var_t params;
     int rv = 0;
-    const amxc_htable_t* ht_params = NULL;
 
     amxc_var_init(&params);
 
@@ -962,10 +961,8 @@ void test_amxd_object_get_params_invalid_expr_filter(UNUSED void** state) {
     assert_non_null(object);
 
     rv = amxd_object_get_params_filtered(object, &params, "protocol > 100", amxd_dm_access_private);
-    assert_int_equal(rv, 0);
-    assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
-    ht_params = amxc_var_constcast(amxc_htable_t, &params);
-    assert_int_equal(amxc_htable_size(ht_params), 0);
+    assert_int_not_equal(rv, 0);
+    assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_NULL);
 
     rv = amxd_object_get_params_filtered(object, &params, "name <> 100", amxd_dm_access_private);
     assert_int_not_equal(rv, 0);

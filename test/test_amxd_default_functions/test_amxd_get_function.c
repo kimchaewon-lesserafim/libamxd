@@ -117,8 +117,9 @@ void test_amxd_get_function_all(UNUSED void** state) {
     assert_ptr_not_equal(value, NULL);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_not_equal(amxd_object_invoke_function(object, "_get", &args, &retval), 0);
-    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_NULL);
+    assert_int_equal(amxd_object_invoke_function(object, "_get", &args, &retval), 0);
+    amxc_var_dump(&retval, STDOUT_FILENO);
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
 
     object = amxd_object_get_child(instance, "child");
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -161,9 +162,8 @@ void test_amxd_get_function_filtered(UNUSED void** state) {
     params = amxc_var_add_key(amxc_llist_t, &args, "parameters", NULL);
     amxc_var_add(cstring_t, params, "param");
     amxc_var_add_key(uint32_t, &args, "depth", 1);
-    assert_int_equal(amxd_object_invoke_function(template, "_get", &args, &retval), 0);
-    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 2);
+    assert_int_not_equal(amxd_object_invoke_function(template, "_get", &args, &retval), 0);
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_NULL);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_llist_t, &args, "parameters", NULL);
@@ -271,8 +271,9 @@ void test_amxd_get_function_path(UNUSED void** state) {
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_NULL);
 
     amxc_var_add_key(cstring_t, &args, "rel_path", "[child.child_param3 < 100].");
-    assert_int_equal(amxd_object_invoke_function(parent, "_get", &args, &retval), amxd_status_object_not_found);
-    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_NULL);
+    assert_int_equal(amxd_object_invoke_function(parent, "_get", &args, &retval), amxd_status_ok);
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &retval)), 0);
 
     amxc_var_add_key(cstring_t, &args, "rel_path", "1.");
     assert_int_equal(amxd_object_invoke_function(parent, "_get", &args, &retval), 0);

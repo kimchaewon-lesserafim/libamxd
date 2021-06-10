@@ -81,6 +81,7 @@ typedef struct _amxd_get {
     amxc_var_t* response;
     amxc_var_t* args;
     bool key_path;
+    amxd_status_t status;
 } amxd_get_t;
 
 static bool amxd_get_filter(amxd_object_t* const object,
@@ -102,15 +103,14 @@ static void amxd_get_subobject(amxd_object_t* const object,
                                void* priv) {
     amxd_get_t* data = (amxd_get_t*) priv;
     amxc_var_t* sub_obj = NULL;
-    amxd_status_t status = amxd_status_ok;
     char* path = NULL;
     uint32_t flags = data->key_path ? AMXD_OBJECT_NAMED : AMXD_OBJECT_INDEXED;
 
     when_true(amxd_object_get_type(object) == amxd_object_template, exit);
     path = amxd_object_get_path(object, AMXD_OBJECT_TERMINATE | flags);
     sub_obj = amxc_var_add_key(amxc_htable_t, data->response, path, NULL);
-    status = amxd_dm_invoke_action(object, NULL, action_object_read, data->args, sub_obj);
-    if(status != amxd_status_ok) {
+    data->status = amxd_dm_invoke_action(object, NULL, action_object_read, data->args, sub_obj);
+    if(data->status != amxd_status_ok) {
         amxc_var_delete(&sub_obj);
     }
 
@@ -123,12 +123,15 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
                                             amxc_llist_t* paths,
                                             amxc_var_t* args,
                                             amxc_var_t* ret) {
-    amxd_status_t status = amxd_status_ok;
     int32_t depth = amxc_var_dyncast(int32_t, GET_ARG(args, "depth"));
+    amxc_var_t* params = GET_ARG(args, "parameters");
+    bool has_params = !amxc_llist_is_empty(amxc_var_constcast(amxc_llist_t, params));
+
     amxd_get_t data = {
         .response = ret,
         .args = args,
-        .key_path = key_path
+        .key_path = key_path,
+        .status = amxd_status_ok
     };
 
     if(depth < 0) {
@@ -143,6 +146,16 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
         str_rp = amxc_string_get(real_path, 0);
         object = amxd_dm_findf(dm, "%s", str_rp);
 
+        if((amxd_object_get_type(object) == amxd_object_template)) {
+            if(has_params) {
+                data.status = amxd_status_parameter_not_found;
+                break;
+            }
+            if(depth == 0) {
+                depth = 1;
+            }
+        }
+
         amxd_object_hierarchy_walk(object,
                                    amxd_direction_down,
                                    amxd_get_filter,
@@ -151,7 +164,7 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
                                    &data);
     }
 
-    return status;
+    return data.status;
 }
 
 amxd_status_t amxd_object_func_get(amxd_object_t* object,
@@ -173,6 +186,11 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
 
     retval = amxd_path_init(&path, rel_path);
     when_failed(retval, exit);
+    if(!amxd_object_is_supported(object, rel_path)) {
+        retval = amxd_status_invalid_path;
+        goto exit;
+    }
+
     parameter = amxd_path_get_param(&path);
     object_path = amxd_path_get(&path, AMXD_OBJECT_TERMINATE);
     if((parameter != NULL) && (parameter[0] != 0)) {
@@ -183,9 +201,6 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
     retval = amxd_object_resolve_pathf_ext(object, &key_path, &paths, "%s", object_path);
     when_failed(retval, exit);
     retval = amxd_get_fill_response(dm, key_path, &paths, args, ret);
-    if(amxc_htable_is_empty(amxc_var_constcast(amxc_htable_t, ret))) {
-        retval = amxd_status_object_not_found;
-    }
 
 exit:
     if(retval != amxd_status_ok) {

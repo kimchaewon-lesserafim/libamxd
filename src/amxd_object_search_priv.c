@@ -179,7 +179,11 @@ amxd_object_t* amxd_template_find_instance(amxd_object_t* templ,
 
     result = amxd_object_find_instance(templ, &expr);
     if(result == NULL) {
-        *status = amxd_status_object_not_found;
+        if(expr.status != amxp_expr_status_ok) {
+            *status = amxd_status_invalid_path;
+        } else {
+            *status = amxd_status_ok;
+        }
         amxp_expr_clean(&expr);
         goto exit;
     }
@@ -270,12 +274,17 @@ amxd_status_t amxd_template_add_matching_instances(amxd_object_t* object,
 
     status = amxd_status_ok;
     object = amxd_object_find_instance(object, &expr);
+    if(expr.status != amxp_expr_status_ok) {
+        status = amxd_status_invalid_path;
+        goto exit_clean;
+    }
     while(object != NULL) {
         status = amxd_resolve_add_path_or_continue(object, key_path, paths, part->next);
         when_failed_status(status, exit, amxp_expr_clean(&expr));
         object = amxd_object_find_next_instance(object, &expr);
     }
 
+exit_clean:
     amxp_expr_clean(&expr);
 
 exit:
@@ -327,7 +336,14 @@ amxd_status_t amxd_object_resolve_next(amxd_object_t* const object,
         status = amxd_resolve_add_path_or_continue(result, key_path, paths, part->next);
         break;
     default:
-        result = amxd_object_find(result, key_path, str_part, &status);
+        if(amxd_object_get_type(result) == amxd_object_template) {
+            result = amxd_object_find(result, key_path, str_part, &status);
+            if(result == NULL) {
+                status = amxd_status_ok;
+            }
+        } else {
+            result = amxd_object_find(result, key_path, str_part, &status);
+        }
         if(result != NULL) {
             status = amxd_resolve_add_path_or_continue(result, key_path, paths, part->next);
         }
@@ -404,13 +420,9 @@ amxd_status_t amxd_object_resolve_internal(amxd_object_t* const object,
     }
     when_failed(status, exit);
 
-    if(amxc_llist_is_empty(paths) && (status == amxd_status_ok)) {
-        status = amxd_status_object_not_found;
-    }
+exit:
     if(status != amxd_status_ok) {
         amxc_llist_clean(paths, amxc_string_list_it_free);
     }
-
-exit:
     return status;
 }

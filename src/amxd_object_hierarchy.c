@@ -208,6 +208,29 @@ static char* amxd_object_build_path(const amxd_object_t* object,
     return amxc_string_take_buffer(&path);
 }
 
+static amxd_object_t* amxd_object_is_supported_impl(amxd_object_t* object,
+                                                    amxd_path_t* path) {
+    char* part = NULL;
+
+    if(amxd_object_get_type(object) == amxd_object_template) {
+        part = amxd_path_get_first(path, true);
+        free(part);
+    }
+    part = amxd_path_get_first(path, true);
+    if((part != NULL) && (part[0] == '.')) {
+        free(part);
+        part = amxd_path_get_first(path, true);
+    }
+    when_null(part, exit);
+    object = amxd_object_get(object, part);
+    free(part);
+    when_null(object, exit);
+    amxd_object_is_supported_impl(object, path);
+
+exit:
+    return object;
+}
+
 amxd_object_t* amxd_object_get_parent(const amxd_object_t* const object) {
     amxd_object_t* parent = NULL;
     when_null(object, exit);
@@ -520,4 +543,22 @@ void amxd_object_for_all(amxd_object_t* templ,
 exit:
     amxc_llist_clean(&paths, amxc_string_list_it_free);
     return;
+}
+
+bool amxd_object_is_supported(amxd_object_t* object,
+                              const char* req_path) {
+    amxd_object_t* sup_obj = NULL;
+    amxd_path_t path;
+
+    amxd_path_init(&path, req_path);
+
+    when_null(object, exit);
+    sup_obj = object;
+    when_str_empty(req_path, exit);
+
+    sup_obj = amxd_object_is_supported_impl(object, &path);
+
+exit:
+    amxd_path_clean(&path);
+    return (sup_obj != NULL);
 }

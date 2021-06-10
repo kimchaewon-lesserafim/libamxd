@@ -595,7 +595,7 @@ void test_find_fails_with_invalid_expression_part(UNUSED void** state) {
 
     object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[NotExisiting>400]");
     assert_null(object);
-    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_object_not_found);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_invalid_path);
 
     object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[UKey2==100");
     assert_null(object);
@@ -607,11 +607,11 @@ void test_find_fails_with_invalid_expression_part(UNUSED void** state) {
 
     object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[UKey1=='Z999']");
     assert_null(object);
-    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_object_not_found);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_ok);
 
     object = amxd_dm_findf(&dm, "MyObject.UKeyObject.[2A]");
     assert_null(object);
-    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_object_not_found);
+    assert_int_equal(amxd_dm_get_status(&dm), amxd_status_invalid_path);
 
     object = amxd_dm_findf(&dm, "MyObject.[2A]");
     assert_null(object);
