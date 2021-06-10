@@ -124,6 +124,10 @@ amxd_status_t amxd_object_func_set(amxd_object_t* object,
     if((rel_path != NULL) && (*rel_path != 0)) {
         retval = amxd_object_resolve_pathf_ext(object, &key_path, &paths, "%s", rel_path);
         when_failed(retval, exit);
+        if(amxc_llist_is_empty(&paths)) {
+            retval = amxd_status_object_not_found;
+            goto exit;
+        }
         amxc_llist_for_each(it, (&paths)) {
             amxc_string_t* path = amxc_string_from_llist_it(it);
             object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
