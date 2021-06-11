@@ -111,10 +111,6 @@ static amxd_status_t amxd_action_dummy_cb(amxd_object_t* object,
     amxd_status_t status = amxd_dm_invoke_action(child, NULL, reason, args, NULL);
     assert_int_equal(status, 0);
 
-    if(reason == action_object_destroy) {
-        amxd_object_free(&object);
-    }
-
     return status;
 }
 
@@ -131,10 +127,6 @@ static amxd_status_t amxd_action_invalid_cb(amxd_object_t* object,
     assert_ptr_not_equal(parent, NULL);
     amxd_status_t status = amxd_dm_invoke_action(parent, NULL, reason, args, NULL);
     assert_int_not_equal(status, 0);
-
-    if(reason == action_object_destroy) {
-        amxd_object_free(&object);
-    }
 
     return status;
 }
@@ -183,6 +175,10 @@ void test_amxd_object_recursive_del_inst_valid(UNUSED void** state) {
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "index", 1);
     assert_int_equal(amxd_dm_invoke_action(template, NULL, action_object_del_inst, &args, NULL), 0);
+    instance = amxd_object_findf(template, "1");
+    assert_non_null(instance);
+    assert_int_equal(amxd_dm_invoke_action(instance, NULL, action_object_destroy, NULL, NULL), 0);
+    assert_null(amxd_object_findf(template, "1"));
 
     amxc_var_clean(&args);
     amxd_dm_clean(&dm);
@@ -211,6 +207,7 @@ void test_amxd_object_recursive_del_inst_invalid(UNUSED void** state) {
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "index", 1);
     assert_int_not_equal(amxd_dm_invoke_action(template, NULL, action_object_del_inst, &args, NULL), 0);
+    assert_non_null(amxd_object_findf(template, "1."));
 
     amxc_var_clean(&args);
     amxd_dm_clean(&dm);
@@ -240,6 +237,7 @@ void test_amxd_object_recursive_destroy_valid(UNUSED void** state) {
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "index", 1);
     assert_int_equal(amxd_dm_invoke_action(template, NULL, action_object_destroy, &args, NULL), 0);
+    assert_null(amxd_dm_findf(&dm, "parent"));
 
     amxc_var_clean(&args);
     amxd_dm_clean(&dm);
@@ -269,7 +267,8 @@ void test_amxd_object_recursive_destroy_invalid(UNUSED void** state) {
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "index", 1);
-    assert_int_not_equal(amxd_dm_invoke_action(template, NULL, action_object_destroy, &args, NULL), 0);
+    assert_int_equal(amxd_dm_invoke_action(template, NULL, action_object_destroy, &args, NULL), 0);
+    assert_null(amxd_dm_findf(&dm, "parent.1.subtempl."));
 
     amxc_var_clean(&args);
     amxd_dm_clean(&dm);

@@ -261,29 +261,24 @@ static amxd_status_t amxd_dm_invoke_action_end(amxd_object_t* object,
                                                amxd_action_t reason,
                                                amxc_var_t* retval) {
     amxd_status_t new_status = status;
-    if(status == amxd_status_ok) {
-        switch(reason) {
-        case action_object_destroy:
-            amxd_object_free(&object);
-            break;
-        case action_param_destroy:
-            amxd_param_free(&param);
-            break;
-        case action_object_add_inst:
+    switch(reason) {
+    case action_object_destroy:
+        amxd_object_free(&object);
+        new_status = amxd_status_ok;
+        break;
+    case action_param_destroy:
+        amxd_param_free(&param);
+        new_status = amxd_status_ok;
+        break;
+    case action_object_add_inst:
+        if(status == amxd_status_ok) {
             new_status = amxd_dm_check_add_inst_retval(retval);
-            break;
-        default:
-            break;
-        }
-    } else {
-        switch(reason) {
-        case action_object_add_inst: {
+        } else {
             amxd_dm_cleanup_add_inst(object, retval);
         }
         break;
-        default:
-            break;
-        }
+    default:
+        break;
     }
 
     return new_status;

@@ -82,6 +82,19 @@
 
 #include <amxc/amxc_macros.h>
 static amxd_dm_t dm;
+static int counter = 0;
+
+static amxd_status_t amxd_action_dummy_cb(UNUSED amxd_object_t* const object,
+                                          UNUSED amxd_param_t* const param,
+                                          UNUSED amxd_action_t reason,
+                                          UNUSED const amxc_var_t* const args,
+                                          UNUSED amxc_var_t* const retval,
+                                          UNUSED void* priv) {
+    counter++;
+    assert_true(counter < 100);
+
+    return amxd_status_unknown_error;
+}
 
 static amxd_object_t* test_build_dm(void) {
     amxd_object_t* object = NULL;
@@ -91,6 +104,7 @@ static amxd_object_t* test_build_dm(void) {
     assert_int_equal(amxd_dm_init(&dm), 0);
 
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "parent"), 0);
+    assert_int_equal(amxd_object_add_action_cb(template, action_object_destroy, amxd_action_dummy_cb, NULL), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, template), 0);
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "child"), 0);
     assert_int_equal(amxd_object_add_object(template, object), 0);
@@ -112,8 +126,17 @@ static amxd_object_t* test_build_dm(void) {
     assert_int_equal(amxd_object_add_param(object, param), 0);
     assert_int_equal(amxd_param_new(&param, "child_param3", AMXC_VAR_ID_UINT64), 0);
     assert_int_equal(amxd_object_add_param(object, param), 0);
+    counter = 0;
 
     return template;
+}
+
+void test_amxd_object_destroy_action_can_not_fail(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+
+    template = test_build_dm();
+    assert_int_equal(amxd_dm_invoke_action(template, NULL, action_object_destroy, NULL, NULL), 0);
+    amxd_dm_clean(&dm);
 }
 
 void test_amxd_object_delete(UNUSED void** state) {

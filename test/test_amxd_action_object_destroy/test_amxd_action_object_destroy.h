@@ -61,6 +61,7 @@
 #ifndef __TEST_AMXD_ACTION_OBJECT_DESTROY_H__
 #define __TEST_AMXD_ACTION_OBJECT_DESTROY_H__
 
+void test_amxd_object_destroy_action_can_not_fail(void** state);
 void test_amxd_object_delete(void** state);
 void test_amxd_object_delete_with_cb(void** state);
 
