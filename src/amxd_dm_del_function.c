@@ -107,38 +107,22 @@ static void amxd_object_del_rv(amxd_object_t* const object,
 static bool amxd_del_is_path_valid(amxd_object_t* object,
                                    amxc_var_t* args) {
     bool is_valid = false;
-    uint32_t index = GET_UINT32(args, "index");
-    const char* name = GET_CHAR(args, "name");
     const char* rel_path = GET_CHAR(args, "rel_path");
-    const char* templ_path = NULL;
     char* obj_path = amxd_object_get_path(object, AMXD_OBJECT_TERMINATE |
                                           AMXD_OBJECT_INDEXED);
-    amxd_path_t full_path;
     amxc_llist_t paths;
     amxd_status_t retval = amxd_status_unknown_error;
     amxd_dm_t* dm = amxd_object_get_dm(object);
 
     amxc_llist_init(&paths);
-    amxd_path_init(&full_path, NULL);
-    amxd_path_setf(&full_path, false, "%s%s", obj_path, rel_path);
 
-    if((index == 0) && ((name == NULL) || (*name == 0))) {
-        // full path must reference instances
-        // remove last part
-        char* last = amxd_path_get_last(&full_path, true);
-        free(last);
-    }
+    is_valid = amxd_object_is_supported(object, rel_path);
+    when_false(is_valid, exit);
 
-    templ_path = amxd_path_get(&full_path, AMXD_OBJECT_TERMINATE);
-    retval = amxd_object_resolve_pathf(amxd_dm_get_root(dm), &paths, "%s", templ_path);
-    if(retval == amxd_status_object_not_found) {
-        char* last = amxd_path_get_last(&full_path, true);
-        free(last);
-        amxc_llist_clean(&paths, amxc_string_list_it_free);
-        templ_path = amxd_path_get(&full_path, AMXD_OBJECT_TERMINATE);
-        retval = amxd_object_resolve_pathf(amxd_dm_get_root(dm), &paths, "%s", templ_path);
-    }
+    is_valid = false;
+    retval = amxd_object_resolve_pathf(object, &paths, "%s", rel_path);
     when_failed(retval, exit);
+    when_true(amxc_llist_is_empty(&paths), exit);
 
     is_valid = true;
     amxc_llist_for_each(it, (&paths)) {
@@ -146,13 +130,13 @@ static bool amxd_del_is_path_valid(amxd_object_t* object,
         object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
         if((amxd_object_get_type(object) != amxd_object_template) &&
            ( amxd_object_get_type(object) != amxd_object_instance)) {
-            is_valid &= false;
+            is_valid = false;
+            break;
         }
     }
 
 exit:
     free(obj_path);
-    amxd_path_clean(&full_path);
     amxc_llist_clean(&paths, amxc_string_list_it_free);
 
     return is_valid;
@@ -219,12 +203,7 @@ amxd_status_t amxd_object_func_del(amxd_object_t* object,
 
     if((rel_path != NULL) && (*rel_path != 0)) {
         retval = amxd_object_resolve_pathf_ext(object, &key_path, &paths, "%s", rel_path);
-        if(retval != amxd_status_ok) {
-            if(retval == amxd_status_object_not_found) {
-                retval = amxd_status_ok;
-            }
-            goto exit;
-        }
+        when_failed(retval, exit);
         amxc_llist_for_each(it, (&paths)) {
             amxc_string_t* path = amxc_string_from_llist_it(it);
             object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
