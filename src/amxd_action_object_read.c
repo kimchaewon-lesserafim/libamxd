@@ -98,24 +98,41 @@ exit:
     return;
 }
 
+static bool amxd_action_object_has_parameter(const char* name, amxc_var_t* params) {
+    bool retval = false;
+
+    amxc_var_for_each(param, params) {
+        if(strcmp(name, GET_CHAR(param, NULL)) == 0) {
+            retval = true;
+            break;
+        }
+    }
+
+    return retval;
+}
+
 static amxd_status_t amxd_action_object_read_check_params(amxd_object_t* object,
                                                           const amxc_llist_t* names) {
     amxd_status_t status = amxd_status_ok;
+    amxc_var_t obj_params;
 
+    amxc_var_init(&obj_params);
     if(amxc_llist_is_empty(names)) {
         goto exit;
     }
 
+    amxd_object_list_params(object, &obj_params, amxd_dm_access_private);
     amxc_llist_iterate(it, names) {
         amxc_var_t* var_name = amxc_var_from_llist_it(it);
         const char* str_name = amxc_var_constcast(cstring_t, var_name);
-        if(amxd_object_get_param_def(object, str_name) == NULL) {
+        if(!amxd_action_object_has_parameter(str_name, &obj_params)) {
             status = amxd_status_parameter_not_found;
             break;
         }
     }
 
 exit:
+    amxc_var_clean(&obj_params);
     return status;
 }
 
@@ -179,6 +196,11 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
                 value = GET_ARG(&description, "value");
                 amxc_var_set_key(retval, name, value, AMXC_VAR_FLAG_DEFAULT);
             }
+            if(expr_status != amxp_expr_status_ok) {
+                status = amxd_status_parameter_not_found;
+                amxp_expr_clean(&expr);
+                goto exit;
+            }
         } else {
             value = amxc_var_add_new_key(retval, name);
             amxd_param_get_value(param, value);
@@ -187,14 +209,8 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
 
     if(expression != NULL) {
         amxp_expr_clean(&expr);
-        if(!amxc_htable_is_empty(amxc_var_constcast(amxc_htable_t, retval))) {
-            status = amxd_status_ok;
-        } else {
-            status = amxd_status_parameter_not_found;
-        }
-    } else {
-        status = amxd_status_ok;
     }
+    status = amxd_status_ok;
 
 exit:
     amxc_var_clean(&description);

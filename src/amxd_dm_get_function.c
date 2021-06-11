@@ -112,6 +112,13 @@ static void amxd_get_subobject(amxd_object_t* const object,
     data->status = amxd_dm_invoke_action(object, NULL, action_object_read, data->args, sub_obj);
     if(data->status != amxd_status_ok) {
         amxc_var_delete(&sub_obj);
+        if(data->status == amxd_status_object_not_found) {
+            // when not found an empty set can be returned.
+            // it is also possible that the object is not accessible (protected/private)
+            // and there for should not be added to the result list, but it should
+            // not result in an error.
+            data->status = amxd_status_ok;
+        }
     }
 
 exit:
