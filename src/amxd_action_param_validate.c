@@ -184,7 +184,7 @@ amxd_status_t amxd_action_param_validate(UNUSED amxd_object_t* object,
                                          amxd_param_t* param,
                                          amxd_action_t reason,
                                          const amxc_var_t* const args,
-                                         amxc_var_t* const retval,
+                                         UNUSED amxc_var_t* const retval,
                                          UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t temp;
@@ -207,7 +207,6 @@ amxd_status_t amxd_action_param_validate(UNUSED amxd_object_t* object,
                        exit,
                        status = amxd_status_invalid_value);
 
-    amxc_var_clean(retval);
     status = amxd_status_ok;
 
 exit:

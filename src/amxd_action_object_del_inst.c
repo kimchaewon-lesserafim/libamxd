@@ -110,7 +110,7 @@ amxd_status_t amxd_action_object_del_inst(amxd_object_t* const object,
                                           UNUSED amxd_param_t* const p,
                                           amxd_action_t reason,
                                           const amxc_var_t* const args,
-                                          amxc_var_t* const retval,
+                                          UNUSED amxc_var_t* const retval,
                                           UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     uint32_t index = 0;
@@ -137,8 +137,6 @@ amxd_status_t amxd_action_object_del_inst(amxd_object_t* const object,
                      status = amxd_status_object_not_found);
 
     status = amxd_action_del_inst(object, key, index, access, set_ro);
-
-    amxc_var_clean(retval);
 
 exit:
     free(key);

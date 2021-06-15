@@ -225,10 +225,12 @@ void test_amxd_object_add(UNUSED void** state) {
     instance = amxd_object_get_instance(template, NULL, amxc_var_constcast(uint32_t, amxc_var_get_key(&retval, "index", AMXC_VAR_FLAG_DEFAULT)));
     assert_ptr_not_equal(instance, NULL);
 
+    amxc_var_clean(&retval);
     assert_int_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
     instance = amxd_object_get_instance(template, NULL, amxc_var_constcast(uint32_t, amxc_var_get_key(&retval, "index", AMXC_VAR_FLAG_DEFAULT)));
     assert_ptr_not_equal(instance, NULL);
 
+    amxc_var_clean(&retval);
     assert_int_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, NULL, &retval, NULL), 0);
     instance = amxd_object_get_instance(template, NULL, amxc_var_constcast(uint32_t, amxc_var_get_key(&retval, "index", AMXC_VAR_FLAG_DEFAULT)));
     assert_ptr_not_equal(instance, NULL);
@@ -238,6 +240,7 @@ void test_amxd_object_add(UNUSED void** state) {
     assert_int_not_equal(amxd_action_object_add_inst(template, NULL, action_object_read, NULL, &retval, NULL), 0);
     assert_int_not_equal(amxd_action_object_add_inst(template, NULL, action_object_write, NULL, &retval, NULL), 0);
 
+    amxc_var_clean(&retval);
     assert_int_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
 
@@ -248,6 +251,7 @@ void test_amxd_object_add(UNUSED void** state) {
     amxc_var_add_key(uint32_t, &args, "index", 99);
     amxc_var_add_key(cstring_t, &args, "name", "MyTestInst");
     amxc_var_add_key(bool, &args, "set_priv", false);
+    amxc_var_clean(&retval);
     assert_int_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
     instance = amxd_object_get_instance(template, "MyTestInst", 0);
     assert_ptr_not_equal(instance, NULL);
@@ -256,8 +260,9 @@ void test_amxd_object_add(UNUSED void** state) {
 
     amxd_object_set_attr(template, amxd_oattr_read_only, false);
     amxd_object_set_attr(template, amxd_oattr_private, true);
+    amxc_var_clean(&retval);
     assert_int_not_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
-    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_NULL);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
@@ -266,6 +271,7 @@ void test_amxd_object_add(UNUSED void** state) {
     amxc_var_add_key(uint32_t, &args, "index", 99);
     amxc_var_add_key(cstring_t, &args, "name", "MyTestInst");
     amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
+    amxc_var_clean(&retval);
     assert_int_not_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
     instance = amxd_object_get_instance(template, "MyTestInst", 0);
     assert_ptr_not_equal(instance, NULL);
@@ -277,6 +283,7 @@ void test_amxd_object_add(UNUSED void** state) {
     amxc_var_add_key(uint32_t, &args, "index", 101);
     amxc_var_add_key(cstring_t, &args, "name", "MyTestInst2");
     amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
+    amxc_var_clean(&retval);
     assert_int_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
     instance = amxd_object_get_instance(template, "MyTestInst2", 0);
     assert_ptr_not_equal(instance, NULL);
@@ -289,6 +296,7 @@ void test_amxd_object_add(UNUSED void** state) {
     amxc_var_add_key(cstring_t, &args, "name", "MyTestInst3");
     amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
     amxc_var_add_key(bool, &args, "set_read_only", false);
+    amxc_var_clean(&retval);
     assert_int_not_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
     instance = amxd_object_get_instance(template, "MyTestInst3", 0);
     assert_ptr_equal(instance, NULL);

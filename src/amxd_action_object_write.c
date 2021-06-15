@@ -101,8 +101,7 @@ amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
                                              amxd_dm_access_t access,
                                              bool ro,
                                              bool allow_partial,
-                                             const amxc_var_t* values,
-                                             amxc_var_t* retval) {
+                                             const amxc_var_t* values) {
     amxd_status_t status = amxd_status_unknown_error;
     const amxc_htable_t* params = amxc_var_constcast(amxc_htable_t, values);
     amxd_path_t path;
@@ -118,8 +117,7 @@ amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
                              status = amxd_status_object_not_found);
             instance = amxd_object_get_instance(object, name, 0);
             when_null_status(instance, exit, status = amxd_status_object_not_found);
-            status = amxd_action_set_values(instance, access, ro,
-                                            allow_partial, value, retval);
+            status = amxd_action_set_values(instance, access, ro, allow_partial, value);
             when_failed(status, exit);
         } else {
             amxd_param_t* param = NULL;
@@ -177,14 +175,12 @@ amxd_status_t amxd_action_object_write(amxd_object_t* const object,
     set_read_only = GET_BOOL(args, "set_read_only");
 
     if(amxd_action_verify_access(object, access)) {
-        status = amxd_action_set_values(object, access, set_read_only,
-                                        allow_partial, params, retval);
+        status = amxd_action_set_values(object, access, set_read_only, allow_partial, params);
     } else {
         status = amxd_status_object_not_found;
     }
 
 exit:
-    amxc_var_clean(retval);
     return status;
 }
 

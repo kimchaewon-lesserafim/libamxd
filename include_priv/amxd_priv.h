@@ -88,8 +88,7 @@ amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
                                              amxd_dm_access_t access,
                                              bool ro,
                                              bool allow_partial,
-                                             const amxc_var_t* values,
-                                             amxc_var_t* retval);
+                                             const amxc_var_t* values);
 
 void PRIVATE amxd_param_free(amxd_param_t** param);
 

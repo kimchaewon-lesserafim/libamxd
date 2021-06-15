@@ -191,15 +191,10 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t* const templ,
                      exit,
                      status = amxd_status_invalid_action);
 
-    amxc_var_clean(retval);
-
     status = amxd_object_new_instance(&instance, templ, name, index, params);
     when_failed(status, exit);
 
-    // when adding a new instance, read-only parameters can be set
-    // TODO: allow partial
-    status = amxd_action_set_values(instance, amxd_dm_access_protected, true,
-                                    false, params, retval);
+    status = amxd_action_set_values(instance, access, true, false, params);
     if(status != amxd_status_ok) {
         amxd_object_delete(&instance);
         goto exit;
@@ -211,6 +206,20 @@ exit:
     amxc_var_clean(&templ_params);
     amxp_expr_delete(&expr);
     return status;
+}
+
+static bool amxd_action_add_inst_is_created(amxd_object_t* const object,
+                                            amxc_var_t* data) {
+    bool retval = false;
+
+    when_false(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE, exit);
+    when_null(GET_ARG(data, "index"), exit);
+    when_null(amxd_object_get_instance(object, NULL, GET_UINT32(data, "index")), exit);
+
+    retval = true;
+
+exit:
+    return retval;
 }
 
 amxd_status_t amxd_action_object_add_inst(amxd_object_t* const object,
@@ -226,7 +235,7 @@ amxd_status_t amxd_action_object_add_inst(amxd_object_t* const object,
     char* key = NULL;
     amxd_dm_access_t access = amxd_dm_access_public;
     bool set_ro = false;
-    amxc_var_t* temp = NULL;
+    bool is_created = false;
 
     when_null(object, exit);
     when_null(retval, exit);
@@ -234,9 +243,12 @@ amxd_status_t amxd_action_object_add_inst(amxd_object_t* const object,
                      exit,
                      status = amxd_status_function_not_implemented);
 
+    is_created = amxd_action_add_inst_is_created(object, retval);
+
     if(max != NULL) {
         uint32_t instances = amxd_object_get_instance_count(object);
         uint32_t max_inst = 0;
+        instances = is_created ? instances - 1 : instances;
         if(amxc_var_type_of(max) == AMXC_VAR_ID_CSTRING) {
             amxc_var_t* ref_value = amxd_resolve_param_ref(amxd_object_get_dm(object), max);
             max = ref_value == NULL ? max : ref_value;
@@ -248,14 +260,16 @@ amxd_status_t amxd_action_object_add_inst(amxd_object_t* const object,
         }
     }
 
-    temp = amxc_var_get_key(args, "index", AMXC_VAR_FLAG_DEFAULT);
-    index = amxc_var_is_null(temp) ? 0 : amxc_var_dyncast(uint32_t, temp);
-    temp = amxc_var_get_key(args, "name", AMXC_VAR_FLAG_DEFAULT);
-    key = amxc_var_is_null(temp) ? NULL : amxc_var_dyncast(cstring_t, temp);
-    params = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
-    access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
-    temp = amxc_var_get_key(args, "set_read_only", AMXC_VAR_FLAG_DEFAULT);
-    set_ro = amxc_var_is_null(temp) ? false : amxc_var_dyncast(bool, temp);
+    if(is_created) {
+        status = amxd_status_ok;
+        goto exit;
+    }
+
+    index = GET_UINT32(args, "index");
+    key = amxc_var_dyncast(cstring_t, GET_ARG(args, "name"));
+    params = GET_ARG(args, "parameters");
+    access = (amxd_dm_access_t) GET_UINT32(args, "access");
+    set_ro = GET_BOOL(args, "set_read_only");
 
     when_true_status(!amxd_action_verify_access(object, access),
                      exit,

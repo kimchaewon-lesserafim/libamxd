@@ -73,7 +73,7 @@ amxd_status_t amxd_action_object_destroy(amxd_object_t* object,
                                          UNUSED amxd_param_t* const p,
                                          amxd_action_t reason,
                                          UNUSED const amxc_var_t* const args,
-                                         amxc_var_t* const retval,
+                                         UNUSED amxc_var_t* const retval,
                                          UNUSED void* priv) {
     amxd_status_t status = amxd_status_ok;
 
@@ -81,9 +81,6 @@ amxd_status_t amxd_action_object_destroy(amxd_object_t* object,
     when_true_status(reason != action_object_destroy,
                      exit,
                      status = amxd_status_function_not_implemented);
-
-
-    amxc_var_clean(retval);
 
 exit:
     return status;

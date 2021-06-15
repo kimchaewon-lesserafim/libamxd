@@ -104,6 +104,7 @@ static amxd_status_t amxd_dm_invoke_action_impl(amxc_llist_t* fns,
                                                 const amxc_var_t* const args,
                                                 amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_function_not_implemented;
+    amxc_var_clean(retval);
     amxc_llist_for_each(it, fns) {
         amxd_dm_cb_t* cb_fn = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);
         if((cb_fn->reason != action_any) &&
