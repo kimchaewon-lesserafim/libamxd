@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.0.4 - 2021-06-15(08:31:34 +0000)
+
+### Fixes
+
+- When multiple add-inst action callbacks are added to an multi-instance object multiple instances are created
+- Destroy function will be called forever if it does not get an amxd_status_ok
+
 ## Release v3.0.3 - 2021-06-11(09:20:02 +0000)
 
 ### Fixes

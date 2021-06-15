@@ -1,3 +1,10 @@
+libamxd (3.0.4) unstable; urgency=medium
+
+  * When multiple add-inst action callbacks are added to an multi-instance object multiple instances are created
+  * Destroy function will be called forever if it does not get an amxd_status_ok
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 15 Jun 2021 08:31:34 +0000
+
 libamxd (3.0.3) unstable; urgency=medium
 
   * Fixes checking of parameter names
