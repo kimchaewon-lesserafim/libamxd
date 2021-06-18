@@ -474,6 +474,36 @@ amxd_status_t amxd_trans_set_cstring_t(amxd_trans_t* const trans,
 }
 
 static inline
+amxd_status_t amxd_trans_set_scv_string_t(amxd_trans_t* const trans,
+                                          const char* name,
+                                          const char* value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(csv_string_t, &new_value, value);
+    status = amxd_trans_set_param(trans, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+static inline
+amxd_status_t amxd_trans_set_ssv_string_t(amxd_trans_t* const trans,
+                                          const char* name,
+                                          const char* value) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t new_value;
+
+    amxc_var_init(&new_value);
+    amxc_var_set(ssv_string_t, &new_value, value);
+    status = amxd_trans_set_param(trans, name, &new_value);
+
+    amxc_var_clean(&new_value);
+    return status;
+}
+
+static inline
 amxd_status_t amxd_trans_set_bool(amxd_trans_t* const trans,
                                   const char* name,
                                   bool value) {
