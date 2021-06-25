@@ -221,8 +221,7 @@ static void amxd_trans_add_validate(amxd_trans_t* trans,
         size_t length = strlen(val_info->path);
         if(length <= path_len) {
             if((strncmp(object_path, val_info->path, length) == 0) &&
-               (((val_info->reason == action_object_add_inst) ||
-                 ( val_info->reason == action_object_del_inst)))) {
+               (val_info->reason == action_object_del_inst)) {
                 break;
             }
             if((length == path_len) &&

@@ -70,6 +70,7 @@ int main(void) {
         cmocka_unit_test(test_can_start_and_stop_periodic_inform),
         cmocka_unit_test(test_only_one_periodic_inform_per_object),
         cmocka_unit_test(test_timer_stops_when_object_is_destroyed),
+        cmocka_unit_test(test_events_are_not_duplicated),
     };
     return cmocka_run_group_tests(tests, test_object_event_setup, test_object_event_teardown);
 }

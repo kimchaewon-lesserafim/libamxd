@@ -81,6 +81,7 @@
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_object_event.h>
+#include <amxd/amxd_transaction.h>
 
 #include "test_amxd_object_event.h"
 
@@ -270,4 +271,33 @@ void test_timer_stops_when_object_is_destroyed(UNUSED void** state) {
     assert_int_equal(counter, 1);
     amxp_timer_delete(&expire);
     amxp_slot_disconnect(&dm.sigmngr, "dm:periodic-inform", test_event_handler);
+}
+
+void test_events_are_not_duplicated(UNUSED void** state) {
+    amxd_trans_t transaction;
+    int counter = 0;
+    amxd_object_t* child_object = NULL;
+    amxd_object_t* child_object2 = NULL;
+    amxd_object_t* root = amxd_dm_findf(&dm, "MyRootObject");
+
+    amxp_slot_connect(&dm.sigmngr, "*", NULL, test_event_handler, &counter);
+
+    assert_int_equal(amxd_object_new(&child_object, amxd_object_template, "MyTemplate"), 0);
+    assert_int_equal(amxd_object_add_object(root, child_object), 0);
+    assert_int_equal(amxd_object_new(&child_object2, amxd_object_template, "MySubTemplate"), 0);
+    assert_int_equal(amxd_object_add_object(child_object, child_object2), 0);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyRootObject.MyTemplate.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".MySubTemplate.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(counter, 5); // 2 instance add + 3 object added
+
+    amxd_trans_clean(&transaction);
 }

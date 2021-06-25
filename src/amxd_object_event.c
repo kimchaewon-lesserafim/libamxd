@@ -151,6 +151,21 @@ exit:
     return retval;
 }
 
+static bool amxd_object_event_filter_add(amxd_object_t* const object,
+                                         int32_t depth,
+                                         void* priv) {
+    bool retval = amxd_object_event_filter(object, depth, priv);
+    when_false(retval, exit);
+
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        retval = false;
+        goto exit;
+    }
+
+exit:
+    return retval;
+}
+
 static void amxd_object_send_event_add(amxd_object_t* const object,
                                        UNUSED int32_t depth,
                                        void* priv) {
@@ -232,12 +247,16 @@ void amxd_object_send_add_inst(amxd_object_t* instance, bool trigger) {
     when_null(instance, exit);
     when_true(amxd_object_get_type(instance) != amxd_object_instance, exit);
 
-    amxd_object_hierarchy_walk(instance,
-                               amxd_direction_down,
-                               amxd_object_event_filter,
-                               amxd_object_send_event_add,
-                               INT32_MAX,
-                               &trigger);
+    amxd_object_send_event_add(instance, INT32_MAX, &trigger);
+    amxd_object_for_each(child, it, instance) {
+        amxd_object_t* object = amxc_container_of(it, amxd_object_t, it);
+        amxd_object_hierarchy_walk(object,
+                                   amxd_direction_down,
+                                   amxd_object_event_filter_add,
+                                   amxd_object_send_event_add,
+                                   INT32_MAX,
+                                   &trigger);
+    }
 
 exit:
     return;

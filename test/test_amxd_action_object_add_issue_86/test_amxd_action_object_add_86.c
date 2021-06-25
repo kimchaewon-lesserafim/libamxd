@@ -141,16 +141,10 @@ static amxd_object_t* test_build_dm(void) {
     amxd_object_t* object = NULL;
     amxd_object_t* template = NULL;
     amxd_param_t* param = NULL;
-    amxc_var_t* data = NULL;
     amxc_var_t* max = NULL;
-    amxc_var_t* max_param = NULL;
 
-    amxc_var_new(&data);
     amxc_var_new(&max);
-    amxc_var_new(&max_param);
-    amxc_var_set(int64_t, data, 10);
     amxc_var_set(int32_t, max, 3);
-    amxc_var_set(cstring_t, max_param, "MyRoot.Max");
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
