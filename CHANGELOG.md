@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.1.0 - 2021-06-28(12:46:02 +0000)
+
+### New
+
+- Make it possible for RPC methods to defer the result
+
+### Fixes
+
+- The data model  is sending to many events
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v3.0.6 - 2021-06-21(07:40:09 +0000)
 
 ### Changes

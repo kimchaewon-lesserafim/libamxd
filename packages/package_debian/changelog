@@ -1,3 +1,11 @@
+libamxd (3.1.0) unstable; urgency=medium
+
+  * Make it possible for RPC methods to defer the result
+  * The data model  is sending to many events
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 28 Jun 2021 12:46:02 +0000
+
 libamxd (3.0.6) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
