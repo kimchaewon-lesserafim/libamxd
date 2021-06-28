@@ -61,16 +61,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <amxc/amxc.h>
-#include <amxp/amxp_signal.h>
-#include <amxp/amxp_timer.h>
+#include "amxd_priv.h"
 
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_object_event.h>
 #include <amxd/amxd_transaction.h>
 
-#include "amxd_priv.h"
 #include "amxd_assert.h"
 
 typedef struct _validate {

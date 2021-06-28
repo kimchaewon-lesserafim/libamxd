@@ -737,6 +737,8 @@ amxd_status_t amxd_object_describe(amxd_object_t* const param,
                                    uint32_t flags,
                                    amxd_dm_access_t access);
 
+amxd_object_t* amxd_object_get_base(const amxd_object_t* const object);
+
 static inline
 amxc_llist_it_t* amxd_object_first_function(const amxd_object_t* const object) {
     return object == NULL ? NULL : amxc_llist_get_first(&object->functions);

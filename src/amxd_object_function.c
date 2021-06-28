@@ -66,16 +66,14 @@
 #include <string.h>
 #include <ctype.h>
 
-#include <amxc/amxc.h>
-#include <amxp/amxp_signal.h>
+#include "amxd_priv.h"
 
 #include <amxd/amxd_common.h>
-#include <amxd/amxd_types.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_function.h>
 
-#include "amxd_priv.h"
+#include "amxd_dm_priv.h"
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
@@ -130,6 +128,8 @@ exit:
 
 static void amxd_function_remove_in_args(amxd_function_t* func,
                                          amxc_var_t* args) {
+    amxc_var_t* call_id = GET_ARG(args, "_call_id");
+    amxc_var_delete(&call_id);
     amxc_llist_for_each(it, (&func->args)) {
         amxd_func_arg_t* arg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
         amxc_var_t* in_arg = amxc_var_get_key(args,
@@ -139,6 +139,36 @@ static void amxd_function_remove_in_args(amxd_function_t* func,
             amxc_var_delete(&in_arg);
         }
     }
+}
+
+static amxd_status_t amxd_object_invoke_check(amxd_object_t* const object,
+                                              amxd_function_t** func,
+                                              const char* func_name,
+                                              amxc_var_t* const args) {
+    amxd_status_t retval = amxd_status_unknown_error;
+
+    when_null(object, exit);
+    when_str_empty_status(func_name, exit, retval = amxd_status_invalid_name);
+    when_null_status(args, exit, retval = amxd_status_invalid_function_argument);
+    when_true_status(amxc_var_type_of(args) != AMXC_VAR_ID_HTABLE,
+                     exit,
+                     retval = amxd_status_invalid_function_argument);
+    *func = amxd_object_get_function(object, func_name);
+    when_null_status(*func, exit, retval = amxd_status_function_not_found);
+    when_true_status(!amxd_function_are_args_valid(*func, args),
+                     exit,
+                     retval = amxd_status_invalid_function_argument);
+    when_true_status(!amxd_object_can_invoke_function(object, *func),
+                     exit,
+                     retval = amxd_status_invalid_function);
+    when_null_status((*func)->impl,
+                     exit,
+                     retval = amxd_status_function_not_implemented);
+
+    retval = amxd_status_ok;
+
+exit:
+    return retval;
 }
 
 amxd_status_t amxd_object_add_function(amxd_object_t* const object,
@@ -242,28 +272,26 @@ amxd_status_t amxd_object_invoke_function(amxd_object_t* const object,
                                           amxc_var_t* const ret) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxd_function_t* func = NULL;
-    when_null(object, exit);
-    when_null(ret, exit);
-    when_str_empty_status(func_name, exit, retval = amxd_status_invalid_name);
-    when_null_status(args, exit, retval = amxd_status_invalid_function_argument);
-    when_true_status(amxc_var_type_of(args) != AMXC_VAR_ID_HTABLE,
-                     exit,
-                     retval = amxd_status_invalid_function_argument);
 
-    func = amxd_object_get_function(object, func_name);
-    when_null_status(func, exit, retval = amxd_status_function_not_found);
-    when_true_status(!amxd_function_are_args_valid(func, args),
-                     exit,
-                     retval = amxd_status_invalid_function_argument);
-    when_true_status(!amxd_object_can_invoke_function(object, func),
-                     exit,
-                     retval = amxd_status_invalid_function);
-    when_null_status(func->impl,
-                     exit,
-                     retval = amxd_status_function_not_implemented);
+    when_null(ret, exit);
+    retval = amxd_object_invoke_check(object, &func, func_name, args);
+    when_failed(retval, exit);
 
     retval = func->impl(object, func, args, ret);
     amxd_function_remove_in_args(func, args);
+
+    if(retval == amxd_status_deferred) {
+        amxd_dm_t* dm = amxd_object_get_dm(object);
+        uint64_t call_id = amxc_var_constcast(uint64_t, ret);
+        amxd_deferred_ctx_t* call_ctx = amxd_find_deferred(call_id);
+        if(call_ctx == NULL) {
+            retval = amxd_status_unknown_error;
+            amxc_var_clean(ret);
+            goto exit;
+        }
+
+        amxc_llist_append(&dm->deferred, &call_ctx->dm_it);
+    }
 
 exit:
     return retval;

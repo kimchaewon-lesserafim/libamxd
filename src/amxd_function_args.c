@@ -66,16 +66,12 @@
 #include <string.h>
 #include <ctype.h>
 
-#include <amxc/amxc.h>
-
-#include <amxp/amxp_signal.h>
+#include "amxd_priv.h"
 
 #include <amxd/amxd_common.h>
-#include <amxd/amxd_types.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_function.h>
 
-#include "amxd_priv.h"
 #include "amxd_assert.h"
 
 static amxd_status_t amxd_function_arg_init(amxd_func_arg_t* const arg,

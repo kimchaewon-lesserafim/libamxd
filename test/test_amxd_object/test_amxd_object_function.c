@@ -81,6 +81,7 @@
 static amxd_dm_t dm;
 static int count1 = 0;
 static int count2 = 0;
+static uint64_t call_id = 0;
 
 static amxd_status_t test_func(amxd_object_t* object,
                                amxd_function_t* func,
@@ -110,6 +111,53 @@ static amxd_status_t test_func2(amxd_object_t* object,
     count2++;
 
     return 0;
+}
+
+static amxd_status_t test_deferred_func(amxd_object_t* object,
+                                        amxd_function_t* func,
+                                        amxc_var_t* args,
+                                        amxc_var_t* ret) {
+    assert_ptr_not_equal(object, NULL);
+    assert_ptr_not_equal(func, NULL);
+    assert_ptr_not_equal(args, NULL);
+    assert_ptr_not_equal(ret, NULL);
+    assert_int_equal(amxc_var_type_of(args), AMXC_VAR_ID_HTABLE);
+
+    call_id = 0;
+    assert_int_not_equal(amxd_function_defer(NULL, &call_id, ret, NULL, NULL), 0);
+    assert_int_equal(call_id, 0);
+    assert_int_not_equal(amxd_function_defer(func, &call_id, NULL, NULL, NULL), 0);
+    assert_int_equal(call_id, 0);
+    assert_int_not_equal(amxd_function_defer(func, NULL, ret, NULL, NULL), 0);
+
+    assert_int_equal(amxd_function_defer(func, &call_id, ret, NULL, NULL), 0);
+
+    return amxd_status_deferred;
+}
+
+static void test_deferred_cancel(UNUSED uint64_t id, void* const priv) {
+    assert_non_null(priv);
+    assert_ptr_equal(priv, &dm);
+}
+
+static void test_deferred_done(UNUSED const amxc_var_t* const data, void* const priv) {
+    assert_non_null(priv);
+    assert_ptr_equal(priv, &dm);
+}
+
+static amxd_status_t test_deferred_func_cancel(amxd_object_t* object,
+                                               amxd_function_t* func,
+                                               amxc_var_t* args,
+                                               amxc_var_t* ret) {
+    assert_ptr_not_equal(object, NULL);
+    assert_ptr_not_equal(func, NULL);
+    assert_ptr_not_equal(args, NULL);
+    assert_ptr_not_equal(ret, NULL);
+    assert_int_equal(amxc_var_type_of(args), AMXC_VAR_ID_HTABLE);
+
+    amxd_function_defer(func, &call_id, ret, test_deferred_cancel, &dm);
+
+    return amxd_status_deferred;
 }
 
 void test_amxd_object_add_function(UNUSED void** state) {
@@ -417,6 +465,211 @@ void test_amxd_object_invoke_function(UNUSED void** state) {
     amxc_var_clean(&ret);
     amxd_dm_clean(&dm);
 }
+
+void text_amxd_object_deferred_function_no_callbacks(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_function_t* function = NULL;
+    uint64_t local_call_id = 0;
+
+    amxc_var_t args;
+    amxc_var_t ret;
+
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_init(&ret);
+
+    assert_int_equal(amxd_dm_init(&dm), 0);
+
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "child"), 0);
+    assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
+    assert_int_equal(amxd_function_new(&function, "deferred_func", AMXC_VAR_ID_CSTRING, test_deferred_func), 0);
+    assert_int_equal(amxd_object_add_function(object, function), 0);
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(local_call_id, call_id);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    amxd_function_deferred_remove(local_call_id);
+    while(amxp_signal_read() == 0) {
+    }
+    amxd_function_deferred_remove(local_call_id);
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(local_call_id, call_id);
+    amxd_function_deferred_remove(local_call_id);
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(local_call_id, call_id);
+    amxd_function_deferred_done(local_call_id, amxd_status_ok, NULL, NULL);
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    amxc_var_set(bool, &ret, true);
+    assert_int_equal(amxd_function_deferred_done(local_call_id, amxd_status_ok, &args, &ret), 0);
+    assert_int_not_equal(amxd_function_deferred_done(local_call_id, amxd_status_ok, &args, &ret), 0);
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(local_call_id, call_id);
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(local_call_id, call_id);
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+    amxd_dm_clean(&dm);
+}
+
+void text_amxd_object_deferred_function_cancel_callback(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_function_t* function = NULL;
+    uint64_t local_call_id = 0;
+
+    amxc_var_t args;
+    amxc_var_t ret;
+
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_init(&ret);
+
+    assert_int_equal(amxd_dm_init(&dm), 0);
+
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "child"), 0);
+    assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
+    assert_int_equal(amxd_function_new(&function, "deferred_func", AMXC_VAR_ID_CSTRING, test_deferred_func_cancel), 0);
+    assert_int_equal(amxd_object_add_function(object, function), 0);
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(local_call_id, call_id);
+    assert_ptr_equal(amxd_function_deferred_get_priv(local_call_id), &dm);
+    assert_null(amxd_function_deferred_get_priv(local_call_id + 1));
+    while(amxp_signal_read() == 0) {
+    }
+
+    amxd_function_deferred_remove(local_call_id);
+    assert_null(amxd_function_deferred_get_priv(local_call_id));
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(local_call_id, call_id);
+    amxd_function_deferred_remove(local_call_id);
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    amxd_function_deferred_done(local_call_id, amxd_status_ok, NULL, NULL);
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    amxc_var_set(bool, &ret, true);
+    assert_int_equal(amxd_function_deferred_done(local_call_id, amxd_status_ok, &args, &ret), 0);
+    assert_int_not_equal(amxd_function_deferred_done(local_call_id, amxd_status_ok, &args, &ret), 0);
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(local_call_id, call_id);
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+    amxd_dm_clean(&dm);
+}
+
+void text_amxd_object_deferred_function_done_callback(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_function_t* function = NULL;
+    uint64_t local_call_id = 0;
+
+    amxc_var_t args;
+    amxc_var_t ret;
+
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_init(&ret);
+
+    assert_int_equal(amxd_dm_init(&dm), 0);
+
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "child"), 0);
+    assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
+    assert_int_equal(amxd_function_new(&function, "deferred_func", AMXC_VAR_ID_CSTRING, test_deferred_func), 0);
+    assert_int_equal(amxd_object_add_function(object, function), 0);
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(local_call_id, call_id);
+    assert_int_equal(amxd_function_set_deferred_cb(local_call_id, test_deferred_done, &dm), 0);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    amxd_function_deferred_remove(local_call_id);
+    while(amxp_signal_read() == 0) {
+    }
+    amxd_function_deferred_remove(local_call_id);
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(local_call_id, call_id);
+    assert_int_equal(amxd_function_set_deferred_cb(local_call_id, test_deferred_done, &dm), 0);
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(local_call_id, call_id);
+    assert_int_equal(amxd_function_set_deferred_cb(local_call_id, test_deferred_done, &dm), 0);
+    amxd_function_deferred_done(local_call_id, amxd_status_ok, NULL, NULL);
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    amxc_var_set(bool, &ret, true);
+    assert_int_equal(amxd_function_set_deferred_cb(local_call_id, test_deferred_done, &dm), 0);
+    assert_int_equal(amxd_function_deferred_done(local_call_id, amxd_status_ok, &args, &ret), 0);
+    assert_int_not_equal(amxd_function_deferred_done(local_call_id, amxd_status_ok, &args, &ret), 0);
+    assert_int_not_equal(amxd_function_set_deferred_cb(local_call_id, test_deferred_done, &dm), 0);
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(local_call_id, call_id);
+    assert_int_equal(amxd_function_set_deferred_cb(local_call_id, test_deferred_done, &dm), 0);
+    assert_int_equal(amxd_object_invoke_function(object, "deferred_func", &args, &ret), amxd_status_deferred);
+    local_call_id = amxc_var_constcast(uint64_t, &ret);
+    assert_int_equal(local_call_id, call_id);
+    assert_int_equal(amxd_function_set_deferred_cb(local_call_id, test_deferred_done, &dm), 0);
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+    amxd_dm_clean(&dm);
+}
+
 
 void test_amxd_object_count_functions(UNUSED void** state) {
     amxd_object_t* template = NULL;

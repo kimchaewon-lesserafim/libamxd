@@ -104,6 +104,9 @@ void test_amxd_object_get_function(void** state);
 void test_amxd_object_get_function_invalid_args(void** state);
 void test_amxd_object_get_functions(void** state);
 void test_amxd_object_invoke_function(void** state);
+void text_amxd_object_deferred_function_no_callbacks(void** state);
+void text_amxd_object_deferred_function_cancel_callback(void** state);
+void text_amxd_object_deferred_function_done_callback(void** state);
 void test_amxd_object_count_functions(void** state);
 
 void test_amxd_object_add_parameter(void** state);

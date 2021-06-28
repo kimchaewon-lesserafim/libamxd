@@ -80,6 +80,8 @@ extern "C"
    @defgroup amxd_rpc_methods Define RPC methods
  */
 
+typedef void (* amxd_deferred_cancel_t) (uint64_t call_id, void* const priv);
+
 /**
    @ingroup amxd_rpc_methods
    @brief
@@ -461,6 +463,123 @@ amxd_status_t amxd_function_set_impl(amxd_function_t* const func,
 amxd_status_t amxd_function_describe(amxd_function_t* const func,
                                      amxc_var_t* const value);
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Creates a deferred RPC context
+
+   If an RPC method can take a while before it can return the result, it can
+   reply the result later (ie asynchronous I/O). To indicate the result will
+   be available later, the RPC method must return status @ref amxd_status_defer
+   and must call this function before returning.
+
+   When the result is available (ie asynchronous I/O is done), the method
+   @ref amxd_function_deferred_done must be called.
+
+   It is also possible to remove the deferred call by calling
+   @ref amxd_function_deferred_remove. This will send an error back to the caller.
+
+   @param func pointer to a function definition
+   @param call_id each deferred method gets a call_id, it will be filled in this
+                  integer. The call_id is needed in all other calls related
+                  to deferred RPC methods
+   @param ret The call id will also be filled in the return value of the RPC method.
+              This will enable the caller to add a callback function to get informed
+              when the result is available.
+   @param cancel_fn Optionally a cancel callback function can be given. This
+                    will be called when the deferred function is removed.
+   @param priv Some private data for the callee, will be provided to the
+               cancel callback function. Typically used to be able to free
+               allocated memory when the deferred function is canceled.
+
+   @return
+   amxd_status_ok when the deferred context is created or another status when
+   an error has occurred.
+ */
+amxd_status_t amxd_function_defer(const amxd_function_t* const func,
+                                  uint64_t* call_id,
+                                  amxc_var_t* const ret,
+                                  amxd_deferred_cancel_t cancel_fn,
+                                  void* priv);
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Removes a deferred RPC context
+
+   A deferred function context can be removed by the caller or the callee.
+
+   When the caller wants to remove a deferred function its deferred callback
+   must be removed first.
+
+   If the callee wants to remove a deferred function its cancel callback must
+   be removed first.
+
+   @param call_id The id of the deferred function.
+ */
+void amxd_function_deferred_remove(uint64_t call_id);
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Gets the callee private data of an deferred function
+
+   When a callee creates a deferred function contexts it can provide private data.
+   Using this method it can retrieve the private data using the deferred call id.
+
+   @param call_id The id of the deferred function.
+
+   @return
+   The private data that was set with @ref amxd_function_defer
+ */
+void* amxd_function_deferred_get_priv(uint64_t call_id);
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Sets a callback function to get the result of the deferred call.
+
+   When a caller invokes an object method with @ref amxd_object_invoke_function
+   and gets `amxd_status_defer` as  status code, the caller can set a callback
+   function that will be called when the deferred methods finishes.
+
+   The call identifier will be provided in the return value.
+
+   @param call_id The id of the deferred function.
+   @param cb The callback function
+   @param priv Some private data, will be passed to the callback function
+
+   @return
+   amxd_status_ok when the callback function is set or another status when
+   an error has occurred.
+ */
+amxd_status_t amxd_function_set_deferred_cb(uint64_t call_id,
+                                            amxp_deferred_fn_t cb,
+                                            void* priv);
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Finishes a deferred method and removes the deferred function context
+
+   When the result is available, a callee can finish the deferred method by calling
+   this function. It must provide the final status and the return value.
+
+   This will trigger the callback function registered by the caller.
+
+   @param call_id The id of the deferred function.
+   @param status The final status of the RPC method
+   @param out_args Out arguments if any (can be NULL)
+   @param ret The return value of the RPC method
+
+   @return
+   amxd_status_ok if the reply was send or another status when an error has
+   occured.
+ */
+amxd_status_t amxd_function_deferred_done(uint64_t call_id,
+                                          amxd_status_t status,
+                                          amxc_var_t* out_args,
+                                          amxc_var_t* ret);
 /**
    @ingroup amxd_rpc_methods
    @brief

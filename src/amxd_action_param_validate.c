@@ -61,10 +61,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <amxc/amxc.h>
-#include <amxp/amxp_signal.h>
+#include "amxd_priv.h"
 
-#include <amxd/amxd_types.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_path.h>
 #include <amxd/amxd_action.h>
@@ -73,7 +71,6 @@
 #include <amxd/amxd_object_parameter.h>
 #include <amxd/amxd_object_hierarchy.h>
 
-#include "amxd_priv.h"
 #include "amxd_assert.h"
 
 static amxd_status_t amxd_param_check_minimum(amxd_param_t* param,

@@ -61,18 +61,14 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include <amxc/amxc.h>
-#include <amxc/amxc_common.h>
-#include <amxp/amxp_signal.h>
+#include "amxd_priv.h"
 
-#include <amxd/amxd_types.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_path.h>
 #include <amxd/amxd_dm_functions.h>
 #include <amxd/amxd_transaction.h>
 
-#include "amxd_priv.h"
 #include "amxd_assert.h"
 #include "amxd_object_priv.h"
 #include "amxd_dm_priv.h"

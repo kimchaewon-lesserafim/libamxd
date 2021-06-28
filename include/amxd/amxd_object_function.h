@@ -67,6 +67,7 @@ extern "C"
 #endif
 
 #include <stdint.h>
+#include <amxp/amxp_signal.h>
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_function.h>
 
@@ -219,6 +220,10 @@ amxd_status_t amxd_object_describe_functions(amxd_object_t* const object,
 
    To call a function of a remote data model (data model in another process),
    use the amxb (BAAPI) function amxb_invoke.
+
+   When status amxd_status_deferred is returned, the ret will contain the call id
+   and the real return value and status will be returned later. Use @ref
+   amxd_object_set_deferred_cb to register a callback function.
 
    @param object the object pointer
    @param func_name name of the function

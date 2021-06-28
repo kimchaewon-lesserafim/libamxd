@@ -66,6 +66,10 @@ extern "C"
 #endif
 
 #include <amxc/amxc_macros.h>
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
+
+#include <amxd/amxd_types.h>
 
 typedef amxd_status_t (* list_part_fn_t) (amxd_object_t* const object,
                                           const amxc_var_t* args,

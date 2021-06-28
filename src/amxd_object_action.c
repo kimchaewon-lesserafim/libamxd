@@ -66,17 +66,14 @@
 #include <string.h>
 #include <ctype.h>
 
-#include <amxc/amxc.h>
-#include <amxp/amxp_signal.h>
+#include "amxd_priv.h"
 
 #include <amxd/amxd_common.h>
-#include <amxd/amxd_types.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_function.h>
 #include <amxd/amxd_parameter.h>
 
-#include "amxd_priv.h"
 #include "amxd_assert.h"
 
 amxd_status_t amxd_object_add_action_cb(amxd_object_t* const object,

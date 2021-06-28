@@ -259,6 +259,10 @@ exit:
     return status;
 }
 
+static int isdot(int c) {
+    return (c == '.') ? 1 : 0;
+}
+
 amxd_status_t amxd_path_init(amxd_path_t* path,
                              const char* object_path) {
     amxd_status_t status = amxd_status_unknown_error;
@@ -411,7 +415,7 @@ const char* amxd_path_get(amxd_path_t* path, int flags) {
             amxc_string_append(&path->path, ".", 1);
         }
     } else {
-        amxc_string_trimr(&path->path, ispunct);
+        amxc_string_trimr(&path->path, isdot);
     }
 
     obj_path = amxc_string_get(&path->path, 0);

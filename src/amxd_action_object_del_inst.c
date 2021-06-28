@@ -60,15 +60,12 @@
 
 #include <stdlib.h>
 
-#include <amxc/amxc.h>
-#include <amxp/amxp_signal.h>
+#include "amxd_priv.h"
 
-#include <amxd/amxd_types.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_object.h>
 
-#include "amxd_priv.h"
 #include "amxd_assert.h"
 
 static amxd_status_t amxd_action_del_inst(amxd_object_t* const templ,

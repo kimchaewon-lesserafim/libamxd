@@ -258,6 +258,7 @@ typedef struct _amxd_dm {
     amxp_signal_mngr_t sigmngr;
     amxc_llist_t mibs;
     amxd_status_t status;
+    amxc_llist_t deferred;
 } amxd_dm_t;
 //-----------------------------------------------------------------------------
 
@@ -344,14 +345,6 @@ struct _amxd_function {
 //-----------------------------------------------------------------------------
 
 //-----------------------------------------------------------------------------
-// parameter related typedefs, structs & enums
-typedef amxd_status_t (* amxd_param_read_fn_t) (amxd_param_t* param,      // the parameter
-                                                amxc_var_t* value,
-                                                void* priv);              // private data
-typedef amxd_status_t (* amxd_param_write_fn_t) (amxd_param_t* param,     // the parameter
-                                                 const amxc_var_t* value, // the value
-                                                 void* priv);             // private data
-
 typedef enum _amxd_pattr_id {
     amxd_pattr_template,
     amxd_pattr_instance,

@@ -65,11 +65,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <amxc/amxc.h>
-#include <amxp/amxp_signal.h>
-#include <amxp/amxp_expression.h>
+#include "amxd_priv.h"
 
-#include <amxd/amxd_types.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_object.h>

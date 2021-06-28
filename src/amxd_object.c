@@ -401,3 +401,13 @@ exit:
     }
     return status;
 }
+
+amxd_object_t* amxd_object_get_base(const amxd_object_t* const object) {
+    amxd_object_t* base = NULL;
+
+    when_null(object, exit);
+    base = amxc_container_of(object->derived_from.llist, amxd_object_t, derived_objects);
+
+exit:
+    return base;
+}

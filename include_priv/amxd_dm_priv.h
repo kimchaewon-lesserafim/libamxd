@@ -65,6 +65,17 @@ extern "C"
 {
 #endif
 
+typedef struct _amxd_deferred_call {
+    amxc_llist_it_t it;
+    amxc_llist_it_t dm_it;
+    amxp_deferred_fn_t cb;
+    amxd_deferred_cancel_t cancel;
+    uint32_t call_id;
+    void* caller_priv;
+    void* called_priv;
+} amxd_deferred_ctx_t;
+
+
 void PRIVATE amxd_object_init_base(amxd_object_t* const object,
                                    const amxd_object_type_t type);
 
@@ -87,6 +98,9 @@ void PRIVATE amxd_common_unset_flag(amxc_var_t** flags, const char* flag);
 
 bool PRIVATE amxd_common_has_flag(const amxc_var_t* const flags, const char* flag);
 
+amxd_deferred_ctx_t* PRIVATE amxd_find_deferred(uint64_t call_id);
+
+void PRIVATE amxd_dm_cancel_deferred(amxd_dm_t* dm);
 
 #ifdef __cplusplus
 }

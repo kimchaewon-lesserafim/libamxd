@@ -61,18 +61,14 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include <amxc/amxc.h>
-#include <amxc/amxc_common.h>
-#include <amxp/amxp_signal.h>
+#include "amxd_priv.h"
 
-#include <amxd/amxd_types.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_path.h>
 #include <amxd/amxd_dm_functions.h>
 #include <amxd/amxd_transaction.h>
 
-#include "amxd_priv.h"
 #include "amxd_assert.h"
 #include "amxd_object_priv.h"
 #include "amxd_dm_priv.h"
@@ -208,6 +204,13 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
     retval = amxd_object_resolve_pathf_ext(object, &key_path, &paths, "%s", object_path);
     when_failed(retval, exit);
     retval = amxd_get_fill_response(dm, key_path, &paths, args, ret);
+
+    if(retval == amxd_status_parameter_not_found) {
+        const amxc_htable_t* hresult = amxc_var_constcast(amxc_htable_t, ret);
+        if((hresult != NULL) && !amxc_htable_is_empty(hresult)) {
+            retval = amxd_status_ok;
+        }
+    }
 
 exit:
     if(retval != amxd_status_ok) {

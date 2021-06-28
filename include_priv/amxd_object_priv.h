@@ -65,6 +65,7 @@ extern "C"
 {
 #endif
 
+#include <amxp/amxp_slot.h>
 #include <amxp/amxp_expression.h>
 
 typedef struct _get_supported_args {

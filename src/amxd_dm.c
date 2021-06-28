@@ -61,15 +61,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <amxc/amxc.h>
-#include <amxp/amxp_signal.h>
+#include "amxd_priv.h"
 
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_path.h>
 
-#include "amxd_priv.h"
 #include "amxd_dm_priv.h"
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
@@ -321,6 +319,7 @@ amxd_status_t amxd_dm_init(amxd_dm_t* dm) {
     when_failed(amxd_object_init(&dm->object, amxd_object_root, NULL, NULL, NULL), exit);
     when_failed(amxp_sigmngr_init(&dm->sigmngr), exit);
     when_failed(amxc_llist_init(&dm->mibs), exit);
+    when_failed(amxc_llist_init(&dm->deferred), exit);
 
     when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "dm:root-added"), exit);
     when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "dm:root-removed"), exit);
@@ -342,6 +341,7 @@ exit:
 void amxd_dm_clean(amxd_dm_t* dm) {
     when_null(dm, exit);
 
+    amxd_dm_cancel_deferred(dm);
     amxd_object_clean(&dm->object);
     amxp_sigmngr_clean(&dm->sigmngr);
     amxc_llist_clean(&dm->mibs, amxd_dm_free_mib_object_it);
