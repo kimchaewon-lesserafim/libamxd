@@ -335,6 +335,10 @@ amxd_status_t amxd_object_resolve_next(amxd_object_t* const object,
     case '.':
         status = amxd_resolve_add_path_or_continue(result, key_path, paths, part->next);
         break;
+    case '^':
+        result = amxd_object_get_parent(result);
+        status = amxd_resolve_add_path_or_continue(result, key_path, paths, part->next);
+        break;
     default:
         if(amxd_object_get_type(result) == amxd_object_template) {
             result = amxd_object_find(result, key_path, str_part, &status);
