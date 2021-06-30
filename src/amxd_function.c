@@ -249,6 +249,25 @@ exit:
     return base;
 }
 
+amxd_status_t amxd_function_call_base(const amxd_function_t* const func,
+                                      amxd_object_t* const object,
+                                      amxc_var_t* const args,
+                                      amxc_var_t* const ret) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxd_function_t* base_func = amxd_function_get_base(func);
+
+    when_null(object, exit);
+    when_null(base_func, exit);
+    if(base_func->impl == NULL) {
+        status = amxd_status_function_not_implemented;
+        goto exit;
+    }
+    status = base_func->impl(object, base_func, args, ret);
+
+exit:
+    return status;
+}
+
 const char* amxd_function_get_name(const amxd_function_t* const func) {
     return func == NULL ? NULL : func->name;
 }

@@ -215,6 +215,29 @@ amxd_function_t* amxd_function_get_base(const amxd_function_t* const func);
 /**
    @ingroup amxd_rpc_methods
    @brief
+   Call the base function of an overridden function
+
+   In derived objects it is possible to override methods and set a different
+   implementation. Using this function the base implementation from which the method
+   is derived is called.
+
+   @param func pointer to a function definition
+   @param object the object on which the function must be called
+   @param args htable variant containing the function arguments
+   @param ret variant that can be filled with the function return data
+
+   @return
+   amxd_status_ok when function was successful, or an other status when an error
+   occured
+ */
+amxd_status_t amxd_function_call_base(const amxd_function_t* const func,
+                                      amxd_object_t* const object,
+                                      amxc_var_t* const args,
+                                      amxc_var_t* const ret);
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
    Get the name of a method
 
    Returns the name of the method. There is no need to free the returned pointer.
