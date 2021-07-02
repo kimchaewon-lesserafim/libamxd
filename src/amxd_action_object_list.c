@@ -279,6 +279,7 @@ amxd_status_t amxd_action_object_list(amxd_object_t* const object,
                      exit,
                      status = amxd_status_object_not_found);
 
+    status = amxd_status_ok;
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
     for(uint32_t i = 0; i < 4; i++) {
         if(amxd_must_add(args, parts[i].name, object)) {
