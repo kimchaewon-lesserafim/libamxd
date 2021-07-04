@@ -474,7 +474,7 @@ amxd_status_t amxd_trans_set_cstring_t(amxd_trans_t* const trans,
 }
 
 static inline
-amxd_status_t amxd_trans_set_csv_string_t(amxd_trans_t* const trans,
+amxd_status_t amxd_trans_set_scv_string_t(amxd_trans_t* const trans,
                                           const char* name,
                                           const char* value) {
     amxd_status_t status = amxd_status_unknown_error;

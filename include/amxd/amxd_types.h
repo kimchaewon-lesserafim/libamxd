@@ -159,6 +159,7 @@ typedef struct _amxd_dm_cb {
     amxd_action_fn_t fn;
     amxd_action_t reason;
     void* priv;
+    bool enable;
 } amxd_dm_cb_t;
 //-----------------------------------------------------------------------------
 

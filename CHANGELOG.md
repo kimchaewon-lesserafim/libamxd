@@ -8,17 +8,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
-## Release v3.1.1 - 2021-07-02(18:49:24 +0000)
-
-### Fixes
-
-- When amxd_trans_apply fails on enum string parameter it calls validation function from a different parameter
-- Length validation on csv or ssv string parameters is always failing
-
-### Changes
-
-- Update dependencies in .gitlab-ci.yml
-
 ## Release v3.1.0 - 2021-06-28(12:46:02 +0000)
 
 ### New

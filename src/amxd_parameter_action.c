@@ -89,6 +89,7 @@ amxd_status_t amxd_param_add_action_cb(amxd_param_t* const param,
     cb->fn = fn;
     cb->reason = reason;
     cb->priv = priv;
+    cb->enable = true;
 
     amxc_llist_append(&param->cb_fns, &cb->it);
     status = amxd_status_ok;
@@ -115,6 +116,25 @@ amxd_status_t amxd_param_remove_action_cb(amxd_param_t* const param,
 
 exit:
     return status;
+}
+
+
+void amxd_param_enable_action_cb(const amxd_param_t* const param,
+                                 const amxd_action_t reason,
+                                 amxd_action_fn_t fn,
+                                 bool enable) {
+
+    amxd_dm_cb_t* cb = NULL;
+    when_null(param, exit);
+    when_null(fn, exit);
+
+    cb = amxd_get_action(&param->cb_fns, reason, fn);
+    when_null(cb, exit);
+
+    cb->enable = enable;
+
+exit:
+    return;
 }
 
 bool amxd_param_has_action_cb(amxd_param_t* const param,

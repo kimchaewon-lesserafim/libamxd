@@ -90,9 +90,7 @@ static amxd_status_t amxd_param_check_minimum(amxd_param_t* param,
         data = ref_value == NULL ? &def_val : ref_value;
     }
 
-    if((amxd_param_get_type(param) == AMXC_VAR_ID_CSTRING) ||
-       ( amxd_param_get_type(param) == AMXC_VAR_ID_CSV_STRING) ||
-       ( amxd_param_get_type(param) == AMXC_VAR_ID_SSV_STRING)) {
+    if(amxd_param_get_type(param) == AMXC_VAR_ID_CSTRING) {
         int64_t min = amxc_var_dyncast(int64_t, data);
         char* text = amxc_var_dyncast(cstring_t, value);
         int64_t length = text == NULL ? 0 : strlen(text);
@@ -129,9 +127,7 @@ static amxd_status_t amxd_param_check_maximum(amxd_param_t* param,
         data = ref_value == NULL ? data : ref_value;
     }
 
-    if((amxd_param_get_type(param) == AMXC_VAR_ID_CSTRING) ||
-       ( amxd_param_get_type(param) == AMXC_VAR_ID_CSV_STRING) ||
-       ( amxd_param_get_type(param) == AMXC_VAR_ID_SSV_STRING)) {
+    if(amxd_param_get_type(param) == AMXC_VAR_ID_CSTRING) {
         int64_t max = amxc_var_dyncast(int64_t, data);
         char* text = amxc_var_dyncast(cstring_t, value);
         int64_t length = text == NULL ? 0 : strlen(text);

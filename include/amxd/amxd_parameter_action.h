@@ -78,6 +78,11 @@ amxd_status_t amxd_param_remove_action_cb(amxd_param_t* const param,
                                           const amxd_action_t reason,
                                           amxd_action_fn_t fn);
 
+void amxd_param_enable_action_cb(const amxd_param_t* const param,
+                                 const amxd_action_t reason,
+                                 amxd_action_fn_t fn,
+                                 bool enable);
+
 bool amxd_param_has_action_cb(amxd_param_t* const param,
                               const amxd_action_t reason,
                               amxd_action_fn_t fn);

@@ -94,6 +94,7 @@ amxd_status_t amxd_object_add_action_cb(amxd_object_t* const object,
     cb->fn = fn;
     cb->reason = reason;
     cb->priv = priv;
+    cb->enable = true;
 
     amxc_llist_append(&object->cb_fns, &cb->it);
     status = amxd_status_ok;
@@ -120,6 +121,23 @@ amxd_status_t amxd_object_remove_action_cb(amxd_object_t* const object,
 
 exit:
     return status;
+}
+
+void amxd_object_enable_action_cb(const amxd_object_t* const object,
+                                  const amxd_action_t reason,
+                                  amxd_action_fn_t fn,
+                                  bool enable) {
+    amxd_dm_cb_t* cb = NULL;
+    when_null(object, exit);
+    when_null(fn, exit);
+
+    cb = amxd_get_action(&object->cb_fns, reason, fn);
+    when_null(cb, exit);
+
+    cb->enable = enable;
+
+exit:
+    return;
 }
 
 bool amxd_object_has_action_cb(amxd_object_t* const object,

@@ -147,13 +147,6 @@ void test_amxd_param_validate_min(UNUSED void** state) {
     amxc_var_set(int32_t, &value, 5);
     assert_int_equal(amxd_param_validate(param, &value), 0);
 
-    param = amxd_object_get_param_def(object, "Reference");
-    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_minimum, data), 0);
-    amxc_var_set(cstring_t, &value, "foo,bar");
-    assert_int_not_equal(amxd_param_validate(param, &value), 0);
-    amxc_var_set(cstring_t, &value, "foo,bar,foo,bar");
-    assert_int_equal(amxd_param_validate(param, &value), 0);
-
     amxc_var_delete(&data);
     amxc_var_clean(&value);
     amxd_dm_clean(&dm);
@@ -204,13 +197,6 @@ void test_amxd_param_validate_max(UNUSED void** state) {
 
     assert_int_equal(amxd_param_remove_action_cb(param, action_param_validate, amxd_action_param_check_maximum), 0);
     assert_int_equal(amxd_param_validate(param, &value), 0);
-
-    param = amxd_object_get_param_def(object, "Reference");
-    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_maximum, data), 0);
-    amxc_var_set(cstring_t, &value, "foo,bar");
-    assert_int_equal(amxd_param_validate(param, &value), 0);
-    amxc_var_set(cstring_t, &value, "foo,bar,foo,bar");
-    assert_int_not_equal(amxd_param_validate(param, &value), 0);
 
     amxc_var_delete(&data);
     amxc_var_clean(&value);

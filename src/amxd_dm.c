@@ -107,7 +107,8 @@ static amxd_status_t amxd_dm_invoke_action_impl(amxc_llist_t* fns,
         amxd_dm_cb_t* cb_fn = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);
         if((cb_fn->reason != action_any) &&
            ((cb_fn->reason != reason) ||
-            ( cb_fn->fn == NULL))) {
+            ( cb_fn->fn == NULL) ||
+            ( !cb_fn->enable))) {
             continue;
         }
         status = cb_fn->fn(object, param, reason, args, retval, cb_fn->priv);
