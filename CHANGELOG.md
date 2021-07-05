@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.1.2 - 2021-07-04(17:13:49 +0000)
+
+### Changes
+
+- Makes it possible to enable or disable custom parameter and object actions without removal and re-adding
+
 ## Release v3.1.1 - 2021-07-02(18:49:24 +0000)
 
 ### Fixes
