@@ -342,6 +342,7 @@ struct _amxd_function {
     amxc_llist_t args;                 //< function arguments definition
     amxd_object_fn_t impl;             //< function implementation (when null = not implemented)
     amxc_var_t* flags;                 //< function flags
+    void* priv;                        //< private user data
 };
 //-----------------------------------------------------------------------------
 
