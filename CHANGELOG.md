@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.1.3 - 2021-07-05(06:44:39 +0000)
+
+### Changes
+
+- Makes it possible to store private data in function definitions
+
 ## Release v3.1.2 - 2021-07-04(17:13:49 +0000)
 
 ### Changes
