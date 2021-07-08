@@ -66,6 +66,7 @@ int test_function_get_supported_teardown(void** state);
 
 void test_amxd_can_get_supported_singleton_object(void** state);
 void test_amxd_can_get_supported_template_object(void** state);
+void test_amxd_get_supported_instance_object_fails(void** state);
 void test_amxd_can_get_supported_template_object_parameters(void** state);
 void test_amxd_can_get_supported_template_object_parameters_first_level(void** state);
 void test_amxd_get_supported_can_use_rel_path(void** state);

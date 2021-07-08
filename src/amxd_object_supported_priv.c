@@ -198,9 +198,26 @@ static void amxd_get_supported_impl(amxd_object_t* const object,
     free(sup_path);
 }
 
+static bool amxd_is_valid_supported(const amxd_object_t* object) {
+    const amxd_object_t* current = object;
+    bool retval = true;
+
+    while(current != NULL) {
+        if(amxd_object_get_type(current) == amxd_object_instance) {
+            retval = false;
+            break;
+        }
+        current = amxd_object_get_parent(current);
+    }
+
+    return retval;
+}
+
 amxd_status_t amxd_get_supported(amxd_object_t* object,
                                  get_supported_args_t* sup) {
-    amxd_status_t status = amxd_status_ok;
+    amxd_status_t status = amxd_status_invalid_path;
+
+    when_false(amxd_is_valid_supported(object), exit);
 
     amxc_var_set_type(sup->ret, AMXC_VAR_ID_HTABLE);
     amxd_object_hierarchy_walk(object,
@@ -210,5 +227,8 @@ amxd_status_t amxd_get_supported(amxd_object_t* object,
                                sup->first_lvl ? 1 : INT32_MAX,
                                sup);
 
+    status = amxd_status_ok;
+
+exit:
     return status;
 }

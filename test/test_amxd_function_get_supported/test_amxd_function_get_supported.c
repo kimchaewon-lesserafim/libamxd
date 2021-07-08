@@ -199,6 +199,32 @@ void test_amxd_can_get_supported_template_object(UNUSED void** state) {
     amxc_var_clean(&args);
 }
 
+void test_amxd_get_supported_instance_object_fails(UNUSED void** state) {
+    amxd_object_t* inst = NULL;
+    amxc_var_t retval;
+    amxc_var_t args;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+
+    inst = amxd_dm_findf(&dm, "Main.Template.1.");
+    assert_non_null(inst);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    assert_int_not_equal(amxd_object_invoke_function(inst, "_get_supported", &args, &retval), 0);
+    amxc_var_dump(&retval, STDOUT_FILENO);
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_NULL);
+
+    inst = amxd_dm_findf(&dm, "Main.Template.1.SubObject");
+    assert_non_null(inst);
+
+    assert_int_not_equal(amxd_object_invoke_function(inst, "_get_supported", &args, &retval), 0);
+    amxc_var_dump(&retval, STDOUT_FILENO);
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_NULL);
+    amxc_var_clean(&retval);
+    amxc_var_clean(&args);
+}
+
 void test_amxd_can_get_supported_template_object_parameters(UNUSED void** state) {
     amxd_object_t* templ = NULL;
     amxc_var_t retval;

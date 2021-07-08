@@ -177,7 +177,8 @@ static char* amxd_object_build_path(const amxd_object_t* object,
         const char* name = amxd_object_get_name(current, flags);
         int length = strlen(name);
 
-        if(!amxc_string_is_empty(&path)) {
+        if(!amxc_string_is_empty(&path) &&
+           ( strncmp(path.buffer, sep, sep_length) != 0)) {
             amxc_string_prepend(&path, sep, sep_length);
         }
 
