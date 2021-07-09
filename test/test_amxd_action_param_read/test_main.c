@@ -70,6 +70,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_param_read),
         cmocka_unit_test(test_amxd_param_read_with_cb),
         cmocka_unit_test(test_amxd_param_read_hidden),
+        cmocka_unit_test(test_amxd_param_read_empty_string),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

@@ -1,8 +1,8 @@
 variables:
   DOC_GEN_CMD: "make doc"
-  BUILD_DEPS: libamxc=1.2.1 libamxp=0.9.3
+  BUILD_DEPS: libamxc=1.2.1 libamxp=0.9.2
   BUILD_TARGET: libamxd
 
 include:
-  - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/master/ambiorix-default-pipeline.yml'
+  - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'
 

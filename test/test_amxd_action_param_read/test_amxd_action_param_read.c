@@ -219,3 +219,21 @@ void test_amxd_param_read_hidden(UNUSED void** state) {
     amxd_trans_clean(&trans);
     amxd_dm_clean(&dm);
 }
+
+void test_amxd_param_read_empty_string(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_status_t status = amxd_status_ok;
+
+    template = test_build_dm();
+    assert_int_equal(amxd_object_set_value(cstring_t, template, "templ_param", ""), amxd_status_ok);
+    char* foo = amxd_object_get_value(cstring_t,
+                                      template,
+                                      "templ_param",
+                                      &status);
+
+    assert_int_equal(status, amxd_status_ok);
+    assert_non_null(foo);
+
+    free(foo);
+    amxd_dm_clean(&dm);
+}
