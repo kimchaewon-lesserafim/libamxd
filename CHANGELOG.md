@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.1.4 - 2021-07-09(08:35:38 +0000)
+
+### Fixes
+
+- When providing a instance path to get supported it must fail
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v3.1.3 - 2021-07-05(06:44:39 +0000)
 
 ### Changes
