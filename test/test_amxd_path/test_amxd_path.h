@@ -76,5 +76,6 @@ void test_get_fixed_part(void** state);
 void test_get_first(void** state);
 void test_get_depth(void** state);
 void test_is_instance_path(void** state);
+void test_remove_last_can_update_path_type(void** state);
 
 #endif // __TEST_AMXD_PATH_H__

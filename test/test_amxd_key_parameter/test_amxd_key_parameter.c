@@ -691,12 +691,14 @@ void test_can_create_instance_with_non_key_alias(UNUSED void** state) {
     assert_string_equal(amxd_object_get_name(instance, AMXD_OBJECT_NAMED), "SillyName");
     text = amxd_object_get_value(cstring_t, instance, "Alias", NULL);
     assert_string_equal(text, "");
+    free(text);
 
     assert_int_equal(amxd_object_new_instance(&instance, object, NULL, 0, NULL), 0);
     assert_non_null(instance);
     assert_string_equal(amxd_object_get_name(instance, AMXD_OBJECT_NAMED), "2");
     text = amxd_object_get_value(cstring_t, instance, "Alias", NULL);
     assert_string_equal(text, "");
+    free(text);
 
     amxc_var_add_key(cstring_t, &key_params, "Alias", "SillyName");
     assert_int_equal(amxd_object_add_instance(&instance, object, NULL, 0, &key_params), 0);

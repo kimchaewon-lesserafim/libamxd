@@ -490,3 +490,21 @@ void test_is_instance_path(UNUSED void** state) {
 
     amxd_path_clean(&path);
 }
+
+void test_remove_last_can_update_path_type(UNUSED void** state) {
+    amxd_path_t path;
+    char* last = NULL;
+    const char* initial_path = "DHCPv4.Client.[Enable == true].";
+
+    amxd_path_init(&path, initial_path);
+    assert_true(amxd_path_is_search_path(&path));
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), initial_path);
+
+    last = amxd_path_get_last(&path, true);
+    assert_string_equal(last, "[Enable == true].");
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "DHCPv4.Client.");
+    free(last);
+    assert_false(amxd_path_is_search_path(&path));
+
+    amxd_path_clean(&path);
+}

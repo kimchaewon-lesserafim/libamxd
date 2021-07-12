@@ -472,18 +472,22 @@ char* amxd_path_get_last(amxd_path_t* path, bool remove) {
     when_null(path, exit);
     when_true(amxc_llist_is_empty(&path->parts.data.vl), exit);
 
-    path_part = amxc_var_from_llist_it(amxc_llist_get_last(&path->parts.data.vl));
-    path_str = amxc_var_constcast(cstring_t, path_part);
-    length = strlen(path_str);
-    amxc_string_append(&last_part, path_str, length);
-    if(remove) {
-        amxc_var_delete(&path_part);
-    }
+    do {
+        if(remove) {
+            amxc_var_delete(&path_part);
+        }
+        path_part = amxc_var_from_llist_it(amxc_llist_get_last(&path->parts.data.vl));
+        path_str = amxc_var_constcast(cstring_t, path_part);
+        length = strlen(path_str);
+        amxc_string_prepend(&last_part, path_str, length);
+    } while(!amxc_llist_is_empty(&path->parts.data.vl) && length == 1 && path_str[0] == '.');
 
     if(remove) {
+        amxc_var_delete(&path_part);
         amxc_string_reset(&path->path);
         amxc_string_join_var(&path->path, &path->parts, "");
     }
+    path->type = amxd_path_is(path);
 
 exit:
     last = amxc_string_take_buffer(&last_part);
