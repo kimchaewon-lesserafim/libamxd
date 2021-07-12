@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.1.6 - 2021-07-12(17:16:15 +0000)
+
+### Fixes
+
+- When removing part of a path, the type must be recalculated
+
 ## Release v3.1.5 - 2021-07-09(09:20:16 +0000)
 
 ### Fixes
