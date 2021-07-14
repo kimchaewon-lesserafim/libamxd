@@ -508,3 +508,31 @@ void test_remove_last_can_update_path_type(UNUSED void** state) {
 
     amxd_path_clean(&path);
 }
+
+void test_can_append_path(UNUSED void** state) {
+    amxd_path_t path;
+
+    amxd_path_init(&path, NULL);
+
+    assert_int_equal(amxd_path_append(NULL, "foo", false), amxd_status_unknown_error);
+    assert_int_equal(amxd_path_append(&path, NULL, false), amxd_status_unknown_error);
+    assert_int_equal(amxd_path_append(&path, "", false), amxd_status_unknown_error);
+
+    assert_int_equal(amxd_path_append(&path, "First.", false), amxd_status_ok);
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "First.");
+    assert_int_equal(path.type, amxd_path_object);
+
+    assert_int_equal(amxd_path_append(&path, "Second.", false), amxd_status_ok);
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "First.Second.");
+    assert_int_equal(path.type, amxd_path_object);
+
+    assert_int_equal(amxd_path_append(&path, "Third", true), amxd_status_ok);
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "First.Second.Third.");
+    assert_int_equal(path.type, amxd_path_object);
+
+    assert_int_equal(amxd_path_append(&path, "*", true), amxd_status_ok);
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "First.Second.Third.*.");
+    assert_int_equal(path.type, amxd_path_search);
+
+    amxd_path_clean(&path);
+}

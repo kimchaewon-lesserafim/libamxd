@@ -87,6 +87,8 @@ amxd_status_t amxd_path_setf(amxd_path_t* path,
                              bool add_dot,
                              const char* obj_path, ...);
 
+amxd_status_t amxd_path_append(amxd_path_t* path, const char* extension, bool add_dot);
+
 const char* amxd_path_get(amxd_path_t* path, int flags);
 
 const char* amxd_path_get_param(amxd_path_t* path);

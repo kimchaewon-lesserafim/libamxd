@@ -263,6 +263,30 @@ static int isdot(int c) {
     return (c == '.') ? 1 : 0;
 }
 
+static void amxd_path_add_dot(amxd_path_t* path, bool add_dot) {
+    if(!amxc_string_is_empty(&path->path) && add_dot) {
+        if(path->path.buffer[path->path.last_used - 1] != '.') {
+            amxc_string_append(&path->path, ".", 1);
+        }
+    }
+    if(!amxc_string_is_empty(&path->path) &&
+       ( path->path.buffer[path->path.last_used - 1] == '*')) {
+        amxc_string_append(&path->path, ".", 1);
+    }
+}
+
+static amxd_status_t amxd_path_validate(amxd_path_t* path) {
+    amxd_status_t status = amxd_path_split(path, NULL);
+    if(status != amxd_status_ok) {
+        path->type = amxd_path_invalid;
+    } else {
+        path->type = amxd_path_is(path);
+        status = path->type == amxd_path_invalid ? amxd_status_invalid_path : amxd_status_ok;
+    }
+
+    return status;
+}
+
 amxd_status_t amxd_path_init(amxd_path_t* path,
                              const char* object_path) {
     amxd_status_t status = amxd_status_unknown_error;
@@ -361,23 +385,9 @@ amxd_status_t amxd_path_vsetf(amxd_path_t* path,
 
     amxc_string_vsetf(&path->path, obj_path, args);
 
-    if(!amxc_string_is_empty(&path->path) && add_dot) {
-        if(path->path.buffer[path->path.last_used - 1] != '.') {
-            amxc_string_append(&path->path, ".", 1);
-        }
-    }
-    if(!amxc_string_is_empty(&path->path) &&
-       ( path->path.buffer[path->path.last_used - 1] == '*')) {
-        amxc_string_append(&path->path, ".", 1);
-    }
+    amxd_path_add_dot(path, add_dot);
 
-    status = amxd_path_split(path, NULL);
-    if(status != amxd_status_ok) {
-        path->type = amxd_path_invalid;
-    } else {
-        path->type = amxd_path_is(path);
-        status = path->type == amxd_path_invalid ? amxd_status_invalid_path : amxd_status_ok;
-    }
+    status = amxd_path_validate(path);
 
 exit:
     return status;
@@ -395,6 +405,21 @@ amxd_status_t amxd_path_setf(amxd_path_t* path,
     va_start(args, obj_path);
     status = amxd_path_vsetf(path, add_dot, obj_path, args);
     va_end(args);
+
+exit:
+    return status;
+}
+
+amxd_status_t amxd_path_append(amxd_path_t* path, const char* extension, bool add_dot) {
+    amxd_status_t status = amxd_status_unknown_error;
+
+    when_null(path, exit);
+    when_str_empty(extension, exit);
+
+    amxc_string_appendf(&path->path, "%s", extension);
+    amxd_path_add_dot(path, add_dot);
+
+    status = amxd_path_validate(path);
 
 exit:
     return status;
