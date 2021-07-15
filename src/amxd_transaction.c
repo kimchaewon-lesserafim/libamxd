@@ -302,6 +302,7 @@ static amxd_status_t amxd_trans_invoke_action(amxd_trans_t* trans,
                          status = amxd_status_object_not_found);
         status = amxd_status_ok;
     } else if(action->action == action_object_add_mib) {
+        when_null_status(trans->current, exit, status = amxd_status_object_not_found);
         if(!amxd_object_has_mib(trans->current, GET_CHAR(&action->data, "mib"))) {
             when_failed_status(amxd_object_add_mib(trans->current, GET_CHAR(&action->data, "mib")),
                                exit,
@@ -310,6 +311,7 @@ static amxd_status_t amxd_trans_invoke_action(amxd_trans_t* trans,
             status = amxd_status_ok;
         }
     } else {
+        when_null_status(trans->current, exit, status = amxd_status_object_not_found);
         amxd_trans_action_start(trans, action, rollback);
         status = amxd_dm_invoke_action(trans->current,
                                        NULL,

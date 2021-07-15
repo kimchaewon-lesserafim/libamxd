@@ -630,8 +630,12 @@ void test_amxd_transaction_on_null_object(UNUSED void** state) {
     assert_int_equal(amxd_trans_init(&transaction), 0);
     amxd_trans_select_object(&transaction, NULL);
     amxd_trans_set_param(&transaction, "ExternalIPAddress", &var);
-    amxd_trans_apply(&transaction, test_get_dm());
+    assert_int_not_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
+    amxd_trans_clean(&transaction);
 
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    amxd_trans_set_param(&transaction, "ExternalIPAddress", &var);
+    assert_int_not_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
     amxd_trans_clean(&transaction);
 
     test_clean_dm();
