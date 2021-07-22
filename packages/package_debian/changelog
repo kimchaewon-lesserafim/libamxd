@@ -1,3 +1,10 @@
+libamxd (3.2.0) unstable; urgency=medium
+
+  * Add function to append amxd_path_t
+  * Applying a transaction without an object selected causes a segmentation fault
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 22 Jul 2021 11:15:16 +0000
+
 libamxd (3.1.6) unstable; urgency=medium
 
   * When removing part of a path, the type must be recalculated

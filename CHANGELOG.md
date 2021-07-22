@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.0 - 2021-07-22(11:15:15 +0000)
+
+### New
+
+- Add function to append amxd_path_t
+
+### Fixes
+
+- Applying a transaction without an object selected causes a segmentation fault
+
 ## Release v3.1.6 - 2021-07-12(17:16:15 +0000)
 
 ### Fixes
