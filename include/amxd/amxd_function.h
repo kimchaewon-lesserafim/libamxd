@@ -754,6 +754,38 @@ bool amxd_function_arg_is_attr_set(const amxd_function_t* const func,
 amxd_status_t amxd_function_arg_describe(amxd_func_arg_t* const arg,
                                          amxc_var_t* const value);
 
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Validates that the input arguments are valid
+
+   The arguments must be provided as a htable variant, where each argument
+   is an entry in the hash table.
+
+   This function will check that:
+   1. all mandatory in arguments are provided
+   2. all strict typed arguments have the correct type information.
+
+   Missing optional arguments with a default value defined will be added to the
+   htable variant.
+
+   @note
+   This function is not validating that the values of each individual argument
+   are valid, it only verifies that all mandatory arguments with the correct
+   type are present in the provided htable variant.
+
+   @param func pointer to a function definition
+   @param args variant containing a htable with function arguments
+
+   @return
+   true when the argument hash table is valid.
+   false when the provided arguments are not valid, or NULL pointers are provided
+   for the function definition or arguments variant.
+ */
+
+bool amxd_function_are_args_valid(amxd_function_t* func,
+                                  amxc_var_t* args);
+
 #ifdef __cplusplus
 }
 #endif

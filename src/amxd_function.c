@@ -475,3 +475,38 @@ exit:
     return arg;
 }
 
+bool amxd_function_are_args_valid(amxd_function_t* func,
+                                  amxc_var_t* args) {
+    bool valid = false;
+
+    when_null(func, exit);
+    when_null(args, exit);
+    when_false(amxc_var_type_of(args) == AMXC_VAR_ID_HTABLE, exit);
+
+    amxc_llist_for_each(it, (&func->args)) {
+        amxd_func_arg_t* arg = amxc_llist_it_get_data(it, amxd_func_arg_t, it);
+        amxc_var_t* in_arg = amxc_var_get_key(args,
+                                              arg->name,
+                                              AMXC_VAR_FLAG_DEFAULT);
+        if(arg->attr.in == 0) {
+            continue;
+        }
+        if(arg->attr.mandatory == 1) {
+            when_null(in_arg, exit);
+        }
+        if((in_arg == NULL) &&
+           ( amxc_var_type_of(&arg->default_value) != AMXC_VAR_ID_NULL)) {
+            in_arg = amxc_var_add_new_key(args, arg->name);
+            amxc_var_copy(in_arg, &arg->default_value);
+        }
+        if((arg->attr.strict == 1) &&
+           ( in_arg != NULL)) {
+            when_true(arg->type != amxc_var_type_of(in_arg), exit);
+        }
+    }
+
+    valid = true;
+
+exit:
+    return valid;
+}
