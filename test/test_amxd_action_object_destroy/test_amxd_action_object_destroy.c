@@ -59,6 +59,7 @@
 ****************************************************************************/
 
 #include <stdlib.h>
+#include <stdio.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <setjmp.h>
@@ -77,6 +78,7 @@
 #include <amxd/amxd_parameter.h>
 #include <amxd/amxd_function.h>
 #include <amxd/amxd_action.h>
+#include <amxd/amxd_transaction.h>
 
 #include "test_amxd_action_object_destroy.h"
 
@@ -99,6 +101,8 @@ static amxd_status_t amxd_action_dummy_cb(UNUSED amxd_object_t* const object,
 static amxd_object_t* test_build_dm(void) {
     amxd_object_t* object = NULL;
     amxd_object_t* template = NULL;
+    amxd_object_t* child_templ = NULL;
+
     amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
@@ -108,6 +112,9 @@ static amxd_object_t* test_build_dm(void) {
     assert_int_equal(amxd_dm_add_root_object(&dm, template), 0);
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "child"), 0);
     assert_int_equal(amxd_object_add_object(template, object), 0);
+    assert_int_equal(amxd_object_new(&child_templ, amxd_object_template, "child_template"), 0);
+    assert_int_equal(amxd_object_add_object(object, child_templ), 0);
+
 
     assert_int_equal(amxd_param_new(&param, "templ_param", AMXC_VAR_ID_CSTRING), 0);
     amxd_param_set_attr(param, amxd_pattr_template, true);
@@ -182,6 +189,61 @@ void test_amxd_object_delete_with_cb(UNUSED void** state) {
 
     amxd_object_delete(&instance);
     amxd_object_delete(NULL);
+
+    amxd_dm_clean(&dm);
+}
+
+static amxd_status_t check_callback_order(amxd_object_t* const object,
+                                          UNUSED amxd_param_t* const param,
+                                          UNUSED amxd_action_t reason,
+                                          UNUSED const amxc_var_t* const args,
+                                          UNUSED amxc_var_t* const retval,
+                                          UNUSED void* priv) {
+    char* path = amxd_object_get_path(object, 0);
+    printf("Destroy object %s\n", path);
+    check_expected(path);
+    free(path);
+    return amxd_status_ok;
+}
+
+void test_amxd_object_destroy_cb_order(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_trans_t transaction;
+
+    object = test_build_dm();
+
+    amxd_object_add_action_cb(object, action_object_destroy, check_callback_order, NULL);
+    object = amxd_object_findf(object, "child");
+    amxd_object_add_action_cb(object, action_object_destroy, check_callback_order, NULL);
+    object = amxd_object_findf(object, "child_template");
+    amxd_object_add_action_cb(object, action_object_destroy, check_callback_order, NULL);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "parent");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".child.child_template");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    amxd_trans_clean(&transaction);
+
+    object = amxd_dm_findf(&dm, "parent.1.");
+    assert_non_null(object);
+    object = amxd_dm_findf(&dm, "parent.");
+
+    expect_string(check_callback_order, path, "parent.1.child.child_template.1");
+    expect_string(check_callback_order, path, "parent.1.child.child_template");
+    expect_string(check_callback_order, path, "parent.1.child");
+    expect_string(check_callback_order, path, "parent.1");
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_object(&transaction, object);
+    amxd_trans_del_inst(&transaction, 1, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    amxd_trans_clean(&transaction);
+
+    expect_string(check_callback_order, path, "parent.child.child_template");
+    expect_string(check_callback_order, path, "parent.child");
+    expect_string(check_callback_order, path, "parent");
 
     amxd_dm_clean(&dm);
 }

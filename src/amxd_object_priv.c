@@ -166,12 +166,16 @@ exit:
     return retval;
 }
 
-void amxd_object_clean(amxd_object_t* const object) {
+void amxd_object_destroy_handlers(amxd_object_t* const object) {
     amxd_dm_llist_clean(&object->instances, amxd_object_free_object_it);
+    amxd_dm_llist_clean(&object->objects, amxd_object_free_object_it);
+}
+
+void amxd_object_clean(amxd_object_t* const object) {
+    amxd_object_destroy_handlers(object);
     amxd_dm_llist_clean(&object->parameters, amxd_object_free_param_it);
     amxc_llist_it_take(&object->it);
 
-    amxd_dm_llist_clean(&object->objects, amxd_object_free_object_it);
     amxc_llist_clean(&object->functions, amxd_object_free_func_it);
     amxc_llist_clean(&object->cb_fns, amxd_object_free_cb_it);
     amxc_array_clean(&object->mib_names, NULL);

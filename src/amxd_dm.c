@@ -112,6 +112,16 @@ static amxd_status_t amxd_dm_invoke_action_impl(amxc_llist_t* fns,
             continue;
         }
         status = cb_fn->fn(object, param, reason, args, retval, cb_fn->priv);
+        if((reason == action_object_destroy) ||
+           ( reason == action_param_destroy)) {
+            if(((object != NULL) && amxd_object_has_action_cb(object, reason, cb_fn->fn)) ||
+               (( param != NULL) && amxd_param_has_action_cb(param, reason, cb_fn->fn))) {
+                amxc_llist_it_take(&cb_fn->it);
+                free(it);
+            }
+            status = amxd_status_ok;
+            continue;
+        }
         if((status != amxd_status_ok) &&
            ( status != amxd_status_function_not_implemented)) {
             break;
@@ -188,6 +198,9 @@ static bool amxd_dm_can_invoke_action(int counter,
         case action_object_destroy:
             retval = (amxd_object_get_parent(object) == NULL ||
                       amxd_object_is_child_of(object, current));
+            if(retval) {
+                retval = !amxd_object_is_child_of(current, object);
+            }
             break;
         case action_object_del_inst:
             retval = amxd_object_is_child_of(object, current);
@@ -253,6 +266,18 @@ static void amxd_dm_cleanup_add_inst(amxd_object_t* object,
 
 exit:
     return;
+}
+
+static void amxd_dm_invoke_action_start(UNUSED amxd_object_t* object,
+                                        UNUSED amxd_param_t* param,
+                                        amxd_action_t reason) {
+    switch(reason) {
+    case action_object_destroy:
+        amxd_object_destroy_handlers(object);
+        break;
+    default:
+        break;
+    }
 }
 
 static amxd_status_t amxd_dm_invoke_action_end(amxd_object_t* object,
@@ -598,6 +623,7 @@ amxd_status_t amxd_dm_invoke_action(amxd_object_t* object,
 
     (*counter)++;
     current = object;
+    amxd_dm_invoke_action_start(object, param, reason);
     status = amxd_dm_invoke_action_impl(cb_fns, object, param, reason, args, retval);
     if(status == amxd_status_function_not_implemented) {
         status = amxd_dm_invoke_default(object, param, reason, args, retval);

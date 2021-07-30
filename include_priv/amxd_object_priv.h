@@ -87,6 +87,8 @@ amxd_status_t PRIVATE amxd_object_init(amxd_object_t* const object,
                                        amxc_var_t* templ_params,
                                        amxc_var_t* values);
 
+void PRIVATE amxd_object_destroy_handlers(amxd_object_t* const object);
+
 void PRIVATE amxd_object_clean(amxd_object_t* const object);
 
 void PRIVATE amxd_object_free(amxd_object_t** object);

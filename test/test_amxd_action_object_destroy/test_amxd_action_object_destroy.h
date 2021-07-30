@@ -64,5 +64,6 @@
 void test_amxd_object_destroy_action_can_not_fail(void** state);
 void test_amxd_object_delete(void** state);
 void test_amxd_object_delete_with_cb(void** state);
+void test_amxd_object_destroy_cb_order(void** state);
 
 #endif // __TEST_AMXD_ACTION_OBJECT_DESTROY_H__
