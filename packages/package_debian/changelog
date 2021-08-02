@@ -1,3 +1,10 @@
+libamxd (3.2.1) unstable; urgency=medium
+
+  * Make amxd_function_are_args_valid function public
+  * Destroy action callbacks must be called bottom-up
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 02 Aug 2021 12:10:15 +0000
+
 libamxd (3.2.0) unstable; urgency=medium
 
   * Add function to append amxd_path_t

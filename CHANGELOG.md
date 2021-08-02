@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.1 - 2021-08-02(12:10:15 +0000)
+
+### Changes
+
+- Make amxd_function_are_args_valid function public
+- Destroy action callbacks must be called bottom-up
+
 ## Release v3.2.0 - 2021-07-22(11:15:15 +0000)
 
 ### New
