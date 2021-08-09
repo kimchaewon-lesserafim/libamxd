@@ -78,5 +78,6 @@ void test_get_depth(void** state);
 void test_is_instance_path(void** state);
 void test_remove_last_can_update_path_type(void** state);
 void test_can_append_path(void** state);
+void test_can_get_last_from_path(void** state);
 
 #endif // __TEST_AMXD_PATH_H__

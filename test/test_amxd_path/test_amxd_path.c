@@ -536,3 +536,27 @@ void test_can_append_path(UNUSED void** state) {
 
     amxd_path_clean(&path);
 }
+
+void test_can_get_last_from_path(UNUSED void** state) {
+    amxd_path_t path;
+    char* last = NULL;
+
+    amxd_path_init(&path, "DHCPv4.Server.Pool.*.");
+
+    last = amxd_path_get_last(&path, false);
+    assert_non_null(last);
+    assert_string_equal(last, "*.");
+    free(last);
+
+    last = amxd_path_get_last(&path, true);
+    assert_non_null(last);
+    assert_string_equal(last, "*.");
+    free(last);
+
+    last = amxd_path_get_last(&path, false);
+    assert_non_null(last);
+    assert_string_equal(last, "Pool.");
+    free(last);
+
+    amxd_path_clean(&path);
+}
