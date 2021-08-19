@@ -101,13 +101,17 @@ exit:
 static bool amxd_action_object_has_parameter(const char* name, amxc_var_t* params) {
     bool retval = false;
 
+    when_str_empty(name, exit)
+
     amxc_var_for_each(param, params) {
-        if(strcmp(name, GET_CHAR(param, NULL)) == 0) {
+        const char* param_name = GET_CHAR(param, NULL);
+        if((param_name != NULL) && (strcmp(name, param_name) == 0)) {
             retval = true;
             break;
         }
     }
 
+exit:
     return retval;
 }
 
