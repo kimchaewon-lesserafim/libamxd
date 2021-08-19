@@ -97,8 +97,15 @@ extern "C"
 
    The iterator should not be declared.
 
+   Using this macro it is allowed to remove (delete) the iterator or it's
+   containing data structure
+
    The iterator can be converted to the correct type using
-   amxc_llist_it_get_data macro.
+   amxc_container_of macro.
+
+   @note
+   This macro can not be nested. Use @ref amxd_object_iterate if you need
+   nested loops to iterate over the content of objects.
 
    @param type can be one of [parameter, function, child, instance]
    @param it a linked list iterator
@@ -110,6 +117,37 @@ extern "C"
         it; \
         it = _next, \
         _next = amxc_llist_it_get_next(it))
+
+
+/**
+   @ingroup amxd_object
+   @brief
+   Helper macro for iterating object content
+
+   This helper macro can iterator over:
+   - all parameters of an object, specify parameter as type
+   - all functions of an object, specify function as type
+   - all instances of an template object, specify instance as type
+   - all child objects of an object, specify object as type
+
+   The iterator should not be declared.
+
+   @warning
+   Do not delete the iterator or its containing data structure. If you want to
+   be able to delete the current iterator (or its containing data structure),
+   use the macro @ref amxd_object_for_each
+
+   The iterator can be converted to the correct type using
+   amxc_container_of macro.
+
+   @param type can be one of [parameter, function, child, instance]
+   @param it a linked list iterator
+   @param object the object
+ */
+#define amxd_object_iterate(type, it, object) \
+    for(amxc_llist_it_t* it = amxd_object_first_ ## type(object); \
+        it; \
+        it = amxc_llist_it_get_next(it))
 
 /**
    @ingroup amxd_data_model_types
