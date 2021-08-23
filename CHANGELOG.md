@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.2 - 2021-08-23(10:41:16 +0000)
+
+### Fixes
+
+- Cannot remove last part from path if it ends with an asterisk
+- Verifying if an object has a parameter can cause a segmentation fault
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
+### Other
+
+- Issue: ambiorix/libraries/libamxd#102 Add macro to iterate over the content of objects that can be nested
+
 ## Release v3.2.1 - 2021-08-02(12:10:15 +0000)
 
 ### Changes

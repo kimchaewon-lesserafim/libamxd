@@ -1,3 +1,12 @@
+libamxd (3.2.2) unstable; urgency=medium
+
+  * Cannot remove last part from path if it ends with an asterisk
+  * Verifying if an object has a parameter can cause a segmentation fault
+  * Update dependencies in .gitlab-ci.yml
+  * Issue: ambiorix/libraries/libamxd#102 Add macro to iterate over the content of objects that can be nested
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 23 Aug 2021 10:41:17 +0000
+
 libamxd (3.2.1) unstable; urgency=medium
 
   * Make amxd_function_are_args_valid function public
