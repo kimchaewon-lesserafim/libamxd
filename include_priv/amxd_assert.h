@@ -67,16 +67,8 @@ extern "C"
 
 #include <amxc/amxc_macros.h>
 
-#define when_null_status(x, l, c) \
-    if(x == NULL) { c; goto l; }
-#define when_not_null_status(x, l, c) \
-    if(x != NULL) { c; goto l; }
 #define when_failed_status(x, l, c) \
     if(x != amxd_status_ok) { c; goto l; }
-#define when_true_status(x, l, c) \
-    if(x) { c; goto l; }
-#define when_str_empty_status(x, l, c) \
-    if(x == NULL || x[0] == '\0') { c; goto l; }
 
 #ifdef __cplusplus
 }
