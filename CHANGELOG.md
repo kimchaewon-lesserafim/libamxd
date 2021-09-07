@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.3 - 2021-09-07(05:22:10 +0000)
+
+### Fixes
+
+- GCC11 archlinux compiler warning
+
 ## Release v3.2.2 - 2021-08-23(10:41:16 +0000)
 
 ### Fixes

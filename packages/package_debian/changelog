@@ -1,3 +1,9 @@
+libamxd (3.2.3) unstable; urgency=medium
+
+  * GCC11 archlinux compiler warning
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 07 Sep 2021 05:22:10 +0000
+
 libamxd (3.2.2) unstable; urgency=medium
 
   * Cannot remove last part from path if it ends with an asterisk
