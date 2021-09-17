@@ -110,11 +110,17 @@ void test_amxd_param_validate_min(UNUSED void** state) {
     amxc_var_new(&data);
     amxc_var_set(uint32_t, data, 10);
 
+    amxc_var_init(&value);
+
     object = test_build_dm();
     param = amxd_object_get_param_def(object, "Text");
+    amxc_var_set(cstring_t, &value, "abcdefghij");
+    amxd_param_set_value(param, &value);
     assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_minimum, data), 0);
 
-    amxc_var_init(&value);
+    amxc_var_set(cstring_t, &value, "");
+    assert_int_not_equal(amxd_param_set_value(param, &value), 0);
+
     assert_int_not_equal(amxd_param_validate(param, &value), 0);
     amxc_var_set(cstring_t, &value, "abcde");
     assert_int_not_equal(amxd_param_validate(param, &value), 0);

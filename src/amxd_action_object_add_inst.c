@@ -163,6 +163,25 @@ static void amxd_action_add_inst_build_retval(amxd_object_t* instance,
     free(object);
 }
 
+static amxd_status_t amxd_instance_validate_keys(amxd_object_t* instance) {
+    amxd_status_t status = amxd_status_ok;
+
+    amxd_object_for_each(parameter, it, instance) {
+        amxd_param_t* param = amxc_container_of(it, amxd_param_t, it);
+        if(IS_BIT_SET(amxd_param_get_attrs(param), amxd_pattr_key)) {
+            amxc_var_t value;
+            amxc_var_init(&value);
+            amxd_param_get_value(param, &value);
+            status = amxd_param_validate(param, &value);
+            amxc_var_clean(&value);
+            when_failed(status, exit);
+        }
+    }
+
+exit:
+    return status;
+}
+
 static amxd_status_t amxd_action_add_inst(amxd_object_t* const templ,
                                           const char* name,
                                           uint32_t index,
@@ -192,6 +211,12 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t* const templ,
     when_failed(status, exit);
 
     status = amxd_action_set_values(instance, access, true, false, params);
+    if(status != amxd_status_ok) {
+        amxd_object_delete(&instance);
+        goto exit;
+    }
+
+    status = amxd_instance_validate_keys(instance);
     if(status != amxd_status_ok) {
         amxd_object_delete(&instance);
         goto exit;
