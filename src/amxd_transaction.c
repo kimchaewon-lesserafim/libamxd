@@ -196,7 +196,7 @@ static void amxd_trans_add_garbage(amxd_trans_t* trans,
     amxd_object_t* object = amxd_get_instance_from_args(trans->current, data);
     amxc_string_t* path = (amxc_string_t*) calloc(1, sizeof(amxc_string_t));
     char* object_path = amxd_object_get_path(object,
-                                             AMXD_OBJECT_NAMED |
+                                             AMXD_OBJECT_INDEXED |
                                              AMXD_OBJECT_TERMINATE);
     amxc_string_init(path, 0);
     amxc_string_push_buffer(path, object_path, strlen(object_path) + 1);
@@ -209,7 +209,7 @@ static void amxd_trans_add_validate(amxd_trans_t* trans,
                                     amxc_var_t* data) {
     validate_t* val_info = NULL;
     char* object_path = amxd_object_get_path(object,
-                                             AMXD_OBJECT_NAMED |
+                                             AMXD_OBJECT_INDEXED |
                                              AMXD_OBJECT_TERMINATE);
     size_t path_len = strlen(object_path);
 
