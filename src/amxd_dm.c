@@ -355,6 +355,8 @@ amxd_status_t amxd_dm_init(amxd_dm_t* dm) {
     when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "dm:instance-removed"), exit);
     when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "dm:object-changed"), exit);
     when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "dm:periodic-inform"), exit);
+    when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "dm:mib-added"), exit);
+    when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "dm:mib-removed"), exit);
     when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "app:start"), exit);
     when_failed(amxp_sigmngr_add_signal(&dm->sigmngr, "app:stop"), exit);
 

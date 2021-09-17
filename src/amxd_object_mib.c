@@ -174,6 +174,20 @@ static void amxd_object_send_add_objects(amxd_object_t* object,
     }
 }
 
+static void amxd_object_send_mib(amxd_object_t* object,
+                                 const char* mib_name,
+                                 bool added) {
+    amxc_var_t data;
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &data, "mib", mib_name);
+
+    amxd_dm_event(added ? "dm:mib-added" : "dm:mib-removed", object, &data, false);
+
+    amxc_var_clean(&data);
+}
+
 bool amxd_object_has_mib(amxd_object_t* object,
                          const char* mib_name) {
     bool retval = false;
@@ -219,6 +233,7 @@ amxd_status_t amxd_object_add_mib(amxd_object_t* const object,
     amxd_object_copy_funcs(object, mib);
 
     mib_name = amxd_object_get_name(mib, AMXD_OBJECT_NAMED);
+    amxd_object_send_mib(object, mib_name, true);
     ait = amxc_array_get_first_free(&object->mib_names);
     if(ait == NULL) {
         amxc_array_append_data(&object->mib_names, (void*) mib_name);
@@ -241,6 +256,8 @@ amxd_status_t amxd_object_remove_mib(amxd_object_t* const object,
     when_null(dm, exit);
     when_null_status(mib, exit, status = amxd_status_object_not_found);
 
+    mib_name = amxd_object_get_name(mib, AMXD_OBJECT_NAMED);
+    amxd_object_send_mib(object, mib_name, false);
     amxd_object_remove_mib_params(object, mib);
     amxd_object_remove_mib_functions(object, mib);
     amxd_object_remove_mib_objects(object, mib);

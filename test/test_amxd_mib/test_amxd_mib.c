@@ -66,6 +66,7 @@
 #include <unistd.h>
 #include <signal.h>
 #include <cmocka.h>
+#include <string.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp_signal.h>
@@ -85,6 +86,20 @@
 
 #include <amxc/amxc_macros.h>
 static amxd_dm_t dm;
+
+static void test_event_handler(const char* const sig_name,
+                               UNUSED const amxc_var_t* const data,
+                               void* const priv) {
+    int* counter = (int*) priv;
+
+    if(strcmp(sig_name, "dm:mib-added") == 0) {
+        (*counter)++;
+    }
+
+    if(strcmp(sig_name, "dm:mib-removed") == 0) {
+        (*counter)--;
+    }
+}
 
 static amxd_object_t* test_build_dm(void) {
     amxd_object_t* object = NULL;
@@ -454,6 +469,41 @@ void test_add_mib_to_instance(UNUSED void** state) {
     assert_int_equal(amxd_object_add_mib(instance, "TestMib2"), 0);
     param = amxd_object_get_param_def(instance, "MibParam2");
     assert_null(param);
+
+    amxd_dm_clean(&dm);
+}
+
+void test_mib_events(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_param_t* param = NULL;
+    int counter = 0;
+
+    test_build_dm();
+
+    amxp_slot_connect_filtered(&dm.sigmngr, "dm:mib-*", NULL, test_event_handler, &counter);
+
+    object = amxd_dm_findf(&dm, "TestObject.TemplObject");
+    assert_ptr_not_equal(object, NULL);
+    assert_int_equal(amxd_object_new_instance(&instance, object, NULL, 0, NULL), 0);
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib1"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    assert_int_equal(amxd_param_new(&param, "MibParam1", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(mib, param), 0);
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+
+    assert_int_equal(amxd_object_add_mib(instance, "TestMib1"), 0);
+    while(amxp_signal_read() == 0) {
+    }
+    assert_int_equal(counter, 1);
+
+    assert_int_equal(amxd_object_remove_mib(instance, "TestMib1"), 0);
+    while(amxp_signal_read() == 0) {
+    }
+    assert_int_equal(counter, 0);
 
     amxd_dm_clean(&dm);
 }
