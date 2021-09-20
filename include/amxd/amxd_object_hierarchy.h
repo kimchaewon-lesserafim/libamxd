@@ -125,23 +125,32 @@ typedef void (* amxd_object_cb_fn_t) (amxd_object_t* const object,
 /**
    @ingroup amxd_object_hierarchy
    @brief
-   Definition of instance callback function.
+   Definition of matching object callback function.
 
-   Often certain tasks need to be performed for some or all instances of a
-   multi-instance object. Using @ref amxd_object_for_all it is easy to
-   iterate over all instances and provide an expression filter.
+   Often certain tasks need to be performed for some or all object in an
+   object tree. Using @ref amxd_object_for_all it is easy to
+   iterate over all matching objects and provide an expression filter.
 
    The @ref amxd_object_for_all takes a callback function that must match
    with this signature. The provided callback is called for each matching
-   instance object.
+   object.
 
-   @param templ the multi-instance object
-   @param instance the matching instance object
+   @param object the starting object
+   @param mobject the matching object
    @param priv Some private data, can be any pointer, as given to
                @ref amxd_object_for_all
 
    @return
    true when object must be include, false when it must be filtered out.
+ */
+typedef int (* amxd_mobject_cb_t) (amxd_object_t* object,
+                                   amxd_object_t* mobject,
+                                   void* priv);
+
+/**
+   @ingroup amxd_object_hierarchy
+   @deprecated
+   Use @ref amxd_mobject_cb_t
  */
 typedef int (* amxd_instance_cb_t) (amxd_object_t* templ,
                                     amxd_object_t* instance,
@@ -565,28 +574,25 @@ void amxd_object_hierarchy_walk(amxd_object_t* const object,
 /**
    @ingroup amxd_object_hierarchy
    @brief
-   Executes a task for all matching instances of a multi-instance object
+   Executes a task for all matching objects in an object tree
 
-   Loops over all instances of the multi-instance object and calls a callback
-   function for each matching instance.
+   Loops over all objects in an object tree that are matching the expressions
+   and calls a callback function for each matching object.
 
-   For each instance that is matching the expression given in the search path,
+   For each object that is matching the expression given in the search path,
    the callback function is called. The callback function takes three arguments
-   1. The multi-instance object pointer
-   2. The matching instance object pointer
+   1. The starting object pointer
+   2. The matching object pointer
    3. The private data pointer
 
-   @param templ pointer to the multi-instance object
-   @param spath search path, used to match the instances
+   @param object pointer to the start object
+   @param rel_spath search path, used to match the objects, is relative to the start object
    @param fn the task calback function
    @param priv private data pointer, is passed to the callback function as is
-
-   @return
-   true when the child object is a child of the parent object
  */
-void amxd_object_for_all(amxd_object_t* templ,
-                         const char* spath,
-                         amxd_instance_cb_t fn,
+void amxd_object_for_all(amxd_object_t* object,
+                         const char* rel_spath,
+                         amxd_mobject_cb_t fn,
                          void* priv);
 
 /**

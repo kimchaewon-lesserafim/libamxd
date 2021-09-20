@@ -515,27 +515,26 @@ exit:
     return;
 }
 
-void amxd_object_for_all(amxd_object_t* templ,
-                         const char* spath,
-                         amxd_instance_cb_t fn,
+void amxd_object_for_all(amxd_object_t* object,
+                         const char* rel_spath,
+                         amxd_mobject_cb_t fn,
                          void* priv) {
     amxc_llist_t paths;
-    amxd_dm_t* dm = amxd_object_get_dm(templ);
+    amxd_dm_t* dm = amxd_object_get_dm(object);
 
     amxc_llist_init(&paths);
 
-    when_null(templ, exit);
+    when_null(object, exit);
     when_null(fn, exit);
-    when_str_empty(spath, exit);
-    when_true(amxd_object_get_type(templ) != amxd_object_template, exit);
+    when_str_empty(rel_spath, exit);
 
-    amxd_object_resolve_pathf(templ, &paths, "%s", spath);
+    amxd_object_resolve_pathf(object, &paths, "%s", rel_spath);
 
     amxc_llist_for_each(it, (&paths)) {
         amxc_string_t* path = amxc_string_from_llist_it(it);
-        amxd_object_t* instance = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
-        if(instance != NULL) {
-            fn(templ, instance, priv);
+        amxd_object_t* mobject = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
+        if(mobject != NULL) {
+            fn(object, mobject, priv);
         }
     }
 
