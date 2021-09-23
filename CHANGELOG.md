@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.4 - 2021-09-23(09:48:25 +0000)
+
+### Fixes
+
+- Key parameters must be validated when instance is created
+- Instances with Alias parameter containing a dot can not be deleted
+- method amxd_object_for_all can be invoked on any object
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v3.2.3 - 2021-09-07(05:22:10 +0000)
 
 ### Fixes

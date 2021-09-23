@@ -1,3 +1,12 @@
+libamxd (3.2.4) unstable; urgency=medium
+
+  * Key parameters must be validated when instance is created
+  * Instances with Alias parameter containing a dot can not be deleted
+  * method amxd_object_for_all can be invoked on any object
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 23 Sep 2021 09:48:25 +0000
+
 libamxd (3.2.3) unstable; urgency=medium
 
   * GCC11 archlinux compiler warning
