@@ -130,7 +130,7 @@ static amxd_status_t amxd_describe_params(amxd_object_t* object,
                                           amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* data = NULL;
-    amxd_dm_access_t access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
+    amxd_dm_access_t access = (amxd_dm_access_t) GET_UINT32(args, "access");
     amxd_object_type_t type = amxd_object_get_type(object);
 
     data = amxc_var_add_key(amxc_htable_t, retval, "parameters", NULL);
@@ -160,7 +160,7 @@ static amxd_status_t amxd_describe_funcs(amxd_object_t* object,
     amxc_var_t* var_funcs_list = NULL;
     const amxc_llist_t* ll_funcs = NULL;
     amxc_var_t* data = NULL;
-    amxd_dm_access_t access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
+    amxd_dm_access_t access = (amxd_dm_access_t) GET_UINT32(args, "access");
     uint32_t flags = AMXD_OBJECT_FUNC;
 
     amxc_var_init(&obj_list);
@@ -189,10 +189,11 @@ static amxd_status_t amxd_describe_funcs(amxd_object_t* object,
 }
 
 static amxd_status_t amxd_describe_objects(amxd_object_t* object,
-                                           UNUSED const amxc_var_t* args,
+                                           const amxc_var_t* args,
                                            amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_ok;
     amxc_var_t* data = NULL;
+    amxd_dm_access_t access = (amxd_dm_access_t) GET_UINT32(args, "access");
 
     if(amxd_object_get_type(object) == amxd_object_template) {
         goto exit;
@@ -201,6 +202,9 @@ static amxd_status_t amxd_describe_objects(amxd_object_t* object,
     data = amxc_var_add_key(amxc_llist_t, retval, "objects", NULL);
     amxc_llist_for_each(it, (&object->objects)) {
         amxd_object_t* child = amxc_llist_it_get_data(it, amxd_object_t, it);
+        if(!amxd_action_can_access_object(amxd_object_get_attrs(child), access)) {
+            continue;
+        }
         amxc_var_add(cstring_t, data, amxd_object_get_name(child, AMXD_OBJECT_NAMED));
     }
 

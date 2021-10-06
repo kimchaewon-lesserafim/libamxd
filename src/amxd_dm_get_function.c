@@ -100,11 +100,16 @@ static void amxd_get_subobject(amxd_object_t* const object,
     amxd_get_t* data = (amxd_get_t*) priv;
     amxc_var_t* sub_obj = NULL;
     char* path = NULL;
+    amxd_dm_access_t access = (amxd_dm_access_t) GET_UINT32(data->args, "access");
     uint32_t flags = data->key_path ? AMXD_OBJECT_NAMED : AMXD_OBJECT_INDEXED;
 
-    when_true(amxd_object_get_type(object) == amxd_object_template, exit);
+    when_true(amxd_object_get_type(object) == amxd_object_template &&
+              access == amxd_dm_access_public, exit);
+    when_false(amxd_action_can_access_object(amxd_object_get_attrs(object), access), exit);
     path = amxd_object_get_path(object, AMXD_OBJECT_TERMINATE | flags);
     sub_obj = amxc_var_add_key(amxc_htable_t, data->response, path, NULL);
+    when_true(amxd_object_get_type(object) == amxd_object_template, exit);
+
     data->status = amxd_dm_invoke_action(object, NULL, action_object_read, data->args, sub_obj);
     if(data->status != amxd_status_ok) {
         amxc_var_delete(&sub_obj);

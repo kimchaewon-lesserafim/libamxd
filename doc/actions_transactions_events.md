@@ -626,7 +626,7 @@ When something changes in the data model (using a transaction for example), even
 
 To get informed you need to `subscribe` on the event and implement a callback function.
 
-The event mechanism of the Ambiorix data model implementation is fully implemented on top of the signal/slot implementation of the Ambiorix amxp library (see [signal/slot](https://gitlab.com/soft.at.home/ambiorix/libraries/libamxp/-/blob/main/doc/signal_slot.md) for more details)
+The event mechanism of the Ambiorix data model implementation is fully implemented on top of the signal/slot implementation of the Ambiorix amxp library (see [signal/slot](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxp/-/blob/main/doc/signal_slot.md) for more details)
 
 Each data model (`dm_t` structure) contains a signal manager and by default the following signals (events) are registered in the data model's signal manager:
 

@@ -273,7 +273,7 @@ amxd_status_t amxd_action_object_read(amxd_object_t* const object,
                      exit,
                      status = amxd_status_invalid_function_argument);
 
-    access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
+    access = (amxd_dm_access_t) GET_UINT32(args, "access");
     when_true_status(!amxd_action_verify_access(object, access),
                      exit,
                      status = amxd_status_object_not_found);
