@@ -224,7 +224,7 @@ static amxd_object_t* amxd_object_is_supported_impl(amxd_object_t* object,
     object = amxd_object_get(object, part);
     free(part);
     when_null(object, exit);
-    amxd_object_is_supported_impl(object, path);
+    object = amxd_object_is_supported_impl(object, path);
 
 exit:
     return object;

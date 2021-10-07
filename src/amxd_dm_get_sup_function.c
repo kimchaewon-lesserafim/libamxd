@@ -94,7 +94,9 @@ amxd_status_t amxd_object_func_get_supported(amxd_object_t* object,
 
         amxd_path_init(&path, rel_path);
         obj_path = amxd_path_get_supported_path(&path);
-        object = amxd_object_findf(object, "%s", obj_path);
+        if(obj_path != NULL) {
+            object = amxd_object_findf(object, "%s", obj_path);
+        }
         free(obj_path);
         amxd_path_clean(&path);
         when_null_status(object, exit, retval = amxd_status_object_not_found);
