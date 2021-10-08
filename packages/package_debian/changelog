@@ -1,3 +1,8 @@
+libamxd (3.2.7) unstable; urgency=medium
+
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 08 Oct 2021 10:35:16 +0000
+
 libamxd (3.2.6) unstable; urgency=medium
 
   * `_get` function must return multi-instance objects when access is protected
