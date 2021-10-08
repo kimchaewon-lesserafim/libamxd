@@ -146,24 +146,6 @@ exit:
     return retval;
 }
 
-static amxd_status_t amxd_object_verify_get(amxd_object_t* object,
-                                            const char* rel_path,
-                                            amxc_var_t* args) {
-    amxd_status_t retval = amxd_status_invalid_path;
-    amxc_string_t full_path;
-    const char* get_rel_path = GET_CHAR(args, "rel_path");
-
-    amxc_string_init(&full_path, 0);
-    amxc_string_setf(&full_path, "%s", rel_path);
-    amxc_string_appendf(&full_path, "%s", get_rel_path == NULL ? "" : get_rel_path);
-    if(amxd_object_is_supported(object, amxc_string_get(&full_path, 0))) {
-        retval = amxd_status_ok;
-    }
-    amxc_string_clean(&full_path);
-
-    return retval;
-}
-
 amxd_status_t amxd_object_func_exec(amxd_object_t* object,
                                     UNUSED amxd_function_t* func,
                                     amxc_var_t* args,
@@ -173,25 +155,19 @@ amxd_status_t amxd_object_func_exec(amxd_object_t* object,
     const char* rel_path = GET_CHAR(args, "rel_path");
     const char* method = GET_CHAR(args, "method");
     amxc_var_t* method_args = GET_ARG(args, "args");
+    amxc_var_t* method_rel_path_var = GET_ARG(method_args, "rel_path");
+    const char* method_rel_path = GET_CHAR(method_rel_path_var, NULL);
+
+    amxc_string_t full_rel_path;
+    amxc_string_init(&full_rel_path, 0);
+
+    amxc_string_setf(&full_rel_path, "%s%s", rel_path, method_rel_path == NULL ? "" : method_rel_path);
+    amxc_var_set(cstring_t, method_rel_path_var, amxc_string_get(&full_rel_path, 0));
 
     amxd_def_funcs_remove_args(args);
 
-    if((rel_path != NULL) && (*rel_path != 0)) {
-        amxd_object_t* real_object = amxd_object_findf(object, "%s", rel_path);
-        if((real_object == NULL) && (strcmp(method, "_get") == 0)) {
-            // _get is a special case when object is not found
-            // if it is a valid and supported path an empty result must
-            // be returned
-            retval = amxd_object_verify_get(object, rel_path, method_args);
-            goto exit;
-        }
-        when_null_status(object, exit, retval = amxd_status_object_not_found);
-        object = real_object;
-    }
-
     retval = amxd_object_invoke_function(object, method, method_args, ret);
 
-exit:
     return retval;
 }
 
