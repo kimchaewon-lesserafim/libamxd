@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.6 - 2021-10-08(07:29:51 +0000)
+
+### Changes
+
+- `_get` function must return multi-instance objects when access is protected
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v3.2.5 - 2021-09-24(15:35:45 +0000)
 
 ### Changes
