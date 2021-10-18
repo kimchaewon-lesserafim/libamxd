@@ -106,7 +106,7 @@ char* amxd_path_build_supported_path(amxd_path_t* path);
 uint32_t amxd_path_get_depth(const amxd_path_t* const path);
 
 static inline
-bool amxd_path_get_type(amxd_path_t* path) {
+amxd_path_type_t amxd_path_get_type(amxd_path_t* path) {
     return path == NULL ? amxd_path_invalid : path->type;
 }
 
