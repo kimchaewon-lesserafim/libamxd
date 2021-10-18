@@ -181,7 +181,8 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
                                    amxc_var_t* ret) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxd_dm_t* dm = amxd_object_get_dm(object);
-    const char* rel_path = GET_CHAR(args, "rel_path");
+    amxc_var_t* var_rel_path = GET_ARG(args, "rel_path");
+    const char* rel_path = GET_CHAR(var_rel_path, NULL);
     amxc_var_t* params = GET_ARG(args, "parameters");
     amxd_path_t path;
     const char* object_path = NULL;
@@ -208,6 +209,7 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
     retval = amxd_object_resolve_pathf_ext(object, &key_path, &paths, "%s", object_path);
     when_failed(retval, exit);
+    amxc_var_take_it(var_rel_path);
     retval = amxd_get_fill_response(dm, key_path, &paths, args, ret);
 
     if(retval == amxd_status_parameter_not_found) {
@@ -221,6 +223,7 @@ exit:
     if(retval != amxd_status_ok) {
         amxc_var_clean(ret);
     }
+    amxc_var_delete(&var_rel_path);
     amxd_path_clean(&path);
     amxc_llist_clean(&paths, amxc_string_list_it_free);
     return retval;

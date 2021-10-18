@@ -181,7 +181,8 @@ amxd_status_t amxd_object_func_del(amxd_object_t* object,
                                    amxc_var_t* ret) {
 
     amxd_status_t retval = amxd_status_unknown_error;
-    const char* rel_path = GET_CHAR(args, "rel_path");
+    amxc_var_t* var_rel_path = GET_ARG(args, "rel_path");
+    const char* rel_path = GET_CHAR(var_rel_path, NULL);
     amxc_llist_t paths;
     amxd_trans_t transaction;
     amxd_dm_t* dm = amxd_object_get_dm(object);
@@ -197,6 +198,7 @@ amxd_status_t amxd_object_func_del(amxd_object_t* object,
         goto exit;
     }
 
+    amxc_var_take_it(var_rel_path);
     if((rel_path != NULL) && (*rel_path != 0)) {
         retval = amxd_object_resolve_pathf_ext(object, &key_path, &paths, "%s", rel_path);
         when_failed(retval, exit);
@@ -215,6 +217,7 @@ exit:
     if(retval != amxd_status_ok) {
         amxc_var_clean(ret);
     }
+    amxc_var_delete(&var_rel_path);
     amxc_llist_clean(&paths, amxc_string_list_it_free);
     amxd_trans_clean(&transaction);
     return retval;

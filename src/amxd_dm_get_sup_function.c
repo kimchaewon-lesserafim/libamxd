@@ -79,7 +79,8 @@ amxd_status_t amxd_object_func_get_supported(amxd_object_t* object,
                                              amxc_var_t* args,
                                              amxc_var_t* ret) {
     amxd_status_t retval = amxd_status_unknown_error;
-    const char* rel_path = GET_CHAR(args, "rel_path");
+    amxc_var_t* var_rel_path = GET_ARG(args, "rel_path");
+    const char* rel_path = GET_CHAR(var_rel_path, NULL);
 
     get_supported_args_t sup;
     sup.functions = GET_BOOL(args, "functions");
@@ -88,6 +89,7 @@ amxd_status_t amxd_object_func_get_supported(amxd_object_t* object,
     sup.first_lvl = GET_BOOL(args, "first_level_only");
     sup.ret = ret;
 
+    amxc_var_take_it(var_rel_path);
     if((rel_path != NULL) && (*rel_path != 0)) {
         amxd_path_t path;
         char* obj_path = NULL;
@@ -105,5 +107,6 @@ amxd_status_t amxd_object_func_get_supported(amxd_object_t* object,
     retval = amxd_get_supported(object, &sup);
 
 exit:
+    amxc_var_delete(&var_rel_path);
     return retval;
 }

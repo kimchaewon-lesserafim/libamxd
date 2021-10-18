@@ -78,9 +78,11 @@ amxd_status_t amxd_object_func_add(amxd_object_t* object,
                                    amxc_var_t* args,
                                    amxc_var_t* ret) {
     amxd_status_t retval = amxd_status_unknown_error;
-    const char* rel_path = GET_CHAR(args, "rel_path");
+    amxc_var_t* var_rel_path = GET_ARG(args, "rel_path");
+    const char* rel_path = GET_CHAR(var_rel_path, NULL);
     amxd_trans_t transaction;
 
+    amxc_var_take_it(var_rel_path);
     amxd_def_funcs_remove_args(args);
     amxd_trans_init(&transaction);
     amxc_var_clean(ret);
@@ -106,6 +108,7 @@ amxd_status_t amxd_object_func_add(amxd_object_t* object,
     }
 
 exit:
+    amxc_var_delete(&var_rel_path);
     amxd_trans_clean(&transaction);
     return retval;
 }
