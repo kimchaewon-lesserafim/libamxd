@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.9 - 2021-10-20(18:56:49 +0000)
+
+### Fixes
+
+- Amxd_path_get_type returns a bool
+
+### Changes
+
+- Always return index path
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v3.2.8 - 2021-10-08(13:05:50 +0000)
 
 ## Release v3.2.7 - 2021-10-08(10:35:15 +0000)
