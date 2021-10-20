@@ -87,6 +87,7 @@ int test_function_set_setup(UNUSED void** state) {
     amxd_object_t* root = NULL;
     amxd_object_t* singleton = NULL;
     amxd_object_t* template = NULL;
+    amxd_object_t* sub = NULL;
     amxd_object_t* instance = NULL;
     amxd_param_t* param = NULL;
     amxd_function_t* func = NULL;
@@ -122,6 +123,15 @@ int test_function_set_setup(UNUSED void** state) {
     assert_int_equal(amxd_function_new_arg(func, "arg2", AMXC_VAR_ID_UINT32, &def_val), 0);
     assert_int_equal(amxd_object_add_function(template, func), 0);
 
+    // object Main.Template[].Sub[]
+    assert_int_equal(amxd_object_new(&sub, amxd_object_template, "Sub"), 0);
+    assert_int_equal(amxd_object_add_object(template, sub), 0);
+    // %unique %key string Alias
+    assert_int_equal(amxd_param_new(&param, "Alias", AMXC_VAR_ID_CSTRING), 0);
+    amxd_param_set_attr(param, amxd_pattr_key, true);
+    amxd_param_set_attr(param, amxd_pattr_unique, true);
+    assert_int_equal(amxd_object_add_param(sub, param), 0);
+
     // %persistent object Main.Singleton
     assert_int_equal(amxd_object_new(&singleton, amxd_object_singleton, "Singleton"), 0);
     amxd_object_set_attr(singleton, amxd_oattr_persistent, true);
@@ -146,6 +156,9 @@ int test_function_set_setup(UNUSED void** state) {
     assert_int_equal(amxd_object_add_instance(&instance, template, "Test2", 0, NULL), 0);
     assert_int_equal(amxd_object_add_instance(&instance, template, "YAI1", 0, NULL), 0);
     assert_int_equal(amxd_object_add_instance(&instance, template, "YAI2", 0, NULL), 0);
+    assert_int_equal(amxd_object_add_instance(&instance, template, "YAI3", 0, NULL), 0);
+    template = amxd_object_findf(instance, "Sub");
+    assert_int_equal(amxd_object_add_instance(&instance, template, "SUBINST", 0, NULL), 0);
 
     amxc_var_clean(&def_val);
     return 0;
@@ -174,6 +187,9 @@ void test_amxd_can_set_instance_object(UNUSED void** state) {
     amxc_var_add_key(cstring_t, params, "param1", "TEST");
     assert_int_equal(amxd_object_invoke_function(template, "_set", &args, &retval), 0);
 
+    amxc_var_dump(&retval, STDOUT_FILENO);
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.1.'"));
+
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
 
     amxc_var_clean(&retval);
@@ -198,11 +214,35 @@ void test_amxd_set_can_use_rel_path(UNUSED void** state) {
     amxc_var_add_key(cstring_t, &args, "rel_path", "Template.*.");
     assert_int_equal(amxd_object_invoke_function(root, "_set", &args, &retval), 0);
 
+    amxc_var_dump(&retval, STDOUT_FILENO);
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.1.'"));
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.2.'"));
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.3.'"));
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.4.'"));
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.5.'"));
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.6.'"));
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.7.'"));
+
     root = amxd_dm_findf(&dm, "Main.Template.");
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "param1", "TEST");
     amxc_var_add_key(cstring_t, &args, "rel_path", "[Alias == 'YAI1' || Alias == 'YAI2'].");
     assert_int_equal(amxd_object_invoke_function(root, "_set", &args, &retval), 0);
+
+    amxc_var_dump(&retval, STDOUT_FILENO);
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.5.'"));
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.6.'"));
+
+    amxc_var_clean(&retval);
+
+    root = amxd_dm_findf(&dm, "Main.");
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "param1", "TEST2");
+    amxc_var_add_key(cstring_t, &args, "rel_path", "Template.YAI1.");
+    assert_int_equal(amxd_object_invoke_function(root, "_set", &args, &retval), 0);
+    amxc_var_dump(&retval, STDOUT_FILENO);
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.5.'"));
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);

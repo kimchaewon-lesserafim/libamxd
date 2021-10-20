@@ -74,6 +74,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_del_fails_on_singleton),
         cmocka_unit_test(test_amxd_can_delete_on_index_with_rel_path),
         cmocka_unit_test(test_amxd_can_delete_on_name_with_rel_path),
+        cmocka_unit_test(test_amxd_delete_key_path_returns_index_path),
     };
     return cmocka_run_group_tests(tests, test_function_del_setup, test_function_del_teardown);
 }

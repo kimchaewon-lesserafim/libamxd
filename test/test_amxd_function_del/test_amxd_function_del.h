@@ -71,5 +71,6 @@ void test_amxd_del_can_use_to_high_access(void** state);
 void test_amxd_del_fails_on_singleton(void** state);
 void test_amxd_can_delete_on_index_with_rel_path(void** state);
 void test_amxd_can_delete_on_name_with_rel_path(void** state);
+void test_amxd_delete_key_path_returns_index_path(void** state);
 
 #endif // __TEST_AMXD_FUNCTION_DEL_H__

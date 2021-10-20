@@ -186,7 +186,6 @@ amxd_status_t amxd_object_func_del(amxd_object_t* object,
     amxc_llist_t paths;
     amxd_trans_t transaction;
     amxd_dm_t* dm = amxd_object_get_dm(object);
-    bool key_path = false;
 
     amxd_def_funcs_remove_args(args);
     amxd_trans_init(&transaction);
@@ -200,15 +199,15 @@ amxd_status_t amxd_object_func_del(amxd_object_t* object,
 
     amxc_var_take_it(var_rel_path);
     if((rel_path != NULL) && (*rel_path != 0)) {
-        retval = amxd_object_resolve_pathf_ext(object, &key_path, &paths, "%s", rel_path);
+        retval = amxd_object_resolve_pathf(object, &paths, "%s", rel_path);
         when_failed(retval, exit);
         amxc_llist_for_each(it, (&paths)) {
             amxc_string_t* path = amxc_string_from_llist_it(it);
             object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
-            amxd_add_del_instance(object, key_path, &transaction, args, ret);
+            amxd_add_del_instance(object, false, &transaction, args, ret);
         }
     } else {
-        amxd_add_del_instance(object, key_path, &transaction, args, ret);
+        amxd_add_del_instance(object, false, &transaction, args, ret);
     }
 
     retval = amxd_trans_apply(&transaction, dm);

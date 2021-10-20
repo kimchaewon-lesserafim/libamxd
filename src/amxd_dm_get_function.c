@@ -188,7 +188,6 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
     const char* object_path = NULL;
     const char* parameter = NULL;
     amxc_llist_t paths;
-    bool key_path = false;
 
     amxc_llist_init(&paths);
     amxd_def_funcs_remove_args(args);
@@ -207,10 +206,10 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
     }
 
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
-    retval = amxd_object_resolve_pathf_ext(object, &key_path, &paths, "%s", object_path);
+    retval = amxd_object_resolve_pathf(object, &paths, "%s", object_path);
     when_failed(retval, exit);
     amxc_var_take_it(var_rel_path);
-    retval = amxd_get_fill_response(dm, key_path, &paths, args, ret);
+    retval = amxd_get_fill_response(dm, false, &paths, args, ret);
 
     if(retval == amxd_status_parameter_not_found) {
         const amxc_htable_t* hresult = amxc_var_constcast(amxc_htable_t, ret);
