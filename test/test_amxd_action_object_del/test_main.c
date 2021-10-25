@@ -68,6 +68,7 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_amxd_object_del),
+        cmocka_unit_test(test_amxd_object_del_recursive_deep),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

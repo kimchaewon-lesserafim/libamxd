@@ -83,12 +83,8 @@
 static
 void amxd_dm_llist_clean(amxc_llist_t* const llist,
                          amxc_llist_it_delete_t func) {
-    amxc_llist_it_t* it = llist != NULL ? llist->head : NULL;
-    while(it != NULL) {
-        if(func != NULL) {
-            func(it);
-        }
-        it = llist->head;
+    amxc_llist_for_each(it, llist) {
+        func(it);
     }
 }
 

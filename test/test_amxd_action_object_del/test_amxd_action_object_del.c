@@ -211,3 +211,77 @@ void test_amxd_object_del(UNUSED void** state) {
     amxc_var_clean(&retval);
     amxd_dm_clean(&dm);
 }
+
+static amxd_object_t* build_child(amxd_object_t* parent, int* depth) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+    amxc_string_t name;
+
+    amxc_string_init(&name, 0);
+
+    *depth = (*depth) + 1;
+    amxc_string_setf(&name, "Child_L%d", *depth);
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, amxc_string_get(&name, 0)), 0);
+    assert_int_equal(amxd_object_add_object(parent, object), 0);
+
+    amxc_string_setf(&name, "param_L%d", (*depth) + 1);
+    assert_int_equal(amxd_param_new(&param, amxc_string_get(&name, 0), AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+
+    amxc_string_clean(&name);
+    return object;
+}
+
+static amxd_object_t* test_build_dm_deep(int add_depth) {
+    amxd_object_t* root = NULL;
+    amxd_object_t* parent = NULL;
+    amxd_object_t* template = NULL;
+
+    int depth = 0;
+    assert_int_equal(amxd_dm_init(&dm), 0);
+
+    // object MyRoot: depth level 0
+    assert_int_equal(amxd_object_new(&root, amxd_object_singleton, "MyRoot"), 0);
+    assert_int_equal(amxd_dm_add_root_object(&dm, root), 0);
+
+    // object Main.MyTemplate[] : depth level 1
+    depth++;
+    assert_int_equal(amxd_object_new(&template, amxd_object_template, "MyTemplate"), 0);
+    assert_int_equal(amxd_object_add_object(root, template), 0);
+
+    // objects hierarchy Main.Template_L1.Instance_L2.Child_L3.Child_Ln+1.Child_Ln+2...
+    int depth_childs = depth + 1;
+    parent = template;
+    for(; depth_childs <= (depth + 1 + add_depth);) {
+        parent = build_child(parent, &depth_childs);
+    }
+
+    return template;
+}
+
+void test_amxd_object_del_recursive_deep(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
+
+    // create 100 levels depth object hierarchy
+    template = test_build_dm_deep(100);
+
+    //object two instances (Level 2) of Main.Template_L1
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+
+    object = amxd_dm_findf(&dm, "MyRoot.MyTemplate.2.Child_L3.Child_L4");
+    assert_non_null(object);
+
+    object = amxd_dm_findf(&dm, "MyRoot.MyTemplate");
+    assert_non_null(object);
+
+    amxd_object_delete(&object);
+    assert_null(object);
+
+    object = amxd_dm_findf(&dm, "MyRoot.MyTemplate.1.Child_L3");
+    assert_null(object);
+
+    amxd_dm_clean(&dm);
+}

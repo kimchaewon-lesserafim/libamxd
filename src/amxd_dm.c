@@ -184,7 +184,7 @@ static bool amxd_dm_can_invoke_action(int counter,
     bool retval = false;
     if(counter == 0) {
         retval = true;
-    } else if(counter < 10) {
+    } else if(counter < INT32_MAX) {
         switch(reason) {
         case action_object_read:
         case action_object_list:
