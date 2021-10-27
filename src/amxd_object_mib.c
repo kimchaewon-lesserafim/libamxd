@@ -255,6 +255,7 @@ amxd_status_t amxd_object_remove_mib(amxd_object_t* const object,
 
     when_null(dm, exit);
     when_null_status(mib, exit, status = amxd_status_object_not_found);
+    when_false_status(amxd_object_has_mib(object, mib_name), exit, status = amxd_status_ok);
 
     mib_name = amxd_object_get_name(mib, AMXD_OBJECT_NAMED);
     amxd_object_send_mib(object, mib_name, false);

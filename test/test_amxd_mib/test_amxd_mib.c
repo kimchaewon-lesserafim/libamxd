@@ -473,6 +473,38 @@ void test_add_mib_to_instance(UNUSED void** state) {
     amxd_dm_clean(&dm);
 }
 
+void test_mib_not_removed_when_not_added(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+
+    object = test_build_dm();
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    assert_int_equal(amxd_param_new(&param, "MibParam1", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(mib, param), 0);
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib2"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    assert_int_equal(amxd_param_new(&param, "MibParam1", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(mib, param), 0);
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+
+    assert_int_equal(amxd_object_add_mib(object, "TestMib"), 0);
+    assert_true(amxd_object_has_mib(object, "TestMib"));
+    assert_ptr_not_equal(amxd_object_get_param_def(object, "MibParam1"), NULL);
+
+    assert_false(amxd_object_has_mib(object, "TestMib2"));
+    assert_int_equal(amxd_object_remove_mib(object, "TestMib2"), 0);
+    assert_ptr_not_equal(amxd_object_get_param_def(object, "MibParam1"), NULL);
+
+    amxd_dm_clean(&dm);
+}
+
 void test_mib_events(UNUSED void** state) {
     amxd_object_t* mib = NULL;
     amxd_object_t* object = NULL;
