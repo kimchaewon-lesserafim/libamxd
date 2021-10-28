@@ -1,3 +1,11 @@
+libamxd (3.2.10) unstable; urgency=medium
+
+  * Infinite loop when removing parent object having underlying depth greater than 10
+  * Amxd_object_remove_mib removes mibs when they are not added
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 28 Oct 2021 22:22:08 +0000
+
 libamxd (3.2.9) unstable; urgency=medium
 
   * Amxd_path_get_type returns a bool

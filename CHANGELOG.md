@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.10 - 2021-10-28(22:22:08 +0000)
+
+### Fixes
+
+- Infinite loop when removing parent object having underlying depth greater than 10
+- Amxd_object_remove_mib removes mibs when they are not added
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v3.2.9 - 2021-10-20(18:56:49 +0000)
 
 ### Fixes
