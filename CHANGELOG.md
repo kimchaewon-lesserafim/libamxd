@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.13 - 2021-11-22(15:39:32 +0000)
+
+### Fixes
+
+- Improve default set action
+
 ## Release v3.2.12 - 2021-11-16(17:38:52 +0000)
 
 ### Changes
