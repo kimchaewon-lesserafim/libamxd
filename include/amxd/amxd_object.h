@@ -770,7 +770,7 @@ amxd_status_t amxd_object_list(amxd_object_t* const object,
                                uint32_t flags,
                                amxd_dm_access_t access);
 
-amxd_status_t amxd_object_describe(amxd_object_t* const param,
+amxd_status_t amxd_object_describe(amxd_object_t* const object,
                                    amxc_var_t* const value,
                                    uint32_t flags,
                                    amxd_dm_access_t access);

@@ -74,31 +74,39 @@
 #include "amxd_dm_priv.h"
 
 static void amxd_add_set(amxd_object_t* object,
-                         bool key_path,
                          amxd_trans_t* transaction,
-                         amxc_var_t* args,
-                         amxc_var_t* retval) {
-    uint32_t flags = key_path ? AMXD_OBJECT_NAMED : AMXD_OBJECT_INDEXED;
-    char* path = amxd_object_get_path(object, flags | AMXD_OBJECT_TERMINATE);
-    amxc_var_t* var_params = GET_ARG(args, "parameters");
-    const amxc_htable_t* hparams = amxc_var_constcast(amxc_htable_t, var_params);
-    amxc_var_t* updated_params = NULL;
-
+                         amxc_var_t* args) {
     amxd_trans_select_object(transaction, object);
     amxd_trans_add_action(transaction, action_object_write, args);
+}
+
+static void amxd_add_result(amxd_object_t* object,
+                            bool key_path,
+                            amxc_var_t* args,
+                            amxc_var_t* retval) {
+    uint32_t flags = key_path ? AMXD_OBJECT_NAMED : AMXD_OBJECT_INDEXED;
+    char* path = amxd_object_get_path(object, flags | AMXD_OBJECT_TERMINATE);
+    amxc_var_t* params = GET_ARG(args, "parameters");
+    amxc_var_t* params_def = NULL;
+    amxc_var_t descr;
+    amxc_var_t* updated_params = NULL;
+
+    amxc_var_init(&descr);
+    amxd_object_describe(object, &descr, AMXD_OBJECT_PARAM, amxd_dm_access_private);
+    params_def = GET_ARG(&descr, "parameters");
 
     updated_params = amxc_var_add_key(amxc_htable_t, retval, path, NULL);
-    amxc_htable_for_each(it, hparams) {
-        const char* param_name = amxc_htable_it_get_key(it);
-        amxc_var_t* val = amxc_var_from_htable_it(it);
-        amxd_param_t* param = amxd_object_get_param_def(object, param_name);
-        if(param != NULL) {
-            amxc_var_cast(val, amxd_param_get_type(param));
-            amxc_var_set_key(updated_params, param_name, val, AMXC_VAR_FLAG_COPY);
+    amxc_var_for_each(param, params) {
+        const char* param_name = amxc_var_key(param);
+        amxc_var_t* param_def = GET_ARG(params_def, param_name);
+        if(param_def != NULL) {
+            amxc_var_cast(param, GET_UINT32(param_def, "type_id"));
+            amxc_var_set_key(updated_params, param_name, param, AMXC_VAR_FLAG_COPY);
         }
     }
 
     free(path);
+    amxc_var_clean(&descr);
 }
 
 amxd_status_t amxd_object_func_set(amxd_object_t* object,
@@ -128,13 +136,24 @@ amxd_status_t amxd_object_func_set(amxd_object_t* object,
         amxc_llist_for_each(it, (&paths)) {
             amxc_string_t* path = amxc_string_from_llist_it(it);
             object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
-            amxd_add_set(object, false, &transaction, args, ret);
+            amxd_add_set(object, &transaction, args);
         }
     } else {
-        amxd_add_set(object, false, &transaction, args, ret);
+        amxd_add_set(object, &transaction, args);
     }
 
     retval = amxd_trans_apply(&transaction, amxd_object_get_dm(object));
+    when_failed(retval, exit);
+
+    if((rel_path != NULL) && (*rel_path != 0)) {
+        amxc_llist_for_each(it, (&paths)) {
+            amxc_string_t* path = amxc_string_from_llist_it(it);
+            object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
+            amxd_add_result(object, false, args, ret);
+        }
+    } else {
+        amxd_add_result(object, false, args, ret);
+    }
 
 exit:
     if(retval != amxd_status_ok) {

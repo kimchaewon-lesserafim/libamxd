@@ -196,13 +196,11 @@ static void amxd_object_send_event_del(amxd_object_t* const object,
     }
 }
 
-static void amxd_build_param_changed(amxd_object_t* object,
-                                     const char* name,
+static void amxd_build_param_changed(const char* name,
                                      amxc_var_t* params_desc,
                                      amxc_var_t* data,
                                      amxc_var_t* ovalue) {
     amxc_var_t* new_value = NULL;
-    amxc_var_t* old_value = NULL;
     amxc_var_t* attribute = NULL;
     amxc_var_t* data_param = NULL;
     int result = 0;
@@ -211,17 +209,19 @@ static void amxd_build_param_changed(amxd_object_t* object,
                                    AMXC_VAR_FLAG_DEFAULT,
                                    "%s.attributes.volatile",
                                    name);
+    new_value = amxc_var_get_pathf(params_desc,
+                                   AMXC_VAR_FLAG_DEFAULT,
+                                   "%s.value",
+                                   name);
     when_null(attribute, exit);
     when_true(amxc_var_dyncast(bool, attribute), exit);
 
     data_param = amxc_var_add_new_key(data, name);
     amxc_var_set_type(data_param, AMXC_VAR_ID_HTABLE);
-    old_value = amxc_var_add_new_key(data_param, "from");
-    amxc_var_copy(old_value, ovalue);
-    new_value = amxc_var_add_new_key(data_param, "to");
-    amxd_object_get_param(object, name, new_value);
+    amxc_var_set_key(data_param, "from", ovalue, AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(data_param, "to", new_value, AMXC_VAR_FLAG_DEFAULT);
     // when no change in value, remove from event data
-    amxc_var_compare(old_value, new_value, &result);
+    amxc_var_compare(ovalue, new_value, &result);
     if(result == 0) {
         amxc_var_delete(&data_param);
     }
@@ -295,11 +295,9 @@ void amxd_object_send_changed(amxd_object_t* object,
 
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
     parameters = amxc_var_add_key(amxc_htable_t, &data, "parameters", NULL);
-    tparams = amxc_var_constcast(amxc_htable_t, params);
-    amxc_htable_for_each(hit, tparams) {
-        const char* name = amxc_htable_it_get_key(hit);
-        amxc_var_t* ovalue = amxc_var_from_htable_it(hit);
-        amxd_build_param_changed(object, name, &params_desc, parameters, ovalue);
+    amxc_var_for_each(ovalue, params) {
+        const char* name = amxc_var_key(ovalue);
+        amxd_build_param_changed(name, &params_desc, parameters, ovalue);
     }
 
     tparams = amxc_var_constcast(amxc_htable_t, parameters);
