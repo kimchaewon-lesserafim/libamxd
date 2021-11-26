@@ -93,15 +93,20 @@ extern "C"
    - all parameters of an object, specify parameter as type
    - all functions of an object, specify function as type
    - all instances of an template object, specify instance as type
-   - all child objects of an object, specify object as type
+   - all child objects of an object, specify child as type
 
    The iterator should not be declared.
 
-   Using this macro it is allowed to remove (delete) the iterator or it's
+   Using this macro it is allowed to remove (delete) the iterators
    containing data structure
 
    The iterator can be converted to the correct type using
    amxc_container_of macro.
+
+   For parameters the iterator is a member of the
+   @ref amxd_param_t structure, for functions the iterator is a member of the
+   @ref amxd_function_t structure, for instances and child objects the iterator
+   is a member of the @ref amxd_object_t structure.
 
    @note
    This macro can not be nested. Use @ref amxd_object_iterate if you need
@@ -128,7 +133,7 @@ extern "C"
    - all parameters of an object, specify parameter as type
    - all functions of an object, specify function as type
    - all instances of an template object, specify instance as type
-   - all child objects of an object, specify object as type
+   - all child objects of an object, specify child as type
 
    The iterator should not be declared.
 
@@ -138,7 +143,10 @@ extern "C"
    use the macro @ref amxd_object_for_each
 
    The iterator can be converted to the correct type using
-   amxc_container_of macro.
+   amxc_container_of macro. For parameters the iterator is a member of the
+   @ref amxd_param_t structure, for functions the iterator is a member of the
+   @ref amxd_function_t structure, for instances and child objects the iterator
+   is a member of the @ref amxd_object_t structure.
 
    @param type can be one of [parameter, function, child, instance]
    @param it a linked list iterator
