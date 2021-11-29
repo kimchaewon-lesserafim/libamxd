@@ -1,3 +1,9 @@
+libamxd (3.2.14) unstable; urgency=medium
+
+  * Documentation mentions wrong type for object iterations macros
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 29 Nov 2021 14:54:35 +0000
+
 libamxd (3.2.13) unstable; urgency=medium
 
   * Improve default set action

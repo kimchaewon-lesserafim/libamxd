@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.14 - 2021-11-29(14:54:35 +0000)
+
+### Fixes
+
+- Documentation mentions wrong type for object iterations macros
+
 ## Release v3.2.13 - 2021-11-22(15:39:32 +0000)
 
 ### Fixes
