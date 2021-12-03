@@ -67,7 +67,9 @@ void test_amxd_param_validate_range_table(void** state);
 void test_amxd_param_validate_range_list(void** state);
 void test_amxd_param_validate_range_invalid(void** state);
 void test_amxd_param_validate_enum(void** state);
+void test_amxd_param_csv_validate_enum(void** state);
 void test_amxd_param_validate_reference(void** state);
+void test_amxd_param_csv_validate_reference(void** state);
 void test_amxd_param_validate_invalid_reference(void** state);
 void test_amxd_param_validate_wrong_action(void** state);
 

@@ -73,7 +73,9 @@ int main(void) {
         cmocka_unit_test(test_amxd_param_validate_range_list),
         cmocka_unit_test(test_amxd_param_validate_range_invalid),
         cmocka_unit_test(test_amxd_param_validate_enum),
+        cmocka_unit_test(test_amxd_param_csv_validate_enum),
         cmocka_unit_test(test_amxd_param_validate_reference),
+        cmocka_unit_test(test_amxd_param_csv_validate_reference),
         cmocka_unit_test(test_amxd_param_validate_invalid_reference),
         cmocka_unit_test(test_amxd_param_validate_wrong_action),
     };

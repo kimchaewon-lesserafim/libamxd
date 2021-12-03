@@ -151,6 +151,41 @@ static amxd_status_t amxd_param_check_maximum(amxd_param_t* param,
     return status;
 }
 
+static bool is_value_in(amxc_var_t* value, const amxc_llist_t* values) {
+    bool is_in = false;
+    int result = 0;
+
+    if((amxc_var_type_of(value) == AMXC_VAR_ID_SSV_STRING) ||
+       (amxc_var_type_of(value) == AMXC_VAR_ID_CSV_STRING)) {
+        amxc_var_cast(value, AMXC_VAR_ID_LIST);
+        is_in = true;
+        amxc_var_for_each(v, value) {
+            is_in &= is_value_in(v, values);
+            if(!is_in) {
+                break;
+            }
+        }
+    } else {
+        amxc_llist_for_each(it, values) {
+            amxc_var_t* check = amxc_var_from_llist_it(it);
+            amxc_var_compare(value, check, &result);
+            if(result == 0) {
+                is_in = true;
+                break;
+            }
+        }
+    }
+
+    return is_in;
+}
+
+static bool is_string_empty(const amxc_var_t* value) {
+    char* v = amxc_var_dyncast(cstring_t, value);
+    bool retval = (v == NULL || *v == 0);
+    free(v);
+    return retval;
+}
+
 amxc_var_t* PRIVATE amxd_resolve_param_ref(amxd_dm_t* dm,
                                            amxc_var_t* ref) {
     amxd_object_t* ref_object = NULL;
@@ -317,8 +352,9 @@ amxd_status_t amxd_action_param_check_enum(amxd_object_t* object,
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* data = (amxc_var_t*) priv;
     const amxc_llist_t* values = NULL;
-    int result = 0;
+    amxc_var_t check_value;
 
+    amxc_var_init(&check_value);
     when_true_status(amxc_var_type_of(data) != AMXC_VAR_ID_LIST,
                      exit,
                      status = amxd_status_invalid_type);
@@ -332,20 +368,14 @@ amxd_status_t amxd_action_param_check_enum(amxd_object_t* object,
         goto exit;
     }
 
+    amxc_var_convert(&check_value, args, amxd_param_get_type(param));
     values = amxc_var_constcast(amxc_llist_t, data);
-    amxc_llist_for_each(it, values) {
-        amxc_var_t* check = amxc_var_from_llist_it(it);
-        amxc_var_compare(args, check, &result);
-        if(result == 0) {
-            break;
-        }
-    }
-
-    when_true_status(result != 0,
-                     exit,
-                     status = amxd_status_invalid_value);
+    when_false_status(is_value_in(&check_value, values),
+                      exit,
+                      status = amxd_status_invalid_value);
 
 exit:
+    amxc_var_clean(&check_value);
     return status;
 }
 
@@ -358,10 +388,11 @@ amxd_status_t amxd_action_param_check_is_in(amxd_object_t* object,
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* data = (amxc_var_t*) priv;
     amxc_var_t* ref_value = NULL;
-    amxc_llist_t* supported_values = NULL;
+    amxc_llist_t* values = NULL;
     amxd_dm_t* dm = NULL;
-    int result = 0;
+    amxc_var_t check_value;
 
+    amxc_var_init(&check_value);
     when_true_status(amxc_var_type_of(data) != AMXC_VAR_ID_CSTRING,
                      exit,
                      status = amxd_status_invalid_type);
@@ -380,25 +411,17 @@ amxd_status_t amxd_action_param_check_is_in(amxd_object_t* object,
 
     ref_value = amxd_resolve_param_ref(dm, data);
     when_null_status(ref_value, exit, status = amxd_status_invalid_value);
+    when_true_status(is_string_empty(ref_value), exit, status = amxd_status_ok);
 
-    supported_values = amxc_var_dyncast(amxc_llist_t, ref_value);
-
-    amxc_llist_for_each(it, supported_values) {
-        amxc_var_t* check = amxc_var_from_llist_it(it);
-        amxc_var_compare(args, check, &result);
-        if(result == 0) {
-            break;
-        }
-    }
-
-    if(result != 0) {
-        status = amxd_status_invalid_value;
-    } else {
-        status = amxd_status_ok;
-    }
+    amxc_var_convert(&check_value, args, amxd_param_get_type(param));
+    values = amxc_var_dyncast(amxc_llist_t, ref_value);
+    when_false_status(is_value_in(&check_value, values),
+                      exit,
+                      status = amxd_status_invalid_value);
 
 exit:
-    amxc_llist_delete(&supported_values, variant_list_it_free);
+    amxc_var_clean(&check_value);
+    amxc_llist_delete(&values, variant_list_it_free);
     return status;
 }
 
