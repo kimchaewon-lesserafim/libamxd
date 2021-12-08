@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.15 - 2021-12-08(13:03:03 +0000)
+
+### Changes
+
+- When a parameter is of csv or ssv type all individual values must be verified with check_enum or check_is_in
+- Make it possible to set relative parameter references in validators
+
 ## Release v3.2.14 - 2021-11-29(14:54:35 +0000)
 
 ### Fixes

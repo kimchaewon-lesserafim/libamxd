@@ -1,3 +1,10 @@
+libamxd (3.2.15) unstable; urgency=medium
+
+  * When a parameter is of csv or ssv type all individual values must be verified with check_enum or check_is_in
+  * Make it possible to set relative parameter references in validators
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 08 Dec 2021 13:03:04 +0000
+
 libamxd (3.2.14) unstable; urgency=medium
 
   * Documentation mentions wrong type for object iterations macros
