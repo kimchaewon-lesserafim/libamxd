@@ -86,7 +86,7 @@ static amxd_status_t amxd_param_check_minimum(amxd_param_t* param,
 
     if(amxc_var_type_of(data) == AMXC_VAR_ID_CSTRING) {
         amxd_object_t* object = amxd_param_get_owner(param);
-        amxc_var_t* ref_value = amxd_resolve_param_ref(amxd_object_get_dm(object), data);
+        amxc_var_t* ref_value = amxd_resolve_param_ref(object, data);
         data = ref_value == NULL ? &def_val : ref_value;
     }
 
@@ -125,7 +125,7 @@ static amxd_status_t amxd_param_check_maximum(amxd_param_t* param,
 
     if(amxc_var_type_of(data) == AMXC_VAR_ID_CSTRING) {
         amxd_object_t* object = amxd_param_get_owner(param);
-        amxc_var_t* ref_value = amxd_resolve_param_ref(amxd_object_get_dm(object), data);
+        amxc_var_t* ref_value = amxd_resolve_param_ref(object, data);
         data = ref_value == NULL ? data : ref_value;
     }
 
@@ -186,17 +186,18 @@ static bool is_string_empty(const amxc_var_t* value) {
     return retval;
 }
 
-amxc_var_t* PRIVATE amxd_resolve_param_ref(amxd_dm_t* dm,
+amxc_var_t* PRIVATE amxd_resolve_param_ref(amxd_object_t* obj,
                                            amxc_var_t* ref) {
     amxd_object_t* ref_object = NULL;
     amxd_param_t* ref_param = NULL;
     amxc_var_t* ref_value = NULL;
+    amxd_dm_t* dm = amxd_object_get_dm(obj);
     char* full_ref = amxc_var_dyncast(cstring_t, ref);
     int ref_len = strlen(full_ref);
     char* object = full_ref;
     char* param = NULL;
 
-    for(int i = ref_len; i > 0; i--) {
+    for(int i = ref_len; i >= 0; i--) {
         if(full_ref[i] == '.') {
             full_ref[i] = 0;
             param = full_ref + i + 1;
@@ -206,7 +207,15 @@ amxc_var_t* PRIVATE amxd_resolve_param_ref(amxd_dm_t* dm,
 
     when_str_empty(param, exit);
 
-    ref_object = amxd_dm_findf(dm, "%s", object);
+    if(object[0] == 0) {
+        ref_object = obj;
+    } else {
+        if(object[0] == '.') {
+            ref_object = amxd_object_findf(obj, "%s", object);
+        } else {
+            ref_object = amxd_dm_findf(dm, "%s", object);
+        }
+    }
     ref_param = amxd_object_get_param_def(ref_object, param);
     when_null(ref_param, exit);
     ref_value = &ref_param->value;
@@ -389,15 +398,12 @@ amxd_status_t amxd_action_param_check_is_in(amxd_object_t* object,
     amxc_var_t* data = (amxc_var_t*) priv;
     amxc_var_t* ref_value = NULL;
     amxc_llist_t* values = NULL;
-    amxd_dm_t* dm = NULL;
     amxc_var_t check_value;
 
     amxc_var_init(&check_value);
     when_true_status(amxc_var_type_of(data) != AMXC_VAR_ID_CSTRING,
                      exit,
                      status = amxd_status_invalid_type);
-
-    dm = amxd_object_get_dm(object);
 
     status =
         amxd_action_param_validate(object, param, reason, args, retval, priv);
@@ -409,7 +415,10 @@ amxd_status_t amxd_action_param_check_is_in(amxd_object_t* object,
         goto exit;
     }
 
-    ref_value = amxd_resolve_param_ref(dm, data);
+    ref_value = amxd_resolve_param_ref(object, data);
+    when_true_status(ref_value == NULL &&
+                     amxd_object_get_type(object) == amxd_object_template,
+                     exit, status = amxd_status_ok);
     when_null_status(ref_value, exit, status = amxd_status_invalid_value);
     when_true_status(is_string_empty(ref_value), exit, status = amxd_status_ok);
 

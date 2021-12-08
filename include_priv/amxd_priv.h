@@ -108,7 +108,7 @@ amxd_status_t PRIVATE amxd_param_counter_destroy(amxd_object_t* const object,
                                                  amxc_var_t* const retval,
                                                  void* priv);
 
-amxc_var_t* PRIVATE amxd_resolve_param_ref(amxd_dm_t* dm,
+amxc_var_t* PRIVATE amxd_resolve_param_ref(amxd_object_t* object,
                                            amxc_var_t* ref);
 
 bool PRIVATE amxd_must_add(const amxc_var_t* const args,
