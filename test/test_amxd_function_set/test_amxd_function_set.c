@@ -272,6 +272,28 @@ void test_amxd_set_fails_with_invalid_rel_path(UNUSED void** state) {
 
 
 void test_amxd_set_can_use_to_high_access(UNUSED void** state) {
+    amxd_object_t* obj = NULL;
+    amxc_var_t retval;
+    amxc_var_t args;
+    amxc_var_t* params = NULL;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+
+    obj = amxd_dm_findf(&dm, "Main.Template.1.");
+    assert_non_null(obj);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &args, "access", 100);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "param1", "TEST");
+    assert_int_equal(amxd_object_invoke_function(obj, "_set", &args, &retval), 0);
+
+    amxc_var_clean(&retval);
+    amxc_var_clean(&args);
+}
+
+void test_amxd_set_partial(UNUSED void** state) {
     amxd_object_t* singleton = NULL;
     amxc_var_t retval;
     amxc_var_t args;
@@ -280,14 +302,47 @@ void test_amxd_set_can_use_to_high_access(UNUSED void** state) {
     amxc_var_init(&args);
     amxc_var_init(&retval);
 
-    singleton = amxd_dm_findf(&dm, "Main.Template.1.");
+    singleton = amxd_dm_findf(&dm, "Main.Singleton.");
     assert_non_null(singleton);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "access", 100);
+    amxc_var_add_key(bool, &args, "allow_partial", true);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "param1", "TEST");
+    amxc_var_add_key(uint32_t, params, "param2", 1024);
     assert_int_equal(amxd_object_invoke_function(singleton, "_set", &args, &retval), 0);
+    amxc_var_dump(&retval, STDOUT_FILENO);
+    assert_int_equal(amxc_var_type_of(GETP_ARG(&retval, "'Main.Singleton.'.param2")), AMXC_VAR_ID_HTABLE);
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Singleton.'.param2.error_code"), 15);
+    assert_true(GETP_BOOL(&retval, "'Main.Singleton.'.param2.required"));
+
+    amxc_var_clean(&retval);
+    amxc_var_clean(&args);
+}
+
+void test_amxd_set_optional(UNUSED void** state) {
+    amxd_object_t* singleton = NULL;
+    amxc_var_t retval;
+    amxc_var_t args;
+    amxc_var_t* params = NULL;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+
+    singleton = amxd_dm_findf(&dm, "Main.Singleton.");
+    assert_non_null(singleton);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &args, "access", 100);
+    params = amxc_var_add_key(amxc_htable_t, &args, "oparameters", NULL);
+    amxc_var_add_key(cstring_t, params, "param1", "TEST");
+    amxc_var_add_key(uint32_t, params, "param2", 1024);
+    assert_int_equal(amxd_object_invoke_function(singleton, "_set", &args, &retval), 0);
+    amxc_var_dump(&retval, STDOUT_FILENO);
+    assert_int_equal(amxc_var_type_of(GETP_ARG(&retval, "'Main.Singleton.'.param2")), AMXC_VAR_ID_HTABLE);
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Singleton.'.param2.error_code"), 15);
+    assert_false(GETP_BOOL(&retval, "'Main.Singleton.'.param2.required"));
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);

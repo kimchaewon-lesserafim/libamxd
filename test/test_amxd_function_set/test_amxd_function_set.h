@@ -68,5 +68,7 @@ void test_amxd_can_set_instance_object(void** state);
 void test_amxd_set_can_use_rel_path(void** state);
 void test_amxd_set_fails_with_invalid_rel_path(void** state);
 void test_amxd_set_can_use_to_high_access(void** state);
+void test_amxd_set_partial(void** state);
+void test_amxd_set_optional(void** state);
 
 #endif // __TEST_AMXD_FUNCTION_SET_H__

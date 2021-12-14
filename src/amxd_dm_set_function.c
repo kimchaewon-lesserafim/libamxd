@@ -81,32 +81,20 @@ static void amxd_add_set(amxd_object_t* object,
 }
 
 static void amxd_add_result(amxd_object_t* object,
-                            bool key_path,
-                            amxc_var_t* args,
+                            amxc_var_t* result,
                             amxc_var_t* retval) {
-    uint32_t flags = key_path ? AMXD_OBJECT_NAMED : AMXD_OBJECT_INDEXED;
-    char* path = amxd_object_get_path(object, flags | AMXD_OBJECT_TERMINATE);
-    amxc_var_t* params = GET_ARG(args, "parameters");
-    amxc_var_t* params_def = NULL;
-    amxc_var_t descr;
+    char* path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    amxc_var_t* params = GET_ARG(result, path);
     amxc_var_t* updated_params = NULL;
 
-    amxc_var_init(&descr);
-    amxd_object_describe(object, &descr, AMXD_OBJECT_PARAM, amxd_dm_access_private);
-    params_def = GET_ARG(&descr, "parameters");
-
     updated_params = amxc_var_add_key(amxc_htable_t, retval, path, NULL);
-    amxc_var_for_each(param, params) {
+    amxc_var_for_each(param, GET_ARG(params, "parameters")) {
         const char* param_name = amxc_var_key(param);
-        amxc_var_t* param_def = GET_ARG(params_def, param_name);
-        if(param_def != NULL) {
-            amxc_var_cast(param, GET_UINT32(param_def, "type_id"));
-            amxc_var_set_key(updated_params, param_name, param, AMXC_VAR_FLAG_COPY);
-        }
+        amxc_var_take_it(param);
+        amxc_var_set_key(updated_params, param_name, param, AMXC_VAR_FLAG_DEFAULT);
     }
 
     free(path);
-    amxc_var_clean(&descr);
 }
 
 amxd_status_t amxd_object_func_set(amxd_object_t* object,
@@ -146,13 +134,17 @@ amxd_status_t amxd_object_func_set(amxd_object_t* object,
     when_failed(retval, exit);
 
     if((rel_path != NULL) && (*rel_path != 0)) {
+        uint32_t index = 1;
         amxc_llist_for_each(it, (&paths)) {
+            amxc_var_t* result = GETI_ARG(&transaction.retvals, index);
             amxc_string_t* path = amxc_string_from_llist_it(it);
             object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
-            amxd_add_result(object, false, args, ret);
+            amxd_add_result(object, result, ret);
+            index += 2;
         }
     } else {
-        amxd_add_result(object, false, args, ret);
+        amxc_var_t* result = GETI_ARG(&transaction.retvals, 1);
+        amxd_add_result(object, result, ret);
     }
 
 exit:

@@ -71,6 +71,8 @@ int main(void) {
         cmocka_unit_test(test_amxd_set_can_use_rel_path),
         cmocka_unit_test(test_amxd_set_fails_with_invalid_rel_path),
         cmocka_unit_test(test_amxd_set_can_use_to_high_access),
+        cmocka_unit_test(test_amxd_set_partial),
+        cmocka_unit_test(test_amxd_set_optional),
     };
     return cmocka_run_group_tests(tests, test_function_set_setup, test_function_set_teardown);
 }

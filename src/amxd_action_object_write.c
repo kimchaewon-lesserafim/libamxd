@@ -58,6 +58,8 @@
 **
 ****************************************************************************/
 
+#include <stdlib.h>
+
 #include "amxd_priv.h"
 
 #include <amxd/amxd_dm.h>
@@ -94,19 +96,96 @@ exit:
     return status;
 }
 
+static amxc_var_t* amxd_set_action_get_result(const amxd_object_t* object, amxc_var_t* retval) {
+    char* path = amxd_object_get_path(object, AMXD_OBJECT_TERMINATE | AMXD_OBJECT_INDEXED);
+    amxc_var_t* result = GET_ARG(retval, path);
+
+    if(result == NULL) {
+        result = amxc_var_add_new_key(retval, path);
+        amxc_var_set_type(result, AMXC_VAR_ID_HTABLE);
+        result = amxc_var_add_key(amxc_htable_t, result, "parameters", NULL);
+    } else {
+        result = GET_ARG(result, "parameters");
+    }
+
+    free(path);
+    return result;
+}
+
+static void amxd_set_action_add_error(amxc_var_t* result,
+                                      const char* name,
+                                      bool required,
+                                      amxd_status_t status) {
+    result = amxc_var_add_key(amxc_htable_t, result, name, NULL);
+    amxc_var_add_key(uint32_t, result, "error_code", status);
+    amxc_var_add_key(bool, result, "required", required);
+}
+
+static void amxd_set_action_add_result(amxc_var_t* result,
+                                       const char* name,
+                                       uint32_t type,
+                                       amxc_var_t* value) {
+    result = amxc_var_add_new_key(result, name);
+    amxc_var_copy(result, value);
+    amxc_var_cast(result, type);
+}
+
+static amxd_status_t amxd_action_set_value(amxd_object_t* object,
+                                           amxd_dm_access_t access,
+                                           const char* name,
+                                           amxc_var_t* value,
+                                           bool ro,
+                                           bool allow_partial,
+                                           bool required,
+                                           amxc_var_t* ret) {
+    amxd_path_t path;
+    amxc_var_t* obj_result = NULL;
+    amxd_param_t* param = NULL;
+    amxd_status_t status = amxd_status_unknown_error;
+    amxd_object_t* subobject = NULL;
+
+    amxd_path_init(&path, NULL);
+    amxd_path_setf(&path, false, "%s", name);
+    subobject = amxd_object_findf(object, "%s", amxd_path_get(&path, 0));
+    param = amxd_object_get_param_def(subobject, amxd_path_get_param(&path));
+    amxd_path_reset(&path);
+    when_null_status(param, exit, status = amxd_status_parameter_not_found);
+    obj_result = amxd_set_action_get_result(subobject, ret);
+
+    status = amxd_can_set_parameter(subobject, param, ro, access);
+    if((status != amxd_status_ok) && (allow_partial || !required)) {
+        amxd_set_action_add_error(obj_result, amxd_param_get_name(param), required, status);
+        status = amxd_status_ok;
+        goto exit;
+    }
+    when_failed(status, exit);
+
+    status = amxd_param_set_value(param, value);
+    if((status != amxd_status_ok) && (allow_partial || !required)) {
+        amxd_set_action_add_error(obj_result, amxd_param_get_name(param), required, status);
+        status = amxd_status_ok;
+        goto exit;
+    }
+    when_failed(status, exit);
+
+    amxd_set_action_add_result(obj_result, amxd_param_get_name(param), amxd_param_get_type(param), value);
+
+exit:
+    amxd_path_clean(&path);
+    return status;
+}
+
 amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
                                              amxd_dm_access_t access,
                                              bool ro,
                                              bool allow_partial,
-                                             const amxc_var_t* values) {
+                                             const amxc_var_t* values,
+                                             amxc_var_t* ret,
+                                             bool required) {
     amxd_status_t status = amxd_status_unknown_error;
-    const amxc_htable_t* params = amxc_var_constcast(amxc_htable_t, values);
-    amxd_path_t path;
-    amxd_path_init(&path, NULL);
 
-    amxc_htable_for_each(it, params) {
-        const char* name = amxc_htable_it_get_key(it);
-        amxc_var_t* value = amxc_var_from_htable_it(it);
+    amxc_var_for_each(value, values) {
+        const char* name = amxc_var_key(value);
         if(amxc_var_type_of(value) == AMXC_VAR_ID_HTABLE) {
             amxd_object_t* instance = NULL;
             when_true_status(amxd_object_get_type(object) != amxd_object_template,
@@ -114,28 +193,16 @@ amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
                              status = amxd_status_object_not_found);
             instance = amxd_object_get_instance(object, name, 0);
             when_null_status(instance, exit, status = amxd_status_object_not_found);
-            status = amxd_action_set_values(instance, access, ro, allow_partial, value);
+            status = amxd_action_set_values(instance, access, ro, allow_partial, value, ret, required);
             when_failed(status, exit);
         } else {
-            amxd_param_t* param = NULL;
-            amxd_path_setf(&path, false, "%s", name);
-            amxd_object_t* subobject = amxd_object_findf(object, "%s", amxd_path_get(&path, 0));
-            param = amxd_object_get_param_def(subobject, amxd_path_get_param(&path));
-            amxd_path_reset(&path);
-            when_null_status(param,
-                             exit,
-                             status = amxd_status_parameter_not_found);
-            // TODO - check allow partial when failed
-            status = amxd_can_set_parameter(subobject, param, ro, access);
-            when_failed(status, exit);
-            status = amxd_param_set_value(param, value);
+            status = amxd_action_set_value(object, access, name, value, ro, allow_partial, required, ret);
             when_failed(status, exit);
         }
     }
     status = amxd_status_ok;
 
 exit:
-    amxd_path_clean(&path);
     return status;
 }
 
@@ -172,7 +239,12 @@ amxd_status_t amxd_action_object_write(amxd_object_t* const object,
     set_read_only = GET_BOOL(args, "set_read_only");
 
     if(amxd_action_verify_access(object, access)) {
-        status = amxd_action_set_values(object, access, set_read_only, allow_partial, params);
+        status = amxd_action_set_values(object, access, set_read_only, allow_partial, params, retval, true);
+        when_failed(status, exit);
+        params = amxc_var_get_key(args, "oparameters", AMXC_VAR_FLAG_DEFAULT);
+        if(params != NULL) {
+            amxd_action_set_values(object, access, set_read_only, allow_partial, params, retval, false);
+        }
     } else {
         status = amxd_status_object_not_found;
     }

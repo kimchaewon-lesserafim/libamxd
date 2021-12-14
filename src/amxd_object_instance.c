@@ -356,8 +356,10 @@ amxd_status_t amxd_object_new_instance(amxd_object_t** object,
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t templ_params;
     amxc_var_t* tmp_values = NULL;
+    amxc_var_t rv;
 
     amxc_var_init(&templ_params);
+    amxc_var_init(&rv);
     when_null(object, exit);
     when_null(templ, exit);
     when_true_status(templ->type != amxd_object_template,
@@ -381,13 +383,14 @@ amxd_status_t amxd_object_new_instance(amxd_object_t** object,
     when_failed(retval, exit);
     if(values == NULL) {
         retval = amxd_action_set_values((*object), amxd_dm_access_protected, true,
-                                        false, tmp_values);
+                                        false, tmp_values, &rv, true);
     }
 
 exit:
     if(values == NULL) {
         amxc_var_delete(&tmp_values);
     }
+    amxc_var_clean(&rv);
     amxc_var_clean(&templ_params);
     return retval;
 }

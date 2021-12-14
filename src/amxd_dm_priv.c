@@ -217,9 +217,14 @@ static amxd_status_t amxd_object_add_set_func(amxd_object_t* object) {
     amxd_function_set_attr(func, amxd_fattr_template, true);
     amxd_function_set_attr(func, amxd_fattr_instance, true);
     amxd_function_set_attr(func, amxd_fattr_protected, true);
-    retval = amxd_function_new_arg(func, "parameters", AMXC_VAR_ID_HTABLE, NULL);
+    amxc_var_set_type(&def_val, AMXC_VAR_ID_HTABLE);
+    retval = amxd_function_new_arg(func, "parameters", AMXC_VAR_ID_HTABLE, &def_val);
     amxd_function_arg_set_attr(func, "parameters", amxd_aattr_strict, true);
     amxd_function_arg_set_attr(func, "parameters", amxd_aattr_in, true);
+    when_failed(retval, exit);
+    retval = amxd_function_new_arg(func, "oparameters", AMXC_VAR_ID_HTABLE, &def_val);
+    amxd_function_arg_set_attr(func, "oparameters", amxd_aattr_strict, true);
+    amxd_function_arg_set_attr(func, "oparameters", amxd_aattr_in, true);
     when_failed(retval, exit);
     amxc_var_set(uint32_t, &def_val, amxd_dm_access_protected);
     retval = amxd_function_new_arg(func, "access", AMXC_VAR_ID_UINT32, &def_val);
@@ -229,6 +234,10 @@ static amxd_status_t amxd_object_add_set_func(amxd_object_t* object) {
     retval = amxd_function_new_arg(func, "rel_path", AMXC_VAR_ID_CSTRING, &def_val);
     amxd_function_arg_set_attr(func, "rel_path", amxd_aattr_in, true);
     amxd_function_arg_set_attr(func, "rel_path", amxd_aattr_strict, true);
+    when_failed(retval, exit);
+    amxc_var_set(bool, &def_val, false);
+    retval = amxd_function_new_arg(func, "allow_partial", AMXC_VAR_ID_BOOL, &def_val);
+    amxd_function_arg_set_attr(func, "allow_partial", amxd_aattr_in, true);
     when_failed(retval, exit);
 
     retval = amxd_object_add_function(object, func);
