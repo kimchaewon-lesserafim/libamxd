@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.3.0 - 2021-12-14(12:10:51 +0000)
+
+### New
+
+- Add support for allow partial in set operator
+
 ## Release v3.2.15 - 2021-12-08(13:03:03 +0000)
 
 ### Changes

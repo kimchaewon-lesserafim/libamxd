@@ -1,3 +1,9 @@
+libamxd (3.3.0) unstable; urgency=medium
+
+  * Add support for allow partial in set operator
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 14 Dec 2021 12:10:51 +0000
+
 libamxd (3.2.15) unstable; urgency=medium
 
   * When a parameter is of csv or ssv type all individual values must be verified with check_enum or check_is_in
