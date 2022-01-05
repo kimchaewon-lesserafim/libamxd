@@ -232,6 +232,12 @@ void test_build_dm(void) {
     assert_int_equal(amxd_object_add_param(object, param), 0);
     assert_int_equal(amxd_object_add_action_cb(object, action_object_validate, amxd_action_test_validate, validate), 0);
 
+    assert_int_equal(amxd_object_new(&object, amxd_object_mib, "MObject"), 0);
+    assert_int_equal(amxd_param_new(&param, "Extra", AMXC_VAR_ID_BOOL), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "Number", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+    assert_int_equal(amxd_dm_store_mib(&dm, object), 0);
 }
 
 amxd_dm_t* test_get_dm(void) {
@@ -641,4 +647,18 @@ void test_amxd_transaction_on_null_object(UNUSED void** state) {
     test_clean_dm();
 
     amxc_var_clean(&var);
+}
+
+void test_amxd_transaction_can_add_mib(UNUSED void** state) {
+    amxd_trans_t transaction;
+
+    test_build_dm();
+
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    amxd_trans_select_pathf(&transaction, "Top2.TObject");
+    amxd_trans_add_mib(&transaction, "MObject");
+    assert_int_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
+    amxd_trans_clean(&transaction);
+
+    test_clean_dm();
 }
