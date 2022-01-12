@@ -80,6 +80,7 @@ int main(void) {
         cmocka_unit_test(test_add_mib_to_instance),
         cmocka_unit_test(test_mib_not_removed_when_not_added),
         cmocka_unit_test(test_mib_events),
+        cmocka_unit_test(test_add_mib_object_can_be_read_using_name_path),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

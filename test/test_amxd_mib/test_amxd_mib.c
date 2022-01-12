@@ -539,3 +539,45 @@ void test_mib_events(UNUSED void** state) {
 
     amxd_dm_clean(&dm);
 }
+
+void test_add_mib_object_can_be_read_using_name_path(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+    amxd_object_t* instance = NULL;
+    amxc_var_t ret;
+    amxc_var_t args;
+
+    amxc_var_init(&ret);
+    amxc_var_init(&args);
+
+    object = test_build_dm();
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib1"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    assert_int_equal(amxd_param_new(&param, "MParam1", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(mib, param), 0);
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "TestObj"), 0);
+    assert_int_equal(amxd_param_new(&param, "MParam1", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+    assert_int_equal(amxd_object_add_object(mib, object), 0);
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+
+    object = amxd_dm_findf(&dm, "TestObject.TemplObject");
+    assert_ptr_not_equal(object, NULL);
+    assert_int_equal(amxd_object_new_instance(&instance, object, "TestInstance", 0, NULL), 0);
+    assert_int_equal(amxd_object_add_mib(instance, "TestMib1"), 0);
+    assert_true(amxd_object_has_mib(instance, "TestMib1"));
+    assert_ptr_not_equal(amxd_object_get_param_def(object, "Param1"), NULL);
+
+    object = amxd_dm_findf(&dm, "TestObject.");
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "rel_path", "TemplObject.TestInstance.TestObj.");
+    assert_int_equal(amxd_object_invoke_function(object, "_get", &args, &ret), 0);
+
+    amxd_dm_clean(&dm);
+
+    amxc_var_clean(&ret);
+    amxc_var_clean(&args);
+}

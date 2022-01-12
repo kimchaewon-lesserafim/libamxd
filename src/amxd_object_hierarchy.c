@@ -547,16 +547,28 @@ bool amxd_object_is_supported(amxd_object_t* object,
                               const char* req_path) {
     amxd_object_t* sup_obj = NULL;
     amxd_path_t path;
+    amxc_llist_t paths;
+    bool retval = false;
 
     amxd_path_init(&path, req_path);
+    amxc_llist_init(&paths);
 
     when_null(object, exit);
-    sup_obj = object;
+    retval = true;
     when_str_empty(req_path, exit);
 
     sup_obj = amxd_object_is_supported_impl(object, &path);
+    when_not_null(sup_obj, exit); // object is in supported data model
+
+    // when objects are added using mibs, they will not be visible in the
+    // supported data model part.
+    // therefor when the object(s) exist (at least one is found),
+    // also return true
+    amxd_object_resolve_pathf(object, &paths, "%s", req_path);
+    retval = !amxc_llist_is_empty(&paths);
 
 exit:
+    amxc_llist_clean(&paths, amxc_string_list_it_free);
     amxd_path_clean(&path);
-    return (sup_obj != NULL);
+    return retval;
 }
