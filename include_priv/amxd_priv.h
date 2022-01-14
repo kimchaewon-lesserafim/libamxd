@@ -91,7 +91,6 @@ void PRIVATE amxd_function_arg_clean(amxd_func_arg_t* const arg);
 amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
                                              amxd_dm_access_t access,
                                              bool ro,
-                                             bool allow_partial,
                                              const amxc_var_t* values,
                                              amxc_var_t* retval,
                                              bool required);

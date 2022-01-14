@@ -135,7 +135,6 @@ static amxd_status_t amxd_action_set_value(amxd_object_t* object,
                                            const char* name,
                                            amxc_var_t* value,
                                            bool ro,
-                                           bool allow_partial,
                                            bool required,
                                            amxc_var_t* ret) {
     amxd_path_t path;
@@ -153,20 +152,16 @@ static amxd_status_t amxd_action_set_value(amxd_object_t* object,
     obj_result = amxd_set_action_get_result(subobject, ret);
 
     status = amxd_can_set_parameter(subobject, param, ro, access);
-    if((status != amxd_status_ok) && (allow_partial || !required)) {
+    if(status != amxd_status_ok) {
         amxd_set_action_add_error(obj_result, amxd_param_get_name(param), required, status);
-        status = amxd_status_ok;
         goto exit;
     }
-    when_failed(status, exit);
 
     status = amxd_param_set_value(param, value);
-    if((status != amxd_status_ok) && (allow_partial || !required)) {
+    if(status != amxd_status_ok) {
         amxd_set_action_add_error(obj_result, amxd_param_get_name(param), required, status);
-        status = amxd_status_ok;
         goto exit;
     }
-    when_failed(status, exit);
 
     amxd_set_action_add_result(obj_result, amxd_param_get_name(param), amxd_param_get_type(param), value);
 
@@ -178,14 +173,14 @@ exit:
 amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
                                              amxd_dm_access_t access,
                                              bool ro,
-                                             bool allow_partial,
                                              const amxc_var_t* values,
                                              amxc_var_t* ret,
                                              bool required) {
-    amxd_status_t status = amxd_status_unknown_error;
+    amxd_status_t status = amxd_status_ok;
 
     amxc_var_for_each(value, values) {
         const char* name = amxc_var_key(value);
+        amxd_status_t ps = amxd_status_ok;
         if(amxc_var_type_of(value) == AMXC_VAR_ID_HTABLE) {
             amxd_object_t* instance = NULL;
             when_true_status(amxd_object_get_type(object) != amxd_object_template,
@@ -193,14 +188,17 @@ amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
                              status = amxd_status_object_not_found);
             instance = amxd_object_get_instance(object, name, 0);
             when_null_status(instance, exit, status = amxd_status_object_not_found);
-            status = amxd_action_set_values(instance, access, ro, allow_partial, value, ret, required);
-            when_failed(status, exit);
+            ps = amxd_action_set_values(instance, access, ro, value, ret, required);
+            if(ps != amxd_status_ok) {
+                status = ps;
+            }
         } else {
-            status = amxd_action_set_value(object, access, name, value, ro, allow_partial, required, ret);
-            when_failed(status, exit);
+            ps = amxd_action_set_value(object, access, name, value, ro, required, ret);
+            if(ps != amxd_status_ok) {
+                status = ps;
+            }
         }
     }
-    status = amxd_status_ok;
 
 exit:
     return status;
@@ -216,7 +214,6 @@ amxd_status_t amxd_action_object_write(amxd_object_t* const object,
     amxc_var_t* params = NULL;
     amxd_dm_access_t access = amxd_dm_access_public;
     bool set_read_only = false;
-    bool allow_partial = false;
 
     when_null(object, exit);
     when_null_status(args, exit, status = amxd_status_invalid_function_argument);
@@ -235,15 +232,14 @@ amxd_status_t amxd_action_object_write(amxd_object_t* const object,
                      exit,
                      status = amxd_status_invalid_function_argument);
     access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
-    allow_partial = GET_BOOL(args, "allow_partial");
     set_read_only = GET_BOOL(args, "set_read_only");
 
     if(amxd_action_verify_access(object, access)) {
-        status = amxd_action_set_values(object, access, set_read_only, allow_partial, params, retval, true);
+        status = amxd_action_set_values(object, access, set_read_only, params, retval, true);
         when_failed(status, exit);
         params = amxc_var_get_key(args, "oparameters", AMXC_VAR_FLAG_DEFAULT);
         if(params != NULL) {
-            amxd_action_set_values(object, access, set_read_only, allow_partial, params, retval, false);
+            amxd_action_set_values(object, access, set_read_only, params, retval, false);
         }
     } else {
         status = amxd_status_object_not_found;

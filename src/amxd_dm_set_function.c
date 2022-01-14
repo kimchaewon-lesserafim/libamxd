@@ -82,7 +82,8 @@ static void amxd_add_set(amxd_object_t* object,
 
 static void amxd_add_result(amxd_object_t* object,
                             amxc_var_t* result,
-                            amxc_var_t* retval) {
+                            amxc_var_t* retval,
+                            amxd_status_t status) {
     char* path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     amxc_var_t* params = GET_ARG(result, path);
     amxc_var_t* updated_params = NULL;
@@ -91,7 +92,21 @@ static void amxd_add_result(amxd_object_t* object,
     amxc_var_for_each(param, GET_ARG(params, "parameters")) {
         const char* param_name = amxc_var_key(param);
         amxc_var_take_it(param);
+        if(status != amxd_status_ok) {
+            if(amxc_var_type_of(param) != AMXC_VAR_ID_HTABLE) {
+                amxc_var_delete(&param);
+                continue;
+            }
+            if(!GET_BOOL(param, "required")) {
+                amxc_var_delete(&param);
+                continue;
+            }
+        }
         amxc_var_set_key(updated_params, param_name, param, AMXC_VAR_FLAG_DEFAULT);
+    }
+
+    if(amxc_htable_is_empty(amxc_var_constcast(amxc_htable_t, updated_params))) {
+        amxc_var_delete(&updated_params);
     }
 
     free(path);
@@ -131,7 +146,6 @@ amxd_status_t amxd_object_func_set(amxd_object_t* object,
     }
 
     retval = amxd_trans_apply(&transaction, amxd_object_get_dm(object));
-    when_failed(retval, exit);
 
     if((rel_path != NULL) && (*rel_path != 0)) {
         uint32_t index = 1;
@@ -139,18 +153,19 @@ amxd_status_t amxd_object_func_set(amxd_object_t* object,
             amxc_var_t* result = GETI_ARG(&transaction.retvals, index);
             amxc_string_t* path = amxc_string_from_llist_it(it);
             object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
-            amxd_add_result(object, result, ret);
+            amxd_add_result(object, result, ret, retval);
             index += 2;
         }
     } else {
         amxc_var_t* result = GETI_ARG(&transaction.retvals, 1);
-        amxd_add_result(object, result, ret);
+        amxd_add_result(object, result, ret, retval);
+    }
+
+    if(amxc_htable_is_empty(amxc_var_constcast(amxc_htable_t, ret))) {
+        amxc_var_set_type(ret, AMXC_VAR_ID_NULL);
     }
 
 exit:
-    if(retval != amxd_status_ok) {
-        amxc_var_clean(ret);
-    }
     amxc_var_delete(&var_rel_path);
     amxc_llist_clean(&paths, amxc_string_list_it_free);
     amxd_trans_clean(&transaction);

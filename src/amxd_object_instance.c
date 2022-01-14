@@ -383,7 +383,7 @@ amxd_status_t amxd_object_new_instance(amxd_object_t** object,
     when_failed(retval, exit);
     if(values == NULL) {
         retval = amxd_action_set_values((*object), amxd_dm_access_protected, true,
-                                        false, tmp_values, &rv, true);
+                                        tmp_values, &rv, true);
     }
 
 exit:

@@ -776,7 +776,6 @@ exit:
         if(status != amxd_status_ok) {
             amxd_trans_select_object(&rollback, trans->current);
             amxd_trans_revert(&rollback, dm);
-            amxc_var_clean(&trans->retvals);
             amxc_llist_clean(&trans->garbage, amxc_string_list_it_free);
             trans->current = NULL;
         } else {

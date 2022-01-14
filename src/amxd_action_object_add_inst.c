@@ -210,7 +210,7 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t* const templ,
     status = amxd_object_new_instance(&instance, templ, name, index, params);
     when_failed(status, exit);
 
-    status = amxd_action_set_values(instance, access, true, false, params, retval, true);
+    status = amxd_action_set_values(instance, access, true, params, retval, true);
     if(status != amxd_status_ok) {
         amxd_object_delete(&instance);
         goto exit;
