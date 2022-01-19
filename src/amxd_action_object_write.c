@@ -226,19 +226,23 @@ amxd_status_t amxd_action_object_write(amxd_object_t* const object,
                      status = amxd_status_invalid_function_argument);
 
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
-    params = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
-    when_null_status(params, exit, status = amxd_status_invalid_function_argument);
-    when_true_status(amxc_var_type_of(params) != AMXC_VAR_ID_HTABLE,
-                     exit,
-                     status = amxd_status_invalid_function_argument);
     access = (amxd_dm_access_t) amxc_var_dyncast(uint32_t, GET_ARG(args, "access"));
     set_read_only = GET_BOOL(args, "set_read_only");
 
     if(amxd_action_verify_access(object, access)) {
-        status = amxd_action_set_values(object, access, set_read_only, params, retval, true);
-        when_failed(status, exit);
+        params = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
+        if(params != NULL) {
+            when_true_status(amxc_var_type_of(params) != AMXC_VAR_ID_HTABLE,
+                             exit,
+                             status = amxd_status_invalid_function_argument);
+            status = amxd_action_set_values(object, access, set_read_only, params, retval, true);
+            when_failed(status, exit);
+        }
         params = amxc_var_get_key(args, "oparameters", AMXC_VAR_FLAG_DEFAULT);
         if(params != NULL) {
+            when_true_status(amxc_var_type_of(params) != AMXC_VAR_ID_HTABLE,
+                             exit,
+                             status = amxd_status_invalid_function_argument);
             amxd_action_set_values(object, access, set_read_only, params, retval, false);
         }
     } else {
