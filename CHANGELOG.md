@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.3.1 - 2022-01-25(06:40:29 +0000)
+
+### Fixes
+
+- Allow object write with only optional parameters
+- Adding a valid MIB to an object with a transaction makes the transaction fail
+- Objects added using a mib can not be addressed with search path or named path
+- Correct allow partial for set
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v3.3.0 - 2021-12-14(12:10:51 +0000)
 
 ### New

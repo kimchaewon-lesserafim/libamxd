@@ -1,3 +1,13 @@
+libamxd (3.3.1) unstable; urgency=medium
+
+  * Allow object write with only optional parameters
+  * Adding a valid MIB to an object with a transaction makes the transaction fail
+  * Objects added using a mib can not be addressed with search path or named path
+  * Correct allow partial for set
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 25 Jan 2022 06:40:30 +0000
+
 libamxd (3.3.0) unstable; urgency=medium
 
   * Add support for allow partial in set operator
