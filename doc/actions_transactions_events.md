@@ -603,7 +603,7 @@ The `fd` argument is a file descriptor, and can be `STDOUT_FILENO` or any other 
 
 When reverse is set to `true` the list of actions is dumped in reverse order (so first the last action and ending with the first action).
 
-### Example
+### Example Transaction
 
 ```C
     amxd_trans_init(&transaction);
@@ -619,6 +619,61 @@ When reverse is set to `true` the list of actions is dumped in reverse order (so
         // do some error handling
     }
 ```
+
+Assume you don't set the attribute for changing read-only parameters and object. This will cause the transaction to fail (in this scenario). You can investigate why it failed by using `amxd_trans_dump`. It will show and output similar to this:
+
+```
+SELECT - 
+{
+    path = "Greeter.History."
+}
+
+ADD - 
+{
+    access = 1
+    index = 0,
+    name = "",
+    parameters = {
+        From = "me"
+        Message = "hello",
+        Retain = false,
+    },
+    set_read_only = false,
+}
+```
+
+In the `ADD` action, you can see that `set_read_only` is set to `false`, which explains why the transaction failed.
+
+### Successful Transaction
+
+When a transaction succeeds, the return values can be found in the `retvals` field of the transaction. This variant is a list with the return values of each `action` that was executed. Note that the `set action` is not always a separate action. For example when executing an `add` followed by one or multiple `sets`, the `sets` will be added to the `add` instance action instead of doing them separately.
+
+If the transaction succeeds, you can inspect the return values with `amxc_var_dump(&transaction.retvals, STDOUT_FILENO);`
+
+```C
+int amxc_var_dump(const amxc_var_t *const var,
+                  int fd);
+```
+
+If we again consider the [Greeter. example](#example-transaction) from before and we make sure the attribute for changing read-only parameters is set, the `retvals` variant will look similar to this:
+
+```
+[
+    <NULL>,
+    {
+        index = 3,
+        name = "3",
+        object = "Greeter.History.3.",
+        parameters = {
+        },
+        path = "Greeter.History.3."
+    }
+]
+```
+
+The first element in the list is the return variant from selecting the object with `amxd_trans_select_object`. It does not have a return value, so the variant is always `NULL` for a `select` action. The second element in the list is the result of the `add` instance combined with `setting` the parameters (this is done in one action). This return variant can help you find the index of the new instance. Note that the `parameters` in the variant will only show the `key` parameters.
+
+The `retvals` variant can only be used when the transaction succeeds (when it returns with `amxd_status_ok`). If the transaction fails, it will be a `NULL` variant.
 
 ## Events
 
