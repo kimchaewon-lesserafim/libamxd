@@ -104,6 +104,7 @@ typedef enum _amxd_status {
     amxd_status_recursion,
     amxd_status_invalid_path,
     amxd_status_invalid_expr,
+    amxd_status_permission_denied,
     amxd_status_last
 } amxd_status_t;
 
