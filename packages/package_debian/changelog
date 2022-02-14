@@ -1,3 +1,10 @@
+libamxd (3.4.0) unstable; urgency=medium
+
+  * Add permission denied status code
+  * Issue: ambiorix/libraries/libamxd#125 Update documentation on return variant of transaction
+
+ -- Johan JACOBS <johan.jacobs_ext@softathome.com>  Mon, 14 Feb 2022 12:03:21 +0000
+
 libamxd (3.3.2) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml

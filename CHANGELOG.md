@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.4.0 - 2022-02-14(12:03:21 +0000)
+
+### New
+
+- Add permission denied status code
+
+### Other
+
+- Issue: ambiorix/libraries/libamxd#125 Update documentation on return variant of transaction
+
 ## Release v3.3.2 - 2022-02-04(15:41:23 +0000)
 
 ### Changes
