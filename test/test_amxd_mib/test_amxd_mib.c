@@ -581,3 +581,56 @@ void test_add_mib_object_can_be_read_using_name_path(UNUSED void** state) {
     amxc_var_clean(&ret);
     amxc_var_clean(&args);
 }
+
+void test_object_get_mibs(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
+    char* mib_names = NULL;
+
+    object = test_build_dm();
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib2"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+
+    mib_names = amxd_object_get_mibs(object);
+    assert_null(mib_names);
+
+    assert_int_equal(amxd_object_add_mib(object, "TestMib"), 0);
+    assert_true(amxd_object_has_mib(object, "TestMib"));
+
+    mib_names = amxd_object_get_mibs(object);
+    assert_non_null(mib_names);
+    assert_string_equal(mib_names, "TestMib");
+    free(mib_names);
+
+    assert_int_equal(amxd_object_add_mib(object, "TestMib2"), 0);
+    assert_true(amxd_object_has_mib(object, "TestMib2"));
+
+    mib_names = amxd_object_get_mibs(object);
+    assert_non_null(mib_names);
+    assert_string_equal(mib_names, "TestMib TestMib2");
+    free(mib_names);
+
+    assert_int_equal(amxd_object_remove_mib(object, "TestMib"), 0);
+    assert_false(amxd_object_has_mib(object, "TestMib"));
+
+    mib_names = amxd_object_get_mibs(object);
+    assert_non_null(mib_names);
+    assert_string_equal(mib_names, "TestMib2");
+    free(mib_names);
+
+    assert_int_equal(amxd_object_remove_mib(object, "TestMib2"), 0);
+    assert_false(amxd_object_has_mib(object, "TestMib2"));
+
+    mib_names = amxd_object_get_mibs(object);
+    assert_null(mib_names);
+
+    amxd_dm_clean(&dm);
+}

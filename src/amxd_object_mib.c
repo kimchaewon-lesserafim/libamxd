@@ -188,6 +188,31 @@ static void amxd_object_send_mib(amxd_object_t* object,
     amxc_var_clean(&data);
 }
 
+char* amxd_object_get_mibs(amxd_object_t* object) {
+    char* mibs = NULL;
+    amxc_array_it_t* ait = NULL;
+    amxc_string_t str;
+
+    amxc_string_init(&str, 0);
+    when_null(object, exit);
+
+    ait = amxc_array_get_first(&object->mib_names);
+    while(ait != NULL) {
+        const char* name = (const char*) amxc_array_it_get_data(ait);
+        if(name != NULL) {
+            amxc_string_appendf(&str, "%s ", name);
+        }
+        ait = amxc_array_it_get_next(ait);
+    }
+
+    amxc_string_trim(&str, NULL);
+    mibs = amxc_string_take_buffer(&str);
+
+exit:
+    amxc_string_clean(&str);
+    return mibs;
+}
+
 bool amxd_object_has_mib(amxd_object_t* object,
                          const char* mib_name) {
     bool retval = false;

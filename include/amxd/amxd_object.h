@@ -686,6 +686,28 @@ bool amxd_object_is_attr_set(const amxd_object_t* const object,
 /**
    @ingroup amxd_object_mibs
    @brief
+   Get the names of all mibs attached to this object
+
+   @note
+   Memory is allocated to store the mib names, the returned pointer must be freed.
+   Failing to do so will result in a memory leak.
+
+   @param object the object pointer
+
+   @return
+   Returns a space separated string containing the names of the mibs that are
+   applied to this object. If no mibs are applied, returns NULL.
+ */
+char* amxd_object_get_mibs(amxd_object_t* object);
+
+/**
+   @ingroup amxd_object
+   @defgroup amxd_object_mibs Data Model Objects MIBs
+ */
+
+/**
+   @ingroup amxd_object_mibs
+   @brief
    Checks if a mib has been added to a data model object
 
    Verifies if the mib with the given name is applied on the object

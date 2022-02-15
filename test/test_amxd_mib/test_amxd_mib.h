@@ -75,5 +75,6 @@ void test_add_mib_to_instance(void** state);
 void test_mib_not_removed_when_not_added(void** state);
 void test_mib_events(void** state);
 void test_add_mib_object_can_be_read_using_name_path(void** state);
+void test_object_get_mibs(void** state);
 
 #endif // __TEST_AMXD_MIB_H__
