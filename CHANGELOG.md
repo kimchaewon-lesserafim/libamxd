@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.5.0 - 2022-02-15(05:58:25 +0000)
+
+### New
+
+- Add API to get applied mib names
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v3.4.0 - 2022-02-14(12:03:21 +0000)
 
 ### New
