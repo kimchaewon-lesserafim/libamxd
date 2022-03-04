@@ -168,7 +168,7 @@ static amxd_object_t* amxd_trans_select_instance(amxd_object_t* object,
     const char* name = NULL;
 
     temp = amxc_var_get_key(data, "index", AMXC_VAR_FLAG_DEFAULT);
-    index = amxc_var_constcast(uint32_t, temp);
+    index = amxc_var_dyncast(uint32_t, temp);
     temp = amxc_var_get_key(data, "name", AMXC_VAR_FLAG_DEFAULT);
     name = amxc_var_constcast(cstring_t, temp);
 

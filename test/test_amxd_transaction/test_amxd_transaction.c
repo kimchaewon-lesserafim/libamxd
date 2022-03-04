@@ -302,6 +302,39 @@ void test_amxd_transaction_add_action(UNUSED void** state) {
     test_clean_dm();
 }
 
+void test_amxd_transaction_add_action_signed_index(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_object_t* inst = NULL;
+    amxd_object_t* obj = NULL;
+    amxc_var_t args;
+    test_build_dm();
+
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    assert_int_equal(amxd_trans_select_pathf(&transaction, "Top2.TObject"), 0);
+    assert_int_equal(amxd_trans_add_action(&transaction, action_object_add_inst, NULL), 0);
+    assert_int_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
+    amxd_trans_clean(&transaction);
+
+    inst = amxd_dm_findf(test_get_dm(), "Top2.TObject.1");
+    assert_ptr_not_equal(inst, NULL);
+
+    amxc_var_add_key(int32_t, &args, "index", 1);
+    assert_int_equal(amxd_trans_select_pathf(&transaction, "Top2.TObject"), 0);
+    assert_int_equal(amxd_trans_add_action(&transaction, action_object_del_inst, &args), 0);
+    assert_int_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
+    amxd_trans_clean(&transaction);
+
+    obj = amxd_dm_findf(test_get_dm(), "Top2.TObject");
+    assert_ptr_not_equal(obj, NULL);
+    assert_int_equal(amxd_object_get_instance_count(obj), 0);
+
+    test_clean_dm();
+    amxc_var_clean(&args);
+}
+
 void test_amxd_transaction_select(UNUSED void** state) {
     amxd_trans_t transaction;
     amxd_object_t* obj = NULL;

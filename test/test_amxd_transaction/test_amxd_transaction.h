@@ -68,6 +68,7 @@ void test_clean_dm(void);
 void test_amxd_transaction_new_delete(void** state);
 void test_amxd_transaction_init_clean(void** state);
 void test_amxd_transaction_add_action(void** state);
+void test_amxd_transaction_add_action_signed_index(void** state);
 void test_amxd_transaction_select(void** state);
 void test_amxd_transaction_set_param(void** state);
 void test_amxd_transaction_add_inst(void** state);

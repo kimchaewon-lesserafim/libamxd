@@ -74,6 +74,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_transaction_new_delete),
         cmocka_unit_test(test_amxd_transaction_init_clean),
         cmocka_unit_test(test_amxd_transaction_add_action),
+        cmocka_unit_test(test_amxd_transaction_add_action_signed_index),
         cmocka_unit_test(test_amxd_transaction_select),
         cmocka_unit_test(test_amxd_transaction_set_param),
         cmocka_unit_test(test_amxd_transaction_add_inst),
