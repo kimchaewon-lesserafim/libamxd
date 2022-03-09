@@ -1,3 +1,9 @@
+libamxd (3.5.1) unstable; urgency=medium
+
+  * Use dyncast to get the index out of a variant
+
+ -- Matthias FRANCK <matthias.franck_ext@softathome.com>  Wed, 09 Mar 2022 08:16:52 +0000
+
 libamxd (3.5.0) unstable; urgency=medium
 
   * Add API to get applied mib names

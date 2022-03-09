@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.5.1 - 2022-03-09(08:16:52 +0000)
+
+### Fixes
+
+- Use dyncast to get the index out of a variant
+
 ## Release v3.5.0 - 2022-02-15(05:58:25 +0000)
 
 ### New
