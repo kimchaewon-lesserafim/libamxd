@@ -14,7 +14,7 @@ libamxd (3.5.0) unstable; urgency=medium
 libamxd (3.4.0) unstable; urgency=medium
 
   * Add permission denied status code
-  * Issue: ambiorix/libraries/lib_amxd#125 Update documentation on return variant of transaction
+  * Issue: ambiorix/libraries/libamxd#125 Update documentation on return variant of transaction
 
  -- Johan JACOBS <johan.jacobs_ext@softathome.com>  Mon, 14 Feb 2022 12:03:21 +0000
 
@@ -130,7 +130,7 @@ libamxd (3.2.2) unstable; urgency=medium
   * Cannot remove last part from path if it ends with an asterisk
   * Verifying if an object has a parameter can cause a segmentation fault
   * Update dependencies in .gitlab-ci.yml
-  * Issue: ambiorix/libraries/lib_amxd#102 Add macro to iterate over the content of objects that can be nested
+  * Issue: ambiorix/libraries/libamxd#102 Add macro to iterate over the content of objects that can be nested
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 23 Aug 2021 10:41:17 +0000
 
@@ -679,7 +679,7 @@ libamxd (0.5.1) unstable; urgency=medium
 
 libamxd (0.5.0) unstable; urgency=medium
 
-  * Uses new api for slot filtering (lib_amxp)
+  * Uses new api for slot filtering (libamxp)
   * Parameter validation functions must be adapted due to amxc_var_compare issue
   * All (node) names must be according to tr-106 specifications
 

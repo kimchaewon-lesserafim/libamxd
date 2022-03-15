@@ -476,18 +476,21 @@ void PRIVATE amxd_dm_event(const char* signal,
                            bool trigger) {
     amxd_dm_t* dm = amxd_object_get_dm(object);
     char* path = NULL;
+    char* epath = NULL;
     char* index_path = NULL;
     amxc_var_t signal_data;
 
     when_null(dm, exit);
 
     path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
+    epath = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_EXTENDED | AMXD_OBJECT_TERMINATE);
     index_path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     amxc_var_init(&signal_data);
 
     amxc_var_set_type(&signal_data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &signal_data, "object", path);
     amxc_var_add_key(cstring_t, &signal_data, "path", index_path);
+    amxc_var_add_key(cstring_t, &signal_data, "eobject", epath);
     if(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE) {
         const amxc_htable_t* table_data = amxc_var_constcast(amxc_htable_t, data);
         amxc_htable_it_t* hit = amxc_htable_get_first(table_data);
@@ -508,6 +511,7 @@ void PRIVATE amxd_dm_event(const char* signal,
 
     amxc_var_clean(&signal_data);
     free(path);
+    free(epath);
     free(index_path);
 
 exit:

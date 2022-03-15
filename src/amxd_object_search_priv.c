@@ -93,16 +93,21 @@ amxd_object_t* amxd_template_find(amxd_object_t* const object,
     amxd_object_t* result = NULL;
     size_t length = strlen(path);
     int64_t index = 0;
+    int offset = 0;
     char* endptr = NULL;
+
+    if(path[0] == '[') {
+        offset = 1;
+        length -= 2;
+    }
 
     when_true_status(length == 0,
                      exit,
                      *status = amxd_status_invalid_path);
 
+    index = strtoll(path + offset, &endptr, 0);
 
-    index = strtoll(path, &endptr, 0);
-
-    if((endptr != path) && ((*endptr == '.') || (*endptr == '\0'))) {
+    if((endptr != path) && ((*endptr == '.') || (*endptr == '\0') || (*endptr == ']'))) {
         result = amxd_object_get_instance(object, NULL, index);
     } else {
         result = amxd_object_get_instance(object, path, 0);
@@ -158,12 +163,7 @@ amxd_object_t* amxd_template_find_instance(amxd_object_t* templ,
         offset = 1;
     }
 
-    if(str_part[0] == '[') {
-        length = strlen(str_part);
-        offset = 1;
-        str_part[length - 1] = 0;
-    }
-
+    length = strlen(str_part);
     tmp = amxd_template_find(templ, key_path, str_part + offset, status);
     if(tmp != NULL) {
         result = tmp;
@@ -171,6 +171,12 @@ amxd_object_t* amxd_template_find_instance(amxd_object_t* templ,
     }
 
     when_true(*status != amxd_status_object_not_found, exit);
+
+    if(str_part[0] == '[') {
+        length = strlen(str_part);
+        offset = 1;
+        str_part[length - 1] = 0;
+    }
 
     if(amxp_expr_init(&expr, str_part + offset) != 0) {
         *status = amxd_status_invalid_path;
@@ -255,9 +261,8 @@ amxd_status_t amxd_template_add_matching_instances(amxd_object_t* object,
     amxd_object_t* tmp = NULL;
     amxp_expr_t expr;
     int length = strlen(txt_part);
-    txt_part[length - 1] = 0;
 
-    tmp = amxd_template_find(object, key_path, txt_part + 1, &status);
+    tmp = amxd_template_find(object, key_path, txt_part, &status);
     if(tmp != NULL) {
         status = amxd_resolve_add_path_or_continue(tmp, key_path, paths, part->next);
         goto exit;
@@ -267,6 +272,7 @@ amxd_status_t amxd_template_add_matching_instances(amxd_object_t* object,
         goto exit;
     }
 
+    txt_part[length - 1] = 0;
     if(amxp_expr_init(&expr, txt_part + 1) != 0) {
         status = amxd_status_invalid_path;
         goto exit;

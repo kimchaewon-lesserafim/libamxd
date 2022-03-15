@@ -315,27 +315,36 @@ amxd_object_t* amxd_object_get_instance(const amxd_object_t* object,
                                         uint32_t index) {
     amxd_object_t* result = NULL;
     int length = 0;
+    int offset = 0;
     when_null(object, exit);
 
-    if(name && name[0]) {
+    if((name != NULL) && (name[0] != 0) && (name[0] != '[')) {
         length = strlen(name);
         if(name[length - 1] == '.') {
             length--;
         }
     }
 
+    if((name != NULL) && (name[0] == '[')) {
+        length = strlen(name);
+        length -= 2;
+        offset = 1;
+    }
+
     amxc_llist_for_each(it, (&object->instances)) {
         const char* n = NULL;
         result = amxc_llist_it_get_data(it, amxd_object_t, it);
         n = amxd_object_get_name(result, AMXD_OBJECT_NAMED);
-        if((name != NULL) && (name[0] != 0)) {
-            int nlen = strlen(n);
-            if((nlen == length) && (strncmp(n, name, length) == 0)) {
+        if(index != 0) {
+            if(result->index == index) {
                 break;
             }
         } else {
-            if(result->index == index) {
-                break;
+            if((name != NULL) && (name[0] != 0)) {
+                int nlen = strlen(n);
+                if((nlen == length) && (strncmp(n, name + offset, length) == 0)) {
+                    break;
+                }
             }
         }
         result = NULL;

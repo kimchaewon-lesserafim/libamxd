@@ -308,13 +308,7 @@ amxd_status_t amxd_path_init(amxd_path_t* path,
         }
     }
 
-    status = amxd_path_split(path, NULL);
-    if(status != amxd_status_ok) {
-        path->type = amxd_path_invalid;
-    } else {
-        path->type = amxd_path_is(path);
-        status = path->type == amxd_path_invalid ? amxd_status_invalid_path : amxd_status_ok;
-    }
+    status = amxd_path_validate(path);
 
 exit:
     return status;

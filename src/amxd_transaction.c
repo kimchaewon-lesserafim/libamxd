@@ -579,7 +579,7 @@ amxd_status_t amxd_trans_select_object(amxd_trans_t* const trans,
 
     when_null(trans, exit);
 
-    full_path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
+    full_path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     action = amxd_trans_new_action(trans, action_any);
     when_null(action, exit);
     when_null(amxc_var_add_key(cstring_t,

@@ -1,5 +1,5 @@
 Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: lib_amxd
+Upstream-Name: libamxd
 Source: https://gitlab.com/soft.at.home/ambiorix/libraries/libamxd
 
 Files: *

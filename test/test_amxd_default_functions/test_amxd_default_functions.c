@@ -114,6 +114,10 @@ amxd_object_t* test_build_dm(void) {
     amxd_param_set_attr(param, amxd_pattr_template, true);
     amxd_param_set_attr(param, amxd_pattr_instance, true);
     assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_param_new(&param, "Alias", AMXC_VAR_ID_CSTRING), 0);
+    amxd_param_set_attr(param, amxd_pattr_key, true);
+    amxd_param_set_attr(param, amxd_pattr_unique, true);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
 
     assert_int_equal(amxd_function_new(&func, "test_func", AMXC_VAR_ID_HTABLE, test_func), 0);
     assert_int_equal(amxd_function_set_attr(func, amxd_fattr_template, true), 0);
@@ -167,6 +171,10 @@ amxd_object_t* test_build_dm2(void) {
     assert_int_equal(amxd_param_new(&param, "MyParam2", AMXC_VAR_ID_BOOL), 0);
     assert_int_equal(amxd_object_add_param(template, param), 0);
     assert_int_equal(amxd_param_new(&param, "MyParam3", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_param_new(&param, "Alias", AMXC_VAR_ID_CSTRING), 0);
+    amxd_param_set_attr(param, amxd_pattr_key, true);
+    amxd_param_set_attr(param, amxd_pattr_unique, true);
     assert_int_equal(amxd_object_add_param(template, param), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "SubChild"), 0);
