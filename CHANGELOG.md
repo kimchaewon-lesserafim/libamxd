@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.5.2 - 2022-03-17(10:54:37 +0000)
+
+### Fixes
+
+- Aliases containing dots causes problems when used in object paths
+
 ## Release v3.5.1 - 2022-03-09(08:16:52 +0000)
 
 ### Fixes

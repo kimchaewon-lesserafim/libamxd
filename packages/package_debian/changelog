@@ -1,3 +1,9 @@
+libamxd (3.5.2) unstable; urgency=medium
+
+  * Aliases containing dots causes problems when used in object paths
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 17 Mar 2022 10:54:38 +0000
+
 libamxd (3.5.1) unstable; urgency=medium
 
   * Use dyncast to get the index out of a variant
