@@ -70,7 +70,6 @@ extern "C"
 
 #define SET_BIT(x) (1 << x)
 #define IS_BIT_SET(b, f) ((b & (1 << f)) != 0)
-#define IS_SET(b, f) ((b & f) == f)
 
 const char* amxd_status_string(const amxd_status_t status);
 
