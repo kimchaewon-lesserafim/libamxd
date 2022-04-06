@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.5.3 - 2022-04-06(10:28:08 +0000)
+
+### Fixes
+
+- Remove macro IS_SET
+- It is not possible to add multiple times the same object action callback with different private data
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v3.5.2 - 2022-03-17(10:54:37 +0000)
 
 ### Fixes
