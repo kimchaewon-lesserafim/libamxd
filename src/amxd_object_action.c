@@ -86,7 +86,9 @@ amxd_status_t amxd_object_add_action_cb(amxd_object_t* const object,
     when_null(fn, exit);
 
     cb = amxd_get_action(&object->cb_fns, reason, fn);
-    when_true(cb != NULL, exit);
+    if((cb != NULL) && (cb->priv == priv)) {
+        goto exit;
+    }
 
     cb = (amxd_dm_cb_t*) calloc(1, sizeof(amxd_dm_cb_t));
     when_null(cb, exit);
