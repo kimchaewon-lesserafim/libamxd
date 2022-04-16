@@ -61,9 +61,9 @@
 #ifndef __TEST_AMXD_DEFAULT_FUNCTIONS_H__
 #define __TEST_AMXD_DEFAULT_FUNCTIONS_H__
 
-#define TEMPLATE_DEFAULT_FUNCS  8
-#define INSTANCE_DEFAULT_FUNCS  8
-#define SINGLETON_DEFAULT_FUNCS 8
+#define TEMPLATE_DEFAULT_FUNCS  9
+#define INSTANCE_DEFAULT_FUNCS  9
+#define SINGLETON_DEFAULT_FUNCS 9
 
 #include <amxc/amxc_macros.h>
 #include <amxc/amxc.h>

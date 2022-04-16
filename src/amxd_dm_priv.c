@@ -163,6 +163,39 @@ exit:
     return retval;
 }
 
+static amxd_status_t amxd_object_add_get_instances_func(amxd_object_t* object) {
+    amxd_status_t retval = amxd_status_unknown_error;
+    amxc_var_t def_val;
+    amxd_function_t* func = NULL;
+
+    amxc_var_init(&def_val);
+    amxc_var_set(cstring_t, &def_val, ".");
+
+    retval = amxd_function_new(&func, "_get_instances", AMXC_VAR_ID_HTABLE, amxd_object_func_get_instances);
+    when_failed(retval, exit);
+    amxd_function_set_attr(func, amxd_fattr_template, true);
+    amxd_function_set_attr(func, amxd_fattr_instance, true);
+    amxd_function_set_attr(func, amxd_fattr_protected, true);
+    retval = amxd_function_new_arg(func, "rel_path", AMXC_VAR_ID_CSTRING, &def_val);
+    amxd_function_arg_set_attr(func, "rel_path", amxd_aattr_in, true);
+    amxd_function_arg_set_attr(func, "rel_path", amxd_aattr_strict, true);
+    when_failed(retval, exit);
+    amxc_var_set(uint32_t, &def_val, 0);
+    retval = amxd_function_new_arg(func, "depth", AMXC_VAR_ID_INT32, &def_val);
+    amxd_function_arg_set_attr(func, "depth", amxd_aattr_in, true);
+    when_failed(retval, exit);
+    amxc_var_set(uint32_t, &def_val, amxd_dm_access_protected);
+    retval = amxd_function_new_arg(func, "access", AMXC_VAR_ID_UINT32, &def_val);
+    amxd_function_arg_set_attr(func, "access", amxd_aattr_in, true);
+    when_failed(retval, exit);
+
+    retval = amxd_object_add_function(object, func);
+
+exit:
+    amxc_var_clean(&def_val);
+    return retval;
+}
+
 static amxd_status_t amxd_object_add_get_supported_func(amxd_object_t* object) {
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t def_val;
@@ -447,7 +480,11 @@ amxd_status_t PRIVATE amxd_dm_base_add_funcs(amxd_object_t* object) {
     retval = amxd_object_add_get_func(object);
     when_failed(retval, exit);
 
-    // get_supported function
+    // get instances function
+    retval = amxd_object_add_get_instances_func(object);
+    when_failed(retval, exit);
+
+    // get_supported dm function
     retval = amxd_object_add_get_supported_func(object);
     when_failed(retval, exit);
 

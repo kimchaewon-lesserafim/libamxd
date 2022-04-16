@@ -78,6 +78,11 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
                                    amxc_var_t* args,
                                    amxc_var_t* ret);
 
+amxd_status_t amxd_object_func_get_instances(amxd_object_t* object,
+                                             amxd_function_t* func,
+                                             amxc_var_t* args,
+                                             amxc_var_t* ret);
+
 amxd_status_t amxd_object_func_get_supported(amxd_object_t* object,
                                              amxd_function_t* func,
                                              amxc_var_t* args,

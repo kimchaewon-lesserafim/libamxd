@@ -77,6 +77,7 @@ typedef struct _amxd_get {
     amxc_var_t* response;
     amxc_var_t* args;
     bool key_path;
+    bool template_only;
     amxd_status_t status;
 } amxd_get_t;
 
@@ -105,6 +106,7 @@ static void amxd_get_subobject(amxd_object_t* const object,
 
     when_true(amxd_object_get_type(object) == amxd_object_template &&
               access == amxd_dm_access_public, exit);
+    when_true(data->template_only && amxd_object_get_type(object) != amxd_object_instance, exit);
     when_false(amxd_action_can_access_object(amxd_object_get_attrs(object), access), exit);
     path = amxd_object_get_path(object, AMXD_OBJECT_TERMINATE | flags);
     sub_obj = amxc_var_add_key(amxc_htable_t, data->response, path, NULL);
@@ -128,6 +130,7 @@ exit:
 
 static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
                                             bool key_path,
+                                            bool template_only,
                                             amxc_llist_t* paths,
                                             amxc_var_t* args,
                                             amxc_var_t* ret) {
@@ -139,6 +142,7 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
         .response = ret,
         .args = args,
         .key_path = key_path,
+        .template_only = template_only,
         .status = amxd_status_ok
     };
 
@@ -154,6 +158,10 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
         str_rp = amxc_string_get(real_path, 0);
         object = amxd_dm_findf(dm, "%s", str_rp);
 
+        if(template_only && (amxd_object_get_type(object) != amxd_object_template)) {
+            data.status = amxd_status_invalid_path;
+            break;
+        }
         if((amxd_object_get_type(object) == amxd_object_template)) {
             if(has_params) {
                 data.status = amxd_status_parameter_not_found;
@@ -209,7 +217,7 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
     retval = amxd_object_resolve_pathf(object, &paths, "%s", object_path);
     when_failed(retval, exit);
     amxc_var_take_it(var_rel_path);
-    retval = amxd_get_fill_response(dm, false, &paths, args, ret);
+    retval = amxd_get_fill_response(dm, false, false, &paths, args, ret);
 
     if(retval == amxd_status_parameter_not_found) {
         const amxc_htable_t* hresult = amxc_var_constcast(amxc_htable_t, ret);
@@ -222,6 +230,54 @@ exit:
     if(retval != amxd_status_ok) {
         amxc_var_clean(ret);
     }
+    amxc_var_delete(&var_rel_path);
+    amxd_path_clean(&path);
+    amxc_llist_clean(&paths, amxc_string_list_it_free);
+    return retval;
+}
+
+amxd_status_t amxd_object_func_get_instances(amxd_object_t* object,
+                                             UNUSED amxd_function_t* func,
+                                             amxc_var_t* args,
+                                             amxc_var_t* ret) {
+    amxd_status_t retval = amxd_status_unknown_error;
+    amxd_dm_t* dm = amxd_object_get_dm(object);
+    amxc_var_t* var_rel_path = GET_ARG(args, "rel_path");
+    const char* rel_path = GET_CHAR(var_rel_path, NULL);
+    amxd_path_t path;
+    const char* object_path = NULL;
+    amxc_llist_t paths;
+    amxc_var_t* attrs = NULL;
+
+    amxc_llist_init(&paths);
+    amxd_def_funcs_remove_args(args);
+
+    retval = amxd_path_init(&path, rel_path);
+    when_failed(retval, exit);
+    if(!amxd_object_is_supported(object, rel_path)) {
+        retval = amxd_status_invalid_path;
+        goto exit;
+    }
+
+    if(amxd_path_get_param(&path) != NULL) {
+        retval = amxd_status_invalid_path;
+        goto exit;
+    }
+
+    object_path = amxd_path_get(&path, AMXD_OBJECT_TERMINATE);
+
+    amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
+    retval = amxd_object_resolve_pathf(object, &paths, "%s", object_path);
+    when_failed(retval, exit);
+    attrs = amxc_var_add_key(uint32_t, args, "attributes", SET_BIT(amxd_pattr_key));
+    amxc_var_take_it(var_rel_path);
+    retval = amxd_get_fill_response(dm, false, true, &paths, args, ret);
+
+exit:
+    if(retval != amxd_status_ok) {
+        amxc_var_clean(ret);
+    }
+    amxc_var_delete(&attrs);
     amxc_var_delete(&var_rel_path);
     amxd_path_clean(&path);
     amxc_llist_clean(&paths, amxc_string_list_it_free);
