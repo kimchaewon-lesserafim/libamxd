@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.0 - 2022-04-25(08:35:23 +0000)
+
+### New
+
+- Add internal data model RPC _get_instances
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v3.5.3 - 2022-04-06(10:28:08 +0000)
 
 ### Fixes
