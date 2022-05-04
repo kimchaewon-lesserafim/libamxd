@@ -244,10 +244,16 @@ void test_amxd_can_get_supported_template_object_parameters(UNUSED void** state)
     amxc_var_dump(&retval, STDOUT_FILENO);
     assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_params.0.param_name"));
     assert_string_equal(GETP_CHAR(&retval, "'Main.Template.{i}.'.supported_params.0.param_name"), "param1");
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_params.0.type"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Template.{i}.'.supported_params.0.type"), AMXC_VAR_ID_CSTRING);
     assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_params.1.param_name"));
     assert_string_equal(GETP_CHAR(&retval, "'Main.Template.{i}.'.supported_params.1.param_name"), "param2");
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_params.1.type"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Template.{i}.'.supported_params.1.type"), AMXC_VAR_ID_UINT32);
     assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.SubObject.'.supported_params.0.param_name"));
     assert_string_equal(GETP_CHAR(&retval, "'Main.Template.{i}.SubObject.'.supported_params.0.param_name"), "param1");
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.SubObject.'.supported_params.0.type"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Template.{i}.SubObject.'.supported_params.0.type"), AMXC_VAR_ID_CSTRING);
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);
@@ -272,8 +278,12 @@ void test_amxd_can_get_supported_template_object_parameters_first_level(UNUSED v
     amxc_var_dump(&retval, STDOUT_FILENO);
     assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_params.0.param_name"));
     assert_string_equal(GETP_CHAR(&retval, "'Main.Template.{i}.'.supported_params.0.param_name"), "param1");
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_params.0.type"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Template.{i}.'.supported_params.0.type"), AMXC_VAR_ID_CSTRING);
     assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_params.1.param_name"));
     assert_string_equal(GETP_CHAR(&retval, "'Main.Template.{i}.'.supported_params.1.param_name"), "param2");
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_params.1.type"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Template.{i}.'.supported_params.1.type"), AMXC_VAR_ID_UINT32);
     assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.SubObject.'"));
     assert_null(GETP_ARG(&retval, "'Main.Template.{i}.SubObject.'.supported_params"));
 

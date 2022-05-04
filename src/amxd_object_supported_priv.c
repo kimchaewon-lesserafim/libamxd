@@ -98,6 +98,7 @@ static void amxd_describe_param_usp(amxc_var_t* param_data,
                                     amxc_var_t* retval) {
     amxc_var_t* attrs = GET_ARG(param_data, "attributes");
     amxc_var_t* name = GET_ARG(param_data, "name");
+    uint32_t param_type = GET_UINT32(param_data, "type_id");
 
     amxc_var_set_key(retval, "param_name", name, AMXC_VAR_FLAG_DEFAULT);
     if(GET_BOOL(attrs, "read-only")) {
@@ -105,6 +106,7 @@ static void amxd_describe_param_usp(amxc_var_t* param_data,
     } else {
         amxc_var_add_key(uint32_t, retval, "access", 1);
     }
+    amxc_var_add_key(uint32_t, retval, "type", param_type);
 
     amxc_var_delete(&attrs);
 }
