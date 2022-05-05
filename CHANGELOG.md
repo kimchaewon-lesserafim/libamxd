@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.1 - 2022-05-05(11:31:51 +0000)
+
+### Changes
+
+- Update get supported data model implementation according to USP specification 1.2
+- [MQTT] Topic must be writable after creation
+
 ## Release v3.6.0 - 2022-04-25(08:35:23 +0000)
 
 ### New
