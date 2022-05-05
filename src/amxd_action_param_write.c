@@ -58,6 +58,8 @@
 **
 ****************************************************************************/
 
+#include <stdlib.h>
+
 #include <amxc/amxc.h>
 #include <amxp/amxp_signal.h>
 
@@ -65,11 +67,12 @@
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_parameter.h>
+#include <amxd/amxd_object.h>
 
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
-amxd_status_t amxd_action_param_write(UNUSED amxd_object_t* object,
+amxd_status_t amxd_action_param_write(amxd_object_t* object,
                                       amxd_param_t* param,
                                       amxd_action_t reason,
                                       const amxc_var_t* const args,
@@ -89,6 +92,11 @@ amxd_status_t amxd_action_param_write(UNUSED amxd_object_t* object,
                      exit,
                      status = amxd_status_invalid_attr);
 
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        when_false_status(amxd_param_is_unique(amxd_object_get_parent(object), object, param, args),
+                          exit,
+                          status = amxd_status_invalid_value);
+    }
     when_failed_status(amxc_var_convert(&param->value,
                                         args,
                                         amxc_var_type_of(&param->value)),

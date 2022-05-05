@@ -170,6 +170,26 @@ exit:
     return status;
 }
 
+bool PRIVATE amxd_param_is_unique(amxd_object_t* const templ,
+                                  amxd_object_t* const current,
+                                  amxd_param_t* const param,
+                                  const amxc_var_t* const value) {
+    bool unique = true;
+    if(amxd_param_is_attr_set(param, amxd_pattr_unique) &&
+       !amxd_param_is_attr_set(param, amxd_pattr_key)) {
+        const char* pname = amxd_param_get_name(param);
+        char* v = amxc_var_dyncast(cstring_t, value);
+        amxd_object_t* instance = amxd_object_findf(templ, "[%s == '%s']", pname, v);
+        free(v);
+        if((instance != NULL) && (instance != current)) {
+            unique = false;
+        }
+
+    }
+
+    return unique;
+}
+
 amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
                                              amxd_dm_access_t access,
                                              bool ro,

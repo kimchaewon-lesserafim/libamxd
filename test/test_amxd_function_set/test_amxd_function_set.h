@@ -65,6 +65,7 @@ int test_function_set_setup(void** state);
 int test_function_set_teardown(void** state);
 
 void test_amxd_can_set_instance_object(void** state);
+void test_amxd_set_fails_if_unique_value_exists(void** state);
 void test_amxd_set_can_use_rel_path(void** state);
 void test_amxd_set_fails_with_invalid_rel_path(void** state);
 void test_amxd_set_can_use_to_high_access(void** state);

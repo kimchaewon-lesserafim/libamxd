@@ -69,5 +69,6 @@ void test_amxd_add_can_use_rel_path(void** state);
 void test_amxd_add_fails_with_invalid_rel_path(void** state);
 void test_amxd_add_can_use_to_high_access(void** state);
 void test_amxd_add_fails_on_singleton(void** state);
+void test_amxd_add_fails_when_unique_param_is_not_unique(void** state);
 
 #endif // __TEST_AMXD_FUNCTION_ADD_H__

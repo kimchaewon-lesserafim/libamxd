@@ -68,6 +68,7 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_amxd_can_set_instance_object),
+        cmocka_unit_test(test_amxd_set_fails_if_unique_value_exists),
         cmocka_unit_test(test_amxd_set_can_use_rel_path),
         cmocka_unit_test(test_amxd_set_fails_with_invalid_rel_path),
         cmocka_unit_test(test_amxd_set_can_use_to_high_access),

@@ -91,6 +91,7 @@ int test_function_add_setup(UNUSED void** state) {
     amxd_param_t* param = NULL;
     amxd_function_t* func = NULL;
     amxc_var_t def_val;
+    amxc_var_t* param3_val = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
     amxc_var_init(&def_val);
@@ -109,6 +110,10 @@ int test_function_add_setup(UNUSED void** state) {
     // %read-only uint32 param2
     assert_int_equal(amxd_param_new(&param, "param2", AMXC_VAR_ID_UINT32), 0);
     amxd_param_set_attr(param, amxd_pattr_read_only, true);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+    // %unique uint32 param3
+    assert_int_equal(amxd_param_new(&param, "param3", AMXC_VAR_ID_UINT32), 0);
+    amxd_param_set_attr(param, amxd_pattr_unique, true);
     assert_int_equal(amxd_object_add_param(template, param), 0);
     // htable func1(%mandatory %in string arg1, %in uint32 arg2 = 10)
     assert_int_equal(amxd_function_new(&func, "func1", AMXC_VAR_ID_HTABLE, NULL), 0);
@@ -135,8 +140,11 @@ int test_function_add_setup(UNUSED void** state) {
     assert_int_equal(amxd_function_new_arg(func, "arg2", AMXC_VAR_ID_UINT32, &def_val), 0);
     assert_int_equal(amxd_object_add_function(singleton, func), 0);
 
-    assert_int_equal(amxd_object_add_instance(&instance, template, "Instance1", 0, NULL), 0);
-    assert_int_equal(amxd_object_add_instance(&instance, template, "Instance2", 0, NULL), 0);
+    amxc_var_set_type(&def_val, AMXC_VAR_ID_HTABLE);
+    param3_val = amxc_var_add_key(uint32_t, &def_val, "param3", 1);
+    assert_int_equal(amxd_object_add_instance(&instance, template, "Instance1", 0, &def_val), 0);
+    amxc_var_set(uint32_t, param3_val, 2);
+    assert_int_equal(amxd_object_add_instance(&instance, template, "Instance2", 0, &def_val), 0);
 
     amxc_var_clean(&def_val);
     return 0;
@@ -173,6 +181,7 @@ void test_amxd_add_can_use_rel_path(UNUSED void** state) {
     amxd_object_t* root = NULL;
     amxc_var_t retval;
     amxc_var_t args;
+    amxc_var_t* params = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);
@@ -182,6 +191,8 @@ void test_amxd_add_can_use_rel_path(UNUSED void** state) {
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "rel_path", "Template.");
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(uint32_t, params, "param3", 3);
     assert_int_equal(amxd_object_invoke_function(root, "_add", &args, &retval), 0);
 
     amxc_var_clean(&retval);
@@ -212,6 +223,7 @@ void test_amxd_add_can_use_to_high_access(UNUSED void** state) {
     amxd_object_t* singleton = NULL;
     amxc_var_t retval;
     amxc_var_t args;
+    amxc_var_t* params = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);
@@ -221,6 +233,8 @@ void test_amxd_add_can_use_to_high_access(UNUSED void** state) {
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "access", 100);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(uint32_t, params, "param3", 4);
     assert_int_equal(amxd_object_invoke_function(singleton, "_add", &args, &retval), 0);
 
     amxc_var_clean(&retval);
@@ -244,6 +258,28 @@ void test_amxd_add_fails_on_singleton(UNUSED void** state) {
     object = amxd_dm_findf(&dm, "Main.");
     amxc_var_add_key(cstring_t, &args, "rel_path", "Singleton.");
     assert_int_not_equal(amxd_object_invoke_function(object, "_add", &args, &retval), 0);
+
+    amxc_var_clean(&retval);
+    amxc_var_clean(&args);
+}
+
+void test_amxd_add_fails_when_unique_param_is_not_unique(UNUSED void** state) {
+    amxd_object_t* root = NULL;
+    amxc_var_t retval;
+    amxc_var_t args;
+    amxc_var_t* params = NULL;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+
+    root = amxd_dm_findf(&dm, "Main.");
+    assert_non_null(root);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "rel_path", "Template.");
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(uint32_t, params, "param3", 3);
+    assert_int_not_equal(amxd_object_invoke_function(root, "_add", &args, &retval), 0);
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);

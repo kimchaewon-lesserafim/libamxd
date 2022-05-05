@@ -72,6 +72,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_add_fails_with_invalid_rel_path),
         cmocka_unit_test(test_amxd_add_can_use_to_high_access),
         cmocka_unit_test(test_amxd_add_fails_on_singleton),
+        cmocka_unit_test(test_amxd_add_fails_when_unique_param_is_not_unique),
     };
     return cmocka_run_group_tests(tests, test_function_add_setup, test_function_add_teardown);
 }

@@ -135,10 +135,6 @@ static amxd_status_t amxd_param_check_key_attr(amxd_param_t* const param,
     amxd_status_t status = amxd_status_invalid_attr;
     amxd_object_t* owner = amxd_param_get_owner(param);
 
-    when_true(IS_BIT_SET(attr, amxd_pattr_unique) &&
-              !IS_BIT_SET(attr, amxd_pattr_key),
-              exit);
-
     if(param->attr.key == 1) {
         when_true(!IS_BIT_SET(attr, amxd_pattr_key), exit);
     }

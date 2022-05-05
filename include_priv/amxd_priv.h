@@ -88,6 +88,11 @@ amxd_dm_cb_t* PRIVATE amxd_get_action(const amxc_llist_t* const cb_fns,
 
 void PRIVATE amxd_function_arg_clean(amxd_func_arg_t* const arg);
 
+bool PRIVATE amxd_param_is_unique(amxd_object_t* const templ,
+                                  amxd_object_t* const current,
+                                  amxd_param_t* const param,
+                                  const amxc_var_t* const value);
+
 amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
                                              amxd_dm_access_t access,
                                              bool ro,

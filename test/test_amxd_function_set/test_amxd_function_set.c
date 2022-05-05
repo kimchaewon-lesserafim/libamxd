@@ -92,6 +92,7 @@ int test_function_set_setup(UNUSED void** state) {
     amxd_param_t* param = NULL;
     amxd_function_t* func = NULL;
     amxc_var_t def_val;
+    amxc_var_t* param3_val = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
     amxc_var_init(&def_val);
@@ -115,6 +116,10 @@ int test_function_set_setup(UNUSED void** state) {
     // %read-only uint32 param2
     assert_int_equal(amxd_param_new(&param, "param2", AMXC_VAR_ID_UINT32), 0);
     amxd_param_set_attr(param, amxd_pattr_read_only, true);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+    // %unique uint32 param3
+    assert_int_equal(amxd_param_new(&param, "param3", AMXC_VAR_ID_UINT32), 0);
+    amxd_param_set_attr(param, amxd_pattr_unique, true);
     assert_int_equal(amxd_object_add_param(template, param), 0);
     // htable func1(%mandatory %in string arg1, %in uint32 arg2 = 10)
     assert_int_equal(amxd_function_new(&func, "func1", AMXC_VAR_ID_HTABLE, NULL), 0);
@@ -150,13 +155,21 @@ int test_function_set_setup(UNUSED void** state) {
     assert_int_equal(amxd_function_new_arg(func, "arg2", AMXC_VAR_ID_UINT32, &def_val), 0);
     assert_int_equal(amxd_object_add_function(singleton, func), 0);
 
-    assert_int_equal(amxd_object_add_instance(&instance, template, "Instance1", 0, NULL), 0);
-    assert_int_equal(amxd_object_add_instance(&instance, template, "Instance2", 0, NULL), 0);
-    assert_int_equal(amxd_object_add_instance(&instance, template, "Test1", 0, NULL), 0);
-    assert_int_equal(amxd_object_add_instance(&instance, template, "Test2", 0, NULL), 0);
-    assert_int_equal(amxd_object_add_instance(&instance, template, "YAI1", 0, NULL), 0);
-    assert_int_equal(amxd_object_add_instance(&instance, template, "YAI2", 0, NULL), 0);
-    assert_int_equal(amxd_object_add_instance(&instance, template, "YAI3", 0, NULL), 0);
+    amxc_var_set_type(&def_val, AMXC_VAR_ID_HTABLE);
+    param3_val = amxc_var_add_key(uint32_t, &def_val, "param3", 1);
+    assert_int_equal(amxd_object_add_instance(&instance, template, "Instance1", 0, &def_val), 0);
+    amxc_var_set(uint32_t, param3_val, 2);
+    assert_int_equal(amxd_object_add_instance(&instance, template, "Instance2", 0, &def_val), 0);
+    amxc_var_set(uint32_t, param3_val, 3);
+    assert_int_equal(amxd_object_add_instance(&instance, template, "Test1", 0, &def_val), 0);
+    amxc_var_set(uint32_t, param3_val, 4);
+    assert_int_equal(amxd_object_add_instance(&instance, template, "Test2", 0, &def_val), 0);
+    amxc_var_set(uint32_t, param3_val, 5);
+    assert_int_equal(amxd_object_add_instance(&instance, template, "YAI1", 0, &def_val), 0);
+    amxc_var_set(uint32_t, param3_val, 6);
+    assert_int_equal(amxd_object_add_instance(&instance, template, "YAI2", 0, &def_val), 0);
+    amxc_var_set(uint32_t, param3_val, 7);
+    assert_int_equal(amxd_object_add_instance(&instance, template, "YAI3", 0, &def_val), 0);
     template = amxd_object_findf(instance, "Sub");
     assert_int_equal(amxd_object_add_instance(&instance, template, "SUBINST", 0, NULL), 0);
 
@@ -186,6 +199,32 @@ void test_amxd_can_set_instance_object(UNUSED void** state) {
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "param1", "TEST");
     assert_int_equal(amxd_object_invoke_function(template, "_set", &args, &retval), 0);
+
+    amxc_var_dump(&retval, STDOUT_FILENO);
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.1.'"));
+
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
+
+    amxc_var_clean(&retval);
+    amxc_var_clean(&args);
+}
+
+void test_amxd_set_fails_if_unique_value_exists(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxc_var_t retval;
+    amxc_var_t args;
+    amxc_var_t* params = NULL;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+
+    template = amxd_dm_findf(&dm, "Main.Template.1");
+    assert_non_null(template);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(uint32_t, params, "param3", 2);
+    assert_int_not_equal(amxd_object_invoke_function(template, "_set", &args, &retval), 0);
 
     amxc_var_dump(&retval, STDOUT_FILENO);
     assert_non_null(GETP_ARG(&retval, "'Main.Template.1.'"));
