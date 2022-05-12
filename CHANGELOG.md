@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.2 - 2022-05-12(10:23:06 +0000)
+
+### Changes
+
+- Update path parser to be able to detect reference path
+
 ## Release v3.6.1 - 2022-05-05(11:31:51 +0000)
 
 ### Changes
