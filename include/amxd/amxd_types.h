@@ -394,7 +394,8 @@ typedef enum _amxd_path_type {
     amxd_path_invalid,
     amxd_path_object,
     amxd_path_search,
-    amxd_path_supported
+    amxd_path_supported,
+    amxd_path_reference,
 } amxd_path_type_t;
 
 typedef struct _amxd_path {

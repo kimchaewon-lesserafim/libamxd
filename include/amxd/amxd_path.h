@@ -89,6 +89,8 @@ amxd_status_t amxd_path_setf(amxd_path_t* path,
 
 amxd_status_t amxd_path_append(amxd_path_t* path, const char* extension, bool add_dot);
 
+amxd_status_t amxd_path_prepend(amxd_path_t* path, const char* extension);
+
 const char* amxd_path_get(amxd_path_t* path, int flags);
 
 const char* amxd_path_get_param(amxd_path_t* path);
@@ -100,6 +102,8 @@ char* amxd_path_get_last(amxd_path_t* path, bool remove);
 char* amxd_path_get_fixed_part(amxd_path_t* path, bool remove);
 
 char* amxd_path_get_supported_path(amxd_path_t* path);
+
+char* amxd_path_get_reference_part(amxd_path_t* path, bool remove);
 
 char* amxd_path_build_supported_path(amxd_path_t* path);
 
