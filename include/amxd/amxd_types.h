@@ -404,6 +404,7 @@ typedef struct _amxd_path {
     amxc_var_t parts;
     amxd_path_type_t type;
     const char* reason;
+    uint64_t ref_index;
 } amxd_path_t;
 
 #ifdef __cplusplus

@@ -61,6 +61,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
+#include <limits.h>
+#include <errno.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
@@ -117,6 +119,7 @@ static bool amxd_build_path_common(amxc_string_t* path_part, amxc_var_t* path_pa
         dot = !(*quotes) && !(*sb);
         break;
     case '+':
+    case '#':
         if(!(*quotes) && !(*sb)) {
             amxc_var_add(cstring_t, path_parts, amxc_string_get(path_part, 0));
             amxc_string_reset(path_part);
@@ -165,10 +168,28 @@ static amxc_string_split_status_t amxd_build_path_parts(amxc_llist_t* all,
 static amxd_path_type_t amxd_path_is(amxd_path_t* path) {
     bool has_supported = false;
     bool has_search = false;
+    bool has_ref_index = false;
     amxd_path_type_t type = amxd_path_object;
+
+    path->ref_index = 1;
 
     amxc_var_for_each(part, (&path->parts)) {
         const char* path_str = amxc_var_constcast(cstring_t, part);
+        if(has_ref_index) {
+            char* endptr = NULL;
+            path->ref_index = labs(strtol(path_str, &endptr, 0));
+            if(((errno == ERANGE) && ((path->ref_index == 0) || (path->ref_index == ULONG_MAX))) ||
+               ((errno != 0) && (path->ref_index == 0))) {
+                type = amxd_path_invalid;
+                goto exit;
+            }
+            if((endptr == path_str) || (*endptr != '\0')) {
+                type = amxd_path_invalid;
+                goto exit;
+            }
+            has_ref_index = false;
+            continue;
+        }
         switch(path_str[0]) {
         case '{':
             if(strncmp(path_str, "{i}", 3) != 0) {
@@ -190,6 +211,9 @@ static amxd_path_type_t amxd_path_is(amxd_path_t* path) {
             type = amxd_path_reference;
             goto exit;
             break;
+        case '#':
+            has_ref_index = true;
+            break;
         }
     }
 
@@ -206,6 +230,10 @@ static amxd_path_type_t amxd_path_is(amxd_path_t* path) {
         type = amxd_path_search;
     } else if(has_supported && has_search) {
         type = amxd_path_invalid;
+    }
+
+    if(type != amxd_path_reference) {
+        path->ref_index = 0;
     }
 
 exit:
@@ -566,7 +594,8 @@ char* amxd_path_get_fixed_part(amxd_path_t* path, bool remove) {
         if((path_str[0] == '*') ||
            (path_str[0] == '[') ||
            (path_str[0] == '{') ||
-           (path_str[0] == '+')) {
+           (path_str[0] == '+') ||
+           (path_str[0] == '#')) {
             break;
         }
         length = strlen(path_str);
@@ -616,6 +645,7 @@ exit:
 char* amxd_path_get_reference_part(amxd_path_t* path, bool remove) {
     amxc_string_t ref_part;
     char* ref = NULL;
+    bool has_ref_index = false;
     amxc_string_init(&ref_part, 0);
 
     when_null(path, exit);
@@ -623,11 +653,25 @@ char* amxd_path_get_reference_part(amxd_path_t* path, bool remove) {
     amxc_var_for_each(path_part, (&path->parts)) {
         int length = 0;
         const char* path_str = amxc_var_constcast(cstring_t, path_part);
+        if(has_ref_index) {
+            if(remove) {
+                amxc_var_delete(&path_part);
+            }
+            has_ref_index = false;
+            continue;
+        }
         if(path_str[0] == '+') {
             if(remove) {
                 amxc_var_delete(&path_part);
             }
             break;
+        }
+        if(path_str[0] == '#') {
+            if(remove) {
+                amxc_var_delete(&path_part);
+            }
+            has_ref_index = true;
+            continue;
         }
         length = strlen(path_str);
         amxc_string_append(&ref_part, path_str, length);
@@ -645,6 +689,16 @@ exit:
     ref = amxc_string_take_buffer(&ref_part);
     amxc_string_clean(&ref_part);
     return ref;
+}
+
+uint32_t amxd_path_get_reference_index(amxd_path_t* path) {
+    uint32_t index = 0;
+    when_null(path, exit);
+
+    index = path->ref_index;
+
+exit:
+    return index;
 }
 
 char* amxd_path_build_supported_path(amxd_path_t* path) {

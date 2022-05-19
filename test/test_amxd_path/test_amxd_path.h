@@ -80,5 +80,6 @@ void test_remove_last_can_update_path_type(void** state);
 void test_can_append_path(void** state);
 void test_can_get_last_from_path(void** state);
 void test_can_parse_reference_path(void** state);
+void test_can_get_index_of_reference(void** state);
 
 #endif // __TEST_AMXD_PATH_H__

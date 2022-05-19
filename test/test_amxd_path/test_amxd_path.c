@@ -575,6 +575,7 @@ void test_can_parse_reference_path(UNUSED void** state) {
     assert_int_equal(amxd_path_get_type(&path), amxd_path_reference);
     ref_part = amxd_path_get_reference_part(&path, false);
     assert_string_equal(ref_part, "Device.NAT.PortMapping.1.Interface");
+    assert_int_equal(amxd_path_get_reference_index(&path), 1);
     assert_string_equal(amxd_path_get_param(&path), "Name");
     free(ref_part);
 
@@ -583,4 +584,26 @@ void test_can_parse_reference_path(UNUSED void** state) {
     free(ref_part);
 
     amxd_path_clean(&path);
+}
+
+void test_can_get_index_of_reference(UNUSED void** state) {
+    amxd_path_t path;
+    char* ref_part = NULL;
+
+    amxd_path_init(&path, "Device.WiFi.SSID.1.LowerLayers#3+.Name");
+
+    amxc_var_for_each(var, (&path.parts)) {
+        const char* txt = amxc_var_constcast(cstring_t, var);
+        printf("%s\n", txt);
+    }
+
+    assert_int_equal(amxd_path_get_type(&path), amxd_path_reference);
+    ref_part = amxd_path_get_reference_part(&path, false);
+    assert_string_equal(ref_part, "Device.WiFi.SSID.1.LowerLayers");
+    assert_int_equal(amxd_path_get_reference_index(&path), 3);
+    assert_string_equal(amxd_path_get_param(&path), "Name");
+    free(ref_part);
+
+    amxd_path_clean(&path);
+
 }

@@ -105,6 +105,8 @@ char* amxd_path_get_supported_path(amxd_path_t* path);
 
 char* amxd_path_get_reference_part(amxd_path_t* path, bool remove);
 
+uint32_t amxd_path_get_reference_index(amxd_path_t* path);
+
 char* amxd_path_build_supported_path(amxd_path_t* path);
 
 uint32_t amxd_path_get_depth(const amxd_path_t* const path);
