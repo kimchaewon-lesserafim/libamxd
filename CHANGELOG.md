@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.4 - 2022-05-23(11:25:45 +0000)
+
+### Fixes
+
+- [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v3.6.3 - 2022-05-19(15:27:35 +0000)
 
 ### Changes
