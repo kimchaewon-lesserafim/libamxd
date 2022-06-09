@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.7 - 2022-06-09(11:35:36 +0000)
+
+### Fixes
+
+- The default rpc _get must be able to support parameter paths
+
 ## Release v3.6.6 - 2022-06-01(12:24:15 +0000)
 
 ### Changes
