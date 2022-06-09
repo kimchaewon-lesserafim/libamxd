@@ -202,6 +202,9 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
     parameter = amxd_path_get_param(&path);
     object_path = amxd_path_get(&path, AMXD_OBJECT_TERMINATE);
     if((parameter != NULL) && (parameter[0] != 0)) {
+        if(params == NULL) {
+            params = amxc_var_add_key(amxc_llist_t, args, "parameters", NULL);
+        }
         amxc_var_add(cstring_t, params, parameter);
     }
 
