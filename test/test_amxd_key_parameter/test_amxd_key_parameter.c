@@ -162,6 +162,7 @@ static void test_build_dm(void) {
     assert_int_equal(amxd_object_add_object(object, child_object), 0);
     assert_int_equal(amxd_param_new(&param, "Param1", AMXC_VAR_ID_CSTRING), 0);
     assert_int_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_mutable, true), 0);
     assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_enum, enum_data), 0);
     assert_int_equal(amxd_param_add_action_cb(param, action_param_destroy, amxd_param_cleanup_data, enum_data), 0);
     assert_int_equal(amxd_object_add_param(child_object, param), 0);
@@ -811,4 +812,65 @@ void test_can_create_instances_with_keys_that_has_validation(UNUSED void** state
     assert_non_null(object);
 
     amxd_trans_clean(&transaction);
+}
+
+void test_can_change_mutable_key(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_object_t* object = NULL;
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyObject.KeyValidateObject.1.");
+    amxd_trans_set_value(cstring_t, &transaction, "Param1", "TCP");
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    object = amxd_dm_findf(&dm, "MyObject.KeyValidateObject.1");
+    assert_non_null(object);
+
+    amxd_trans_clean(&transaction);
+}
+
+void test_adding_duplicate_fails(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_object_t* object = NULL;
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyObject.KeyValidateObject");
+    amxd_trans_add_inst(&transaction, 2, NULL);
+    amxd_trans_set_value(cstring_t, &transaction, "Param1", "TCP");
+    assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
+    object = amxd_dm_findf(&dm, "MyObject.KeyValidateObject.2.");
+    assert_null(object);
+
+    amxd_trans_clean(&transaction);
+}
+
+void test_changing_mutable_key_fails_if_duplicate(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_object_t* object = NULL;
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyObject.KeyValidateObject");
+    amxd_trans_add_inst(&transaction, 2, NULL);
+    amxd_trans_set_value(cstring_t, &transaction, "Param1", "UDP");
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    object = amxd_dm_findf(&dm, "MyObject.KeyValidateObject.2.");
+    assert_non_null(object);
+    amxd_trans_clean(&transaction);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyObject.KeyValidateObject.1.");
+    amxd_trans_set_value(cstring_t, &transaction, "Param1", "UDP");
+    assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
+    object = amxd_dm_findf(&dm, "MyObject.KeyValidateObject.1");
+    assert_non_null(object);
+    amxd_trans_clean(&transaction);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyObject.KeyValidateObject.2.");
+    amxd_trans_set_value(cstring_t, &transaction, "Param1", "TCP");
+    assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
+    object = amxd_dm_findf(&dm, "MyObject.KeyValidateObject.2");
+    assert_non_null(object);
+
+    amxd_trans_clean(&transaction);
+
 }

@@ -88,5 +88,8 @@ void test_creation_fails_when_alias_value_is_wrong_type(void** state);
 void test_creation_fails_when_alias_starts_with_number(void** state);
 void test_can_find_instances_with_alias(void** state);
 void test_can_create_instances_with_keys_that_has_validation(void** state);
+void test_can_change_mutable_key(void** state);
+void test_adding_duplicate_fails(void** state);
+void test_changing_mutable_key_fails_if_duplicate(void** state);
 
 #endif // __TEST_AMXD_KEY_PARAMETER_H__

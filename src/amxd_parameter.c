@@ -103,10 +103,14 @@ static amxd_status_t amxd_param_init(amxd_param_t* const param,
     param->attr.templ = 0;
     param->attr.instance = 0;
     param->attr.priv = 0;
-    param->attr.prot = 0;
     param->attr.read_only = 0;
     param->attr.persistent = 0;
     param->attr.variable = 0;
+    param->attr.counter = 0;
+    param->attr.key = 0;
+    param->attr.unique = 0;
+    param->attr.prot = 0;
+    param->attr.changeable = 0;
 
     amxc_var_init(&param->value);
     param->name = strdup(name);
@@ -196,6 +200,7 @@ static amxd_status_t amxd_param_set_attributes(amxd_param_t* const param,
     param->attr.counter = IS_BIT_SET(attr, amxd_pattr_counter);
     param->attr.key = IS_BIT_SET(attr, amxd_pattr_key);
     param->attr.unique = IS_BIT_SET(attr, amxd_pattr_unique);
+    param->attr.changeable = IS_BIT_SET(attr, amxd_pattr_mutable);
 
     is_counter = param->attr.counter == 1 ? true : false;
     if(was_counter && !is_counter) {
@@ -401,6 +406,7 @@ uint32_t amxd_param_get_attrs(const amxd_param_t* const param) {
     attributes |= param->attr.counter << amxd_pattr_counter;
     attributes |= param->attr.key << amxd_pattr_key;
     attributes |= param->attr.unique << amxd_pattr_unique;
+    attributes |= param->attr.changeable << amxd_pattr_mutable;
 
 exit:
     return attributes;

@@ -85,8 +85,9 @@ amxd_status_t amxd_action_param_write(amxd_object_t* object,
                      exit,
                      status = amxd_status_function_not_implemented);
 
-    // key parameters are immutable, they can be written once
-    // if the read-only attribute is not set the parameter can be changed,
+    // key parameters are immutable, they can be written once, unless
+    // marked as mutable key
+    // so if the read-only attribute is not set the parameter can be changed,
     when_true_status((amxd_param_is_attr_set(param, amxd_pattr_key) &&
                       amxd_param_is_attr_set(param, amxd_pattr_read_only)),
                      exit,
@@ -97,6 +98,7 @@ amxd_status_t amxd_action_param_write(amxd_object_t* object,
                           exit,
                           status = amxd_status_invalid_value);
     }
+
     when_failed_status(amxc_var_convert(&param->value,
                                         args,
                                         amxc_var_type_of(&param->value)),
@@ -104,7 +106,8 @@ amxd_status_t amxd_action_param_write(amxd_object_t* object,
                        status = amxd_status_invalid_value);
 
     // key parameters are immutable, once written they can not be changed
-    if(amxd_param_is_attr_set(param, amxd_pattr_key)) {
+    if(amxd_param_is_attr_set(param, amxd_pattr_key) &&
+       !amxd_param_is_attr_set(param, amxd_pattr_mutable)) {
         param->attr.read_only = 1;
     }
     status = amxd_status_ok;

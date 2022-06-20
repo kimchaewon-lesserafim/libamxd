@@ -359,7 +359,8 @@ typedef enum _amxd_pattr_id {
     amxd_pattr_key,
     amxd_pattr_unique,
     amxd_pattr_protected,
-    amxd_pattr_max = amxd_pattr_protected
+    amxd_pattr_mutable,
+    amxd_pattr_max = amxd_pattr_mutable
 } amxd_pattr_id_t;
 
 typedef struct _amxd_param_attr {
@@ -376,6 +377,7 @@ typedef struct _amxd_param_attr {
     uint32_t key : 1;                // the parameter is a key parameter
     uint32_t unique : 1;             // Can only be set in combination with the key attribute
     uint32_t prot : 1;               // Not visible from external sources (web-ui, usp, ...)
+    uint32_t changeable : 1;         // Indicates that the key parameter can be changed
 } amxd_param_attr_t;
 
 struct _amxd_parameter {
