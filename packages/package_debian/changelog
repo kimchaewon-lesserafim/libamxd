@@ -1,3 +1,9 @@
+libamxd (3.6.8) unstable; urgency=medium
+
+  * Add support for mutable keys
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 21 Jun 2022 06:25:18 +0000
+
 libamxd (3.6.7) unstable; urgency=medium
 
   * The default rpc _get must be able to support parameter paths
