@@ -161,12 +161,17 @@ static amxd_status_t amxd_describe_funcs(amxd_object_t* object,
     const amxc_llist_t* ll_funcs = NULL;
     amxc_var_t* data = NULL;
     amxd_dm_access_t access = (amxd_dm_access_t) GET_UINT32(args, "access");
+    bool template_info = GET_BOOL(args, "template_info");
     uint32_t flags = AMXD_OBJECT_FUNC;
 
     amxc_var_init(&obj_list);
 
     if(access == amxd_dm_access_public) {
         flags |= AMXD_OBJECT_NO_BASE;
+    }
+
+    if(template_info) {
+        flags |= AMXD_TEMPLATE_INFO;
     }
 
     amxd_object_list(object, &obj_list, flags, access);
@@ -314,6 +319,7 @@ amxd_status_t amxd_object_describe(amxd_object_t* const object,
     amxc_var_add_key(bool, &args, "functions", flags & AMXD_OBJECT_FUNC);
     amxc_var_add_key(bool, &args, "objects", flags & AMXD_OBJECT_CHILD);
     amxc_var_add_key(bool, &args, "instances", flags & AMXD_OBJECT_INSTANCE);
+    amxc_var_add_key(bool, &args, "template_info", flags & AMXD_TEMPLATE_INFO);
     amxc_var_add_key(uint32_t, &args, "access", access);
 
     retval = amxd_dm_invoke_action(object,

@@ -145,7 +145,7 @@ static void amxd_get_supported_add_data(amxd_object_t* const object,
         flags |= AMXD_OBJECT_PARAM;
     }
     if(sup->functions) {
-        flags |= AMXD_OBJECT_FUNC | AMXD_OBJECT_NO_BASE;
+        flags |= AMXD_OBJECT_FUNC | AMXD_OBJECT_NO_BASE | AMXD_TEMPLATE_INFO;
     }
     amxd_object_describe(object, &object_data, flags, amxd_dm_access_public);
 
