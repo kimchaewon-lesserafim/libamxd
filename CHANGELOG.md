@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.9 - 2022-06-28(10:24:46 +0000)
+
+### Fixes
+
+- Supported commands under multi-instance objects are not returned
+
+### Changes
+
+- Make it possible to read hidden values depending on the access level
+
 ## Release v3.6.8 - 2022-06-21(06:25:18 +0000)
 
 ### Changes

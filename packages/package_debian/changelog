@@ -1,3 +1,10 @@
+libamxd (3.6.9) unstable; urgency=medium
+
+  * Supported commands under multi-instance objects are not returned
+  * Make it possible to read hidden values depending on the access level
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 28 Jun 2022 10:24:47 +0000
+
 libamxd (3.6.8) unstable; urgency=medium
 
   * Add support for mutable keys
