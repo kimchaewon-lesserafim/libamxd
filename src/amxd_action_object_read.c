@@ -174,14 +174,19 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
     amxd_status_t status = amxd_status_unknown_error;
     amxp_expr_t expr;
     amxc_var_t description;
+    amxc_var_t args;
     amxp_expr_status_t expr_status = amxp_expr_status_ok;
 
     amxc_var_init(&description);
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
 
     if(expression != NULL) {
         when_failed(amxp_expr_init(&expr, expression), exit);
     }
+
+    amxc_var_add_key(uint32_t, &args, "access", access);
 
     amxc_llist_for_each(it, (&object->parameters)) {
         amxd_param_t* param = amxc_llist_it_get_data(it, amxd_param_t, it);
@@ -195,7 +200,7 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
             continue;
         }
         if(expression != NULL) {
-            amxd_param_describe(param, &description);
+            amxd_dm_invoke_action(object, param, action_param_describe, &args, &description);
             if(amxp_expr_eval_var(&expr, &description, &expr_status)) {
                 value = GET_ARG(&description, "value");
                 amxc_var_set_key(retval, name, value, AMXC_VAR_FLAG_DEFAULT);
@@ -207,7 +212,7 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
             }
         } else {
             value = amxc_var_add_new_key(retval, name);
-            amxd_param_get_value(param, value);
+            amxd_dm_invoke_action(object, param, action_param_read, &args, value);
         }
     }
 
@@ -218,6 +223,7 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
 
 exit:
     amxc_var_clean(&description);
+    amxc_var_clean(&args);
     return status;
 }
 

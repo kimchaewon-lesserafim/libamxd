@@ -90,13 +90,14 @@ exit:
     return status;
 }
 
-amxd_status_t amxd_action_param_read_hidden_value(UNUSED amxd_object_t* object,
+amxd_status_t amxd_action_param_read_hidden_value(amxd_object_t* object,
                                                   amxd_param_t* param,
                                                   amxd_action_t reason,
-                                                  UNUSED const amxc_var_t* const args,
+                                                  const amxc_var_t* const args,
                                                   amxc_var_t* const retval,
-                                                  UNUSED void* priv) {
+                                                  void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
+    amxd_dm_access_t access = amxd_dm_access_public;
 
     when_null(param, exit);
     when_null(retval, exit);
@@ -105,9 +106,13 @@ amxd_status_t amxd_action_param_read_hidden_value(UNUSED amxd_object_t* object,
                      status = amxd_status_function_not_implemented);
 
 
-    amxc_var_set(cstring_t, retval, "");
-
-    status = amxd_status_ok;
+    access = (amxd_dm_access_t) GET_UINT32(args, "access");
+    if(access > amxd_dm_access_public) {
+        status = amxd_action_param_read(object, param, reason, args, retval, priv);
+    } else {
+        amxc_var_set(cstring_t, retval, "");
+        status = amxd_status_ok;
+    }
 
 exit:
     return status;

@@ -144,7 +144,7 @@ static amxd_status_t amxd_describe_params(amxd_object_t* object,
         }
 
         desc = amxc_var_add_key(amxc_htable_t, data, name, NULL);
-        amxd_param_describe(param, desc);
+        amxd_dm_invoke_action(object, param, action_param_describe, args, desc);
     }
 
     status = amxd_status_ok;

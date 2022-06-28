@@ -103,10 +103,10 @@ void amxd_param_build_description(amxc_var_t* description,
 
 }
 
-amxd_status_t amxd_action_param_describe(UNUSED amxd_object_t* object,
+amxd_status_t amxd_action_param_describe(amxd_object_t* object,
                                          amxd_param_t* param,
                                          amxd_action_t reason,
-                                         UNUSED const amxc_var_t* const args,
+                                         const amxc_var_t* const args,
                                          amxc_var_t* const retval,
                                          UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
@@ -126,7 +126,7 @@ amxd_status_t amxd_action_param_describe(UNUSED amxd_object_t* object,
                                  param->flags);
 
     value = amxc_var_get_key(retval, "value", AMXC_VAR_FLAG_DEFAULT);
-    amxd_param_get_value(param, value);
+    amxd_dm_invoke_action(object, param, action_param_read, args, value);
 
     status = amxd_status_ok;
 
