@@ -217,6 +217,13 @@ void test_amxd_object_write(UNUSED void** state) {
     amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
     assert_int_equal(amxd_action_object_write(object, NULL, action_object_write, &args, &retval, NULL), 0);
 
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "oparameters", NULL);
+    amxc_var_add_key(uint32_t, params, "child_param", 19);
+    amxc_var_add_key(bool, &args, "set_read_only", true);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
+    assert_int_equal(amxd_action_object_write(object, NULL, action_object_write, &args, &retval, NULL), 0);
+
     amxc_var_clean(&args);
     amxc_var_clean(&retval);
     amxd_dm_clean(&dm);

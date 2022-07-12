@@ -265,6 +265,7 @@ amxd_status_t amxd_action_object_write(amxd_object_t* const object,
                              status = amxd_status_invalid_function_argument);
             amxd_action_set_values(object, access, set_read_only, params, retval, false);
         }
+        status = amxd_status_ok;
     } else {
         status = amxd_status_object_not_found;
     }
