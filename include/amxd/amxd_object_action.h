@@ -87,6 +87,8 @@ bool amxd_object_has_action_cb(amxd_object_t* const object,
                                const amxd_action_t reason,
                                amxd_action_fn_t fn);
 
+bool amxd_object_has_action(amxd_object_t* const object, const amxd_action_t reason);
+
 void* amxd_object_get_action_cb_data(amxd_object_t* const object,
                                      const amxd_action_t reason,
                                      amxd_action_fn_t fn);

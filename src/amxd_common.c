@@ -103,7 +103,7 @@ amxd_dm_cb_t* PRIVATE amxd_get_action(const amxc_llist_t* const cb_fns,
     amxc_llist_for_each(it, cb_fns) {
         cb = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);
         if((cb->reason == reason) &&
-           ( cb->fn == fn)) {
+           ((fn == NULL) || (cb->fn == fn))) {
             break;
         }
         cb = NULL;

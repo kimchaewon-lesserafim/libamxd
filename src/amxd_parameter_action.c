@@ -64,6 +64,7 @@
 #include <amxp/amxp_signal.h>
 
 #include <amxd/amxd_types.h>
+#include <amxd/amxd_object.h>
 #include <amxd/amxd_parameter.h>
 
 #include "amxd_priv.h"
@@ -149,6 +150,39 @@ bool amxd_param_has_action_cb(amxd_param_t* const param,
     when_null(cb, exit);
 
     has_cb = true;
+
+exit:
+    return has_cb;
+}
+
+bool amxd_param_has_action(amxd_param_t* const param, const amxd_action_t reason) {
+    bool has_cb = false;
+    amxd_dm_cb_t* cb = NULL;
+    amxd_object_t* super = NULL;
+    amxd_param_t* current = NULL;
+    when_null(param, exit);
+
+    current = param;
+    super = amxd_param_get_owner(current);
+    while(current != NULL) {
+        cb = amxd_get_action(&current->cb_fns, reason, NULL);
+        if(cb != NULL) {
+            has_cb = true;
+            break;
+        }
+
+        if(amxd_object_get_type(super) == amxd_object_instance) {
+            super = amxd_object_get_parent(super);
+        } else {
+            super = (super->derived_from.llist == NULL) ?
+                NULL :
+                amxc_container_of(super->derived_from.llist,
+                                  amxd_object_t,
+                                  derived_objects);
+        }
+
+        current = amxd_object_get_param_def(super, amxd_param_get_name(param));
+    }
 
 exit:
     return has_cb;

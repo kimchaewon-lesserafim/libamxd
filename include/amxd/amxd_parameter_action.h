@@ -87,6 +87,8 @@ bool amxd_param_has_action_cb(amxd_param_t* const param,
                               const amxd_action_t reason,
                               amxd_action_fn_t fn);
 
+bool amxd_param_has_action(amxd_param_t* const param, const amxd_action_t reason);
+
 void* amxd_param_get_action_cb_data(amxd_param_t* const param,
                                     const amxd_action_t reason,
                                     amxd_action_fn_t fn);

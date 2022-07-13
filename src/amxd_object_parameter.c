@@ -201,12 +201,24 @@ amxd_status_t amxd_object_get_param(amxd_object_t* const object,
     amxc_var_t args;
     amxc_var_t* params = NULL;
     amxc_var_t params_value;
+    amxd_param_t* def = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&params_value);
     when_null(object, exit);
     when_null(value, exit);
     when_str_empty(name, exit);
+
+    def = amxd_object_get_param_def(object, name);
+    if(def != NULL) {
+        if(!amxd_param_has_action(def, action_param_read)) {
+            if(!amxd_object_has_action(object, action_object_read)) {
+                amxc_var_copy(value, &def->value);
+                retval = amxd_status_ok;
+                goto exit;
+            }
+        }
+    }
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);

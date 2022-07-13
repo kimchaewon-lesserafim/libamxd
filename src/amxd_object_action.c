@@ -159,6 +159,35 @@ exit:
     return has_cb;
 }
 
+bool amxd_object_has_action(amxd_object_t* const object, const amxd_action_t reason) {
+    bool has_cb = false;
+    amxd_dm_cb_t* cb = NULL;
+    amxd_object_t* super = object;
+    when_null(object, exit);
+
+    while(super != NULL) {
+        cb = amxd_get_action(&object->cb_fns, reason, NULL);
+        if(cb != NULL) {
+            has_cb = true;
+            break;
+        }
+
+        if(amxd_object_get_type(super) == amxd_object_instance) {
+            super = amxd_object_get_parent(super);
+        } else {
+            super = (super->derived_from.llist == NULL) ?
+                NULL :
+                amxc_container_of(super->derived_from.llist,
+                                  amxd_object_t,
+                                  derived_objects);
+        }
+
+    }
+
+exit:
+    return has_cb;
+}
+
 void* amxd_object_get_action_cb_data(amxd_object_t* const object,
                                      const amxd_action_t reason,
                                      amxd_action_fn_t fn) {
