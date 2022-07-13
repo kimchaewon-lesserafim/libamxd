@@ -1,3 +1,9 @@
+libamxd (3.6.10) unstable; urgency=medium
+
+  * Issue: ambiorix/libraries/libamxd#141 Default object write action fails when only setting optional parameters
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 13 Jul 2022 12:01:10 +0000
+
 libamxd (3.6.9) unstable; urgency=medium
 
   * Supported commands under multi-instance objects are not returned

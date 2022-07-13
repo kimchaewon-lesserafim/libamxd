@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.10 - 2022-07-13(12:01:10 +0000)
+
+### Other
+
+- Issue: ambiorix/libraries/libamxd#141 Default object write action fails when only setting optional parameters
+
 ## Release v3.6.9 - 2022-06-28(10:24:46 +0000)
 
 ### Fixes
