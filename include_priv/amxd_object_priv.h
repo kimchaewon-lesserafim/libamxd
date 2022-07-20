@@ -91,8 +91,6 @@ void PRIVATE amxd_object_destroy_handlers(amxd_object_t* const object);
 
 void PRIVATE amxd_object_clean(amxd_object_t* const object);
 
-void PRIVATE amxd_object_free(amxd_object_t** object);
-
 amxd_object_t* PRIVATE amxd_object_find_internal(amxd_object_t* const object,
                                                  bool* key_path,
                                                  amxd_path_t* path,

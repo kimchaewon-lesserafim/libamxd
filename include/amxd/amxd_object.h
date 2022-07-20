@@ -385,6 +385,22 @@ amxd_status_t amxd_object_new(amxd_object_t** object,
 /**
    @ingroup amxd_object
    @brief
+   Data model object destructor function
+
+   Frees all memory allocated for an object.
+
+   If the object was in a data model tree, it is removed from that tree.
+
+   If the object has childeren (or instances) all these are freed and removed
+   as well.
+
+   @param object pointer to an object pointer.
+ */
+void amxd_object_free(amxd_object_t** object);
+
+/**
+   @ingroup amxd_object
+   @brief
    Data model object constructor function
 
    Creates a new instance of a template object. When passing a NULL pointer
@@ -494,14 +510,12 @@ amxd_status_t amxd_object_add_instance(amxd_object_t** object,
 /**
    @ingroup amxd_object
    @brief
-   Data model object destructor function
+   Invokes the destroy handler(s) of the object.
 
-   Frees all memory allocated for an object.
+   This method doesn't remove the object from the data model.
 
-   If the object was in a data model tree, it is removed from that tree.
-
-   If the object has childeren (or instances) all these are freed and removed
-   as well.
+   To remove the object, including the subtree, and free all allocated memory
+   use @ref amxd_object_free
 
    @param object pointer to an object pointer.
  */
