@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.11 - 2022-07-25(06:55:01 +0000)
+
+### Fixes
+
+- Set amxd_object_free as public API method
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v3.6.10 - 2022-07-13(12:01:10 +0000)
 
 ### Other
