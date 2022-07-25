@@ -67,6 +67,11 @@ extern "C"
 
 #include <amxc/amxc_macros.h>
 
+#ifndef when_failed_status
+#define when_failed_status(x, l, c) \
+    if(x != amxd_status_ok) { c; goto l; }
+#endif
+
 #ifdef __cplusplus
 }
 #endif
