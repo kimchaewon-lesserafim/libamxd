@@ -1,3 +1,8 @@
+libamxd (3.6.12) unstable; urgency=medium
+
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 25 Jul 2022 09:03:59 +0000
+
 libamxd (3.6.11) unstable; urgency=medium
 
   * Set amxd_object_free as public API method
