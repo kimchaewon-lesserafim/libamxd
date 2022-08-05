@@ -1,3 +1,9 @@
+libamxd (3.6.13) unstable; urgency=medium
+
+  * [amx] certain NumberOfEntries fields not updated
+
+ -- Johan JACOBS <johan.jacobs_ext@softathome.com>  Fri, 05 Aug 2022 09:09:52 +0000
+
 libamxd (3.6.12) unstable; urgency=medium
 
 

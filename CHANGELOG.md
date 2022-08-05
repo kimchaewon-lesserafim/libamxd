@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.13 - 2022-08-05(09:09:52 +0000)
+
+### Fixes
+
+- [amx] certain NumberOfEntries fields not updated
+
 ## Release v3.6.12 - 2022-07-25(09:03:59 +0000)
 
 ## Release v3.6.11 - 2022-07-25(06:55:01 +0000)
