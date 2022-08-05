@@ -352,9 +352,8 @@ amxd_status_t amxd_object_copy_children(amxd_object_t* const dst,
     amxc_llist_for_each(it, (&src->objects)) {
         amxd_object_t* base = amxc_llist_it_get_data(it, amxd_object_t, it);
         amxd_object_t* derived = NULL;
-        retval = amxd_object_derive(&derived, base);
+        retval = amxd_object_derive(&derived, base, dst);
         when_failed(retval, exit);
-        amxc_llist_append(&dst->objects, &derived->it);
         retval = amxd_object_copy_params(derived, base);
         when_failed(retval, exit);
         retval = amxd_object_copy_mib_names(derived, base);
@@ -367,7 +366,8 @@ exit:
 }
 
 amxd_status_t amxd_object_derive(amxd_object_t** object,
-                                 amxd_object_t* const base) {
+                                 amxd_object_t* const base,
+                                 amxd_object_t* const parent) {
     amxd_status_t retval = amxd_status_unknown_error;
 
     *object = (amxd_object_t*) calloc(1, sizeof(amxd_object_t));
@@ -376,6 +376,7 @@ amxd_status_t amxd_object_derive(amxd_object_t** object,
     (*object)->attr = base->attr;
     (*object)->type = base->type;
     amxc_llist_append(&base->derived_objects, &(*object)->derived_from);
+    amxc_llist_append(&parent->objects, &(*object)->it);
 
     retval = amxd_object_copy_children((*object), base);
     when_failed(retval, exit);

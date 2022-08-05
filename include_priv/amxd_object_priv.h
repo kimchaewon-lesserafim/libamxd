@@ -121,7 +121,8 @@ amxd_status_t PRIVATE amxd_object_copy_children(amxd_object_t* const dst,
                                                 const amxd_object_t* const src);
 
 amxd_status_t PRIVATE amxd_object_derive(amxd_object_t** object,
-                                         amxd_object_t* const base);
+                                         amxd_object_t* const base,
+                                         amxd_object_t* const parent);
 
 amxd_status_t PRIVATE amxd_object_build_key_expr(amxc_var_t* const templ_params,
                                                  amxp_expr_t** expr,
