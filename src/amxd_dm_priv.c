@@ -268,6 +268,10 @@ static amxd_status_t amxd_object_add_set_func(amxd_object_t* object) {
     amxd_function_arg_set_attr(func, "rel_path", amxd_aattr_in, true);
     amxd_function_arg_set_attr(func, "rel_path", amxd_aattr_strict, true);
     when_failed(retval, exit);
+    amxc_var_set(bool, &def_val, false);
+    retval = amxd_function_new_arg(func, "allow_partial", AMXC_VAR_ID_BOOL, &def_val);
+    amxd_function_arg_set_attr(func, "allow_partial", amxd_aattr_in, true);
+    when_failed(retval, exit);
 
     retval = amxd_object_add_function(object, func);
 
