@@ -1,3 +1,10 @@
+libamxd (3.6.14) unstable; urgency=medium
+
+  * allow_partial is not set as an input argument for the set operation
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 17 Aug 2022 09:01:19 +0000
+
 libamxd (3.6.13) unstable; urgency=medium
 
   * [amx] certain NumberOfEntries fields not updated

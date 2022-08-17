@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.14 - 2022-08-17(09:01:19 +0000)
+
+### Fixes
+
+- allow_partial is not set as an input argument for the set operation
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v3.6.13 - 2022-08-05(09:09:52 +0000)
 
 ### Fixes
