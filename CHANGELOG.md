@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.16 - 2022-08-24(09:28:28 +0000)
+
+### Fixes
+
+- [amx] custom param read handler called more often than expected
+
 ## Release v3.6.15 - 2022-08-18(13:17:24 +0000)
 
 ### Changes
