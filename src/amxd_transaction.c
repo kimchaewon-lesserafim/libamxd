@@ -188,7 +188,7 @@ static void amxd_trans_revert_write(amxd_object_t* object,
     amxc_var_add_key(bool, &action->data, "set_read_only", true);
     amxc_var_add_key(uint32_t, &action->data, "access", amxd_dm_access_private);
     revert_params = amxc_var_add_key(amxc_htable_t, &action->data, "parameters", NULL);
-    amxd_object_get_params(object, revert_params, amxd_dm_access_private);
+    amxd_object_get_params_filtered(object, revert_params, "attributes.volatile==false", amxd_dm_access_private);
 }
 
 static void amxd_trans_add_garbage(amxd_trans_t* trans,

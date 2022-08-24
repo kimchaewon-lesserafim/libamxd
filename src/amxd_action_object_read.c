@@ -187,6 +187,7 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
     }
 
     amxc_var_add_key(uint32_t, &args, "access", access);
+    amxc_var_add_key(bool, &args, "no-param-value", true);
 
     amxc_llist_for_each(it, (&object->parameters)) {
         amxd_param_t* param = amxc_llist_it_get_data(it, amxd_param_t, it);
@@ -202,8 +203,8 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
         if(expression != NULL) {
             amxd_dm_invoke_action(object, param, action_param_describe, &args, &description);
             if(amxp_expr_eval_var(&expr, &description, &expr_status)) {
-                value = GET_ARG(&description, "value");
-                amxc_var_set_key(retval, name, value, AMXC_VAR_FLAG_DEFAULT);
+                value = amxc_var_add_new_key(retval, name);
+                amxd_dm_invoke_action(object, param, action_param_read, &args, value);
             }
             if(expr_status != amxp_expr_status_ok) {
                 status = amxd_status_parameter_not_found;

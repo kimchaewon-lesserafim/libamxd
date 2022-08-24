@@ -330,6 +330,10 @@ amxd_status_t amxd_object_describe_params(amxd_object_t* const object,
                                           amxc_var_t* const value,
                                           amxd_dm_access_t access);
 
+amxd_status_t amxd_object_describe_key_params(amxd_object_t* const object,
+                                              amxc_var_t* const value,
+                                              amxd_dm_access_t access);
+
 uint32_t amxd_object_get_param_count(amxd_object_t* object,
                                      amxd_dm_access_t access);
 

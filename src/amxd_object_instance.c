@@ -375,7 +375,7 @@ amxd_status_t amxd_object_new_instance(amxd_object_t** object,
         tmp_values = values;
     }
     *object = NULL;
-    retval = amxd_object_describe_params(templ, &templ_params, amxd_dm_access_private);
+    retval = amxd_object_describe_key_params(templ, &templ_params, amxd_dm_access_private);
     when_failed(retval, exit);
     retval = amxd_object_instance_validate_id(templ, &name, index, &templ_params, tmp_values);
     when_failed(retval, exit);

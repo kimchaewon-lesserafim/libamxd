@@ -93,7 +93,7 @@ static amxd_status_t is_instance_unique(amxd_object_t* object) {
     amxc_var_t data;
     amxc_var_init(&data);
 
-    amxd_object_get_params(object, &data, amxd_dm_access_private);
+    amxd_object_get_key_params(object, &data, amxd_dm_access_private);
     amxd_object_new_key_expr(templ, &expr, &data);
 
     // if no key parameters are defined in the template object the expression will be NULL

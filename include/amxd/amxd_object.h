@@ -319,6 +319,8 @@ extern "C"
  */
 #define AMXD_TEMPLATE_INFO           0x20
 
+#define AMXD_OBJECT_KEY_PARAM        0x40
+
 /**
    @ingroup amxd_data_model_types
 

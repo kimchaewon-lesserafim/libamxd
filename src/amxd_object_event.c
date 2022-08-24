@@ -131,7 +131,7 @@ static void amxd_object_instance_sig_data(amxd_object_t* object,
     amxc_var_add_key(uint32_t, data, "index", object->index);
     amxc_var_add_key(cstring_t, data, "name", object->name);
     params = amxc_var_add_key(amxc_htable_t, data, "parameters", NULL);
-    amxd_object_get_params(object, params, amxd_dm_access_protected);
+    amxd_object_get_params_filtered(object, params, "attributes.volatile == false", amxd_dm_access_protected);
     params = amxc_var_add_key(amxc_htable_t, data, "keys", NULL);
     amxd_object_get_key_params(object, params, amxd_dm_access_protected);
 }
@@ -197,24 +197,17 @@ static void amxd_object_send_event_del(amxd_object_t* const object,
 }
 
 static void amxd_build_param_changed(const char* name,
-                                     amxc_var_t* params_desc,
+                                     amxc_var_t* values,
                                      amxc_var_t* data,
                                      amxc_var_t* ovalue) {
     amxc_var_t* new_value = NULL;
-    amxc_var_t* attribute = NULL;
     amxc_var_t* data_param = NULL;
     int result = 0;
 
-    attribute = amxc_var_get_pathf(params_desc,
+    new_value = amxc_var_get_pathf(values,
                                    AMXC_VAR_FLAG_DEFAULT,
-                                   "%s.attributes.volatile",
+                                   "%s",
                                    name);
-    new_value = amxc_var_get_pathf(params_desc,
-                                   AMXC_VAR_FLAG_DEFAULT,
-                                   "%s.value",
-                                   name);
-    when_null(attribute, exit);
-    when_true(amxc_var_dyncast(bool, attribute), exit);
 
     data_param = amxc_var_add_new_key(data, name);
     amxc_var_set_type(data_param, AMXC_VAR_ID_HTABLE);
@@ -225,9 +218,6 @@ static void amxd_build_param_changed(const char* name,
     if(result == 0) {
         amxc_var_delete(&data_param);
     }
-
-exit:
-    return;
 }
 
 void amxd_object_send_signal(amxd_object_t* const object,
@@ -282,22 +272,22 @@ void amxd_object_send_changed(amxd_object_t* object,
                               bool trigger) {
     const amxc_htable_t* tparams = NULL;
     amxc_var_t data;
-    amxc_var_t params_desc;
+    amxc_var_t values;
     amxc_var_t* parameters = NULL;
     amxc_var_init(&data);
-    amxc_var_init(&params_desc);
+    amxc_var_init(&values);
 
     when_null(object, exit);
     when_null(params, exit);
     when_true(amxc_var_type_of(params) != AMXC_VAR_ID_HTABLE, exit);
 
-    amxd_object_describe_params(object, &params_desc, amxd_dm_access_protected);
+    amxd_object_get_params_filtered(object, &values, "attributes.volatile==false", amxd_dm_access_protected);
 
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
     parameters = amxc_var_add_key(amxc_htable_t, &data, "parameters", NULL);
     amxc_var_for_each(ovalue, params) {
         const char* name = amxc_var_key(ovalue);
-        amxd_build_param_changed(name, &params_desc, parameters, ovalue);
+        amxd_build_param_changed(name, &values, parameters, ovalue);
     }
 
     tparams = amxc_var_constcast(amxc_htable_t, parameters);
@@ -307,7 +297,7 @@ void amxd_object_send_changed(amxd_object_t* object,
     }
 
 exit:
-    amxc_var_clean(&params_desc);
+    amxc_var_clean(&values);
     amxc_var_clean(&data);
     return;
 }

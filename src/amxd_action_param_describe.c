@@ -125,8 +125,10 @@ amxd_status_t amxd_action_param_describe(amxd_object_t* object,
                                  amxd_param_get_attrs(param),
                                  param->flags);
 
-    value = amxc_var_get_key(retval, "value", AMXC_VAR_FLAG_DEFAULT);
-    amxd_dm_invoke_action(object, param, action_param_read, args, value);
+    if((GET_ARG(args, "no-param-value") == NULL) || !GET_BOOL(args, "no-param-value")) {
+        value = amxc_var_get_key(retval, "value", AMXC_VAR_FLAG_DEFAULT);
+        amxd_dm_invoke_action(object, param, action_param_read, args, value);
+    }
 
     status = amxd_status_ok;
 

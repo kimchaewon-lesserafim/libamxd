@@ -220,7 +220,7 @@ amxd_status_t amxd_object_new_key_expr(amxd_object_t* const templ,
     when_true(amxc_var_type_of(data) != AMXC_VAR_ID_HTABLE, exit);
     when_true(amxd_object_get_type(templ) != amxd_object_template, exit);
 
-    when_failed(amxd_object_describe_params(templ, &params, amxd_dm_access_public), exit);
+    when_failed(amxd_object_describe_key_params(templ, &params, amxd_dm_access_public), exit);
     ht_data = amxc_var_constcast(amxc_htable_t, data);
     status = amxd_object_build_key_expr(&params, expr, ht_data);
 

@@ -132,6 +132,7 @@ static amxd_status_t amxd_describe_params(amxd_object_t* object,
     amxc_var_t* data = NULL;
     amxd_dm_access_t access = (amxd_dm_access_t) GET_UINT32(args, "access");
     amxd_object_type_t type = amxd_object_get_type(object);
+    uint32_t attributes = GET_ARG(args, "attributes") == NULL ? 0xffffffff : GET_UINT32(args, "attributes");
 
     data = amxc_var_add_key(amxc_htable_t, retval, "parameters", NULL);
     amxc_llist_for_each(it, (&object->parameters)) {
@@ -139,6 +140,9 @@ static amxd_status_t amxd_describe_params(amxd_object_t* object,
         const char* name = amxd_param_get_name(param);
         uint32_t param_attrs = amxd_param_get_attrs(param);
         amxc_var_t* desc = NULL;
+        if(((attributes & param_attrs) == 0) && (attributes != 0xffffffff)) {
+            continue;
+        }
         if(!amxd_action_can_add_param(param_attrs, type, access, true)) {
             continue;
         }
@@ -315,12 +319,17 @@ amxd_status_t amxd_object_describe(amxd_object_t* const object,
     when_null(value, exit);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(bool, &args, "parameters", flags & AMXD_OBJECT_PARAM);
+    amxc_var_add_key(bool, &args, "parameters", flags & (AMXD_OBJECT_PARAM | AMXD_OBJECT_KEY_PARAM));
     amxc_var_add_key(bool, &args, "functions", flags & AMXD_OBJECT_FUNC);
     amxc_var_add_key(bool, &args, "objects", flags & AMXD_OBJECT_CHILD);
     amxc_var_add_key(bool, &args, "instances", flags & AMXD_OBJECT_INSTANCE);
     amxc_var_add_key(bool, &args, "template_info", flags & AMXD_TEMPLATE_INFO);
     amxc_var_add_key(uint32_t, &args, "access", access);
+
+    if(flags & (AMXD_OBJECT_KEY_PARAM)) {
+        uint32_t attributes = flags & AMXD_OBJECT_KEY_PARAM ? SET_BIT(amxd_pattr_key) : 0;
+        amxc_var_add_key(uint32_t, &args, "attributes", attributes);
+    }
 
     retval = amxd_dm_invoke_action(object,
                                    NULL,
@@ -339,6 +348,16 @@ amxd_status_t amxd_object_describe_params(amxd_object_t* const object,
     return amxd_object_describe_item(object,
                                      value,
                                      AMXD_OBJECT_PARAM,
+                                     access,
+                                     "parameters");
+}
+
+amxd_status_t amxd_object_describe_key_params(amxd_object_t* const object,
+                                              amxc_var_t* const value,
+                                              amxd_dm_access_t access) {
+    return amxd_object_describe_item(object,
+                                     value,
+                                     AMXD_OBJECT_KEY_PARAM,
                                      access,
                                      "parameters");
 }
