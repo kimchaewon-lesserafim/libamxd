@@ -110,6 +110,10 @@ int test_function_get_supported_setup(UNUSED void** state) {
     assert_int_equal(amxd_param_new(&param, "param2", AMXC_VAR_ID_UINT32), 0);
     amxd_param_set_attr(param, amxd_pattr_read_only, true);
     assert_int_equal(amxd_object_add_param(template, param), 0);
+    // %key string param3
+    assert_int_equal(amxd_param_new(&param, "param3", AMXC_VAR_ID_CSTRING), 0);
+    amxd_param_set_attr(param, amxd_pattr_key, true);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
     // htable func1(%mandatory %in string arg1, %in uint32 arg2 = 10)
     assert_int_equal(amxd_function_new(&func, "func1", AMXC_VAR_ID_HTABLE, NULL), 0);
     assert_int_equal(amxd_function_new_arg(func, "arg1", AMXC_VAR_ID_CSTRING, NULL), 0);
@@ -141,8 +145,12 @@ int test_function_get_supported_setup(UNUSED void** state) {
     assert_int_equal(amxd_function_new_arg(func, "arg2", AMXC_VAR_ID_UINT32, &def_val), 0);
     assert_int_equal(amxd_object_add_function(singleton, func), 0);
 
-    assert_int_equal(amxd_object_add_instance(&instance, template, "Instance1", 0, NULL), 0);
-    assert_int_equal(amxd_object_add_instance(&instance, template, "Instance2", 0, NULL), 0);
+    amxc_var_set_type(&def_val, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &def_val, "param3", "Key1");
+    assert_int_equal(amxd_object_add_instance(&instance, template, "Instance1", 0, &def_val), 0);
+    amxc_var_set_type(&def_val, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &def_val, "param3", "Key2");
+    assert_int_equal(amxd_object_add_instance(&instance, template, "Instance2", 0, &def_val), 0);
 
     amxc_var_clean(&def_val);
     return 0;
@@ -192,6 +200,7 @@ void test_amxd_can_get_supported_template_object(UNUSED void** state) {
     amxc_var_dump(&retval, STDOUT_FILENO);
     assert_non_null(GET_ARG(&retval, "Main.Template.{i}."));
     assert_true(GETP_BOOL(&retval, "'Main.Template.{i}.'.is_multi_instance"));
+    assert_int_equal(GETP_INT32(&retval, "'Main.Template.{i}.'.supported_params.2.access"), 0);
     assert_non_null(GET_ARG(&retval, "Main.Template.{i}.SubObject."));
     assert_false(GETP_BOOL(&retval, "'Main.Template.{i}.SubObject'.is_multi_instance"));
 
