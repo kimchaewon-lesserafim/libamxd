@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.19 - 2022-09-20(14:59:18 +0000)
+
+### Fixes
+
+- GSDM should return read-only attribute for key parameters
+
+### Changes
+
+- [USP] Add requests with search paths will be allowed
+
 ## Release v3.6.18 - 2022-09-12(13:04:41 +0000)
 
 ### Changes
