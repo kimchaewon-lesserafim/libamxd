@@ -80,35 +80,64 @@ amxd_status_t amxd_object_func_add(amxd_object_t* object,
     amxd_status_t retval = amxd_status_unknown_error;
     amxc_var_t* var_rel_path = GET_ARG(args, "rel_path");
     const char* rel_path = GET_CHAR(var_rel_path, NULL);
+    amxc_llist_t paths;
     amxd_trans_t transaction;
+    amxd_dm_t* dm = amxd_object_get_dm(object);
 
     amxc_var_take_it(var_rel_path);
     amxd_def_funcs_remove_args(args);
     amxd_trans_init(&transaction);
+    amxc_llist_init(&paths);
     amxc_var_clean(ret);
 
     if((rel_path != NULL) && (*rel_path != 0)) {
-        object = amxd_object_findf(object, "%s", rel_path);
-        when_null_status(object, exit, retval = amxd_status_object_not_found);
+        retval = amxd_object_resolve_pathf(object, &paths, "%s", rel_path);
+        when_failed(retval, exit);
+        amxc_llist_for_each(it, (&paths)) {
+            amxc_string_t* path = amxc_string_from_llist_it(it);
+            object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
+            when_true_status(amxd_object_get_type(object) != amxd_object_template,
+                             exit,
+                             retval = amxd_status_invalid_type);
+            amxd_trans_select_object(&transaction, object);
+            amxd_trans_add_action(&transaction, action_object_add_inst, args);
+        }
+    } else {
+        when_true_status(amxd_object_get_type(object) != amxd_object_template,
+                         exit,
+                         retval = amxd_status_invalid_type);
+
+        amxd_trans_select_object(&transaction, object);
+        amxd_trans_add_action(&transaction, action_object_add_inst, args);
     }
 
-    when_true_status(amxd_object_get_type(object) != amxd_object_template,
-                     exit,
-                     retval = amxd_status_invalid_type);
-
-    amxd_trans_select_object(&transaction, object);
-    amxd_trans_add_action(&transaction, action_object_add_inst, args);
     retval = amxd_trans_apply(&transaction, amxd_object_get_dm(object));
 
     if(retval == amxd_status_ok) {
-        amxc_var_copy(ret,
-                      amxc_var_get_path(&transaction.retvals,
-                                        "1",
-                                        AMXC_VAR_FLAG_DEFAULT));
+        // for backwards compatibility reasons,
+        // when only one single instance is added (no search path or wildcard path)
+        // return a htable variant
+        if(amxc_llist_is_empty(&paths)) {
+            amxc_var_copy(ret,
+                          amxc_var_get_path(&transaction.retvals,
+                                            "1",
+                                            AMXC_VAR_FLAG_DEFAULT));
+        } else {
+            // otherwise (new), return an array of htable variants.
+            // Each entry is a new added instance.
+            uint32_t transaction_index = 1;
+            amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
+            amxc_llist_for_each(it, &paths) {
+                amxc_var_t* data = amxc_var_get_index(&transaction.retvals, transaction_index, AMXC_VAR_FLAG_DEFAULT);
+                amxc_var_set_index(ret, -1, data, AMXC_VAR_FLAG_DEFAULT);
+                transaction_index += 1;
+            }
+        }
     }
 
 exit:
     amxc_var_delete(&var_rel_path);
+    amxc_llist_clean(&paths, amxc_string_list_it_free);
     amxd_trans_clean(&transaction);
     return retval;
 }

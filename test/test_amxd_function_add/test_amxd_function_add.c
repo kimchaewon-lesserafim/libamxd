@@ -87,6 +87,7 @@ int test_function_add_setup(UNUSED void** state) {
     amxd_object_t* root = NULL;
     amxd_object_t* singleton = NULL;
     amxd_object_t* template = NULL;
+    amxd_object_t* template2 = NULL;
     amxd_object_t* instance = NULL;
     amxd_param_t* param = NULL;
     amxd_function_t* func = NULL;
@@ -121,6 +122,14 @@ int test_function_add_setup(UNUSED void** state) {
     amxc_var_set(uint32_t, &def_val, 10);
     assert_int_equal(amxd_function_new_arg(func, "arg2", AMXC_VAR_ID_UINT32, &def_val), 0);
     assert_int_equal(amxd_object_add_function(template, func), 0);
+
+    // %persistent object Main.Template[].SubTemplate[]
+    assert_int_equal(amxd_object_new(&template2, amxd_object_template, "SubTemplate"), 0);
+    amxd_object_set_attr(template2, amxd_oattr_persistent, true);
+    assert_int_equal(amxd_object_add_object(template, template2), 0);
+    // string param1
+    assert_int_equal(amxd_param_new(&param, "param1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(template2, param), 0);
 
     // %persistent object Main.Singleton
     assert_int_equal(amxd_object_new(&singleton, amxd_object_singleton, "Singleton"), 0);
@@ -280,6 +289,55 @@ void test_amxd_add_fails_when_unique_param_is_not_unique(UNUSED void** state) {
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(uint32_t, params, "param3", 3);
     assert_int_not_equal(amxd_object_invoke_function(root, "_add", &args, &retval), 0);
+
+    amxc_var_clean(&retval);
+    amxc_var_clean(&args);
+}
+
+void test_amxd_can_add_instances_using_wildcard(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxc_var_t retval;
+    amxc_var_t args;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+
+    template = amxd_dm_findf(&dm, "Main.Template");
+    assert_non_null(template);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "rel_path", "*.SubTemplate.");
+    assert_int_equal(amxd_object_invoke_function(template, "_add", &args, &retval), 0);
+    amxc_var_dump(&retval, STDOUT_FILENO);
+
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_LIST);
+    assert_string_equal(GETP_CHAR(&retval, "0.path"), "Main.Template.1.SubTemplate.1.");
+    assert_string_equal(GETP_CHAR(&retval, "1.path"), "Main.Template.2.SubTemplate.1.");
+    assert_string_equal(GETP_CHAR(&retval, "2.path"), "Main.Template.3.SubTemplate.1.");
+    assert_string_equal(GETP_CHAR(&retval, "3.path"), "Main.Template.4.SubTemplate.1.");
+
+    amxc_var_clean(&retval);
+    amxc_var_clean(&args);
+}
+
+void test_amxd_can_add_instances_using_searchpath(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxc_var_t retval;
+    amxc_var_t args;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+
+    template = amxd_dm_findf(&dm, "Main.Template");
+    assert_non_null(template);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "rel_path", "[param3 == 4].SubTemplate.");
+    assert_int_equal(amxd_object_invoke_function(template, "_add", &args, &retval), 0);
+    amxc_var_dump(&retval, STDOUT_FILENO);
+
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_LIST);
+    assert_string_equal(GETP_CHAR(&retval, "0.path"), "Main.Template.5.SubTemplate.2.");
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);
