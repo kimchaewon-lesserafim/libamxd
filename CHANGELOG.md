@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.22 - 2022-10-06(19:02:42 +0000)
+
+### Fixes
+
+- [USP][CDROUTER] GetSupportedDMResp presents wrong syntax of inner nested multi-instanceobject
+
 ## Release v3.6.21 - 2022-10-05(18:54:38 +0000)
 
 ### Changes
