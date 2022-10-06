@@ -102,6 +102,13 @@ amxd_status_t amxd_object_func_get_supported(amxd_object_t* object,
         free(obj_path);
         amxd_path_clean(&path);
         when_null_status(object, exit, retval = amxd_status_object_not_found);
+    } else {
+        char* obj_path = NULL;
+
+        obj_path = amxd_object_get_path(object, AMXD_OBJECT_TERMINATE | AMXD_OBJECT_SUPPORTED);
+        object = amxd_dm_findf(amxd_object_get_dm(object), "%s", obj_path);
+        free(obj_path);
+        when_null_status(object, exit, retval = amxd_status_object_not_found);
     }
 
     retval = amxd_get_supported(object, &sup);

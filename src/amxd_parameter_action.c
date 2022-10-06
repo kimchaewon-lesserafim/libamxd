@@ -164,7 +164,7 @@ bool amxd_param_has_action(amxd_param_t* const param, const amxd_action_t reason
 
     current = param;
     super = amxd_param_get_owner(current);
-    while(current != NULL) {
+    while(current != NULL && super != NULL) {
         cb = amxd_get_action(&current->cb_fns, reason, NULL);
         if(cb != NULL) {
             has_cb = true;

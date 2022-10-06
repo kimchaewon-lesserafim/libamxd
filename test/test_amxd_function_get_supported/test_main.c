@@ -69,7 +69,7 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_amxd_can_get_supported_singleton_object),
         cmocka_unit_test(test_amxd_can_get_supported_template_object),
-        cmocka_unit_test(test_amxd_get_supported_instance_object_fails),
+        cmocka_unit_test(test_amxd_get_supported_instance_object_succeeds),
         cmocka_unit_test(test_amxd_can_get_supported_template_object_parameters),
         cmocka_unit_test(test_amxd_can_get_supported_template_object_parameters_first_level),
         cmocka_unit_test(test_amxd_get_supported_can_use_rel_path),

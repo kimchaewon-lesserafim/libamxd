@@ -629,6 +629,9 @@ char* amxd_path_get_supported_path(amxd_path_t* path) {
         if(path_str[0] == '{') {
             continue;
         }
+        if(isdigit(path_str[0])) {
+            continue;
+        }
         length = strlen(path_str);
         if((path_str[0] == '.') && (length == 1)) {
             continue;

@@ -3,6 +3,7 @@ variables:
   BUILD_DEPS: libamxc=1.8.0 libamxp=0.11.1
   BUILD_TARGET: libamxd
 
+
 include:
   - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'
 
