@@ -1,3 +1,10 @@
+libamxd (4.0.0) unstable; urgency=medium
+
+  * Issue: Fix _describe RPC method definition
+  * [USP][CDROUTER] GetSupportedDM on Device.LocalAgent. using a single object, first_level_only true, all options presents no event
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 12 Oct 2022 12:29:50 +0000
+
 libamxd (3.6.22) unstable; urgency=medium
 
   * [USP][CDROUTER] GetSupportedDMResp presents wrong syntax of inner nested multi-instanceobject

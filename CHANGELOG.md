@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.0.0 - 2022-10-12(12:29:50 +0000)
+
+### Fixes
+
+- Issue: Fix _describe RPC method definition
+
+### Other
+
+- [USP][CDROUTER] GetSupportedDM on Device.LocalAgent. using a single object, first_level_only true, all options presents no event
+
 ## Release v3.6.22 - 2022-10-06(19:02:42 +0000)
 
 ### Fixes
