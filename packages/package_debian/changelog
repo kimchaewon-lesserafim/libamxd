@@ -1,9 +1,3 @@
-libamxd (3.6.23) unstable; urgency=medium
-
-  * [USP][CDROUTER] GetSupportedDM on Device.LocalAgent. using a single object, first_level_only true, all options presents no event
-
- -- SAH bot <sahbot@softathome.com>  Wed, 12 Oct 2022 07:07:17 +0000
-
 libamxd (3.6.22) unstable; urgency=medium
 
   * [USP][CDROUTER] GetSupportedDMResp presents wrong syntax of inner nested multi-instanceobject
