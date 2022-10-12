@@ -65,6 +65,7 @@
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_object_event.h>
 
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
@@ -241,6 +242,36 @@ exit:
     return status;
 }
 
+static amxd_status_t amxd_describe_events(amxd_object_t* object,
+                                          UNUSED const amxc_var_t* args,
+                                          amxc_var_t* const retval) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t* data = NULL;
+
+    data = amxc_var_add_key(amxc_llist_t, retval, "events", NULL);
+    amxc_llist_for_each(it, (&object->events)) {
+        amxc_string_t* ename = amxc_string_from_llist_it(it);
+        amxc_var_add(cstring_t, data, amxc_string_get(ename, 0));
+    }
+
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        object = amxd_object_get_parent(object);
+    } else {
+        object = amxd_object_get_base(object);
+    }
+    while(object != NULL) {
+        amxc_llist_for_each(it, (&object->events)) {
+            amxc_string_t* ename = amxc_string_from_llist_it(it);
+            amxc_var_add(cstring_t, data, amxc_string_get(ename, 0));
+        }
+        object = amxd_object_get_base(object);
+    }
+
+    status = amxd_status_ok;
+
+    return status;
+}
+
 static amxd_status_t amxd_object_describe_item(amxd_object_t* const object,
                                                amxc_var_t* const value,
                                                uint32_t flags,
@@ -271,11 +302,12 @@ amxd_status_t amxd_action_object_describe(amxd_object_t* object,
                                           UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxd_dm_access_t access = amxd_dm_access_public;
-    static list_parts_t parts[4] = {
+    static list_parts_t parts[5] = {
         { "parameters", amxd_describe_params},
         { "functions", amxd_describe_funcs},
         { "objects", amxd_describe_objects},
         { "instances", amxd_describe_instances},
+        { "events", amxd_describe_events},
     };
     when_null(object, exit);
     when_null(retval, exit);
@@ -293,7 +325,7 @@ amxd_status_t amxd_action_object_describe(amxd_object_t* object,
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
     amxd_descibe_object_impl(object, args, retval);
 
-    for(uint32_t i = 0; i < 4; i++) {
+    for(uint32_t i = 0; i < 5; i++) {
         if(amxd_must_add(args, parts[i].name, object)) {
             status = parts[i].fn(object, args, retval);
             when_failed(status, exit);
@@ -324,6 +356,7 @@ amxd_status_t amxd_object_describe(amxd_object_t* const object,
     amxc_var_add_key(bool, &args, "objects", flags & AMXD_OBJECT_CHILD);
     amxc_var_add_key(bool, &args, "instances", flags & AMXD_OBJECT_INSTANCE);
     amxc_var_add_key(bool, &args, "template_info", flags & AMXD_TEMPLATE_INFO);
+    amxc_var_add_key(bool, &args, "events", flags & AMXD_OBJECT_EVENT);
     amxc_var_add_key(uint32_t, &args, "access", access);
 
     if(flags & (AMXD_OBJECT_KEY_PARAM)) {
@@ -360,6 +393,16 @@ amxd_status_t amxd_object_describe_key_params(amxd_object_t* const object,
                                      AMXD_OBJECT_KEY_PARAM,
                                      access,
                                      "parameters");
+}
+
+amxd_status_t amxd_object_describe_events(amxd_object_t* const object,
+                                          amxc_var_t* const value,
+                                          amxd_dm_access_t access) {
+    return amxd_object_describe_item(object,
+                                     value,
+                                     AMXD_OBJECT_EVENT,
+                                     access,
+                                     "events");
 }
 
 amxd_status_t amxd_object_describe_functions(amxd_object_t* const object,

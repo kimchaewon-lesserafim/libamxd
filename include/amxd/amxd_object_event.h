@@ -133,6 +133,9 @@ amxd_status_t amxd_object_new_pi(amxd_object_t* object,
 
 amxd_status_t amxd_object_delete_pi(amxd_object_t* object);
 
+amxd_status_t amxd_object_describe_events(amxd_object_t* const object,
+                                          amxc_var_t* const value,
+                                          amxd_dm_access_t access);
 #ifdef __cplusplus
 }
 #endif

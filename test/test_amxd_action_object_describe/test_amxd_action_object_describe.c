@@ -77,6 +77,7 @@
 #include <amxd/amxd_parameter.h>
 #include <amxd/amxd_function.h>
 #include <amxd/amxd_action.h>
+#include <amxd/amxd_object_event.h>
 
 #include "test_amxd_action_object_describe.h"
 
@@ -104,6 +105,7 @@ static amxd_object_t* test_build_dm(void) {
     amxd_param_set_attr(param, amxd_pattr_template, true);
     amxd_param_set_attr(param, amxd_pattr_instance, true);
     assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_object_add_event(template, "MyEvent!"), 0);
 
     assert_int_equal(amxd_param_new(&param, "child_param", AMXC_VAR_ID_CSTRING), 0);
     amxd_param_set_attr(param, amxd_pattr_private, true);
@@ -166,6 +168,7 @@ void test_amxd_object_describe(UNUSED void** state) {
     assert_ptr_not_equal(amxc_var_get_path(&retval, "parameters.param.value", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "parameters.param.type_name", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "parameters.param.type_id", AMXC_VAR_FLAG_DEFAULT), NULL);
+    assert_ptr_not_equal(amxc_var_get_path(&retval, "events.0", AMXC_VAR_FLAG_DEFAULT), NULL);
 
     amxc_var_clean(&retval);
     assert_int_equal(amxd_action_object_describe(instance, NULL, action_object_describe, NULL, &retval, NULL), 0);
@@ -205,6 +208,7 @@ void test_amxd_object_describe(UNUSED void** state) {
     assert_ptr_not_equal(amxc_var_get_path(&retval, "parameters.param.value", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "parameters.param.type_name", AMXC_VAR_FLAG_DEFAULT), NULL);
     assert_ptr_not_equal(amxc_var_get_path(&retval, "parameters.param.type_id", AMXC_VAR_FLAG_DEFAULT), NULL);
+    assert_ptr_not_equal(amxc_var_get_path(&retval, "events.0", AMXC_VAR_FLAG_DEFAULT), NULL);
 
     assert_int_not_equal(amxd_action_object_describe(NULL, NULL, action_object_describe, NULL, &retval, NULL), 0);
     assert_int_not_equal(amxd_action_object_describe(template, NULL, action_object_describe, NULL, NULL, NULL), 0);
@@ -350,6 +354,29 @@ void test_amxd_object_describe_functions(UNUSED void** state) {
     assert_int_not_equal(amxd_object_describe_functions(instance, NULL, amxd_dm_access_protected), 0);
 
     amxc_var_clean(&args);
+    amxc_var_clean(&retval);
+    amxd_dm_clean(&dm);
+}
+
+void test_amxd_object_describe_events(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
+    amxc_var_t retval;
+
+    amxc_var_init(&retval);
+
+    template = test_build_dm();
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+
+    assert_int_equal(amxd_object_describe_events(template, &retval, amxd_dm_access_protected), 0);
+    assert_ptr_not_equal(amxc_var_get_path(&retval, "0", AMXC_VAR_FLAG_DEFAULT), NULL);
+
+    assert_int_equal(amxd_object_describe_params(instance, &retval, amxd_dm_access_protected), 0);
+    assert_ptr_not_equal(amxc_var_get_path(&retval, "0", AMXC_VAR_FLAG_DEFAULT), NULL);
+
+    assert_int_not_equal(amxd_object_describe_params(NULL, &retval, amxd_dm_access_protected), 0);
+    assert_int_not_equal(amxd_object_describe_params(instance, NULL, amxd_dm_access_protected), 0);
+
     amxc_var_clean(&retval);
     amxd_dm_clean(&dm);
 }

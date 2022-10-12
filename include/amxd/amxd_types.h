@@ -253,6 +253,8 @@ struct _amxd_object {
 
     amxc_llist_t cb_fns;               // action callback functions, see amxd_dm_cb_t
     amxc_array_t mib_names;            // array of added mib names
+
+    amxc_llist_t events;               // list of event names
 };
 
 typedef struct _amxd_dm {

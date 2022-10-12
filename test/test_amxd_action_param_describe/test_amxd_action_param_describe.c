@@ -104,6 +104,7 @@ static amxd_object_t* test_build_dm(void) {
     amxd_param_set_attr(param, amxd_pattr_template, true);
     amxd_param_set_attr(param, amxd_pattr_instance, true);
     assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_object_add_event(template, "MyEvent!"), 0);
 
     assert_int_equal(amxd_param_new(&param, "child_param", AMXC_VAR_ID_CSTRING), 0);
     amxd_param_set_attr(param, amxd_pattr_private, true);

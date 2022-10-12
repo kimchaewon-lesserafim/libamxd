@@ -104,6 +104,7 @@ static amxd_object_t* test_build_dm(void) {
     amxd_param_set_attr(param, amxd_pattr_template, true);
     amxd_param_set_attr(param, amxd_pattr_instance, true);
     assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_object_add_event(template, "MyEvent!"), 0);
 
     assert_int_equal(amxd_param_new(&param, "child_param", AMXC_VAR_ID_CSTRING), 0);
     amxd_param_set_attr(param, amxd_pattr_private, true);
@@ -176,8 +177,13 @@ void test_amxd_object_list(UNUSED void** state) {
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(bool, &args, "parameters", true);
+    amxc_var_add_key(bool, &args, "events", true);
     assert_int_equal(amxd_action_object_list(template, NULL, action_object_list, &args, &retval, NULL), 0);
     assert_int_equal(amxd_action_object_list(template, NULL, action_object_list, NULL, &retval, NULL), 0);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &args, "parameters", true);
+    amxc_var_add_key(bool, &args, "events", true);
+    assert_int_equal(amxd_action_object_list(instance, NULL, action_object_list, &args, &retval, NULL), 0);
     amxc_var_set_type(&args, AMXC_VAR_ID_BOOL);
     assert_int_not_equal(amxd_action_object_list(template, NULL, action_object_list, &args, &retval, NULL), 0);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);

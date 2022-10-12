@@ -207,6 +207,36 @@ static amxd_status_t amxd_action_list_insts(amxd_object_t* const object,
     return status;
 }
 
+static amxd_status_t amxd_action_list_events(amxd_object_t* const object,
+                                             UNUSED const amxc_var_t* args,
+                                             amxc_var_t* const retval) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxd_object_t* base = NULL;
+
+    amxc_llist_for_each(it, (&object->events)) {
+        amxc_string_t* ename = amxc_string_from_llist_it(it);
+        amxc_var_add(cstring_t, retval, amxc_string_get(ename, 0));
+    }
+
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        base = amxd_object_get_parent(object);
+    } else {
+        base = amxd_object_get_base(object);
+    }
+    while(base != NULL) {
+        amxc_llist_for_each(it, (&base->events)) {
+            amxc_string_t* ename = amxc_string_from_llist_it(it);
+            amxc_var_add(cstring_t, retval, amxc_string_get(ename, 0));
+        }
+        base = amxd_object_get_base(base);
+    }
+
+    status = amxd_status_ok;
+
+    return status;
+}
+
+
 static amxd_status_t amxd_object_list_item(amxd_object_t* const object,
                                            amxc_var_t* const value,
                                            uint32_t flags,
@@ -256,11 +286,12 @@ amxd_status_t amxd_action_object_list(amxd_object_t* const object,
                                       UNUSED void* priv) {
     amxd_status_t status = amxd_status_invalid_function_argument;
     amxd_dm_access_t access = amxd_dm_access_public;
-    static list_parts_t parts[4] = {
+    static list_parts_t parts[5] = {
         { "parameters", amxd_action_list_params},
         { "functions", amxd_action_list_funcs},
         { "objects", amxd_action_list_objs},
         { "instances", amxd_action_list_insts},
+        { "events", amxd_action_list_events},
     };
 
     when_null(object, exit);
@@ -281,7 +312,7 @@ amxd_status_t amxd_action_object_list(amxd_object_t* const object,
 
     status = amxd_status_ok;
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
-    for(uint32_t i = 0; i < 4; i++) {
+    for(uint32_t i = 0; i < 5; i++) {
         if(amxd_must_add(args, parts[i].name, object)) {
             amxc_var_t* list =
                 amxc_var_add_key(amxc_llist_t, retval, parts[i].name, NULL);
@@ -311,6 +342,7 @@ amxd_status_t amxd_object_list(amxd_object_t* const object,
     amxc_var_add_key(bool, &args, "objects", flags & AMXD_OBJECT_CHILD);
     amxc_var_add_key(bool, &args, "instances", flags & AMXD_OBJECT_INSTANCE);
     amxc_var_add_key(bool, &args, "template_info", flags & AMXD_TEMPLATE_INFO);
+    amxc_var_add_key(bool, &args, "events", flags & AMXD_OBJECT_EVENT);
     amxc_var_add_key(uint32_t, &args, "access", access);
     retval = amxd_dm_invoke_action(object,
                                    NULL,

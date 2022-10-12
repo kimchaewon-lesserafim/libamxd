@@ -104,6 +104,10 @@ static amxd_status_t amxd_object_add_list_func(amxd_object_t* object) {
     retval = amxd_function_new_arg(func, "template_info", AMXC_VAR_ID_BOOL, &def_val);
     amxd_function_arg_set_attr(func, "template_info", amxd_aattr_in, true);
     when_failed(retval, exit);
+    amxc_var_set(bool, &def_val, false);
+    retval = amxd_function_new_arg(func, "events", AMXC_VAR_ID_BOOL, &def_val);
+    amxd_function_arg_set_attr(func, "events", amxd_aattr_in, true);
+    when_failed(retval, exit);
     amxc_var_set(uint32_t, &def_val, amxd_dm_access_protected);
     retval = amxd_function_new_arg(func, "access", AMXC_VAR_ID_UINT32, &def_val);
     amxd_function_arg_set_attr(func, "access", amxd_aattr_in, true);
@@ -456,6 +460,7 @@ void PRIVATE amxd_object_init_base(amxd_object_t* const object,
     amxc_llist_init(&object->instances);
     amxc_llist_init(&object->functions);
     amxc_llist_init(&object->parameters);
+    amxc_llist_init(&object->events);
 
     amxc_llist_init(&object->cb_fns);
 

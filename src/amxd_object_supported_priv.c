@@ -147,31 +147,37 @@ static void amxd_get_supported_add_data(amxd_object_t* const object,
     if(sup->functions) {
         flags |= AMXD_OBJECT_FUNC | AMXD_OBJECT_NO_BASE | AMXD_TEMPLATE_INFO;
     }
+    if(sup->events) {
+        flags |= AMXD_OBJECT_EVENT;
+    }
     amxd_object_describe(object, &object_data, flags, amxd_dm_access_public);
 
     amxd_describe_object_usp(&object_data, data);
     if(sup->params) {
-        const amxc_htable_t* params
-            = amxc_var_constcast(amxc_htable_t, GET_ARG(&object_data, "parameters"));
+        const amxc_var_t* params = GET_ARG(&object_data, "parameters");
         amxc_var_t* usp_params
             = amxc_var_add_key(amxc_llist_t, data, "supported_params", NULL);
-        amxc_htable_for_each(it, params) {
-            amxc_var_t* param = amxc_var_from_htable_it(it);
+        amxc_var_for_each(param, params) {
             amxc_var_t* usp_param = amxc_var_add(amxc_htable_t, usp_params, NULL);
             amxd_describe_param_usp(param, usp_param);
         }
     }
 
     if(sup->functions) {
-        const amxc_htable_t* funcs
-            = amxc_var_constcast(amxc_htable_t, GET_ARG(&object_data, "functions"));
+        const amxc_var_t* funcs = GET_ARG(&object_data, "functions");
         amxc_var_t* usp_funcs
             = amxc_var_add_key(amxc_llist_t, data, "supported_commands", NULL);
-        amxc_htable_for_each(it, funcs) {
-            amxc_var_t* func = amxc_var_from_htable_it(it);
+        amxc_var_for_each(func, funcs) {
             amxc_var_t* usp_func = amxc_var_add(amxc_htable_t, usp_funcs, NULL);
             amxd_describe_func_usp(func, usp_func);
         }
+    }
+
+    if(sup->events) {
+        const amxc_var_t* events = GET_ARG(&object_data, "events");
+        amxc_var_t* usp_events
+            = amxc_var_add_key(amxc_llist_t, data, "supported_events", NULL);
+        amxc_var_copy(usp_events, events);
     }
 
     amxc_var_clean(&object_data);
