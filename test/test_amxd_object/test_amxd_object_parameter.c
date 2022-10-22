@@ -204,6 +204,16 @@ void test_amxd_object_get_parameter(UNUSED void** state) {
     assert_null(amxd_object_get_param_value(NULL, "templ_param"));
     assert_null(amxd_object_get_param_value(instance, ""));
     assert_null(amxd_object_get_param_value(instance, NULL));
+    assert_int_equal(amxd_param_new(&param, "new_param", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(instance, param), 0);
+    assert_non_null(amxd_object_get_param_value(instance, "new_param"));
+    assert_true(param->attr.instance);
+    assert_int_equal(amxd_param_new(&param, "new_templ_param", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_template, true), 0);
+    assert_int_not_equal(amxd_object_add_param(instance, param), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_instance, true), 0);
+    assert_int_equal(amxd_object_add_param(instance, param), 0);
+    amxd_param_delete(&param);
 
     param = amxd_object_get_param_def(object, "child_param");
     assert_ptr_not_equal(param, NULL);

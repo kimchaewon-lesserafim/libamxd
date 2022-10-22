@@ -122,20 +122,24 @@ amxd_status_t amxd_object_add_param(amxd_object_t* const object,
         object_param = NULL;
     }
 
-    if((amxd_object_get_type(object) == amxd_object_instance) &&
-       ( param->attr.templ == 1)) {
-        retval = amxd_status_invalid_attr;
-        goto exit;
-    }
     // parameters added to template object by default only work on
     // instances. This is a design descision.
     // For other behavior set the attributes before adding the parameter
     // to the object
-    if(amxd_object_get_type(object) == amxd_object_template) {
+    if((amxd_object_get_type(object) == amxd_object_template) ||
+       (amxd_object_get_type(object) == amxd_object_instance)) {
         if((param->attr.instance == 0) && (param->attr.templ == 0)) {
             param->attr.instance = 1;
         }
     }
+
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        if((param->attr.templ == 1) && (param->attr.instance == 0)) {
+            retval = amxd_status_invalid_attr;
+            goto exit;
+        }
+    }
+
     amxc_llist_append(&object->parameters, &param->it);
 
 exit:
