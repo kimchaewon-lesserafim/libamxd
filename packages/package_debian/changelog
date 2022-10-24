@@ -1,3 +1,9 @@
+libamxd (4.0.2) unstable; urgency=medium
+
+  * Parameter attributes are not correctly checked when adding the parameter to an object
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 24 Oct 2022 10:58:29 +0000
+
 libamxd (4.0.1) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml

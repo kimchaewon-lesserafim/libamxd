@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.0.2 - 2022-10-24(10:58:28 +0000)
+
+### Fixes
+
+- Parameter attributes are not correctly checked when adding the parameter to an object
+
 ## Release v4.0.1 - 2022-10-20(14:44:52 +0000)
 
 ### Changes
