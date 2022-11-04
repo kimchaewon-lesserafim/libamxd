@@ -234,12 +234,14 @@ static void amxd_trans_add_validate(amxd_trans_t* trans,
         free(object_path);
     } else {
         val_info = (validate_t*) calloc(1, sizeof(validate_t));
+        when_null(val_info, exit);
         val_info->path = object_path;
         val_info->reason = reason;
         val_info->event_data = data;
         amxc_llist_append(&trans->validate, &val_info->it);
     }
 
+exit:
     return;
 }
 

@@ -121,6 +121,9 @@ static amxd_status_t amxd_object_add_list_func(amxd_object_t* object) {
     retval = amxd_object_add_function(object, func);
 
 exit:
+    if(retval != 0) {
+        amxd_function_delete(&func);
+    }
     amxc_var_clean(&def_val);
     return retval;
 }
@@ -163,6 +166,9 @@ static amxd_status_t amxd_object_add_get_func(amxd_object_t* object) {
     retval = amxd_object_add_function(object, func);
 
 exit:
+    if(retval != 0) {
+        amxd_function_delete(&func);
+    }
     amxc_var_clean(&def_val);
     return retval;
 }
@@ -196,6 +202,9 @@ static amxd_status_t amxd_object_add_get_instances_func(amxd_object_t* object) {
     retval = amxd_object_add_function(object, func);
 
 exit:
+    if(retval != 0) {
+        amxd_function_delete(&func);
+    }
     amxc_var_clean(&def_val);
     return retval;
 }
@@ -238,6 +247,9 @@ static amxd_status_t amxd_object_add_get_supported_func(amxd_object_t* object) {
     retval = amxd_object_add_function(object, func);
 
 exit:
+    if(retval != 0) {
+        amxd_function_delete(&func);
+    }
     amxc_var_clean(&def_val);
     return retval;
 }
@@ -280,6 +292,9 @@ static amxd_status_t amxd_object_add_set_func(amxd_object_t* object) {
     retval = amxd_object_add_function(object, func);
 
 exit:
+    if(retval != 0) {
+        amxd_function_delete(&func);
+    }
     amxc_var_clean(&def_val);
     return retval;
 }
@@ -319,6 +334,9 @@ static amxd_status_t amxd_object_add_add_func(amxd_object_t* object) {
     retval = amxd_object_add_function(object, func);
 
 exit:
+    if(retval != 0) {
+        amxd_function_delete(&func);
+    }
     amxc_var_clean(&def_val);
     return retval;
 }
@@ -354,6 +372,9 @@ static amxd_status_t amxd_object_add_del_func(amxd_object_t* object) {
     retval = amxd_object_add_function(object, func);
 
 exit:
+    if(retval != 0) {
+        amxd_function_delete(&func);
+    }
     amxc_var_clean(&def_val);
     return retval;
 }
@@ -403,6 +424,9 @@ static amxd_status_t amxd_object_add_describe_func(amxd_object_t* object) {
     retval = amxd_object_add_function(object, func);
 
 exit:
+    if(retval != 0) {
+        amxd_function_delete(&func);
+    }
     amxc_var_clean(&def_val);
     return retval;
 }
@@ -439,6 +463,9 @@ static amxd_status_t amxd_object_add_exec_func(amxd_object_t* object) {
     retval = amxd_object_add_function(object, func);
 
 exit:
+    if(retval != 0) {
+        amxd_function_delete(&func);
+    }
     amxc_var_clean(&def_val);
     return retval;
 }

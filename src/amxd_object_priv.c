@@ -370,6 +370,7 @@ amxd_status_t amxd_object_derive(amxd_object_t** object,
                                  amxd_object_t* const base,
                                  amxd_object_t* const parent) {
     amxd_status_t retval = amxd_status_unknown_error;
+    when_null(object, exit);
 
     *object = (amxd_object_t*) calloc(1, sizeof(amxd_object_t));
     when_null((*object), exit);
