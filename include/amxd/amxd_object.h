@@ -472,7 +472,7 @@ amxd_status_t amxd_object_new_instance(amxd_object_t** object,
    object and to check if it can be created (unique name, index and key values)
 
    If creation is successful, the values for the key parameters and other
-   parameters must are set.parameter values in one go.
+   parameters are set in one go.
 
    To be able to create a new object a valid name must be given or NULL.
    The name of each node (object) in the hierarchy MUST start with a letter or
@@ -482,13 +482,19 @@ amxd_status_t amxd_object_new_instance(amxd_object_t** object,
    The name and index (if given) must be unique in the context of the template
    object - no other instance can exist with the same name or index.
 
-   The instance inherts all attributes, all parameters (except template only
-   paramters) and all functions (except template only functions) of the
-   template object .
+   The instance inherits all attributes, all parameters (except template only
+   parameters) and all functions (except template only functions) of the
+   template object.
 
    The newly created object will have as parent the template object.
 
    To remove an instance use @ref amxd_object_delete
+
+   @note
+   Adding an instance with this function will not generate events. If events
+   must be sent automatically, the instance should be created with a transaction.
+   Alternatively, it is possible to use functions @ref amxd_object_send_add_inst
+   or @ref amxd_object_emit_add_inst to send the events.
 
    @param object pointer to an object pointer. The address of the new allocated
                  object is stored in this pointer.
@@ -520,6 +526,12 @@ amxd_status_t amxd_object_add_instance(amxd_object_t** object,
 
    To remove the object, including the subtree, and free all allocated memory
    use @ref amxd_object_free
+
+   @note
+   Deleting an instance with this function will not generate events. If events
+   must be sent automatically, the instance should be deleted with a transaction.
+   Alternatively, it is possible to use functions @ref amxd_object_send_del_inst
+   or @ref amxd_object_emit_del to send the events.
 
    @param object pointer to an object pointer.
  */
