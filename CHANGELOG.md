@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.0.4 - 2022-11-14(07:51:13 +0000)
+
+### Fixes
+
+- Do not use expression to filter parameters on name or attributes
+- Investigate and fix klocwork reports for ambiorix libs and tools
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
+### Other
+
+- [AMX] Improve documentation of amxd_object function with regard to events
+- [AMX] Improve documentation of amxd_object function with regard to events
+
 ## Release v4.0.3 - 2022-11-03(11:45:54 +0000)
 
 ### Changes
