@@ -98,7 +98,7 @@ exit:
     return;
 }
 
-static bool amxd_action_object_has_parameter(const char* name, amxc_var_t* params) {
+static bool amxd_action_parameter_is_in(const char* name, amxc_var_t* params, bool remove) {
     bool retval = false;
 
     when_str_empty(name, exit)
@@ -106,6 +106,9 @@ static bool amxd_action_object_has_parameter(const char* name, amxc_var_t* param
     amxc_var_for_each(param, params) {
         const char* param_name = GET_CHAR(param, NULL);
         if((param_name != NULL) && (strcmp(name, param_name) == 0)) {
+            if(remove) {
+                amxc_var_delete(&param);
+            }
             retval = true;
             break;
         }
@@ -129,7 +132,7 @@ static amxd_status_t amxd_action_object_read_check_params(amxd_object_t* object,
     amxc_llist_iterate(it, names) {
         amxc_var_t* var_name = amxc_var_from_llist_it(it);
         const char* str_name = amxc_var_constcast(cstring_t, var_name);
-        if(!amxd_action_object_has_parameter(str_name, &obj_params)) {
+        if(!amxd_action_parameter_is_in(str_name, &obj_params, false)) {
             status = amxd_status_parameter_not_found;
             break;
         }
@@ -169,6 +172,8 @@ static void filter_add_attributes(amxc_string_t* filter, uint32_t attrs) {
 
 static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
                                             amxd_dm_access_t access,
+                                            uint32_t attributes,
+                                            amxc_var_t* params,
                                             const char* expression,
                                             amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
@@ -198,6 +203,12 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
                                       amxd_object_get_type(object),
                                       access,
                                       true)) {
+            continue;
+        }
+        if(((attributes & param_attrs) == 0) && (param_attrs != 0)) {
+            continue;
+        }
+        if(params && !amxd_action_parameter_is_in(name, params, true)) {
             continue;
         }
         if(expression != NULL) {
@@ -264,10 +275,10 @@ amxd_status_t amxd_action_object_read(amxd_object_t* const object,
                                       UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxd_dm_access_t access = amxd_dm_access_public;
-    amxc_string_t f;
+    const char* f = GET_CHAR(args, "filter");
+    amxc_var_t* params = NULL;
+    uint32_t attributes = 0;
     amxc_var_t* temp = NULL;
-
-    amxc_string_init(&f, 0);
 
     when_null(object, exit);
     when_null(retval, exit);
@@ -285,21 +296,24 @@ amxd_status_t amxd_action_object_read(amxd_object_t* const object,
                      exit,
                      status = amxd_status_object_not_found);
 
-    temp = GET_ARG(args, "parameters");
-    when_true_status(!amxc_var_is_null(temp) && amxc_var_type_of(temp) != AMXC_VAR_ID_LIST,
+    params = GET_ARG(args, "parameters");
+    when_true_status(!amxc_var_is_null(params) && amxc_var_type_of(params) != AMXC_VAR_ID_LIST,
                      exit,
                      status = amxd_status_invalid_function_argument);
-    status = amxd_action_object_read_check_params(object,
-                                                  amxc_var_constcast(amxc_llist_t, temp));
-    when_failed(status, exit);
+    if(amxc_llist_is_empty(amxc_var_constcast(amxc_llist_t, params))) {
+        params = NULL;
+    } else {
+        status = amxd_action_object_read_check_params(object,
+                                                      amxc_var_constcast(amxc_llist_t, params));
+        when_failed(status, exit);
+    }
 
-    status = amxd_action_object_read_filter(&f, args);
-    when_failed(status, exit);
+    temp = GET_ARG(args, "attributes");
+    attributes = temp == NULL? 0xFFFFFFFF : GET_UINT32(temp, NULL);
 
-    status = amxd_action_get_values(object, access, amxc_string_get(&f, 0), retval);
+    status = amxd_action_get_values(object, access, attributes, params, f, retval);
 
 exit:
-    amxc_string_clean(&f);
     if(status != amxd_status_ok) {
         amxc_var_clean(retval);
     }
