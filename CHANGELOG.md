@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.0.5 - 2022-11-15(12:41:01 +0000)
+
+### Fixes
+
+- [AMX] Get with search path returns too many results
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.0.4 - 2022-11-14(07:51:13 +0000)
 
 ### Fixes
