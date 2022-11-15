@@ -98,7 +98,7 @@ exit:
     return;
 }
 
-static bool amxd_action_parameter_is_in(const char* name, amxc_var_t* params, bool remove) {
+static bool amxd_action_parameter_is_in(const char* name, amxc_var_t* params) {
     bool retval = false;
 
     when_str_empty(name, exit)
@@ -106,9 +106,6 @@ static bool amxd_action_parameter_is_in(const char* name, amxc_var_t* params, bo
     amxc_var_for_each(param, params) {
         const char* param_name = GET_CHAR(param, NULL);
         if((param_name != NULL) && (strcmp(name, param_name) == 0)) {
-            if(remove) {
-                amxc_var_delete(&param);
-            }
             retval = true;
             break;
         }
@@ -132,7 +129,7 @@ static amxd_status_t amxd_action_object_read_check_params(amxd_object_t* object,
     amxc_llist_iterate(it, names) {
         amxc_var_t* var_name = amxc_var_from_llist_it(it);
         const char* str_name = amxc_var_constcast(cstring_t, var_name);
-        if(!amxd_action_parameter_is_in(str_name, &obj_params, false)) {
+        if(!amxd_action_parameter_is_in(str_name, &obj_params)) {
             status = amxd_status_parameter_not_found;
             break;
         }
@@ -208,7 +205,7 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
         if(((attributes & param_attrs) == 0) && (param_attrs != 0)) {
             continue;
         }
-        if(params && !amxd_action_parameter_is_in(name, params, true)) {
+        if(params && !amxd_action_parameter_is_in(name, params)) {
             continue;
         }
         if(expression != NULL) {
