@@ -87,6 +87,8 @@ int main(void) {
         cmocka_unit_test(test_can_get_last_from_path),
         cmocka_unit_test(test_can_parse_reference_path),
         cmocka_unit_test(test_can_get_index_of_reference),
+        cmocka_unit_test(test_can_get_full_parameter_path),
+        cmocka_unit_test(test_cannot_get_invalid_parameter_path),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

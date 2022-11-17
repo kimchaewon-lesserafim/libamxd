@@ -607,3 +607,32 @@ void test_can_get_index_of_reference(UNUSED void** state) {
     amxd_path_clean(&path);
 
 }
+
+void test_can_get_full_parameter_path(UNUSED void** state) {
+    amxd_path_t path;
+    const char* param_path = "Greeter.State";
+    char* result = NULL;
+
+    amxd_path_init(&path, param_path);
+
+    result = amxd_path_get_param_path(&path);
+    assert_string_equal(result, param_path);
+
+    free(result);
+    amxd_path_clean(&path);
+}
+
+void test_cannot_get_invalid_parameter_path(UNUSED void** state) {
+    amxd_path_t path;
+    const char* object_path = "Greeter.";
+
+    amxd_path_init(&path, NULL);
+
+    assert_null(amxd_path_get_param_path(NULL));
+    assert_null(amxd_path_get_param_path(&path));
+
+    amxd_path_setf(&path, false, "%s", object_path);
+    assert_null(amxd_path_get_param_path(&path));
+
+    amxd_path_clean(&path);
+}

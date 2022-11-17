@@ -791,3 +791,21 @@ bool amxd_path_is_instance_path(const amxd_path_t* const path) {
 exit:
     return is_instance;
 }
+
+char* amxd_path_get_param_path(amxd_path_t* path) {
+    char* result = NULL;
+    amxc_string_t param_path;
+
+    amxc_string_init(&param_path, 0);
+
+    when_null(path, exit);
+    when_true(amxc_string_is_empty(&path->path), exit);
+    when_str_empty(path->param, exit);
+
+    amxc_string_setf(&param_path, "%s%s", amxc_string_get(&path->path, 0), path->param);
+    result = amxc_string_take_buffer(&param_path);
+
+exit:
+    amxc_string_clean(&param_path);
+    return result;
+}

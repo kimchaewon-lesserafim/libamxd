@@ -66,6 +66,16 @@ extern "C"
 {
 #endif
 
+/**
+   @file
+   @brief
+   Ambiorix path API header file
+ */
+
+/**
+   @defgroup amxd_path data model path API
+ */
+
 amxd_status_t amxd_path_init(amxd_path_t* path,
                              const char* object_path);
 
@@ -137,6 +147,21 @@ bool amxd_path_is_object_path(amxd_path_t* path) {
 }
 
 bool amxd_path_is_instance_path(const amxd_path_t* const path);
+
+/**
+   @ingroup amxd_path
+   @brief
+   Get the full parameter path from the provided amxd_path_t struct
+
+   @note
+   If the provided path does not contain a parameter, the function will return NULL.
+
+   @param path amxd_path_t struct containing a parameter path
+
+   @return
+   Full parameter path in case of success, NULL otherwise
+ */
+char* amxd_path_get_param_path(amxd_path_t* path);
 
 #ifdef __cplusplus
 }
