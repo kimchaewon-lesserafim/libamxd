@@ -232,7 +232,7 @@ bool amxd_action_can_add_function(uint32_t func_attrs,
         goto exit;
     }
     if((type == amxd_object_template) &&
-       !IS_BIT_SET(func_attrs, amxd_fattr_template) &&
+       !IS_BIT_SET(func_attrs, amxd_fattr_instance) &&
        !template_info) {
         goto exit;
     }
@@ -240,10 +240,6 @@ bool amxd_action_can_add_function(uint32_t func_attrs,
     case amxd_dm_access_public:
         if(IS_BIT_SET(func_attrs, amxd_fattr_private) ||
            IS_BIT_SET(func_attrs, amxd_fattr_protected)) {
-            goto exit;
-        }
-        if((type == amxd_object_template) &&
-           !IS_BIT_SET(func_attrs, amxd_fattr_instance)) {
             goto exit;
         }
         retval = true;
@@ -256,10 +252,6 @@ bool amxd_action_can_add_function(uint32_t func_attrs,
         break;
     case amxd_dm_access_private:
         break;
-    }
-    if((type == amxd_object_template) &&
-       !IS_BIT_SET(func_attrs, amxd_fattr_template)) {
-        goto exit;
     }
 
     retval = true;
