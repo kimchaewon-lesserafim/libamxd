@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.1.0 - 2022-11-19(12:22:55 +0000)
+
+### New
+
+- Add function to retrieve parameter path
+
+### Fixes
+
+- [AMX] Missing functions in GSDM response
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
+### Other
+
+- Add new error code amxd_status_not_supported
+- Issue: ambiorix/libraries/libamxd#148 Add new error code amxd_status_not_supported
+
 ## Release v4.0.5 - 2022-11-15(12:41:01 +0000)
 
 ### Fixes

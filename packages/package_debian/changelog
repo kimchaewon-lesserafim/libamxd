@@ -1,3 +1,13 @@
+libamxd (4.1.0) unstable; urgency=medium
+
+  * Add function to retrieve parameter path
+  * [AMX] Missing functions in GSDM response
+  * Update dependencies in .gitlab-ci.yml
+  * Add new error code amxd_status_not_supported
+  * Issue: ambiorix/libraries/libamxd#148 Add new error code amxd_status_not_supported
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Sat, 19 Nov 2022 12:22:55 +0000
+
 libamxd (4.0.5) unstable; urgency=medium
 
   * [AMX] Get with search path returns too many results
