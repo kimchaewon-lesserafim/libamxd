@@ -232,7 +232,7 @@ bool amxd_action_can_add_function(uint32_t func_attrs,
         goto exit;
     }
     if((type == amxd_object_template) &&
-       !IS_BIT_SET(func_attrs, amxd_fattr_instance) &&
+       !IS_BIT_SET(func_attrs, amxd_fattr_template) &&
        !template_info) {
         goto exit;
     }
@@ -280,12 +280,6 @@ bool amxd_action_can_add_param(uint32_t param_attrs,
            IS_BIT_SET(param_attrs, amxd_pattr_protected)) {
             goto exit;
         }
-        if((type == amxd_object_template) &&
-           !IS_BIT_SET(param_attrs, amxd_pattr_instance)) {
-            goto exit;
-        }
-        retval = true;
-        goto exit;
         break;
     case amxd_dm_access_protected:
         if(IS_BIT_SET(param_attrs, amxd_pattr_private)) {

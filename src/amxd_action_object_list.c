@@ -371,7 +371,7 @@ amxd_status_t amxd_object_list_functions(amxd_object_t* const object,
                                          amxd_dm_access_t access) {
     return amxd_object_list_item(object,
                                  list,
-                                 AMXD_OBJECT_FUNC,
+                                 AMXD_OBJECT_FUNC | AMXD_TEMPLATE_INFO,
                                  access,
                                  "functions");
 }

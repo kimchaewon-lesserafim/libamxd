@@ -758,7 +758,7 @@ void test_amxd_object_list_parameters(UNUSED void** state) {
     assert_int_equal(amxc_var_type_of(&plist), AMXC_VAR_ID_LIST);
     index = 0;
     amxc_llist_for_each(it, (amxc_var_constcast(amxc_llist_t, &plist))) {
-        const char* names[2] = { "inst_param", "param" };
+        const char* names[3] = { "templ_param", "inst_param", "param" };
         amxc_var_t* param_name = amxc_var_from_llist_it(it);
         assert_int_equal(amxc_var_type_of(param_name), AMXC_VAR_ID_CSTRING);
         assert_string_equal(amxc_var_constcast(cstring_t, param_name), names[index]);

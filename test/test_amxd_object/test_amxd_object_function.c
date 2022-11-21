@@ -706,8 +706,8 @@ void test_amxd_object_count_functions(UNUSED void** state) {
 
     assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
 
-    assert_int_equal(amxd_object_get_function_count(template, amxd_dm_access_private), 2 + TEMPLATE_DEFAULT_FUNCS);
-    assert_int_equal(amxd_object_get_function_count(template, amxd_dm_access_protected), 2 + TEMPLATE_DEFAULT_FUNCS);
+    assert_int_equal(amxd_object_get_function_count(template, amxd_dm_access_private), 3 + TEMPLATE_DEFAULT_FUNCS);
+    assert_int_equal(amxd_object_get_function_count(template, amxd_dm_access_protected), 3 + TEMPLATE_DEFAULT_FUNCS);
     assert_int_equal(amxd_object_get_function_count(instance, amxd_dm_access_protected), 2 + INSTANCE_DEFAULT_FUNCS);
     assert_int_equal(amxd_object_get_function_count(object, amxd_dm_access_protected), 2 + SINGELTON_DEFAULT_FUNCS);
 

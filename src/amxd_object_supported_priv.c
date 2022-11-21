@@ -141,6 +141,7 @@ static void amxd_get_supported_add_data(amxd_object_t* const object,
     amxc_var_t object_data;
 
     amxc_var_init(&object_data);
+    flags = AMXD_TEMPLATE_INFO;
     if(sup->params) {
         flags |= AMXD_OBJECT_PARAM;
     }
