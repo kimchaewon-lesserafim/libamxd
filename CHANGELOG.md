@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.1.1 - 2022-11-21(13:15:56 +0000)
+
+### Fixes
+
+- [AMX] Missing functions in GSDM response
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.1.0 - 2022-11-19(12:22:55 +0000)
 
 ### New

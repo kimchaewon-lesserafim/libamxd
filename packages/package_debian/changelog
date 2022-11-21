@@ -1,3 +1,10 @@
+libamxd (4.1.1) unstable; urgency=medium
+
+  * [AMX] Missing functions in GSDM response
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 21 Nov 2022 13:15:57 +0000
+
 libamxd (4.1.0) unstable; urgency=medium
 
   * Add function to retrieve parameter path
