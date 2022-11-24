@@ -179,7 +179,7 @@ amxd_status_t amxd_path_new(amxd_path_t** path,
    After freeing the allocated memory, resets the amxd_path_t pointer to NULL.
 
    @note
-   The allocated amxd_path_t structures must be allocated uising @ref amxd_path_new
+   The allocated amxd_path_t structures must be allocated using @ref amxd_path_new
 
    @param path amxd_path_t struct containing a path
  */
@@ -199,7 +199,7 @@ void amxd_path_reset(amxd_path_t* path);
    @brief
    Sets or replaces the path contained in the amxd_path_t structure.
 
-   This function does exaclty the same as @ref amxd_path_setf, but takes
+   This function does exactly the same as @ref amxd_path_setf, but takes
    a va_list of values.
 
    @param path amxd_path_t struct containing a path
@@ -319,7 +319,7 @@ const char* amxd_path_get_param(amxd_path_t* path);
    @brief
    Gets the first part of the path.
 
-   Gets the firtst part of the path, that is until the first dot encountered.
+   Gets the first part of the path, that is until the first dot encountered.
 
    When remove is set to true, it is removed from the path contained in the
    amxd_path_t structure.
@@ -340,7 +340,7 @@ char* amxd_path_get_first(amxd_path_t* path, bool remove);
    @brief
    Gets the last part of the path.
 
-   Gets the first part of the path, that is the part in front of the last dot.
+   Gets the last part of the path, that is the part in front of the last dot.
 
    When remove is set to true, it is removed from the path contained in the
    amxd_path_t structure.
@@ -388,11 +388,14 @@ char* amxd_path_get_fixed_part(amxd_path_t* path, bool remove);
    @brief
    Translates the path into a path that can be used to fetch the object definition.
 
-   This function will remove the '{i}' placeholders or indeces from the path
+   This function will remove the '{i}' placeholders or indices from the path
    contained in the amxd_path_t structure. This will result in an ambiorix
    data model object definition path.
 
-   The resuting path can be used to fetch the object definition.
+   The resulting path can be used to fetch the object definition.
+
+   @note
+   The provided path must not contain search expressions or wildcards.
 
    @note
    The returned string must be freed when not needed anymore.
