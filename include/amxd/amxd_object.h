@@ -104,9 +104,9 @@ extern "C"
    amxc_container_of macro.
 
    For parameters the iterator is a member of the
-   @ref amxd_param_t structure, for functions the iterator is a member of the
-   @ref amxd_function_t structure, for instances and child objects the iterator
-   is a member of the @ref amxd_object_t structure.
+   amxd_param_t structure, for functions the iterator is a member of the
+   amxd_function_t structure, for instances and child objects the iterator
+   is a member of the amxd_object_t structure.
 
    @note
    This macro can not be nested. Use @ref amxd_object_iterate if you need
@@ -144,9 +144,9 @@ extern "C"
 
    The iterator can be converted to the correct type using
    amxc_container_of macro. For parameters the iterator is a member of the
-   @ref amxd_param_t structure, for functions the iterator is a member of the
-   @ref amxd_function_t structure, for instances and child objects the iterator
-   is a member of the @ref amxd_object_t structure.
+   amxd_param_t structure, for functions the iterator is a member of the
+   amxd_function_t structure, for instances and child objects the iterator
+   is a member of the amxd_object_t structure.
 
    @param type can be one of [parameter, function, child, instance]
    @param it a linked list iterator
@@ -531,7 +531,7 @@ amxd_status_t amxd_object_add_instance(amxd_object_t** object,
    Deleting an instance with this function will not generate events. If events
    must be sent automatically, the instance should be deleted with a transaction.
    Alternatively, it is possible to use functions @ref amxd_object_send_del_inst
-   or @ref amxd_object_emit_del to send the events.
+   or @ref amxd_object_emit_del_inst to send the events.
 
    @param object pointer to an object pointer.
  */
@@ -580,7 +580,7 @@ uint32_t amxd_object_get_index(const amxd_object_t* const object);
    - @ref amxd_object_singleton
    - @ref amxd_object_template
    - @ref amxd_object_instance
-   - @ref amxd_object_mib: a mib object can not be in the data model hierarchy
+   - amxd_object_mib: a mib object can not be in the data model hierarchy
                            is only used to extend objects
 
    @param object the object pointer

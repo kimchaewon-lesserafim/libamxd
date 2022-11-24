@@ -223,7 +223,7 @@ amxd_status_t amxd_object_describe_functions(amxd_object_t* const object,
 
    When status amxd_status_deferred is returned, the ret will contain the call id
    and the real return value and status will be returned later. Use @ref
-   amxd_object_set_deferred_cb to register a callback function.
+   amxd_function_set_deferred_cb to register a callback function.
 
    @param object the object pointer
    @param func_name name of the function

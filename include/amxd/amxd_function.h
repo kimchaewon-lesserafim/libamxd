@@ -433,7 +433,7 @@ void amxd_function_unset_flag(amxd_function_t* func, const char* flag);
    @return
    true when the flag is set
  */
-bool amxd_function_has_flag(const amxd_function_t* const param, const char* flag);
+bool amxd_function_has_flag(const amxd_function_t* const func, const char* flag);
 
 /**
    @ingroup amxd_rpc_methods
@@ -493,7 +493,7 @@ amxd_status_t amxd_function_describe(amxd_function_t* const func,
 
    If an RPC method can take a while before it can return the result, it can
    reply the result later (ie asynchronous I/O). To indicate the result will
-   be available later, the RPC method must return status @ref amxd_status_defer
+   be available later, the RPC method must return status @ref amxd_status_deferred
    and must call this function before returning.
 
    When the result is available (ie asynchronous I/O is done), the method
@@ -629,10 +629,6 @@ amxd_status_t amxd_function_new_arg(amxd_function_t* func,
 
    @param func pointer to a function definition
    @param name the argument name
-
-   @return
-   amxd_status_ok when the argument is removed from the RPC method, or another
-   status when an error has occurred.
  */
 void amxd_function_del_arg(amxd_function_t* func, const char* name);
 
