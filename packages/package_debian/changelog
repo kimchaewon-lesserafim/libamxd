@@ -1,3 +1,10 @@
+libamxd (4.1.2) unstable; urgency=medium
+
+  * Issue #147 Add and update documentation for amxd_path API
+  * Fix some typos in the documentation
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 25 Nov 2022 14:28:16 +0000
+
 libamxd (4.1.1) unstable; urgency=medium
 
   * [AMX] Missing functions in GSDM response

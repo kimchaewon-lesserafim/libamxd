@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.1.2 - 2022-11-25(14:28:16 +0000)
+
+### Fixes
+
+- Issue #147 Add and update documentation for amxd_path API
+
+### Other
+
+- Fix some typos in the documentation
+
 ## Release v4.1.1 - 2022-11-21(13:15:56 +0000)
 
 ### Fixes
