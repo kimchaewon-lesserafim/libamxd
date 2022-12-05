@@ -204,6 +204,9 @@ void test_amxd_add_can_use_rel_path(UNUSED void** state) {
     amxc_var_add_key(uint32_t, params, "param3", 3);
     assert_int_equal(amxd_object_invoke_function(root, "_add", &args, &retval), 0);
 
+    amxc_var_dump(&retval, STDOUT_FILENO);
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
+
     amxc_var_clean(&retval);
     amxc_var_clean(&args);
 }

@@ -73,6 +73,52 @@
 #include "amxd_object_priv.h"
 #include "amxd_dm_priv.h"
 
+static amxd_status_t build_transaction(amxd_trans_t* transaction,
+                                       amxd_object_t* object,
+                                       const char* rel_path,
+                                       amxc_llist_t* paths,
+                                       amxc_var_t* args) {
+    amxd_status_t retval = amxd_status_unknown_error;
+    amxd_dm_t* dm = amxd_object_get_dm(object);
+    amxd_path_t rpath;
+    amxd_path_init(&rpath, NULL);
+
+    if((rel_path != NULL) && (*rel_path != 0)) {
+        amxd_path_setf(&rpath, false, "%s", rel_path);
+    }
+
+    if((rel_path != NULL) && (*rel_path != 0) && amxd_path_is_search_path(&rpath)) {
+        retval = amxd_object_resolve_pathf(object, paths, "%s", rel_path);
+        when_failed(retval, exit);
+        amxc_llist_for_each(it, (paths)) {
+            amxc_string_t* path = amxc_string_from_llist_it(it);
+            object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
+            when_true_status(amxd_object_get_type(object) != amxd_object_template,
+                             exit,
+                             retval = amxd_status_invalid_type);
+            amxd_trans_select_object(transaction, object);
+            amxd_trans_add_action(transaction, action_object_add_inst, args);
+        }
+    } else {
+        if((rel_path != NULL) && (*rel_path != 0)) {
+            object = amxd_object_findf(object, "%s", rel_path);
+            when_null_status(object, exit, retval = amxd_status_object_not_found);
+        }
+        when_true_status(amxd_object_get_type(object) != amxd_object_template,
+                         exit,
+                         retval = amxd_status_invalid_type);
+
+        amxd_trans_select_object(transaction, object);
+        amxd_trans_add_action(transaction, action_object_add_inst, args);
+    }
+
+    retval = amxd_status_ok;
+
+exit:
+    amxd_path_clean(&rpath);
+    return retval;
+}
+
 amxd_status_t amxd_object_func_add(amxd_object_t* object,
                                    UNUSED amxd_function_t* func,
                                    amxc_var_t* args,
@@ -90,28 +136,10 @@ amxd_status_t amxd_object_func_add(amxd_object_t* object,
     amxc_llist_init(&paths);
     amxc_var_clean(ret);
 
-    if((rel_path != NULL) && (*rel_path != 0)) {
-        retval = amxd_object_resolve_pathf(object, &paths, "%s", rel_path);
-        when_failed(retval, exit);
-        amxc_llist_for_each(it, (&paths)) {
-            amxc_string_t* path = amxc_string_from_llist_it(it);
-            object = amxd_dm_findf(dm, "%s", amxc_string_get(path, 0));
-            when_true_status(amxd_object_get_type(object) != amxd_object_template,
-                             exit,
-                             retval = amxd_status_invalid_type);
-            amxd_trans_select_object(&transaction, object);
-            amxd_trans_add_action(&transaction, action_object_add_inst, args);
-        }
-    } else {
-        when_true_status(amxd_object_get_type(object) != amxd_object_template,
-                         exit,
-                         retval = amxd_status_invalid_type);
+    retval = build_transaction(&transaction, object, rel_path, &paths, args);
+    when_failed(retval, exit);
 
-        amxd_trans_select_object(&transaction, object);
-        amxd_trans_add_action(&transaction, action_object_add_inst, args);
-    }
-
-    retval = amxd_trans_apply(&transaction, amxd_object_get_dm(object));
+    retval = amxd_trans_apply(&transaction, dm);
 
     if(retval == amxd_status_ok) {
         // for backwards compatibility reasons,
