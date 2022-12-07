@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.1.3 - 2022-12-07(08:09:04 +0000)
+
+### Fixes
+
+- Add instance response is wrong when using key path notation on ubus
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.1.2 - 2022-11-25(14:28:16 +0000)
 
 ### Fixes
