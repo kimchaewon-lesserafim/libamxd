@@ -196,16 +196,21 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
         const char* name = amxd_param_get_name(param);
         uint32_t param_attrs = amxd_param_get_attrs(param);
         amxc_var_t* value = NULL;
+        bool in_filter_list = amxd_action_parameter_is_in(name, params);
         if(!amxd_action_can_add_param(param_attrs,
                                       amxd_object_get_type(object),
                                       access,
                                       true)) {
+            if(in_filter_list) {
+                status = amxd_status_parameter_not_found;
+                goto exit;
+            }
             continue;
         }
         if(((attributes & param_attrs) == 0) && (param_attrs != 0)) {
             continue;
         }
-        if(params && !amxd_action_parameter_is_in(name, params)) {
+        if(params && !in_filter_list) {
             continue;
         }
         if(expression != NULL) {
@@ -216,7 +221,6 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
             }
             if(expr_status != amxp_expr_status_ok) {
                 status = amxd_status_parameter_not_found;
-                amxp_expr_clean(&expr);
                 goto exit;
             }
         } else {
@@ -225,12 +229,12 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
         }
     }
 
-    if(expression != NULL) {
-        amxp_expr_clean(&expr);
-    }
     status = amxd_status_ok;
 
 exit:
+    if(expression != NULL) {
+        amxp_expr_clean(&expr);
+    }
     amxc_var_clean(&description);
     amxc_var_clean(&args);
     return status;

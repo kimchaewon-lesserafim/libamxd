@@ -137,6 +137,7 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
     int32_t depth = amxc_var_dyncast(int32_t, GET_ARG(args, "depth"));
     amxc_var_t* params = GET_ARG(args, "parameters");
     bool has_params = !amxc_llist_is_empty(amxc_var_constcast(amxc_llist_t, params));
+    amxd_dm_access_t access = (amxd_dm_access_t) GET_UINT32(args, "access");
 
     amxd_get_t data = {
         .response = ret,
@@ -162,6 +163,12 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
             data.status = amxd_status_invalid_path;
             break;
         }
+
+        if(!amxd_action_verify_access(object, access)) {
+            data.status = amxd_status_invalid_path;
+            break;
+        }
+
         if((amxd_object_get_type(object) == amxd_object_template)) {
             if(has_params) {
                 data.status = amxd_status_parameter_not_found;
