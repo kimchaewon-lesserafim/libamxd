@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.1.5 - 2023-01-11(20:46:46 +0000)
+
+### Fixes
+
+- [AMX][USP] A get on a protected parameter with public bus access must fail
+- [ambiorix] transaction time is dependent on the number of parameters within the object
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.1.4 - 2022-12-14(09:32:48 +0000)
 
 ### Changes
