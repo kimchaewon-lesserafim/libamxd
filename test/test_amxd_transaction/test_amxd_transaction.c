@@ -216,6 +216,10 @@ void test_build_dm(void) {
     assert_int_equal(amxd_object_add_action_cb(object, action_object_validate, amxd_action_test_validate, validate), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "Top2"), 0);
+    assert_int_equal(amxd_param_new(&param, "TextA", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+    assert_int_equal(amxd_param_new(&param, "TextB", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
 
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "TObject"), 0);
@@ -695,3 +699,48 @@ void test_amxd_transaction_can_add_mib(UNUSED void** state) {
 
     test_clean_dm();
 }
+
+static void test_check_changed_event(UNUSED const char* const sig_name,
+                                     const amxc_var_t* const data,
+                                     UNUSED void* const priv) {
+    amxc_var_dump(data, STDOUT_FILENO);
+
+    assert_string_equal(GET_CHAR(data, "path"), "Top2.");
+    assert_non_null(GETP_ARG(data, "parameters.TextA"));
+    assert_non_null(GETP_ARG(data, "parameters.TextB"));
+}
+
+void test_amxd_transaction_changed_event(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_dm_t* dm = NULL;
+
+    test_build_dm();
+
+    dm = test_get_dm();
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxp_slot_connect(&dm->sigmngr,
+                                       "dm:object-changed",
+                                       NULL,
+                                       test_check_changed_event,
+                                       NULL), 0);
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    amxd_trans_select_pathf(&transaction, "Top2.");
+    amxd_trans_set_value(cstring_t, &transaction, "TextA", "Test1");
+    amxd_trans_select_pathf(&transaction, ".TObject.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_set_value(cstring_t, &transaction, "Text", "Test");
+    amxd_trans_select_pathf(&transaction, ".^.^.");
+    amxd_trans_set_value(cstring_t, &transaction, "TextB", "Test2");
+
+    assert_int_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
+
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    test_clean_dm();
+}
+

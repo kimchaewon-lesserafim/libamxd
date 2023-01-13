@@ -76,5 +76,6 @@ void test_amxd_transaction_del_inst(void** state);
 void test_amxd_transaction_apply(void** state);
 void test_amxd_transaction_on_null_object(void** state);
 void test_amxd_transaction_can_add_mib(void** state);
+void test_amxd_transaction_changed_event(void** state);
 
 #endif // __TEST_AMXD_TRANSACION_H__

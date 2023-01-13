@@ -82,6 +82,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_transaction_apply),
         cmocka_unit_test(test_amxd_transaction_on_null_object),
         cmocka_unit_test(test_amxd_transaction_can_add_mib),
+        cmocka_unit_test(test_amxd_transaction_changed_event),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }
