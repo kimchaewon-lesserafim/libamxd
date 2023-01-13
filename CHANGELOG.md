@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.1.6 - 2023-01-13(11:50:39 +0000)
+
+### Fixes
+
+- [ambiorix] [regression] transaction time is dependent on the number of parameters within the object
+
 ## Release v4.1.5 - 2023-01-11(20:46:46 +0000)
 
 ### Fixes

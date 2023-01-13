@@ -1,3 +1,9 @@
+libamxd (4.1.6) unstable; urgency=medium
+
+  * [ambiorix] [regression] transaction time is dependent on the number of parameters within the object
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 13 Jan 2023 11:50:39 +0000
+
 libamxd (4.1.5) unstable; urgency=medium
 
   * [AMX][USP] A get on a protected parameter with public bus access must fail
