@@ -137,36 +137,29 @@ static amxd_status_t amxd_action_set_value(amxd_object_t* object,
                                            bool ro,
                                            bool required,
                                            amxc_var_t* ret) {
-    amxd_path_t path;
     amxc_var_t* obj_result = NULL;
     amxd_param_t* param = NULL;
     amxd_status_t status = amxd_status_unknown_error;
-    amxd_object_t* subobject = NULL;
 
-    amxd_path_init(&path, NULL);
-    amxd_path_setf(&path, false, "%s", name);
-    subobject = amxd_object_findf(object, "%s", amxd_path_get(&path, 0));
-    param = amxd_object_get_param_def(subobject, amxd_path_get_param(&path));
-    amxd_path_reset(&path);
+    param = amxd_object_get_param_def(object, name);
     when_null_status(param, exit, status = amxd_status_parameter_not_found);
-    obj_result = amxd_set_action_get_result(subobject, ret);
+    obj_result = amxd_set_action_get_result(object, ret);
 
-    status = amxd_can_set_parameter(subobject, param, ro, access);
+    status = amxd_can_set_parameter(object, param, ro, access);
     if(status != amxd_status_ok) {
-        amxd_set_action_add_error(obj_result, amxd_param_get_name(param), required, status);
+        amxd_set_action_add_error(obj_result, name, required, status);
         goto exit;
     }
 
     status = amxd_param_set_value(param, value);
     if(status != amxd_status_ok) {
-        amxd_set_action_add_error(obj_result, amxd_param_get_name(param), required, status);
+        amxd_set_action_add_error(obj_result, name, required, status);
         goto exit;
     }
 
-    amxd_set_action_add_result(obj_result, amxd_param_get_name(param), amxd_param_get_type(param), value);
+    amxd_set_action_add_result(obj_result, name, amxd_param_get_type(param), value);
 
 exit:
-    amxd_path_clean(&path);
     return status;
 }
 

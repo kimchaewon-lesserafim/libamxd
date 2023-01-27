@@ -209,10 +209,6 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
 
     retval = amxd_path_init(&path, rel_path);
     when_failed(retval, exit);
-    if(!amxd_object_is_supported(object, rel_path)) {
-        retval = amxd_status_invalid_path;
-        goto exit;
-    }
 
     parameter = amxd_path_get_param(&path);
     object_path = amxd_path_get(&path, AMXD_OBJECT_TERMINATE);
@@ -229,10 +225,23 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
     amxc_var_take_it(var_rel_path);
     retval = amxd_get_fill_response(dm, false, false, &paths, args, ret);
 
-    if(retval == amxd_status_parameter_not_found) {
+    if(retval == amxd_status_ok) {
         const amxc_htable_t* hresult = amxc_var_constcast(amxc_htable_t, ret);
-        if((hresult != NULL) && !amxc_htable_is_empty(hresult)) {
-            retval = amxd_status_ok;
+        if(amxc_htable_is_empty(hresult)) {
+            if(!amxd_path_is_search_path(&path)) {
+                retval = amxd_status_invalid_path;
+            } else {
+                if(!amxd_object_is_supported(object, rel_path)) {
+                    retval = amxd_status_invalid_path;
+                }
+            }
+        }
+    } else {
+        if(retval == amxd_status_parameter_not_found) {
+            const amxc_htable_t* hresult = amxc_var_constcast(amxc_htable_t, ret);
+            if((hresult != NULL) && !amxc_htable_is_empty(hresult)) {
+                retval = amxd_status_ok;
+            }
         }
     }
 

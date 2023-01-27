@@ -125,9 +125,8 @@ void test_amxd_get_function_all(UNUSED void** state) {
     assert_ptr_not_equal(value, NULL);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(object, "_get", &args, &retval), 0);
+    assert_int_not_equal(amxd_object_invoke_function(object, "_get", &args, &retval), 0);
     amxc_var_dump(&retval, STDOUT_FILENO);
-    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
 
     object = amxd_object_get_child(instance, "child");
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
