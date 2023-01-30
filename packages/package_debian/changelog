@@ -1,3 +1,10 @@
+libamxd (4.1.7) unstable; urgency=medium
+
+  * [USP] Requirements for Get changed
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 30 Jan 2023 17:23:29 +0000
+
 libamxd (4.1.6) unstable; urgency=medium
 
   * [ambiorix] [regression] transaction time is dependent on the number of parameters within the object
