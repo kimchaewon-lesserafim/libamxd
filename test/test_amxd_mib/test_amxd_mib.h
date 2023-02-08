@@ -71,6 +71,7 @@ void test_get_root_of_mib_is_null(void** state);
 void test_set_attrs_on_mib_fails(void** state);
 void test_add_mib_to_object_fails_when_leads_to_function_duplicate(void** state);
 void test_add_mib_can_override_function(void** state);
+void test_add_mib_function_inherits_argument_attrs(void** state);
 void test_add_mib_to_instance(void** state);
 void test_mib_not_removed_when_not_added(void** state);
 void test_mib_events(void** state);

@@ -435,6 +435,48 @@ void test_add_mib_can_override_function(UNUSED void** state) {
     amxd_dm_clean(&dm);
 }
 
+void test_add_mib_function_inherits_argument_attrs(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_function_t* func = NULL;
+    amxc_var_t def_val;
+
+    amxc_var_init(&def_val);
+    amxc_var_set(bool, &def_val, true);
+
+    test_build_dm();
+
+    object = amxd_dm_findf(&dm, "TestObject.TemplObject");
+    assert_ptr_not_equal(object, NULL);
+    assert_int_equal(amxd_object_new_instance(&instance, object, NULL, 0, NULL), 0);
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    amxd_function_new(&func, "Func1", AMXC_VAR_ID_CSTRING, NULL);
+    assert_int_equal(amxd_function_new_arg(func, "parameters", AMXC_VAR_ID_BOOL, &def_val), 0);
+    amxd_function_arg_set_attr(func, "parameters", amxd_aattr_in, true);
+    amxd_function_arg_set_attr(func, "parameters", amxd_aattr_out, true);
+    amxd_function_arg_set_attr(func, "parameters", amxd_aattr_mandatory, true);
+    amxd_function_arg_set_attr(func, "parameters", amxd_aattr_strict, true);
+    assert_int_equal(amxd_object_add_function(mib, func), 0);
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+
+    assert_int_equal(amxd_object_add_mib(instance, "TestMib"), 0);
+
+    func = amxd_object_get_function(instance, "Func1");
+    assert_non_null(func);
+
+    assert_true(amxd_function_arg_is_attr_set(func, "parameters", amxd_aattr_in));
+    assert_true(amxd_function_arg_is_attr_set(func, "parameters", amxd_aattr_out));
+    assert_true(amxd_function_arg_is_attr_set(func, "parameters", amxd_aattr_mandatory));
+    assert_true(amxd_function_arg_is_attr_set(func, "parameters", amxd_aattr_strict));
+
+    amxd_dm_clean(&dm);
+}
+
+
 void test_add_mib_to_instance(UNUSED void** state) {
     amxd_object_t* mib = NULL;
     amxd_object_t* object = NULL;
@@ -634,3 +676,5 @@ void test_object_get_mibs(UNUSED void** state) {
 
     amxd_dm_clean(&dm);
 }
+
+

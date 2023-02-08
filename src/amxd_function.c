@@ -202,6 +202,18 @@ amxd_status_t amxd_function_copy(amxd_function_t** dest,
                                           arg->name,
                                           arg->type,
                                           &arg->default_value), exit);
+        if(amxd_function_arg_is_attr_set(source, arg->name, amxd_aattr_in)) {
+            amxd_function_arg_set_attr((*dest), arg->name, amxd_aattr_in, true);
+        }
+        if(amxd_function_arg_is_attr_set(source, arg->name, amxd_aattr_out)) {
+            amxd_function_arg_set_attr((*dest), arg->name, amxd_aattr_out, true);
+        }
+        if(amxd_function_arg_is_attr_set(source, arg->name, amxd_aattr_mandatory)) {
+            amxd_function_arg_set_attr((*dest), arg->name, amxd_aattr_mandatory, true);
+        }
+        if(amxd_function_arg_is_attr_set(source, arg->name, amxd_aattr_strict)) {
+            amxd_function_arg_set_attr((*dest), arg->name, amxd_aattr_strict, true);
+        }
     }
 
     retval = amxd_status_ok;
