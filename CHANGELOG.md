@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.2.0 - 2023-02-13(10:55:21 +0000)
+
+### New
+
+- [USP] Requirements for Get further clarified
+
+### Fixes
+
+- Data model functions arguments don't inherit attributes from mib
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.1.7 - 2023-01-30(17:23:29 +0000)
 
 ### Changes

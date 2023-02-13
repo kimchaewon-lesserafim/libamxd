@@ -1,3 +1,11 @@
+libamxd (4.2.0) unstable; urgency=medium
+
+  * [USP] Requirements for Get further clarified
+  * Data model functions arguments don't inherit attributes from mib
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 13 Feb 2023 10:55:21 +0000
+
 libamxd (4.1.7) unstable; urgency=medium
 
   * [USP] Requirements for Get changed
