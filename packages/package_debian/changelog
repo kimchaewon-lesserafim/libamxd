@@ -1,3 +1,9 @@
+libamxd (4.2.1) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 13 Feb 2023 12:32:48 +0000
+
 libamxd (4.2.0) unstable; urgency=medium
 
   * [USP] Requirements for Get further clarified
