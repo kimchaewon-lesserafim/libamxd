@@ -229,7 +229,10 @@ amxd_status_t amxd_object_func_get(amxd_object_t* object,
         const amxc_htable_t* hresult = amxc_var_constcast(amxc_htable_t, ret);
         if(amxc_htable_is_empty(hresult)) {
             if(!amxd_path_is_search_path(&path)) {
-                retval = amxd_status_invalid_path;
+                object = amxd_object_findf(object, "%s", object_path);
+                if((object == NULL) || (amxd_object_get_type(object) != amxd_object_template)) {
+                    retval = amxd_status_invalid_path;
+                }
             } else {
                 if(!amxd_object_is_supported(object, rel_path)) {
                     retval = amxd_status_invalid_path;

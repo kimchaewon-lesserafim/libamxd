@@ -311,14 +311,17 @@ static void amxd_path_add_dot(amxd_path_t* path, bool add_dot) {
             amxc_string_append(&path->path, ".", 1);
         }
     }
-    if(!amxc_string_is_empty(&path->path) &&
-       ( path->path.buffer[path->path.last_used - 1] == '*')) {
-        amxc_string_append(&path->path, ".", 1);
-    }
 }
 
 static amxd_status_t amxd_path_validate(amxd_path_t* path) {
-    amxd_status_t status = amxd_path_split(path, NULL);
+    amxd_status_t status = amxd_status_ok;
+    if((path->path.last_used > 0) &&
+       ( path->path.buffer[path->path.last_used - 1] == '*')) {
+        path->type = amxd_path_invalid;
+        status = amxd_status_invalid_path;
+        goto exit;
+    }
+    status = amxd_path_split(path, NULL);
     if(status != amxd_status_ok) {
         path->type = amxd_path_invalid;
     } else {
@@ -326,6 +329,7 @@ static amxd_status_t amxd_path_validate(amxd_path_t* path) {
         status = path->type == amxd_path_invalid ? amxd_status_invalid_path : amxd_status_ok;
     }
 
+exit:
     return status;
 }
 
@@ -344,10 +348,6 @@ amxd_status_t amxd_path_init(amxd_path_t* path,
 
     if(object_path != NULL) {
         when_failed(amxc_string_setf(&path->path, "%s", object_path), exit);
-        if((path->path.last_used > 0) &&
-           ( path->path.buffer[path->path.last_used - 1] == '*')) {
-            amxc_string_append(&path->path, ".", 1);
-        }
     }
 
     status = amxd_path_validate(path);
