@@ -246,7 +246,7 @@ amxd_status_t amxd_action_object_read_filter(amxc_string_t* filter,
     amxc_var_t* temp = NULL;
     const char* f = GET_CHAR(args, "filter");
 
-    if(f != NULL) {
+    if((f != NULL) && (*f != 0)) {
         amxc_string_setf(filter, "%s", f);
         goto exit;
     }
