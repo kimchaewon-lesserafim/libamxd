@@ -1,3 +1,11 @@
+libamxd (4.2.3) unstable; urgency=medium
+
+  * Ignore empty read filter
+  * amxd_object_get_param_value should have its object parameter const
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 22 Feb 2023 14:42:29 +0000
+
 libamxd (4.2.2) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml

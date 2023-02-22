@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.2.3 - 2023-02-22(14:42:29 +0000)
+
+### Fixes
+
+- Ignore empty read filter
+- amxd_object_get_param_value should have its object parameter const
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.2.2 - 2023-02-16(10:26:24 +0000)
 
 ### Changes
