@@ -247,7 +247,7 @@ exit:
     return retval;
 }
 
-const amxc_var_t* amxd_object_get_param_value(amxd_object_t* object,
+const amxc_var_t* amxd_object_get_param_value(const amxd_object_t* const object,
                                               const char* name) {
     amxc_var_t* value = NULL;
     amxd_param_t* param = amxd_object_get_param_def(object, name);

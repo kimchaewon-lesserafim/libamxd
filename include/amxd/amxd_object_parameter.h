@@ -268,7 +268,7 @@ amxd_status_t amxd_object_get_param(amxd_object_t* const object,
    The pointer to the variant containing the parameters value or NULL if the
    object doesn't contain a parameter with the given name.
  */
-const amxc_var_t* amxd_object_get_param_value(amxd_object_t* object,
+const amxc_var_t* amxd_object_get_param_value(const amxd_object_t* const object,
                                               const char* name);
 
 /**
