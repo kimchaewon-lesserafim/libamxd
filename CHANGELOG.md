@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.2.4 - 2023-02-28(08:58:16 +0000)
+
+### Fixes
+
+- [amxd] methods with amxd_aattr_out argument return NULL
+
 ## Release v4.2.3 - 2023-02-22(14:42:29 +0000)
 
 ### Fixes
