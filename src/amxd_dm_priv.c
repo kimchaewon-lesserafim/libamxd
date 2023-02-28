@@ -452,6 +452,7 @@ static amxd_status_t amxd_object_add_exec_func(amxd_object_t* object) {
     amxc_var_set_type(&def_val, AMXC_VAR_ID_HTABLE);
     retval = amxd_function_new_arg(func, "args", AMXC_VAR_ID_HTABLE, &def_val);
     amxd_function_arg_set_attr(func, "args", amxd_aattr_in, true);
+    amxd_function_arg_set_attr(func, "args", amxd_aattr_out, true);
     amxd_function_arg_set_attr(func, "args", amxd_aattr_strict, true);
     when_failed(retval, exit);
     amxc_var_set(cstring_t, &def_val, "");
