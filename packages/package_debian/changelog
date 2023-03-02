@@ -1,3 +1,9 @@
+libamxd (4.2.5) unstable; urgency=medium
+
+  * [AMX] Protected objects should not be retrieved by gsdm
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 02 Mar 2023 08:58:18 +0000
+
 libamxd (4.2.4) unstable; urgency=medium
 
   * [amxd] methods with amxd_aattr_out argument return NULL

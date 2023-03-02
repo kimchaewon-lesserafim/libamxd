@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.2.5 - 2023-03-02(08:58:18 +0000)
+
+### Fixes
+
+- [AMX] Protected objects should not be retrieved by gsdm
+
 ## Release v4.2.4 - 2023-02-28(08:58:16 +0000)
 
 ### Fixes
