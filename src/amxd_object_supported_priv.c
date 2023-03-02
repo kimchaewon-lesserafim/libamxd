@@ -187,7 +187,14 @@ static void amxd_get_supported_add_data(amxd_object_t* const object,
 static bool amxd_get_supported_filter(amxd_object_t* const object,
                                       UNUSED int32_t depth,
                                       UNUSED void* priv) {
-    return (amxd_object_get_type(object) != amxd_object_instance);
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        return false;
+    }
+    if(amxd_object_is_attr_set(object, amxd_oattr_protected) ||
+       amxd_object_is_attr_set(object, amxd_oattr_private)) {
+        return false;
+    }
+    return true;
 }
 
 static void amxd_get_supported_impl(amxd_object_t* const object,
