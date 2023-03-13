@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.2.6 - 2023-03-13(07:42:36 +0000)
+
+### Fixes
+
+- Mop test netmodel_02_check_interfaces_test.py::test_wan_isup_query_loop fails due to unexpected out argument
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.2.5 - 2023-03-02(08:58:18 +0000)
 
 ### Fixes
