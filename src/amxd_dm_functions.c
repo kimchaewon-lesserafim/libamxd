@@ -168,6 +168,10 @@ amxd_status_t amxd_object_func_exec(amxd_object_t* object,
     }
 
     retval = amxd_object_invoke_function(object, method, method_args, ret);
+    if(amxc_var_is_null(method_args) ||
+       amxc_htable_is_empty(amxc_var_constcast(amxc_htable_t, method_args))) {
+        amxc_var_delete(&method_args);
+    }
 
 exit:
     amxc_var_delete(&var_rel_path);
