@@ -1,3 +1,9 @@
+libamxd (4.2.7) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 17 Mar 2023 13:39:46 +0000
+
 libamxd (4.2.6) unstable; urgency=medium
 
   * Mop test netmodel_02_check_interfaces_test.py::test_wan_isup_query_loop fails due to unexpected out argument
