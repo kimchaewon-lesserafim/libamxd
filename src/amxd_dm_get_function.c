@@ -78,18 +78,22 @@ typedef struct _amxd_get {
     amxc_var_t* args;
     bool key_path;
     bool template_only;
+    bool include_templates;
     amxd_status_t status;
 } amxd_get_t;
 
 static bool amxd_get_filter(amxd_object_t* const object,
                             UNUSED int32_t depth,
-                            UNUSED void* priv) {
+                            void* priv) {
     amxd_object_t* parent = NULL;
+    amxd_get_t* data = (amxd_get_t*) priv;
+
     if(amxd_object_get_type(object) == amxd_object_instance) {
         return true;
     }
     parent = amxd_object_get_parent(object);
-    if(amxd_object_get_type(parent) == amxd_object_template) {
+    if((amxd_object_get_type(parent) == amxd_object_template) &&
+       !data->include_templates) {
         return false;
     }
     return true;
@@ -110,7 +114,8 @@ static void amxd_get_subobject(amxd_object_t* const object,
     when_false(amxd_action_can_access_object(amxd_object_get_attrs(object), access), exit);
     path = amxd_object_get_path(object, AMXD_OBJECT_TERMINATE | flags);
     sub_obj = amxc_var_add_key(amxc_htable_t, data->response, path, NULL);
-    when_true(amxd_object_get_type(object) == amxd_object_template, exit);
+    when_true(amxd_object_get_type(object) == amxd_object_template &&
+              !data->include_templates, exit);
 
     data->status = amxd_dm_invoke_action(object, NULL, action_object_read, data->args, sub_obj);
     if(data->status != amxd_status_ok) {
@@ -144,6 +149,7 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
         .args = args,
         .key_path = key_path,
         .template_only = template_only,
+        .include_templates = GET_BOOL(args, "templates"),
         .status = amxd_status_ok
     };
 
@@ -159,9 +165,23 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
         str_rp = amxc_string_get(real_path, 0);
         object = amxd_dm_findf(dm, "%s", str_rp);
 
-        if(template_only && (amxd_object_get_type(object) != amxd_object_template)) {
+        if(template_only && (amxd_object_get_type(object) != amxd_object_template) &&
+           !data.include_templates) {
             data.status = amxd_status_invalid_path;
             break;
+        }
+
+        if(data.include_templates) {
+            // go up in hierarchy until highest template object is found
+            amxd_object_t* highest = object;
+            amxd_object_t* parent = amxd_object_get_parent(object);
+            while(parent != NULL) {
+                if(amxd_object_get_type(parent) == amxd_object_template) {
+                    highest = parent;
+                }
+                parent = amxd_object_get_parent(parent);
+            }
+            object = highest;
         }
 
         if(!amxd_action_verify_access(object, access)) {
