@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.3.0 - 2023-03-27(05:55:28 +0000)
+
+### New
+
+- [pcb] usp endpoint doesn't support pcb requests
+
 ## Release v4.2.7 - 2023-03-17(13:39:46 +0000)
 
 ### Changes
