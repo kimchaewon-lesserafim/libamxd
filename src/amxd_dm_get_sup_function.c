@@ -87,6 +87,7 @@ amxd_status_t amxd_object_func_get_supported(amxd_object_t* object,
     sup.params = GET_BOOL(args, "parameters");
     sup.events = GET_BOOL(args, "events");
     sup.first_lvl = GET_BOOL(args, "first_level_only");
+    sup.access = (amxd_dm_access_t) GET_UINT32(args, "access");
     sup.ret = ret;
 
     amxc_var_take_it(var_rel_path);

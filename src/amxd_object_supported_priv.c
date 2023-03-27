@@ -151,7 +151,7 @@ static void amxd_get_supported_add_data(amxd_object_t* const object,
     if(sup->events) {
         flags |= AMXD_OBJECT_EVENT;
     }
-    amxd_object_describe(object, &object_data, flags, amxd_dm_access_public);
+    amxd_object_describe(object, &object_data, flags, sup->access);
 
     amxd_describe_object_usp(&object_data, data);
     if(sup->params) {

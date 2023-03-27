@@ -74,6 +74,7 @@ typedef struct _get_supported_args {
     bool events;
     bool first_lvl;
     amxc_var_t* ret;
+    amxd_dm_access_t access;
 } get_supported_args_t;
 
 void PRIVATE amxd_object_free_func_it(amxc_llist_it_t* it);
