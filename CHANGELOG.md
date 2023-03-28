@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.4.1 - 2023-03-28(07:31:28 +0000)
+
+### Fixes
+
+- [uspagent] The 'Discovery' object in the dm cannot use gsdm
+
 ## Release v4.4.0 - 2023-03-28(06:00:41 +0000)
 
 ### New

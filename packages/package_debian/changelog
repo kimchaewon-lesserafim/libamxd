@@ -1,3 +1,9 @@
+libamxd (4.4.1) unstable; urgency=medium
+
+  * [uspagent] The 'Discovery' object in the dm cannot use gsdm
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 28 Mar 2023 07:31:28 +0000
+
 libamxd (4.4.0) unstable; urgency=medium
 
   * [AMX] Take bus access into account for GSDM
