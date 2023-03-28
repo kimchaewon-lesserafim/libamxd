@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.4.0 - 2023-03-28(06:00:41 +0000)
+
+### New
+
+- [AMX] Take bus access into account for GSDM
+
 ## Release v4.3.0 - 2023-03-27(05:55:28 +0000)
 
 ### New

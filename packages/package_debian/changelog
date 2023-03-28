@@ -1,3 +1,9 @@
+libamxd (4.4.0) unstable; urgency=medium
+
+  * [AMX] Take bus access into account for GSDM
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 28 Mar 2023 06:00:41 +0000
+
 libamxd (4.3.0) unstable; urgency=medium
 
   * [pcb] usp endpoint doesn't support pcb requests
