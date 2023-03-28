@@ -187,11 +187,16 @@ static void amxd_get_supported_add_data(amxd_object_t* const object,
 static bool amxd_get_supported_filter(amxd_object_t* const object,
                                       UNUSED int32_t depth,
                                       UNUSED void* priv) {
+    get_supported_args_t* sup = (get_supported_args_t*) priv;
+
     if(amxd_object_get_type(object) == amxd_object_instance) {
         return false;
     }
-    if(amxd_object_is_attr_set(object, amxd_oattr_protected) ||
-       amxd_object_is_attr_set(object, amxd_oattr_private)) {
+    if(amxd_object_is_attr_set(object, amxd_oattr_private)) {
+        return false;
+    }
+    if(amxd_object_is_attr_set(object, amxd_oattr_protected) &&
+       (sup->access == amxd_dm_access_public)) {
         return false;
     }
     return true;
