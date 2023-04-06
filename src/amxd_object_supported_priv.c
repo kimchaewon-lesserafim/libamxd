@@ -107,6 +107,7 @@ static void amxd_describe_param_usp(amxc_var_t* param_data,
         amxc_var_add_key(uint32_t, retval, "access", 1);
     }
     amxc_var_add_key(uint32_t, retval, "type", param_type);
+    amxc_var_add_key(uint32_t, retval, "value_change", GET_BOOL(attrs, "volatile")? 2:1);
 
     amxc_var_delete(&attrs);
 }

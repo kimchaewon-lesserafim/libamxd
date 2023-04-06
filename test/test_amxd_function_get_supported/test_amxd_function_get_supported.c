@@ -139,6 +139,7 @@ int test_function_get_supported_setup(UNUSED void** state) {
     // %read-only uint32 param2
     assert_int_equal(amxd_param_new(&param, "param2", AMXC_VAR_ID_UINT32), 0);
     amxd_param_set_attr(param, amxd_pattr_read_only, true);
+    amxd_param_set_attr(param, amxd_pattr_variable, true);
     assert_int_equal(amxd_object_add_param(singleton, param), 0);
     // htable func1(%mandatory %in string arg1, %in uint32 arg2 = 10)
     assert_int_equal(amxd_function_new(&func, "func1", AMXC_VAR_ID_HTABLE, NULL), 0);
@@ -179,6 +180,24 @@ void test_amxd_can_get_supported_singleton_object(UNUSED void** state) {
     assert_int_equal(amxd_object_invoke_function(singleton, "_get_supported", &args, &retval), 0);
 
     assert_non_null(GET_ARG(&retval, "Main.Singleton."));
+    amxc_var_dump(&retval, STDOUT_FILENO);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &args, "parameters", true);
+    assert_int_equal(amxd_object_invoke_function(singleton, "_get_supported", &args, &retval), 0);
+    assert_non_null(GET_ARG(&retval, "Main.Singleton."));
+    assert_non_null(GETP_ARG(&retval, "'Main.Singleton.'.supported_params.0.value_change"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Singleton.'.supported_params.0.value_change"), 1);
+    assert_non_null(GETP_ARG(&retval, "'Main.Singleton.'.supported_params.0.access"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Singleton.'.supported_params.0.access"), 1);
+    assert_non_null(GETP_ARG(&retval, "'Main.Singleton.'.supported_params.0.type"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Singleton.'.supported_params.0.type"), 1);
+    assert_non_null(GETP_ARG(&retval, "'Main.Singleton.'.supported_params.1.value_change"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Singleton.'.supported_params.1.value_change"), 2);
+    assert_non_null(GETP_ARG(&retval, "'Main.Singleton.'.supported_params.1.access"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Singleton.'.supported_params.1.access"), 0);
+    assert_non_null(GETP_ARG(&retval, "'Main.Singleton.'.supported_params.1.type"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Singleton.'.supported_params.1.type"), 8);
     amxc_var_dump(&retval, STDOUT_FILENO);
 
     amxc_var_clean(&retval);
