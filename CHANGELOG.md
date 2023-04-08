@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.4.2 - 2023-04-08(17:56:32 +0000)
+
+### Fixes
+
+- [USP][AMX] GSDM needs a ValueChangeType
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.4.1 - 2023-03-28(07:31:28 +0000)
 
 ### Fixes
