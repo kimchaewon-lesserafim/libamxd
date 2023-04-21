@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.4.3 - 2023-04-21(16:57:22 +0000)
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.4.2 - 2023-04-08(17:56:32 +0000)
 
 ### Fixes
