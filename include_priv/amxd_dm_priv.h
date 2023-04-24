@@ -79,6 +79,8 @@ typedef struct _amxd_deferred_call {
 void PRIVATE amxd_object_init_base(amxd_object_t* const object,
                                    const amxd_object_type_t type);
 
+void PRIVATE amxd_init_base(void);
+
 void PRIVATE amxd_dm_event(const char* signal,
                            const amxd_object_t* const object,
                            amxc_var_t* const data,

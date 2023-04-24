@@ -342,6 +342,8 @@ amxd_status_t amxd_dm_init(amxd_dm_t* dm) {
 
     when_null(dm, exit);
 
+    amxd_init_base();
+
     when_failed(amxd_object_init(&dm->object, amxd_object_root, NULL, NULL, NULL), exit);
     when_failed(amxp_sigmngr_init(&dm->sigmngr), exit);
     when_failed(amxc_llist_init(&dm->mibs), exit);

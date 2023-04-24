@@ -663,16 +663,22 @@ exit:
     return retval;
 }
 
+void amxd_init_base(void) {
+    if(amxc_llist_is_empty(&base_singleton.functions)) {
+        amxc_llist_init(&base_objects);
+
+        amxd_object_init_base(&base_singleton, amxd_object_singleton);
+        amxd_dm_base_add_funcs(&base_singleton);
+        amxc_llist_append(&base_objects, &base_singleton.it);
+
+        amxd_object_init_base(&base_template, amxd_object_template);
+        amxc_llist_append(&base_objects, &base_template.it);
+        amxc_llist_append(&base_singleton.derived_objects, &base_template.derived_from);
+    }
+}
 
 CONSTRUCTOR static void amxd_base_objects_init(void) {
-    amxc_llist_init(&base_objects);
-    amxd_object_init_base(&base_singleton, amxd_object_singleton);
-    amxd_dm_base_add_funcs(&base_singleton);
-    amxc_llist_append(&base_objects, &base_singleton.it);
-
-    amxd_object_init_base(&base_template, amxd_object_template);
-    amxc_llist_append(&base_objects, &base_template.it);
-    amxc_llist_append(&base_singleton.derived_objects, &base_template.derived_from);
+    amxd_init_base();
 }
 
 DESTRUCTOR static void amxd_base_objects_cleanup(void) {
