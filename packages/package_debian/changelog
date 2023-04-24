@@ -1,3 +1,9 @@
+libamxd (4.4.4) unstable; urgency=medium
+
+  * access to DM LocalAgent. using amxb_get fail on EW
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 24 Apr 2023 11:15:17 +0000
+
 libamxd (4.4.3) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml

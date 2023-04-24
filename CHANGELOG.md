@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.4.4 - 2023-04-24(11:15:16 +0000)
+
+### Fixes
+
+- access to DM LocalAgent. using amxb_get fail on EW
+
 ## Release v4.4.3 - 2023-04-21(16:57:22 +0000)
 
 ### Changes
