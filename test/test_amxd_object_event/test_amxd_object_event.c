@@ -102,8 +102,13 @@ static void test_build_dm(void) {
     amxd_object_t* object = NULL;
     amxd_object_t* child_object = NULL;
     amxd_param_t* param = NULL;
+    amxc_var_t* event_data = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
+    amxc_var_new(&event_data);
+    amxc_var_set_type(event_data, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, event_data, "param1", "Text");
+    amxc_var_add_key(uint32_t, event_data, "param2", 100);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "MyRootObject"), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
@@ -127,6 +132,8 @@ static void test_build_dm(void) {
     assert_int_equal(amxd_object_add_param(child_object, param), 0);
     assert_int_equal(amxd_param_new(&param, "MyParam3", AMXC_VAR_ID_UINT32), 0);
     assert_int_equal(amxd_object_add_param(child_object, param), 0);
+    assert_int_equal(amxd_object_add_event(child_object, "MyEvent1!"), 0);
+    assert_int_equal(amxd_object_add_event_ext(child_object, "MyEvent2!", event_data), 0);
 }
 
 static int read_sig_alarm(void) {
@@ -284,6 +291,9 @@ void test_events_are_not_duplicated(UNUSED void** state) {
 
     assert_int_equal(amxd_object_new(&child_object, amxd_object_template, "MyTemplate"), 0);
     assert_int_equal(amxd_object_add_object(root, child_object), 0);
+    assert_int_equal(amxd_object_new(&child_object2, amxd_object_singleton, "MySubObject"), 0);
+    assert_int_equal(amxd_object_set_attr(child_object2, amxd_oattr_private, true), 0);
+    assert_int_equal(amxd_object_add_object(child_object, child_object2), 0);
     assert_int_equal(amxd_object_new(&child_object2, amxd_object_template, "MySubTemplate"), 0);
     assert_int_equal(amxd_object_add_object(child_object, child_object2), 0);
 
@@ -297,7 +307,90 @@ void test_events_are_not_duplicated(UNUSED void** state) {
     while(amxp_signal_read() == 0) {
     }
 
-    assert_int_equal(counter, 5); // 2 instance add + 3 object added
+    assert_int_equal(counter, 6); // 2 instance add + 4 object added
+
+    amxp_slot_disconnect_all(test_event_handler);
 
     amxd_trans_clean(&transaction);
+}
+
+void test_can_allocate_event_data(UNUSED void** state) {
+    amxc_var_t* event_data = NULL;
+    amxd_object_t* object = amxd_dm_findf(&dm, "MyRootObject.MyChildObject2.");
+    assert_non_null(object);
+
+    event_data = amxd_object_new_event_data(object, "MyEvent1!");
+    assert_non_null(event_data);
+
+    assert_int_equal(amxc_var_type_of(event_data), AMXC_VAR_ID_NULL);
+    amxc_var_delete(&event_data);
+
+    event_data = amxd_object_new_event_data(object, "MyEvent2!");
+    assert_non_null(event_data);
+    assert_int_equal(amxc_var_type_of(event_data), AMXC_VAR_ID_HTABLE);
+
+    amxc_var_delete(&event_data);
+}
+
+void test_allocate_event_data_fails_when_event_not_found(UNUSED void** state) {
+    amxc_var_t* event_data = NULL;
+    amxd_object_t* object = amxd_dm_findf(&dm, "MyRootObject.MyChildObject2.");
+    assert_non_null(object);
+
+    event_data = amxd_object_new_event_data(object, "MyEvent3!");
+    assert_null(event_data);
+
+    event_data = amxd_object_new_event_data(object, NULL);
+    assert_null(event_data);
+
+    event_data = amxd_object_new_event_data(object, "");
+    assert_null(event_data);
+
+    event_data = amxd_object_new_event_data(NULL, "MyEvent2!");
+    assert_null(event_data);
+}
+
+void test_can_send_event(UNUSED void** state) {
+    amxc_var_t* event_data = NULL;
+    uint32_t count = 0;
+    amxd_object_t* object = amxd_dm_findf(&dm, "MyRootObject.MyChildObject2.");
+    assert_non_null(object);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    event_data = amxd_object_new_event_data(object, "MyEvent2!");
+    amxd_object_emit_signal(object, "MyEvent2!", event_data);
+    amxc_var_delete(&event_data);
+
+    while(amxp_signal_read() == 0) {
+        count++;
+    }
+
+    assert_int_equal(count, 1);
+}
+
+
+
+void test_can_change_event_definition(UNUSED void** state) {
+    amxc_var_t* event_data = NULL;
+    amxd_object_t* object = amxd_dm_findf(&dm, "MyRootObject.MyChildObject2.");
+    assert_non_null(object);
+
+    assert_int_equal(amxd_object_add_event(object, "MyEvent2!"), 0);
+    event_data = amxd_object_new_event_data(object, "MyEvent2!");
+    assert_non_null(event_data);
+
+    assert_int_equal(amxc_var_type_of(event_data), AMXC_VAR_ID_NULL);
+    amxc_var_delete(&event_data);
+}
+
+void test_can_remove_event_definition(UNUSED void** state) {
+    amxc_var_t* event_data = NULL;
+    amxd_object_t* object = amxd_dm_findf(&dm, "MyRootObject.MyChildObject2.");
+    assert_non_null(object);
+
+    amxd_object_remove_event(object, "MyEvent2!");
+    event_data = amxd_object_new_event_data(object, "MyEvent2!");
+    assert_null(event_data);
 }

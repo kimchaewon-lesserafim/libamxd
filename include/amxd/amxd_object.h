@@ -847,8 +847,6 @@ amxc_llist_it_t* amxd_object_first_parameter(const amxd_object_t* const object) 
     return object == NULL ? NULL : amxc_llist_get_first(&object->parameters);
 }
 
-int amxd_object_add_event(amxd_object_t* const object, const char* event_name);
-
 #ifdef __cplusplus
 }
 #endif

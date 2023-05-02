@@ -175,7 +175,7 @@ void amxd_object_clean(amxd_object_t* const object) {
     amxc_llist_clean(&object->functions, amxd_object_free_func_it);
     amxc_llist_clean(&object->cb_fns, amxd_object_free_cb_it);
     amxc_array_clean(&object->mib_names, NULL);
-    amxc_llist_clean(&object->events, amxc_string_list_it_free);
+    amxc_var_clean(&object->events);
 
     if(amxc_llist_it_is_in_list(&object->derived_from)) {
         amxd_object_t* super = NULL;

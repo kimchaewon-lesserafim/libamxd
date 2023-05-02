@@ -337,8 +337,7 @@ void test_amxd_can_get_supported_template_object_events(UNUSED void** state) {
     assert_int_equal(amxd_object_invoke_function(templ, "_get_supported", &args, &retval), 0);
 
     amxc_var_dump(&retval, STDOUT_FILENO);
-    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_events.0"));
-    assert_string_equal(GETP_CHAR(&retval, "'Main.Template.{i}.'.supported_events.0"), "MyEvent!");
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_events.'MyEvent!'"));
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);

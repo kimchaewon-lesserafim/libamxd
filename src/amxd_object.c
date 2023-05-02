@@ -412,21 +412,3 @@ amxd_object_t* amxd_object_get_base(const amxd_object_t* const object) {
 exit:
     return base;
 }
-
-int amxd_object_add_event(amxd_object_t* const object, const char* event_name) {
-    int retval = -1;
-    amxc_string_t* ename = NULL;
-
-    when_failed(amxc_string_new(&ename, 0), exit);
-    when_failed(amxc_string_setf(ename, "%s", event_name), exit);
-
-    when_failed(amxc_llist_append(&object->events, &ename->it), exit);
-
-    retval = 0;
-
-exit:
-    if(retval != 0) {
-        amxc_string_delete(&ename);
-    }
-    return retval;
-}

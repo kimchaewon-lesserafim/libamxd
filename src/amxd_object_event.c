@@ -362,3 +362,64 @@ exit:
     return status;
 
 }
+
+amxd_status_t amxd_object_add_event_ext(amxd_object_t* const object,
+                                        const char* event_name,
+                                        amxc_var_t* event_data) {
+    amxd_status_t retval = amxd_status_unknown_error;
+    amxd_dm_t* dm = amxd_object_get_dm(object);
+
+    when_null(dm, exit);
+
+    if(event_data != NULL) {
+        when_failed(amxc_var_set_key(&object->events,
+                                     event_name,
+                                     event_data,
+                                     AMXC_VAR_FLAG_DEFAULT | AMXC_VAR_FLAG_UPDATE), exit);
+    } else {
+        amxc_var_t* event = amxc_var_get_key(&object->events,
+                                             event_name,
+                                             AMXC_VAR_FLAG_DEFAULT);
+        if(event == NULL) {
+            when_null(amxc_var_add_new_key(&object->events,
+                                           event_name), exit);
+        } else {
+            amxc_var_set_type(event, AMXC_VAR_ID_NULL);
+        }
+    }
+
+    amxp_sigmngr_add_signal(&dm->sigmngr, event_name);
+    retval = amxd_status_ok;
+
+exit:
+    if(retval != amxd_status_ok) {
+        amxc_var_delete(&event_data);
+    }
+    return retval;
+}
+
+amxd_status_t amxd_object_add_event(amxd_object_t* const object,
+                                    const char* event_name) {
+    return amxd_object_add_event_ext(object, event_name, NULL);
+}
+
+void amxd_object_remove_event(amxd_object_t* const object,
+                              const char* event_name) {
+    amxc_var_t* event = amxc_var_get_key(&object->events,
+                                         event_name,
+                                         AMXC_VAR_FLAG_DEFAULT);
+    amxc_var_delete(&event);
+}
+
+amxc_var_t* amxd_object_new_event_data(amxd_object_t* const object,
+                                       const char* event_name) {
+    amxc_var_t* data = NULL;
+
+    when_null(object, exit);
+    when_str_empty(event_name, exit);
+
+    data = amxc_var_get_key(&object->events, event_name, AMXC_VAR_FLAG_COPY);
+
+exit:
+    return data;
+}

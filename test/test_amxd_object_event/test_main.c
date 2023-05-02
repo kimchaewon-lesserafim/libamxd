@@ -71,6 +71,11 @@ int main(void) {
         cmocka_unit_test(test_only_one_periodic_inform_per_object),
         cmocka_unit_test(test_timer_stops_when_object_is_destroyed),
         cmocka_unit_test(test_events_are_not_duplicated),
+        cmocka_unit_test(test_can_allocate_event_data),
+        cmocka_unit_test(test_allocate_event_data_fails_when_event_not_found),
+        cmocka_unit_test(test_can_send_event),
+        cmocka_unit_test(test_can_change_event_definition),
+        cmocka_unit_test(test_can_remove_event_definition),
     };
     return cmocka_run_group_tests(tests, test_object_event_setup, test_object_event_teardown);
 }

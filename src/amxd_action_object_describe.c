@@ -228,18 +228,43 @@ static amxd_status_t amxd_describe_instances(amxd_object_t* object,
     amxd_status_t status = amxd_status_ok;
     amxc_var_t* data = NULL;
 
-    if(amxd_object_get_type(object) != amxd_object_template) {
-        goto exit;
-    }
-
     data = amxc_var_add_key(amxc_llist_t, retval, "instances", NULL);
     amxc_llist_for_each(it, (&object->instances)) {
         amxd_object_t* child = amxc_llist_it_get_data(it, amxd_object_t, it);
         amxc_var_add(cstring_t, data, amxd_object_get_name(child, AMXD_OBJECT_INDEXED));
     }
 
-exit:
     return status;
+}
+
+static void amxd_add_event_params(amxc_var_t* event, amxc_var_t* params, const char* name) {
+    amxc_string_t full_name;
+    amxc_string_init(&full_name, 0);
+
+    amxc_var_for_each(param, event) {
+        const char* param_name = amxc_var_key(param);
+        if((name != NULL) && (*name != 0)) {
+            amxc_string_setf(&full_name, "%s.%s", name, param_name);
+        } else {
+            amxc_string_set(&full_name, param_name);
+        }
+        if(amxc_var_type_of(param) == AMXC_VAR_ID_HTABLE) {
+            amxd_add_event_params(param, params, amxc_string_get(&full_name, 0));
+        } else {
+            amxc_var_add(cstring_t, params, amxc_string_get(&full_name, 0));
+        }
+    }
+
+    amxc_string_clean(&full_name);
+}
+
+static void amxd_add_event_descriptions(amxd_object_t* object,
+                                        amxc_var_t* events) {
+    amxc_var_for_each(event, (&object->events)) {
+        const char* ename = amxc_var_key(event);
+        amxc_var_t* params = amxc_var_add_key(amxc_llist_t, events, ename, NULL);
+        amxd_add_event_params(event, params, NULL);
+    }
 }
 
 static amxd_status_t amxd_describe_events(amxd_object_t* object,
@@ -248,11 +273,8 @@ static amxd_status_t amxd_describe_events(amxd_object_t* object,
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* data = NULL;
 
-    data = amxc_var_add_key(amxc_llist_t, retval, "events", NULL);
-    amxc_llist_for_each(it, (&object->events)) {
-        amxc_string_t* ename = amxc_string_from_llist_it(it);
-        amxc_var_add(cstring_t, data, amxc_string_get(ename, 0));
-    }
+    data = amxc_var_add_key(amxc_htable_t, retval, "events", NULL);
+    amxd_add_event_descriptions(object, data);
 
     if(amxd_object_get_type(object) == amxd_object_instance) {
         object = amxd_object_get_parent(object);
@@ -260,10 +282,7 @@ static amxd_status_t amxd_describe_events(amxd_object_t* object,
         object = amxd_object_get_base(object);
     }
     while(object != NULL) {
-        amxc_llist_for_each(it, (&object->events)) {
-            amxc_string_t* ename = amxc_string_from_llist_it(it);
-            amxc_var_add(cstring_t, data, amxc_string_get(ename, 0));
-        }
+        amxd_add_event_descriptions(object, data);
         object = amxd_object_get_base(object);
     }
 

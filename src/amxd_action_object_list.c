@@ -213,9 +213,9 @@ static amxd_status_t amxd_action_list_events(amxd_object_t* const object,
     amxd_status_t status = amxd_status_unknown_error;
     amxd_object_t* base = NULL;
 
-    amxc_llist_for_each(it, (&object->events)) {
-        amxc_string_t* ename = amxc_string_from_llist_it(it);
-        amxc_var_add(cstring_t, retval, amxc_string_get(ename, 0));
+    amxc_var_for_each(event, (&object->events)) {
+        const char* ename = amxc_var_key(event);
+        amxc_var_add(cstring_t, retval, ename);
     }
 
     if(amxd_object_get_type(object) == amxd_object_instance) {
@@ -224,9 +224,9 @@ static amxd_status_t amxd_action_list_events(amxd_object_t* const object,
         base = amxd_object_get_base(object);
     }
     while(base != NULL) {
-        amxc_llist_for_each(it, (&base->events)) {
-            amxc_string_t* ename = amxc_string_from_llist_it(it);
-            amxc_var_add(cstring_t, retval, amxc_string_get(ename, 0));
+        amxc_var_for_each(event, (&base->events)) {
+            const char* ename = amxc_var_key(event);
+            amxc_var_add(cstring_t, retval, ename);
         }
         base = amxd_object_get_base(base);
     }

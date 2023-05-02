@@ -496,7 +496,8 @@ void PRIVATE amxd_object_init_base(amxd_object_t* const object,
     amxc_llist_init(&object->instances);
     amxc_llist_init(&object->functions);
     amxc_llist_init(&object->parameters);
-    amxc_llist_init(&object->events);
+    amxc_var_init(&object->events);
+    amxc_var_set_type(&object->events, AMXC_VAR_ID_HTABLE);
 
     amxc_llist_init(&object->cb_fns);
 
@@ -683,5 +684,7 @@ CONSTRUCTOR static void amxd_base_objects_init(void) {
 
 DESTRUCTOR static void amxd_base_objects_cleanup(void) {
     amxc_llist_clean(&base_singleton.functions, amxd_object_free_func_it);
+    amxc_var_clean(&base_singleton.events);
     amxc_llist_clean(&base_template.functions, amxd_object_free_func_it);
+    amxc_var_clean(&base_template.events);
 }
