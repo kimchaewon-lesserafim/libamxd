@@ -73,5 +73,6 @@ void test_allocate_event_data_fails_when_event_not_found(void** state);
 void test_can_send_event(void** state);
 void test_can_change_event_definition(void** state);
 void test_can_remove_event_definition(void** state);
+void test_event_changed_is_send(void** state);
 
 #endif // __TEST_AMXD_OBJECT_EVENT_H__

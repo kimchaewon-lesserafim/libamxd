@@ -182,27 +182,35 @@ static amxd_object_t* amxd_trans_select_instance(amxd_object_t* object,
 static void amxd_trans_revert_write(amxd_object_t* object,
                                     amxd_trans_t* rollback,
                                     amxc_var_t* data) {
+    const char* param_fields[] = {
+        "parameters",
+        "oparameters",
+        NULL
+    };
     amxd_trans_action_t* action = amxd_trans_new_action(rollback, action_object_write);
     amxc_var_t* revert_params = NULL;
     amxc_var_t* params = NULL;
-
+    int index = 0;
     amxc_var_add_key(bool, &action->data, "set_read_only", true);
     amxc_var_add_key(uint32_t, &action->data, "access", amxd_dm_access_private);
     revert_params = amxc_var_add_key(amxc_htable_t, &action->data, "parameters", NULL);
-    params = GET_ARG(data, "parameters");
-    amxc_var_for_each(param, params) {
-        amxd_param_t* param_def = amxd_object_get_param_def(object, amxc_var_key(param));
-        if(param_def == NULL) {
-            amxc_var_set_type(revert_params, AMXC_VAR_ID_HTABLE);
-            amxd_object_get_params_filtered(object,
-                                            revert_params,
-                                            "attributes.volatile==false",
-                                            amxd_dm_access_private);
-            break;
+    while(param_fields[index] != NULL) {
+        params = GET_ARG(data, param_fields[index]);
+        amxc_var_for_each(param, params) {
+            amxd_param_t* param_def = amxd_object_get_param_def(object, amxc_var_key(param));
+            if(param_def == NULL) {
+                amxc_var_set_type(revert_params, AMXC_VAR_ID_HTABLE);
+                amxd_object_get_params_filtered(object,
+                                                revert_params,
+                                                "attributes.volatile==false",
+                                                amxd_dm_access_private);
+                break;
+            }
+            if(!amxd_param_is_attr_set(param_def, amxd_pattr_variable)) {
+                amxc_var_set_key(revert_params, param_def->name, &param_def->value, AMXC_VAR_FLAG_COPY);
+            }
         }
-        if(!amxd_param_is_attr_set(param_def, amxd_pattr_variable)) {
-            amxc_var_set_key(revert_params, param_def->name, &param_def->value, AMXC_VAR_FLAG_COPY);
-        }
+        index++;
     }
 }
 

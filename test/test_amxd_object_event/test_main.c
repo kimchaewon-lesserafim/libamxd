@@ -76,6 +76,7 @@ int main(void) {
         cmocka_unit_test(test_can_send_event),
         cmocka_unit_test(test_can_change_event_definition),
         cmocka_unit_test(test_can_remove_event_definition),
+        cmocka_unit_test(test_event_changed_is_send),
     };
     return cmocka_run_group_tests(tests, test_object_event_setup, test_object_event_teardown);
 }

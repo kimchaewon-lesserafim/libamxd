@@ -370,8 +370,6 @@ void test_can_send_event(UNUSED void** state) {
     assert_int_equal(count, 1);
 }
 
-
-
 void test_can_change_event_definition(UNUSED void** state) {
     amxc_var_t* event_data = NULL;
     amxd_object_t* object = amxd_dm_findf(&dm, "MyRootObject.MyChildObject2.");
@@ -393,4 +391,48 @@ void test_can_remove_event_definition(UNUSED void** state) {
     amxd_object_remove_event(object, "MyEvent2!");
     event_data = amxd_object_new_event_data(object, "MyEvent2!");
     assert_null(event_data);
+}
+
+void test_event_changed_is_send(UNUSED void** state) {
+    amxd_trans_t transaction;
+    int counter = 0;
+    amxc_var_t data;
+    amxc_var_t* params = NULL;
+
+    amxp_slot_connect(&dm.sigmngr, "dm:object-changed", NULL, test_event_handler, &counter);
+
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    assert_int_equal(amxd_trans_select_pathf(&transaction, "MyRootObject.MyChildObject2."), 0);
+    assert_int_equal(amxd_trans_set_value(cstring_t, &transaction, "MyParam1", "Hello world"), 0);
+    assert_int_equal(amxd_trans_set_value(bool, &transaction, "MyParam2", true), 0);
+    amxd_trans_dump(&transaction, STDOUT_FILENO, false);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+    assert_int_equal(counter, 1);
+    counter = 0;
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &data, "access", amxd_dm_access_public);
+    amxc_var_add_key(bool, &data, "set_read_only", false);
+    params = amxc_var_add_key(amxc_htable_t, &data, "oparameters", NULL);
+    amxc_var_add_key(cstring_t, params, "MyParam1", "Hello Universe");
+    amxc_var_add_key(bool, params, "MyParam2", false);
+
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    assert_int_equal(amxd_trans_select_pathf(&transaction, "MyRootObject.MyChildObject2."), 0);
+    amxd_trans_add_action(&transaction, action_object_write, &data);
+    amxd_trans_dump(&transaction, STDOUT_FILENO, false);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+    assert_int_equal(counter, 1);
+
+    amxc_var_clean(&data);
+    amxp_slot_disconnect(&dm.sigmngr, "dm:object-changed", test_event_handler);
 }
