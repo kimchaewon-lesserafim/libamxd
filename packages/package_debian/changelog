@@ -1,3 +1,10 @@
+libamxd (5.0.0) unstable; urgency=medium
+
+  * gsdm missing arguments for commands and events
+  * [AMX] Changing optional parameters gives no events
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 03 May 2023 06:26:40 +0000
+
 libamxd (4.4.4) unstable; urgency=medium
 
   * access to DM LocalAgent. using amxb_get fail on EW

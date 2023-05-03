@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.0.0 - 2023-05-03(06:26:39 +0000)
+
+### Breaking
+
+- gsdm missing arguments for commands and events
+
+### Fixes
+
+- [AMX] Changing optional parameters gives no events
+
 ## Release v4.4.4 - 2023-04-24(11:15:16 +0000)
 
 ### Fixes
