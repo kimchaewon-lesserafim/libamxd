@@ -162,6 +162,33 @@ void test_amxd_set_counter(UNUSED void** state) {
     amxd_dm_clean(&dm);
 }
 
+void test_amxd_set_predefined_counter(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* parent = NULL;
+    amxd_param_t* counter = NULL;
+
+    template = test_build_dm();
+    parent = amxd_object_get_parent(template);
+
+    assert_int_equal(amxd_param_new(&counter, "MyCounter", AMXC_VAR_ID_UINT32), 0);
+    amxd_param_set_attr(counter, amxd_pattr_counter, true);
+    assert_int_equal(amxd_object_add_param(parent, counter), 0);
+
+    assert_int_equal(amxd_object_set_counter(template, "MyCounter"), 0);
+
+    amxd_dm_clean(&dm);
+
+    template = test_build_dm();
+    parent = amxd_object_get_parent(template);
+
+    assert_int_equal(amxd_param_new(&counter, "MyCounter", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(parent, counter), 0);
+
+    assert_int_not_equal(amxd_object_set_counter(template, "MyCounter"), 0);
+
+    amxd_dm_clean(&dm);
+}
+
 void test_amxd_set_counter_invalid(UNUSED void** state) {
     amxd_object_t* template = NULL;
     amxd_object_t* main_obj = NULL;

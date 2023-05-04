@@ -63,5 +63,7 @@
 
 void test_amxd_param_add_action_cb(void** state);
 void test_amxd_param_remove_action_cb(void** state);
+void test_amxd_param_disable_action_cb(void** state);
+void test_amxd_param_action_data(void** state);
 
 #endif // __TEST_AMXD_PARAMETER_ACTION_H__

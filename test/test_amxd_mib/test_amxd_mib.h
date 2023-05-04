@@ -73,6 +73,8 @@ void test_add_mib_to_object_fails_when_leads_to_function_duplicate(void** state)
 void test_add_mib_can_override_function(void** state);
 void test_add_mib_function_inherits_argument_attrs(void** state);
 void test_add_mib_to_instance(void** state);
+void test_add_mib_using_transaction(void** state);
+void test_add_mib_to_template(void** state);
 void test_mib_not_removed_when_not_added(void** state);
 void test_mib_events(void** state);
 void test_add_mib_object_can_be_read_using_name_path(void** state);

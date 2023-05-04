@@ -454,11 +454,9 @@ amxd_status_t amxd_function_describe(amxd_function_t* const func,
 
     table = amxc_var_add_key(amxc_llist_t, value, "flags", NULL);
     if(func->flags != NULL) {
-        const amxc_htable_t* ht_flags = amxc_var_constcast(amxc_htable_t, func->flags);
-        amxc_htable_iterate(it, ht_flags) {
-            amxc_var_t* flag = amxc_var_from_htable_it(it);
+        amxc_var_for_each(flag, func->flags) {
             if(amxc_var_dyncast(bool, flag)) {
-                amxc_var_add(cstring_t, table, amxc_htable_it_get_key(it));
+                amxc_var_add(cstring_t, table, amxc_var_key(flag));
             }
         }
     }

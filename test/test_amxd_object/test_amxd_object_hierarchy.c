@@ -421,6 +421,9 @@ void test_amxd_object_get_path(UNUSED void** state) {
     amxd_object_t* child2 = NULL;
     amxd_object_t* instance_child2 = NULL;
     amxd_object_t* instance = NULL;
+    amxc_llist_t paths;
+
+    amxc_llist_init(&paths);
 
     assert_int_equal(amxd_dm_init(&dm), 0);
 
@@ -438,6 +441,14 @@ void test_amxd_object_get_path(UNUSED void** state) {
 
     path = amxd_object_get_path(child1, AMXD_OBJECT_NAMED);
     assert_string_equal(path, "parent.child");
+    free(path);
+
+    path = amxd_object_get_rel_path(child1, parent, AMXD_OBJECT_NAMED);
+    assert_string_equal(path, "child");
+    free(path);
+
+    path = amxd_object_get_rel_path(child1, child1, AMXD_OBJECT_NAMED);
+    assert_null(path);
     free(path);
 
     path = amxd_object_get_path(child2, AMXD_OBJECT_NAMED);
@@ -500,7 +511,19 @@ void test_amxd_object_get_path(UNUSED void** state) {
     assert_string_equal(path, "parent.child.[sub-child].sub-child");
     free(path);
 
+    child2 = amxd_dm_findf(&dm, "parent.child.{i}.sub-child.");
+    assert_non_null(child2);
+    child2 = amxd_dm_findf(&dm, "parent.{i}.1.sub-child.");
+    assert_null(child2);
+
+    child1 = amxd_dm_findf(&dm, "parent.child.");
+    assert_non_null(child1);
+    child2 = amxd_object_findf(child1, ".sub-child.");
+    assert_non_null(child2);
+    assert_int_equal(amxd_object_resolve_pathf(child1, &paths, ".sub2-child."), 0);
+
     assert_ptr_equal(amxd_object_get_path(NULL, 0), NULL);
+    amxc_llist_clean(&paths, amxc_string_list_it_free);
 
     amxd_dm_clean(&dm);
 }

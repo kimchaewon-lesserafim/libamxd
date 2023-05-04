@@ -569,7 +569,7 @@ const char* amxd_dm_signal_get_path(amxd_dm_t* const dm,
     when_null(dm, exit);
     when_null(signal_data, exit);
 
-    object_path = amxc_var_get_key(signal_data, "object", 0);
+    object_path = amxc_var_get_key(signal_data, "path", 0);
 
 exit:
     return amxc_var_constcast(cstring_t, object_path);

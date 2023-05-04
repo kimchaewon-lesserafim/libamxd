@@ -63,6 +63,7 @@
 #endif
 
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 #include <ctype.h>
 
@@ -131,9 +132,8 @@ amxd_object_t* amxd_object_find(amxd_object_t* const object,
     amxd_object_t* result = object;
     amxd_object_t* child = NULL;
     size_t length = strlen(path);
-    if(length == 0) {
-        goto exit;
-    }
+    when_true(length == 0, exit);
+
     child = amxd_object_get_child(result, path);
     if(child != NULL) {
         result = child;
@@ -159,12 +159,8 @@ amxd_object_t* amxd_template_find_instance(amxd_object_t* templ,
     int length = 0;
     int offset = 0;
 
-    if(str_part[0] == '.') {
-        offset = 1;
-    }
-
     length = strlen(str_part);
-    tmp = amxd_template_find(templ, key_path, str_part + offset, status);
+    tmp = amxd_template_find(templ, key_path, str_part, status);
     if(tmp != NULL) {
         result = tmp;
         goto exit;
@@ -280,17 +276,13 @@ amxd_status_t amxd_template_add_matching_instances(amxd_object_t* object,
 
     status = amxd_status_ok;
     object = amxd_object_find_instance(object, &expr);
-    if(expr.status != amxp_expr_status_ok) {
-        status = amxd_status_invalid_path;
-        goto exit_clean;
-    }
+
     while(object != NULL) {
         status = amxd_resolve_add_path_or_continue(object, key_path, paths, part->next);
         when_failed_status(status, exit, amxp_expr_clean(&expr));
         object = amxd_object_find_next_instance(object, &expr);
     }
 
-exit_clean:
     amxp_expr_clean(&expr);
 
 exit:
@@ -393,9 +385,6 @@ amxd_object_t* amxd_object_find_internal(amxd_object_t* const object,
             }
             break;
         case '.':
-            if(str_part[1] != 0) {
-                result = amxd_object_find(result, key_path, str_part + 1, status);
-            }
             break;
         case '^':
             result = amxd_object_get_parent(result);

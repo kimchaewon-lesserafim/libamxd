@@ -70,6 +70,7 @@ void test_amxd_function_copy_invalid(void** state);
 void test_amxd_function_get_owner_invalid(void** state);
 void test_amxd_function_get_base(void** state);
 void test_amxd_function_get_base_invalid(void** state);
+void test_amxd_can_call_base(void** state);
 void test_amxd_function_get_name_invalid(void** state);
 void test_amxd_function_attributes(void** state);
 void test_amxd_function_are_args_valid(void** state);

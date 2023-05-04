@@ -111,3 +111,82 @@ void test_amxd_root_has_get_function(UNUSED void** state) {
     amxc_var_clean(&ret);
     amxd_dm_clean(&dm);
 }
+
+void test_amxd_root_has_exec_function(UNUSED void** state) {
+    amxd_dm_t dm;
+    amxd_object_t* root = NULL;
+    amxd_object_t* object = NULL;
+    amxd_function_t* func = NULL;
+    amxc_var_t args;
+    amxc_var_t ret;
+
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_init(&ret);
+
+    amxd_dm_init(&dm);
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "MyRoot"), 0);
+    assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
+
+    root = amxd_dm_get_root(&dm);
+    assert_non_null(root);
+
+    func = amxd_object_get_function(root, "_get");
+    assert_non_null(func);
+
+    amxc_var_add_key(cstring_t, &args, "rel_path", "MyRoot.");
+    amxc_var_add_key(cstring_t, &args, "method", "_get");
+    assert_int_equal(amxd_object_invoke_function(root, "_exec", &args, &ret), amxd_status_ok);
+
+    amxc_var_dump(&ret, STDOUT_FILENO);
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+    amxd_dm_clean(&dm);
+}
+
+void test_amxd_exec_function_fails_when_rel_path_does_not_exists(UNUSED void** state) {
+    amxd_dm_t dm;
+    amxd_object_t* root = NULL;
+    amxd_object_t* object = NULL;
+    amxd_function_t* func = NULL;
+    amxc_var_t args;
+    amxc_var_t* method_args = NULL;
+    amxc_var_t ret;
+
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_init(&ret);
+
+    amxd_dm_init(&dm);
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "MyRoot"), 0);
+    assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
+
+    root = amxd_dm_get_root(&dm);
+    assert_non_null(root);
+
+    func = amxd_object_get_function(root, "_get");
+    assert_non_null(func);
+
+    amxc_var_add_key(cstring_t, &args, "rel_path", "Does.Not.Exists.");
+    amxc_var_add_key(cstring_t, &args, "method", "_get");
+    assert_int_not_equal(amxd_object_invoke_function(root, "_exec", &args, &ret), amxd_status_ok);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "rel_path", "MyRoot.");
+    amxc_var_add_key(cstring_t, &args, "method", "_get");
+    method_args = amxc_var_add_key(amxc_htable_t, &args, "args", NULL);
+    amxc_var_add_key(uint32_t, method_args, "depth", 0);
+    assert_int_equal(amxd_object_invoke_function(root, "_exec", &args, &ret), amxd_status_ok);
+    amxc_var_dump(&ret, STDOUT_FILENO);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "method", "_get");
+    method_args = amxc_var_add_key(amxc_htable_t, &args, "args", NULL);
+    amxc_var_add_key(uint32_t, method_args, "depth", 0);
+    assert_int_not_equal(amxd_object_invoke_function(root, "_exec", &args, &ret), amxd_status_ok);
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+    amxd_dm_clean(&dm);
+}

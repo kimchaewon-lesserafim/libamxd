@@ -78,6 +78,7 @@ void test_get_depth(void** state);
 void test_is_instance_path(void** state);
 void test_remove_last_can_update_path_type(void** state);
 void test_can_append_path(void** state);
+void test_can_prepend_path(void** state);
 void test_can_get_last_from_path(void** state);
 void test_can_parse_reference_path(void** state);
 void test_can_get_index_of_reference(void** state);

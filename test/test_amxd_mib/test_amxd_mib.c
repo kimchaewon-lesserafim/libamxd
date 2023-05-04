@@ -79,6 +79,7 @@
 #include <amxd/amxd_function.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_mib.h>
+#include <amxd/amxd_transaction.h>
 
 #include <amxd_priv.h>
 
@@ -99,6 +100,34 @@ static void test_event_handler(const char* const sig_name,
     if(strcmp(sig_name, "dm:mib-removed") == 0) {
         (*counter)--;
     }
+}
+
+static amxd_status_t test_mib_cleanup_data(amxd_object_t* const object,
+                                           amxd_param_t* const param,
+                                           amxd_action_t reason,
+                                           UNUSED const amxc_var_t* const args,
+                                           UNUSED amxc_var_t* const retval,
+                                           void* priv) {
+    amxd_status_t status = amxd_status_ok;
+    amxc_var_t* data = (amxc_var_t*) priv;
+
+    // action private data must not be removed when the action is used
+    // on derivced objects.
+    // only remove action data when the action is owned by the object or
+    // parameter on which the action is called.
+    if(reason == action_object_destroy) {
+        if(amxd_object_has_action_cb(object, reason, test_mib_cleanup_data)) {
+            amxc_var_delete(&data);
+            amxd_object_set_action_cb_data(object, reason, test_mib_cleanup_data, NULL);
+        }
+    } else {
+        if(amxd_param_has_action_cb(param, reason, test_mib_cleanup_data)) {
+            amxc_var_delete(&data);
+            amxd_param_set_action_cb_data(param, reason, test_mib_cleanup_data, NULL);
+        }
+    }
+
+    return status;
 }
 
 static amxd_object_t* test_build_dm(void) {
@@ -178,6 +207,7 @@ void test_can_define_and_store_mib(UNUSED void** state) {
 void test_can_add_remove_mib_to_from_object(UNUSED void** state) {
     amxd_object_t* mib = NULL;
     amxd_object_t* object = NULL;
+    amxd_object_t* mibobject = NULL;
     amxd_object_t* child = NULL;
     amxd_param_t* param = NULL;
     amxd_function_t* func = NULL;
@@ -213,6 +243,13 @@ void test_can_add_remove_mib_to_from_object(UNUSED void** state) {
 
     assert_int_equal(amxd_object_add_mib(object, "TestMib"), 0);
     assert_int_not_equal(amxd_object_add_mib(object, "TestMib"), 0);
+    func = amxd_object_get_function(object, "MibFunc1");
+    amxd_function_delete(&func);
+    param = amxd_object_get_param_def(object, "MibParam1");
+    amxd_param_delete(&param);
+    mibobject = amxd_object_get_child(object, "MibObject");
+    amxd_object_delete(&mibobject);
+    assert_int_equal(amxd_object_remove_mib(object, "TestMib"), 0);
 
     amxd_dm_clean(&dm);
 }
@@ -482,7 +519,11 @@ void test_add_mib_to_instance(UNUSED void** state) {
     amxd_object_t* object = NULL;
     amxd_object_t* instance = NULL;
     amxd_param_t* param = NULL;
+    amxc_var_t* data = NULL;
+    amxd_function_t* func = NULL;
 
+    amxc_var_new(&data);
+    amxc_var_set(uint32_t, data, 0);
     test_build_dm();
 
     object = amxd_dm_findf(&dm, "TestObject.TemplObject");
@@ -494,6 +535,16 @@ void test_add_mib_to_instance(UNUSED void** state) {
     assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
     assert_int_equal(amxd_param_new(&param, "MibParam1", AMXC_VAR_ID_UINT32), 0);
     assert_int_equal(amxd_object_add_param(mib, param), 0);
+    assert_int_equal(amxd_param_new(&param, "MibParamB", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_minimum, data), 0);
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_destroy, test_mib_cleanup_data, data), 0);
+    assert_int_equal(amxd_object_add_param(mib, param), 0);
+    amxd_function_new(&func, "Func1", AMXC_VAR_ID_CSTRING, NULL);
+    amxd_function_set_attr(func, amxd_fattr_template, true);
+    assert_int_equal(amxd_object_add_function(mib, func), 0);
+    amxd_function_new(&func, "Func2", AMXC_VAR_ID_CSTRING, NULL);
+    amxd_function_set_attr(func, amxd_fattr_instance, true);
+    assert_int_equal(amxd_object_add_function(mib, func), 0);
     assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
 
     assert_int_equal(amxd_mib_new(&mib, "TestMib2"), 0);
@@ -511,6 +562,83 @@ void test_add_mib_to_instance(UNUSED void** state) {
     assert_int_equal(amxd_object_add_mib(instance, "TestMib2"), 0);
     param = amxd_object_get_param_def(instance, "MibParam2");
     assert_null(param);
+
+    amxd_dm_clean(&dm);
+}
+
+void test_add_mib_using_transaction(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_param_t* param = NULL;
+    amxd_object_t* object = NULL;
+    amxd_trans_t transaction;
+
+    test_build_dm();
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib1"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    assert_int_equal(amxd_param_new(&param, "MibParam1", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(mib, param), 0);
+    assert_int_equal(amxd_param_new(&param, "MibParamB", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(mib, param), 0);
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    assert_int_equal(amxd_trans_select_pathf(&transaction, "TestObject.TemplObject."), 0);
+    assert_int_equal(amxd_trans_add_inst(&transaction, 0, NULL), 0);
+    assert_int_equal(amxd_trans_add_mib(&transaction, "TestMib1"), 0);
+    assert_int_equal(amxd_trans_set_value(cstring_t, &transaction, "Param1", "Test"), 0);
+    amxd_trans_dump(&transaction, STDOUT_FILENO, false);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+
+    object = amxd_dm_findf(&dm, "TestObject.TemplObject.1.");
+    assert_non_null(object);
+    param = amxd_object_get_param_def(object, "MibParam1");
+    assert_non_null(param);
+
+    amxd_trans_clean(&transaction);
+
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    amxd_trans_select_pathf(&transaction, "TestObject.TemplObject.1.");
+    assert_int_equal(amxd_trans_set_value(uint32_t, &transaction, "MibParam1", 102), 0);
+    assert_int_equal(amxd_trans_add_mib(&transaction, "TestMib1"), 0);
+    amxd_trans_dump(&transaction, STDOUT_FILENO, true);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+
+    amxd_trans_clean(&transaction);
+    amxd_dm_clean(&dm);
+}
+
+void test_add_mib_to_template(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_param_t* param = NULL;
+    amxd_function_t* func = NULL;
+
+    test_build_dm();
+
+    object = amxd_dm_findf(&dm, "TestObject.TemplObject");
+    assert_ptr_not_equal(object, NULL);
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib1"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    assert_int_equal(amxd_param_new(&param, "MibParam1", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(mib, param), 0);
+
+    amxd_function_new(&func, "Func2", AMXC_VAR_ID_CSTRING, NULL);
+    amxd_function_set_attr(func, amxd_fattr_instance, true);
+    assert_int_equal(amxd_object_add_function(mib, func), 0);
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+
+    assert_int_equal(amxd_object_add_mib(object, "TestMib1"), 0);
+    param = amxd_object_get_param_def(object, "MibParam1");
+    assert_non_null(param);
+
+    assert_int_equal(amxd_object_new_instance(&instance, object, NULL, 0, NULL), 0);
+    param = amxd_object_get_param_def(instance, "MibParam1");
+    assert_non_null(param);
 
     amxd_dm_clean(&dm);
 }

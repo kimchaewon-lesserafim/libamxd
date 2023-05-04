@@ -142,8 +142,14 @@ void test_amxd_parameter_copy(UNUSED void** state) {
     assert_int_equal(cparam->attr.read_only, 0);
     assert_int_equal(cparam->attr.persistent, 0);
     assert_int_equal(cparam->attr.variable, 0);
-    amxd_param_delete(&param);
     amxd_param_delete(&cparam);
+
+    amxd_param_set_flag(param, "TestFlag");
+    assert_int_equal(amxd_param_copy(&cparam, param), 0);
+    assert_true(amxd_param_has_flag(cparam, "TestFlag"));
+
+    amxd_param_delete(&cparam);
+    amxd_param_delete(&param);
 }
 
 void test_amxd_parameter_copy_invalid(UNUSED void** state) {

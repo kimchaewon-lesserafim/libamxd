@@ -64,7 +64,9 @@
 void test_amxd_object_add_action_cb(void** state);
 void test_amxd_object_add_action_cb_invalid_args(void** state);
 void test_amxd_object_remove_action_cb(void** state);
+void test_amxd_object_disable_action_cb(void** state);
 void test_amxd_object_remove_action_cb_invalid_args(void** state);
+void test_amxd_object_action_cb_data(void** state);
 
 void test_amxd_object_recursive_set(void** state);
 void test_amxd_object_recursive_del_inst_valid(void** state);

@@ -93,11 +93,8 @@ static void amxd_add_result(amxd_object_t* object,
         const char* param_name = amxc_var_key(param);
         amxc_var_take_it(param);
         if(status != amxd_status_ok) {
-            if(amxc_var_type_of(param) != AMXC_VAR_ID_HTABLE) {
-                amxc_var_delete(&param);
-                continue;
-            }
-            if(!GET_BOOL(param, "required")) {
+            if(!GET_BOOL(param, "required") ||
+               (amxc_var_type_of(param) != AMXC_VAR_ID_HTABLE)) {
                 amxc_var_delete(&param);
                 continue;
             }

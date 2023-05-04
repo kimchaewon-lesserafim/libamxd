@@ -79,6 +79,8 @@ int main(void) {
         cmocka_unit_test(test_add_mib_can_override_function),
         cmocka_unit_test(test_add_mib_function_inherits_argument_attrs),
         cmocka_unit_test(test_add_mib_to_instance),
+        cmocka_unit_test(test_add_mib_using_transaction),
+        cmocka_unit_test(test_add_mib_to_template),
         cmocka_unit_test(test_mib_not_removed_when_not_added),
         cmocka_unit_test(test_mib_events),
         cmocka_unit_test(test_add_mib_object_can_be_read_using_name_path),

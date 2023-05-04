@@ -85,20 +85,19 @@ static amxd_status_t amxd_function_arg_init(amxd_func_arg_t* const arg,
     if((type == AMXC_VAR_ID_ANY) ||
        ( amxc_var_get_type(type) != NULL)) {
         arg->name = strdup(name);
-        when_null(arg->name, exit);
+        if(arg->name != NULL) {
+            arg->attr.in = 0;
+            arg->attr.out = 0;
+            arg->attr.mandatory = 0;
+            arg->attr.strict = 0;
 
-        arg->attr.in = 0;
-        arg->attr.out = 0;
-        arg->attr.mandatory = 0;
-        arg->attr.strict = 0;
-
-        amxc_var_init(&arg->default_value);
-        amxc_var_copy(&arg->default_value, default_value);
-        arg->type = type;
-        retval = amxd_status_ok;
+            amxc_var_init(&arg->default_value);
+            amxc_var_copy(&arg->default_value, default_value);
+            arg->type = type;
+            retval = amxd_status_ok;
+        }
     }
 
-exit:
     return retval;
 }
 

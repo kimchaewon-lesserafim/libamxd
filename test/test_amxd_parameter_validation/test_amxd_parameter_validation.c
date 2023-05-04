@@ -85,6 +85,7 @@ static amxd_dm_t dm;
 
 static amxd_object_t* test_build_dm(void) {
     amxd_object_t* object = NULL;
+    amxd_object_t* sub_object = NULL;
     amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
@@ -99,6 +100,10 @@ static amxd_object_t* test_build_dm(void) {
     assert_int_equal(amxd_object_add_param(object, param), 0);
     assert_int_equal(amxd_param_new(&param, "CsvText", AMXC_VAR_ID_CSV_STRING), 0);
     assert_int_equal(amxd_object_add_param(object, param), 0);
+    assert_int_equal(amxd_object_new(&sub_object, amxd_object_singleton, "SubObject"), 0);
+    assert_int_equal(amxd_object_add_object(object, sub_object), 0);
+    assert_int_equal(amxd_param_new(&param, "Number", AMXC_VAR_ID_INT32), 0);
+    assert_int_equal(amxd_object_add_param(sub_object, param), 0);
 
     return object;
 }
@@ -140,6 +145,30 @@ void test_amxd_param_validate_min(UNUSED void** state) {
     assert_int_not_equal(amxd_param_validate(param, &value), 0);
     amxc_var_set(cstring_t, &value, "abcdefghij");
     assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    assert_int_equal(amxd_param_remove_action_cb(param, action_param_validate, amxd_action_param_check_minimum), 0);
+
+    param = amxd_object_get_param_def(object, "Number");
+    amxc_var_set(uint32_t, &value, 10);
+    amxd_param_set_value(param, &value);
+
+    param = amxd_object_get_param_def(object, "Text");
+    amxc_var_set(cstring_t, &value, "abcdefghij");
+    amxd_param_set_value(param, &value);
+    amxc_var_set(cstring_t, data, "TestObject.Number");
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_minimum, data), 0);
+
+    amxc_var_set(cstring_t, &value, "");
+    assert_int_not_equal(amxd_param_set_value(param, &value), 0);
+
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcde");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcdefghij");
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcdefghij12345");
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+
+    assert_int_equal(amxd_param_remove_action_cb(param, action_param_validate, amxd_action_param_check_minimum), 0);
 
     param = amxd_object_get_param_def(object, "Number");
     assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_minimum, data), 0);
@@ -169,6 +198,7 @@ void test_amxd_param_validate_min(UNUSED void** state) {
 
 void test_amxd_param_validate_max(UNUSED void** state) {
     amxd_object_t* object = NULL;
+    amxd_object_t* sub_object = NULL;
     amxd_param_t* param = NULL;
     amxc_var_t* data;
     amxc_var_t value;
@@ -199,6 +229,27 @@ void test_amxd_param_validate_max(UNUSED void** state) {
     assert_int_not_equal(amxd_param_validate(param, &value), 0);
     amxc_var_set(cstring_t, &value, "abcde");
     assert_int_not_equal(amxd_param_validate(param, &value), 0);
+
+    assert_int_equal(amxd_param_remove_action_cb(param, action_param_validate, amxd_action_param_check_maximum), 0);
+
+    sub_object = amxd_object_get_child(object, "SubObject");
+    param = amxd_object_get_param_def(sub_object, "Number");
+    amxc_var_set(uint32_t, &value, 10);
+    amxd_param_set_value(param, &value);
+
+    param = amxd_object_get_param_def(object, "Text");
+    amxc_var_set(cstring_t, &value, "abcdefghij");
+    amxd_param_set_value(param, &value);
+    amxc_var_set(cstring_t, data, ".SubObject.Number");
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_maximum, data), 0);
+
+    amxc_var_set(cstring_t, &value, "abcde");
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcdefghij");
+    assert_int_equal(amxd_param_validate(param, &value), 0);
+    amxc_var_set(cstring_t, &value, "abcdefghij12345");
+    assert_int_not_equal(amxd_param_validate(param, &value), 0);
+    assert_int_equal(amxd_param_remove_action_cb(param, action_param_validate, amxd_action_param_check_maximum), 0);
 
     param = amxd_object_get_param_def(object, "Number");
     assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_maximum, data), 0);

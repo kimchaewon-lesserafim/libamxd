@@ -69,6 +69,8 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_amxd_param_add_action_cb),
         cmocka_unit_test(test_amxd_param_remove_action_cb),
+        cmocka_unit_test(test_amxd_param_disable_action_cb),
+        cmocka_unit_test(test_amxd_param_action_data),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

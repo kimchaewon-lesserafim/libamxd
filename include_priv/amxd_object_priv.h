@@ -129,9 +129,6 @@ amxd_status_t PRIVATE amxd_object_build_key_expr(amxc_var_t* const templ_params,
                                                  amxp_expr_t** expr,
                                                  const amxc_htable_t* const data);
 
-amxd_status_t PRIVATE amxd_get_supported(amxd_object_t* object,
-                                         get_supported_args_t* sup);
-
 #ifdef __cplusplus
 }
 #endif

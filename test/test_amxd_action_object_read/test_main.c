@@ -68,6 +68,7 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_amxd_object_read),
+        cmocka_unit_test(test_amxd_object_build_read_filter),
         cmocka_unit_test(test_amxd_object_read_with_cb),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

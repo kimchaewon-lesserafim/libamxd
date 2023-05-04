@@ -207,16 +207,6 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t* const templ,
                      exit,
                      status = amxd_status_invalid_action);
 
-    amxc_llist_for_each(it, &templ->parameters) {
-        amxd_param_t* param = amxc_container_of(it, amxd_param_t, it);
-        if(GET_ARG(params, amxd_param_get_name(param)) == NULL) {
-            if(!amxd_param_is_unique(templ, NULL, param, &param->value)) {
-                status = amxd_status_invalid_value;
-                goto exit;
-            }
-        }
-    }
-
     status = amxd_object_new_instance(&instance, templ, name, index, params);
     when_failed(status, exit);
 

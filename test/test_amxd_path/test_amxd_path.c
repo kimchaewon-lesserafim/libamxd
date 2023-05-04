@@ -124,6 +124,9 @@ void test_can_split_path(UNUSED void** state) {
 
     assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "Device.Interface.1.Stats.");
     assert_string_equal(amxd_path_get(&path, 0), "Device.Interface.1.Stats");
+    amxd_path_clean(&path);
+
+    assert_int_not_equal(amxd_path_init(&path, "Device.Interface.'Test#1+'.Stats."), 0);
 
     amxd_path_clean(&path);
 }
@@ -271,6 +274,12 @@ void test_can_clean_supported_path(UNUSED void** state) {
     free(clean_path);
 
     amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.{i}.AssociatedDevice.{i}.MAC");
+    clean_path = amxd_path_get_supported_path(&path);
+    assert_string_equal(clean_path, "Device.WiFi.AccessPoint.AssociatedDevice.");
+    free(clean_path);
+    amxd_path_clean(&path);
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.1.AssociatedDevice.2.MAC");
     clean_path = amxd_path_get_supported_path(&path);
     assert_string_equal(clean_path, "Device.WiFi.AccessPoint.AssociatedDevice.");
     free(clean_path);
@@ -541,6 +550,35 @@ void test_can_append_path(UNUSED void** state) {
     amxd_path_clean(&path);
 }
 
+void test_can_prepend_path(UNUSED void** state) {
+    amxd_path_t path;
+
+    amxd_path_init(&path, NULL);
+
+    assert_int_equal(amxd_path_prepend(NULL, "foo"), amxd_status_unknown_error);
+    assert_int_equal(amxd_path_prepend(&path, NULL), amxd_status_unknown_error);
+    assert_int_equal(amxd_path_prepend(&path, ""), amxd_status_unknown_error);
+
+    assert_int_equal(amxd_path_append(&path, "*", true), amxd_status_ok);
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "*.");
+    assert_int_equal(path.type, amxd_path_search);
+
+    assert_int_equal(amxd_path_prepend(&path, "Third."), amxd_status_ok);
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "Third.*.");
+    assert_int_equal(path.type, amxd_path_search);
+
+    assert_int_equal(amxd_path_prepend(&path, "Second."), amxd_status_ok);
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "Second.Third.*.");
+    assert_int_equal(path.type, amxd_path_search);
+
+
+    assert_int_equal(amxd_path_prepend(&path, "First."), amxd_status_ok);
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "First.Second.Third.*.");
+    assert_int_equal(path.type, amxd_path_search);
+
+    amxd_path_clean(&path);
+}
+
 void test_can_get_last_from_path(UNUSED void** state) {
     amxd_path_t path;
     char* last = NULL;
@@ -587,6 +625,13 @@ void test_can_parse_reference_path(UNUSED void** state) {
     assert_string_equal(ref_part, "Device.NAT.PortMapping.1.Interface");
     free(ref_part);
 
+    amxd_path_clean(&path);
+
+    amxd_path_init(&path, "Device.NAT.PortMapping.1.Interface#1+.Name");
+    assert_int_equal(amxd_path_get_type(&path), amxd_path_reference);
+    ref_part = amxd_path_get_reference_part(&path, true);
+
+    free(ref_part);
     amxd_path_clean(&path);
 }
 

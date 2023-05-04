@@ -237,6 +237,12 @@ void test_can_search(UNUSED void** state) {
     assert_int_equal(amxc_llist_size(&paths), 4);
     amxc_llist_clean(&paths, amxc_string_list_it_free);
 
+    inst_obj = amxd_dm_findf(&dm, "RootObject.");
+    assert_non_null(inst_obj);
+
+    inst_obj = amxd_dm_get_object(&dm, "RootObject.");
+    assert_non_null(inst_obj);
+
     inst_obj = amxd_dm_findf(&dm, "RootObject.TemplateObject.1.ChildObject.");
     assert_non_null(inst_obj);
     assert_int_equal(amxd_object_resolve_pathf(inst_obj, &paths, "^.^.[Param3>110]."), 0);
@@ -247,6 +253,7 @@ void test_can_search(UNUSED void** state) {
 void test_can_use_sub_object_in_expression(UNUSED void** state) {
     amxc_llist_t paths;
     amxd_object_t* root_obj = amxd_dm_get_root(&dm);
+    bool key_path = false;
     amxc_llist_init(&paths);
 
     assert_int_equal(amxd_object_resolve_pathf(root_obj, &paths, "RootObject.TemplateObject.[ChildObject.Param1=='sub-test1']"), 0);
@@ -259,12 +266,27 @@ void test_can_use_sub_object_in_expression(UNUSED void** state) {
     assert_string_equal(amxc_string_get(amxc_string_from_llist_it(amxc_llist_get_first(&paths)), 0), "RootObject.TemplateObject.4.");
     amxc_llist_clean(&paths, amxc_string_list_it_free);
 
+    assert_int_equal(amxd_dm_resolve_pathf_ext(&dm, &key_path, &paths, "RootObject.TemplateObject.[ChildObject.Param3>220]"), 0);
+    assert_int_equal(amxc_llist_size(&paths), 2);
+    assert_string_equal(amxc_string_get(amxc_string_from_llist_it(amxc_llist_get_first(&paths)), 0), "RootObject.TemplateObject.4.");
+    amxc_llist_clean(&paths, amxc_string_list_it_free);
+
     assert_int_equal(amxd_object_resolve_pathf(root_obj, &paths, "RootObject.TemplateObject.*.ChildObject."), 0);
     assert_int_equal(amxc_llist_size(&paths), 5);
     assert_string_equal(amxc_string_get(amxc_string_from_llist_it(amxc_llist_get_first(&paths)), 0), "RootObject.TemplateObject.1.ChildObject.");
     amxc_llist_clean(&paths, amxc_string_list_it_free);
 
+    assert_int_equal(amxd_object_resolve_pathf_ext(root_obj, &key_path, &paths, "RootObject.TemplateObject.*.ChildObject."), 0);
+    assert_int_equal(amxc_llist_size(&paths), 5);
+    assert_string_equal(amxc_string_get(amxc_string_from_llist_it(amxc_llist_get_first(&paths)), 0), "RootObject.TemplateObject.1.ChildObject.");
+    amxc_llist_clean(&paths, amxc_string_list_it_free);
+
     assert_int_equal(amxd_dm_resolve_pathf(&dm, &paths, "RootObject.TemplateObject.*.ChildObject.TemplateObject.[Alias=='SubAlias']"), 0);
+    assert_int_equal(amxc_llist_size(&paths), 2);
+    assert_string_equal(amxc_string_get(amxc_string_from_llist_it(amxc_llist_get_first(&paths)), 0), "RootObject.TemplateObject.2.ChildObject.TemplateObject.1.");
+    amxc_llist_clean(&paths, amxc_string_list_it_free);
+
+    assert_int_equal(amxd_dm_resolve_pathf_ext(&dm, &key_path, &paths, "RootObject.TemplateObject.*.ChildObject.TemplateObject.[Alias=='SubAlias']"), 0);
     assert_int_equal(amxc_llist_size(&paths), 2);
     assert_string_equal(amxc_string_get(amxc_string_from_llist_it(amxc_llist_get_first(&paths)), 0), "RootObject.TemplateObject.2.ChildObject.TemplateObject.1.");
     amxc_llist_clean(&paths, amxc_string_list_it_free);

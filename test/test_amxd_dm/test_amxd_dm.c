@@ -184,3 +184,9 @@ void test_amxd_dm_root_object_signals(UNUSED void** state) {
 
     amxd_dm_clean(&dm);
 }
+
+void test_amxd_dm_error_string(UNUSED void** state) {
+    assert_string_equal(amxd_status_string(amxd_status_ok), "ok");
+    assert_string_equal(amxd_status_string(amxd_status_invalid_action), "invalid action");
+    assert_string_equal(amxd_status_string(amxd_status_last + 1), "unknown error");
+}

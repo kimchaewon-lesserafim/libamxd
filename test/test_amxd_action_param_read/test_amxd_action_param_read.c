@@ -99,7 +99,7 @@ static amxd_object_t* test_build_dm(void) {
     assert_int_equal(amxd_param_new(&param, "templ_param", AMXC_VAR_ID_CSTRING), 0);
     amxd_param_set_attr(param, amxd_pattr_template, true);
     assert_int_equal(amxd_object_add_param(template, param), 0);
-    assert_int_equal(amxd_param_new(&param, "inst_param", AMXC_VAR_ID_BOOL), 0);
+    assert_int_equal(amxd_param_new(&param, "inst_param", AMXC_VAR_ID_CSTRING), 0);
     assert_int_equal(amxd_object_add_param(template, param), 0);
     assert_int_equal(amxd_param_new(&param, "param", AMXC_VAR_ID_UINT32), 0);
     amxd_param_set_attr(param, amxd_pattr_template, true);
@@ -192,8 +192,10 @@ void test_amxd_param_read_hidden(UNUSED void** state) {
     amxd_param_t* param = NULL;
     amxd_trans_t trans;
     amxc_var_t retval;
+    amxc_var_t args;
 
     amxc_var_init(&retval);
+    amxc_var_init(&args);
     amxd_trans_init(&trans);
 
     template = test_build_dm();
@@ -204,11 +206,22 @@ void test_amxd_param_read_hidden(UNUSED void** state) {
 
     amxd_trans_select_object(&trans, instance);
     amxd_trans_set_value(cstring_t, &trans, "inst_param", "TEST");
-    amxd_trans_apply(&trans, &dm);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
 
-    assert_int_equal(amxd_dm_invoke_action(NULL, param, action_param_read, NULL, &retval), 0);
+    param = amxd_object_get_param_def(instance, "inst_param");
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_public);
+    assert_int_equal(amxd_dm_invoke_action(instance, param, action_param_read, &args, &retval), 0);
     assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_CSTRING);
     assert_string_equal(amxc_var_constcast(cstring_t, &retval), "");
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_protected);
+    assert_int_equal(amxd_dm_invoke_action(instance, param, action_param_read, &args, &retval), 0);
+    amxc_var_dump(&retval, STDOUT_FILENO);
+    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_CSTRING);
+    assert_string_equal(amxc_var_constcast(cstring_t, &retval), "TEST");
 
     assert_int_not_equal(amxd_action_param_read_hidden_value(NULL, NULL, action_param_read, NULL, &retval, NULL), 0);
     assert_int_not_equal(amxd_action_param_read_hidden_value(NULL, param, action_object_list, NULL, &retval, NULL), 0);
@@ -216,6 +229,7 @@ void test_amxd_param_read_hidden(UNUSED void** state) {
     assert_int_equal(amxd_action_param_read_hidden_value(NULL, param, action_param_read, NULL, &retval, NULL), 0);
 
     amxc_var_clean(&retval);
+    amxc_var_clean(&args);
     amxd_trans_clean(&trans);
     amxd_dm_clean(&dm);
 }

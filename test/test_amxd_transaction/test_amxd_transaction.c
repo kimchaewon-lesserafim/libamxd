@@ -235,6 +235,8 @@ void test_build_dm(void) {
     assert_int_equal(amxd_param_new(&param, "Text", AMXC_VAR_ID_CSTRING), 0);
     assert_int_equal(amxd_object_add_param(object, param), 0);
     assert_int_equal(amxd_object_add_action_cb(object, action_object_validate, amxd_action_test_validate, validate), 0);
+    assert_int_equal(amxd_object_new(&object, amxd_object_template, "TemplateChild"), 0);
+    assert_int_equal(amxd_object_add_object(template, object), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_mib, "MObject"), 0);
     assert_int_equal(amxd_param_new(&param, "Extra", AMXC_VAR_ID_BOOL), 0);
@@ -375,6 +377,10 @@ void test_amxd_transaction_set_param(UNUSED void** state) {
 
     assert_int_equal(amxd_trans_init(&transaction), 0);
     assert_int_equal(amxd_trans_set_attr(&transaction, amxd_tattr_change_ro, true), 0);
+    assert_int_equal(amxd_trans_set_attr(&transaction, amxd_tattr_change_pub, true), 0);
+    assert_int_equal(amxd_trans_set_attr(&transaction, amxd_tattr_change_pub, false), 0);
+    assert_int_equal(amxd_trans_set_attr(&transaction, amxd_tattr_change_prot, true), 0);
+    assert_int_equal(amxd_trans_set_attr(&transaction, amxd_tattr_change_prot, false), 0);
     assert_int_equal(amxd_trans_select_pathf(&transaction, "Top1"), 0);
     assert_int_equal(amxd_trans_set_value(cstring_t, &transaction, "Text", "Hello world"), 0);
     assert_int_equal(amxd_trans_set_value(bool, &transaction, "Enable", true), 0);
@@ -527,6 +533,8 @@ void test_amxd_transaction_del_inst(UNUSED void** state) {
     assert_int_equal(amxd_trans_select_pathf(&transaction, ".^"), 0);
     assert_int_equal(amxd_trans_add_inst(&transaction, 100, "Inst2"), 0);
     amxd_trans_set_value(cstring_t, &transaction, "Text", "InInst2");
+    assert_int_equal(amxd_trans_select_pathf(&transaction, ".TemplateChild"), 0);
+    assert_int_equal(amxd_trans_add_inst(&transaction, 1, NULL), 0);
 
     amxd_trans_dump(&transaction, STDOUT_FILENO, false);
     assert_int_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
@@ -540,9 +548,14 @@ void test_amxd_transaction_del_inst(UNUSED void** state) {
 
     assert_int_equal(amxd_trans_select_pathf(&transaction, "Top1"), 0);
     amxd_trans_set_value(cstring_t, &transaction, "Text", "Hello World");
+    assert_int_equal(amxd_trans_select_pathf(&transaction, "Top2.TObject.100.TemplateChild."), 0);
+    assert_int_equal(amxd_trans_del_inst(&transaction, 1, NULL), 0);
     assert_int_equal(amxd_trans_select_pathf(&transaction, "Top2.TObject"), 0);
     assert_int_equal(amxd_trans_del_inst(&transaction, 0, "Inst1"), 0);
     assert_int_equal(amxd_trans_del_inst(&transaction, 100, NULL), 0);
+    assert_int_equal(amxd_trans_del_inst(&transaction, 100, NULL), 0);
+    assert_int_equal(amxd_trans_select_pathf(&transaction, "Top2.TObject.100.TemplateChild."), 0);
+    assert_int_equal(amxd_trans_del_inst(&transaction, 1, NULL), 0);
 
     amxd_trans_dump(&transaction, STDOUT_FILENO, false);
     assert_int_not_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
@@ -703,11 +716,26 @@ void test_amxd_transaction_can_add_mib(UNUSED void** state) {
 static void test_check_changed_event(UNUSED const char* const sig_name,
                                      const amxc_var_t* const data,
                                      UNUSED void* const priv) {
+    amxd_dm_t* dm = test_get_dm();
+    const char* path = NULL;
+    amxd_object_t* object = NULL;
     amxc_var_dump(data, STDOUT_FILENO);
 
     assert_string_equal(GET_CHAR(data, "path"), "Top2.");
     assert_non_null(GETP_ARG(data, "parameters.TextA"));
     assert_non_null(GETP_ARG(data, "parameters.TextB"));
+
+    path = amxd_dm_signal_get_path(dm, data);
+    assert_string_equal(path, "Top2.");
+
+    amxd_dm_signal_get_path(NULL, data);
+    amxd_dm_signal_get_path(dm, NULL);
+
+    object = amxd_dm_signal_get_object(dm, data);
+    assert_non_null(object);
+
+    amxd_dm_signal_get_object(NULL, data);
+    amxd_dm_signal_get_object(dm, NULL);
 }
 
 void test_amxd_transaction_changed_event(UNUSED void** state) {

@@ -59,6 +59,7 @@
 ****************************************************************************/
 
 #include <stdlib.h>
+#include <stdio.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <setjmp.h>
@@ -104,6 +105,9 @@ static amxd_object_t* test_build_dm(void) {
     amxd_param_set_attr(param, amxd_pattr_template, true);
     amxd_param_set_attr(param, amxd_pattr_instance, true);
     assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_param_new(&param, "protected_param", AMXC_VAR_ID_UINT32), 0);
+    amxd_param_set_attr(param, amxd_pattr_protected, true);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
 
     assert_int_equal(amxd_param_new(&param, "child_param", AMXC_VAR_ID_CSTRING), 0);
     amxd_param_set_attr(param, amxd_pattr_private, true);
@@ -121,6 +125,7 @@ void test_amxd_object_read(UNUSED void** state) {
     amxd_object_t* instance = NULL;
     amxc_var_t retval;
     amxc_var_t args;
+    amxc_var_t* params = NULL;
 
     amxc_var_init(&args);
     amxc_var_init(&retval);
@@ -143,9 +148,59 @@ void test_amxd_object_read(UNUSED void** state) {
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxd_action_object_read(template, NULL, action_object_read, &args, &retval, NULL), 0);
 
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_public);
+    params = amxc_var_add_key(amxc_llist_t, &args, "parameters", NULL);
+    amxc_var_add(cstring_t, params, "protected_param");
+    amxc_var_add(cstring_t, params, "param");
+    assert_int_not_equal(amxd_action_object_read(instance, NULL, action_object_read, &args, &retval, NULL), 0);
+
     amxc_var_clean(&args);
     amxc_var_clean(&retval);
     amxd_dm_clean(&dm);
+}
+
+void test_amxd_object_build_read_filter(UNUSED void** state) {
+    amxc_var_t args;
+    amxc_var_t* parameters = NULL;
+    amxc_string_t filter;
+
+    amxc_string_init(&filter, 0);
+    amxc_var_init(&args);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    parameters = amxc_var_add_key(amxc_llist_t, &args, "parameters", NULL);
+    amxc_var_add(cstring_t, parameters, "templ_param");
+    amxd_action_object_read_filter(&filter, &args);
+    assert_string_equal(amxc_string_get(&filter, 0), "name in [ 'templ_param' ]");
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &args, "attributes", 14);
+    amxd_action_object_read_filter(&filter, &args);
+    assert_string_equal(amxc_string_get(&filter, 0), "name in [ 'templ_param' ] && attributes.instance == true && attributes.private == true && attributes.read-only == true");
+
+    amxc_string_reset(&filter);
+    amxc_var_clean(&args);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &args, "attributes", 14);
+    amxd_action_object_read_filter(&filter, &args);
+    assert_string_equal(amxc_string_get(&filter, 0), "attributes.instance == true && attributes.private == true && attributes.read-only == true");
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    parameters = amxc_var_add_key(amxc_llist_t, &args, "parameters", NULL);
+    amxc_var_add(cstring_t, parameters, "templ_param");
+    amxd_action_object_read_filter(&filter, &args);
+    assert_string_equal(amxc_string_get(&filter, 0), "attributes.instance == true && attributes.private == true && attributes.read-only == true && name in ['templ_param' ]");
+
+    amxc_var_clean(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "filter", "name == 'templ_param'");
+    amxd_action_object_read_filter(&filter, &args);
+    assert_string_equal(amxc_string_get(&filter, 0), "name == 'templ_param'");
+
+    amxc_string_clean(&filter);
+    amxc_var_clean(&args);
 }
 
 void test_amxd_object_read_with_cb(UNUSED void** state) {

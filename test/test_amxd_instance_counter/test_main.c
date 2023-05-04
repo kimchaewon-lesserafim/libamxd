@@ -68,6 +68,7 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_amxd_set_counter),
+        cmocka_unit_test(test_amxd_set_predefined_counter),
         cmocka_unit_test(test_amxd_set_counter_invalid),
         cmocka_unit_test(test_amxd_counter_has_correct_value),
         cmocka_unit_test(test_amxd_counter_changes),

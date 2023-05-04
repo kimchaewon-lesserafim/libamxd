@@ -118,6 +118,13 @@ static amxd_object_t* test_build_dm(void) {
     assert_int_equal(amxd_param_new(&param, "child_param3", AMXC_VAR_ID_UINT64), 0);
     assert_int_equal(amxd_object_add_param(object, param), 0);
 
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "PChild"), 0);
+    assert_int_equal(amxd_object_set_attr(object, amxd_oattr_protected, true), 0);
+    assert_int_equal(amxd_object_add_object(template, object), 0);
+
+    assert_int_equal(amxd_param_new(&param, "child_param", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+
     return template;
 }
 
@@ -222,6 +229,21 @@ void test_amxd_object_write(UNUSED void** state) {
     amxc_var_add_key(uint32_t, params, "child_param", 19);
     amxc_var_add_key(bool, &args, "set_read_only", true);
     amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_private);
+    assert_int_equal(amxd_action_object_write(object, NULL, action_object_write, &args, &retval, NULL), 0);
+
+    object = amxd_object_get_child(instance, "PChild");
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(uint32_t, params, "child_param", 99);
+    amxc_var_add_key(bool, &args, "set_read_only", true);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_public);
+    assert_int_not_equal(amxd_action_object_write(object, NULL, action_object_write, &args, &retval, NULL), 0);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(uint32_t, params, "child_param", 99);
+    amxc_var_add_key(bool, &args, "set_read_only", true);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_protected);
     assert_int_equal(amxd_action_object_write(object, NULL, action_object_write, &args, &retval, NULL), 0);
 
     amxc_var_clean(&args);

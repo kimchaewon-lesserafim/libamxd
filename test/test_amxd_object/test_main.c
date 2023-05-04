@@ -106,9 +106,9 @@ int main(void) {
         cmocka_unit_test(test_amxd_object_get_function_invalid_args),
         cmocka_unit_test(test_amxd_object_get_functions),
         cmocka_unit_test(test_amxd_object_invoke_function),
-        cmocka_unit_test(text_amxd_object_deferred_function_no_callbacks),
-        cmocka_unit_test(text_amxd_object_deferred_function_cancel_callback),
-        cmocka_unit_test(text_amxd_object_deferred_function_done_callback),
+        cmocka_unit_test(test_amxd_object_deferred_function_no_callbacks),
+        cmocka_unit_test(test_amxd_object_deferred_function_cancel_callback),
+        cmocka_unit_test(test_amxd_object_deferred_function_done_callback),
         cmocka_unit_test(test_amxd_object_count_functions),
 
         cmocka_unit_test(test_amxd_object_add_parameter),
@@ -129,6 +129,9 @@ int main(void) {
         cmocka_unit_test(test_amxd_object_count_parameters_with_cb),
         cmocka_unit_test(test_amxd_object_get_params_filtered),
         cmocka_unit_test(test_amxd_object_get_params_invalid_expr_filter),
+        cmocka_unit_test(test_amxd_object_parameter_flags),
+        cmocka_unit_test(test_amxd_object_set),
+        cmocka_unit_test(test_amxd_object_get_helpers),
 
         cmocka_unit_test(test_can_set_max_instances),
     };

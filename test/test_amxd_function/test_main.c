@@ -76,6 +76,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_function_get_owner_invalid),
         cmocka_unit_test(test_amxd_function_get_base),
         cmocka_unit_test(test_amxd_function_get_base_invalid),
+        cmocka_unit_test(test_amxd_can_call_base),
         cmocka_unit_test(test_amxd_function_get_name_invalid),
         cmocka_unit_test(test_amxd_function_attributes),
         cmocka_unit_test(test_amxd_function_are_args_valid),

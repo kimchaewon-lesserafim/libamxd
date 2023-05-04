@@ -227,28 +227,18 @@ bool amxd_action_can_add_function(uint32_t func_attrs,
                                   amxd_dm_access_t access,
                                   bool template_info) {
     bool retval = false;
-    if((type == amxd_object_instance) &&
-       !IS_BIT_SET(func_attrs, amxd_fattr_instance)) {
-        goto exit;
-    }
-    if((type == amxd_object_template) &&
-       !IS_BIT_SET(func_attrs, amxd_fattr_template) &&
-       !template_info) {
-        goto exit;
-    }
+    when_true((type == amxd_object_instance) &&
+              !IS_BIT_SET(func_attrs, amxd_fattr_instance), exit);
+    when_true((type == amxd_object_template) &&
+              !IS_BIT_SET(func_attrs, amxd_fattr_template) &&
+              !template_info, exit);
     switch(access) {
     case amxd_dm_access_public:
-        if(IS_BIT_SET(func_attrs, amxd_fattr_private) ||
-           IS_BIT_SET(func_attrs, amxd_fattr_protected)) {
-            goto exit;
-        }
-        retval = true;
-        goto exit;
+        when_true(IS_BIT_SET(func_attrs, amxd_fattr_private) ||
+                  IS_BIT_SET(func_attrs, amxd_fattr_protected), exit);
         break;
     case amxd_dm_access_protected:
-        if(IS_BIT_SET(func_attrs, amxd_fattr_private)) {
-            goto exit;
-        }
+        when_true(IS_BIT_SET(func_attrs, amxd_fattr_private), exit);
         break;
     case amxd_dm_access_private:
         break;
@@ -265,26 +255,18 @@ bool amxd_action_can_add_param(uint32_t param_attrs,
                                amxd_dm_access_t access,
                                bool template_info) {
     bool retval = false;
-    if((type == amxd_object_instance) &&
-       !IS_BIT_SET(param_attrs, amxd_pattr_instance)) {
-        goto exit;
-    }
-    if((type == amxd_object_template) &&
-       !IS_BIT_SET(param_attrs, amxd_pattr_template) &&
-       !template_info) {
-        goto exit;
-    }
+    when_true((type == amxd_object_instance) &&
+              !IS_BIT_SET(param_attrs, amxd_pattr_instance), exit);
+    when_true((type == amxd_object_template) &&
+              !IS_BIT_SET(param_attrs, amxd_pattr_template) &&
+              !template_info, exit);
     switch(access) {
     case amxd_dm_access_public:
-        if(IS_BIT_SET(param_attrs, amxd_pattr_private) ||
-           IS_BIT_SET(param_attrs, amxd_pattr_protected)) {
-            goto exit;
-        }
+        when_true(IS_BIT_SET(param_attrs, amxd_pattr_private) ||
+                  IS_BIT_SET(param_attrs, amxd_pattr_protected), exit);
         break;
     case amxd_dm_access_protected:
-        if(IS_BIT_SET(param_attrs, amxd_pattr_private)) {
-            goto exit;
-        }
+        when_true(IS_BIT_SET(param_attrs, amxd_pattr_private), exit);
         break;
     case amxd_dm_access_private:
         break;
@@ -301,17 +283,11 @@ bool amxd_action_can_access_object(uint32_t object_attrs,
     bool retval = false;
     switch(access) {
     case amxd_dm_access_public:
-        if(IS_BIT_SET(object_attrs, amxd_oattr_private) ||
-           IS_BIT_SET(object_attrs, amxd_oattr_protected)) {
-            goto exit;
-        }
-        retval = true;
-        goto exit;
+        when_true(IS_BIT_SET(object_attrs, amxd_oattr_private) ||
+                  IS_BIT_SET(object_attrs, amxd_oattr_protected), exit);
         break;
     case amxd_dm_access_protected:
-        if(IS_BIT_SET(object_attrs, amxd_oattr_private)) {
-            goto exit;
-        }
+        when_true(IS_BIT_SET(object_attrs, amxd_oattr_private), exit);
         break;
     case amxd_dm_access_private:
         break;

@@ -272,3 +272,55 @@ void test_amxd_object_remove_action_cb_invalid_args(UNUSED void** state) {
     amxc_var_clean(&value);
     amxd_dm_clean(&dm);
 }
+
+void test_amxd_object_disable_action_cb(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    template = test_build_dm();
+    object = amxd_object_get_child(template, "child");
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+    assert_int_equal(amxd_object_add_action_cb(template, action_object_list, amxd_action_object_test_cb, NULL), 0);
+    assert_int_equal(amxd_object_add_action_cb(template, action_object_read, amxd_action_object_test_cb, NULL), 0);
+    assert_int_equal(amxd_object_add_action_cb(template, action_object_list, amxd_action_dummy_cb, NULL), 0);
+    assert_int_equal(amxd_object_add_action_cb(object, action_object_read, amxd_action_object_test_cb, NULL), 0);
+
+    expected_reason = action_object_read;
+    expected_priv = NULL;
+    status = amxd_status_ok;
+    called = 0;
+
+    expected_obj = template;
+    assert_int_equal(amxd_object_get_param(template, "TestParam", &value), status);
+    assert_int_equal(amxc_var_type_of(&value), AMXC_VAR_ID_CSTRING);
+    assert_string_equal(amxc_var_constcast(cstring_t, &value), "Test Data");
+
+    amxd_object_enable_action_cb(template, action_object_read, amxd_action_object_test_cb, false);
+    amxd_object_enable_action_cb(template, action_object_list, amxd_action_object_test_cb, false);
+    assert_int_not_equal(amxd_object_get_param(template, "TestParam", &value), 0);
+
+    assert_int_equal(called, 1);
+
+    amxc_var_clean(&value);
+    amxd_dm_clean(&dm);
+}
+
+void test_amxd_object_action_cb_data(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxc_var_t* data = NULL;
+
+    amxc_var_new(&data);
+    template = test_build_dm();
+    assert_int_equal(amxd_object_add_action_cb(template, action_object_list, amxd_action_object_test_cb, NULL), 0);
+
+    amxd_object_set_action_cb_data(template, action_object_list, amxd_action_object_test_cb, data);
+    amxd_object_set_action_cb_data(NULL, action_object_list, amxd_action_object_test_cb, data);
+    amxd_object_set_action_cb_data(template, action_object_read, NULL, data);
+    amxd_object_set_action_cb_data(template, action_object_read, amxd_action_object_test_cb, data);
+
+    amxc_var_delete(&data);
+    amxd_dm_clean(&dm);
+}

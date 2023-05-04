@@ -75,9 +75,7 @@
 static void filter_add_params(amxc_string_t* filter, const amxc_llist_t* names) {
     const char* sep = "";
 
-    if(amxc_llist_is_empty(names)) {
-        goto exit;
-    }
+    when_true(amxc_llist_is_empty(names), exit);
 
     if(amxc_string_is_empty(filter)) {
         amxc_string_appendf(filter, "name in [ ");
@@ -121,9 +119,7 @@ static amxd_status_t amxd_action_object_read_check_params(amxd_object_t* object,
     amxc_var_t obj_params;
 
     amxc_var_init(&obj_params);
-    if(amxc_llist_is_empty(names)) {
-        goto exit;
-    }
+    when_true(amxc_llist_is_empty(names), exit);
 
     amxd_object_list_params(object, &obj_params, amxd_dm_access_private);
     amxc_llist_iterate(it, names) {

@@ -83,8 +83,8 @@ void test_amxd_get_function_filtered(void** state);
 void test_amxd_get_function_filtered_invalid(void** state);
 void test_amxd_get_function_path(void** state);
 void test_amxd_get_function_with_cb(void** state);
-void test_amxd_get_function_recursive_singleton(UNUSED void** state);
-void test_amxd_get_function_recursive_template(UNUSED void** state);
+void test_amxd_get_function_recursive_singleton(void** state);
+void test_amxd_get_function_recursive_template(void** state);
 
 void test_amxd_set_function(void** state);
 void test_amxd_set_function_with_cb(void** state);
@@ -95,9 +95,12 @@ void test_amxd_del_function(void** state);
 void test_amxd_del_function_with_cb(void** state);
 
 void test_amxd_describe_function(void** state);
+void test_amxd_describe_function_check_exists(void** state);
 
 void test_amxd_get_supported_function(void** state);
 
 void test_amxd_root_has_get_function(void** state);
+void test_amxd_root_has_exec_function(void** state);
+void test_amxd_exec_function_fails_when_rel_path_does_not_exists(void** state);
 
 #endif // __TEST_AMXD_DEFAULT_FUNCTIONS_H__

@@ -67,5 +67,6 @@ void test_amxd_dm_get_root(void** state);
 void test_amxd_dm_add_root_object(void** state);
 void test_amxd_dm_remove_root_object(void** state);
 void test_amxd_dm_root_object_signals(void** state);
+void test_amxd_dm_error_string(void** state);
 
 #endif // __TEST_AMXD_DM_H__

@@ -70,7 +70,9 @@ int main(void) {
         cmocka_unit_test(test_amxd_object_add_action_cb),
         cmocka_unit_test(test_amxd_object_add_action_cb_invalid_args),
         cmocka_unit_test(test_amxd_object_remove_action_cb),
+        cmocka_unit_test(test_amxd_object_disable_action_cb),
         cmocka_unit_test(test_amxd_object_remove_action_cb_invalid_args),
+        cmocka_unit_test(test_amxd_object_action_cb_data),
 
         cmocka_unit_test(test_amxd_object_recursive_set),
         cmocka_unit_test(test_amxd_object_recursive_del_inst_valid),

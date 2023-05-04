@@ -186,6 +186,12 @@ static bool is_string_empty(const amxc_var_t* value) {
     return retval;
 }
 
+static bool is_key_in_template(const amxd_object_t* object,
+                               const amxd_param_t* param) {
+    return (amxd_param_is_attr_set(param, amxd_pattr_key) &&
+            amxd_object_get_type(object) == amxd_object_template);
+}
+
 amxc_var_t* PRIVATE amxd_resolve_param_ref(amxd_object_t* obj,
                                            amxc_var_t* ref) {
     amxd_object_t* ref_object = NULL;
@@ -284,11 +290,7 @@ amxd_status_t amxd_action_param_check_range(amxd_object_t* object,
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
 
-    if(amxd_param_is_attr_set(param, amxd_pattr_key) &&
-       ( amxd_object_get_type(object) == amxd_object_template)) {
-        status = amxd_status_ok;
-        goto exit;
-    }
+    when_true_status(is_key_in_template(object, param), exit, status = amxd_status_ok);
 
     status = amxd_param_check_minimum(param, min_var, args);
     when_failed(status, exit);
@@ -313,11 +315,7 @@ amxd_status_t amxd_action_param_check_minimum(amxd_object_t* object,
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
 
-    if(amxd_param_is_attr_set(param, amxd_pattr_key) &&
-       ( amxd_object_get_type(object) == amxd_object_template)) {
-        status = amxd_status_ok;
-        goto exit;
-    }
+    when_true_status(is_key_in_template(object, param), exit, status = amxd_status_ok);
 
     status = amxd_param_check_minimum(param, data, args);
     when_failed(status, exit);
@@ -339,11 +337,7 @@ amxd_status_t amxd_action_param_check_maximum(amxd_object_t* object,
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
 
-    if(amxd_param_is_attr_set(param, amxd_pattr_key) &&
-       ( amxd_object_get_type(object) == amxd_object_template)) {
-        status = amxd_status_ok;
-        goto exit;
-    }
+    when_true_status(is_key_in_template(object, param), exit, status = amxd_status_ok);
 
     status = amxd_param_check_maximum(param, data, args);
     when_failed(status, exit);
@@ -371,11 +365,7 @@ amxd_status_t amxd_action_param_check_enum(amxd_object_t* object,
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
 
-    if(amxd_param_is_attr_set(param, amxd_pattr_key) &&
-       ( amxd_object_get_type(object) == amxd_object_template)) {
-        status = amxd_status_ok;
-        goto exit;
-    }
+    when_true_status(is_key_in_template(object, param), exit, status = amxd_status_ok);
 
     amxc_var_convert(&check_value, args, amxd_param_get_type(param));
     values = amxc_var_constcast(amxc_llist_t, data);
@@ -409,11 +399,7 @@ amxd_status_t amxd_action_param_check_is_in(amxd_object_t* object,
         amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
 
-    if(amxd_param_is_attr_set(param, amxd_pattr_key) &&
-       ( amxd_object_get_type(object) == amxd_object_template)) {
-        status = amxd_status_ok;
-        goto exit;
-    }
+    when_true_status(is_key_in_template(object, param), exit, status = amxd_status_ok);
 
     ref_value = amxd_resolve_param_ref(object, data);
     when_true_status(ref_value == NULL &&

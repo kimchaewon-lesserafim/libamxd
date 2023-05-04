@@ -164,16 +164,18 @@ amxd_status_t amxd_object_func_exec(amxd_object_t* object,
     amxc_var_take_it(var_rel_path);
     if((rel_path != NULL) && (*rel_path != 0)) {
         object = amxd_object_findf(object, "%s", rel_path);
-        when_null_status(object, exit, retval = amxd_status_object_not_found);
     }
 
-    retval = amxd_object_invoke_function(object, method, method_args, ret);
-    if(amxc_var_is_null(method_args) ||
-       amxc_htable_is_empty(amxc_var_constcast(amxc_htable_t, method_args))) {
-        amxc_var_delete(&method_args);
+    if(object != NULL) {
+        retval = amxd_object_invoke_function(object, method, method_args, ret);
+        if(amxc_var_is_null(method_args) ||
+           amxc_htable_is_empty(amxc_var_constcast(amxc_htable_t, method_args))) {
+            amxc_var_delete(&method_args);
+        }
+    } else {
+        retval = amxd_status_object_not_found;
     }
 
-exit:
     amxc_var_delete(&var_rel_path);
     return retval;
 

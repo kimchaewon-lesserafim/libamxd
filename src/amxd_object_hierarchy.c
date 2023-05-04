@@ -160,6 +160,7 @@ static char* amxd_object_build_path(const amxd_object_t* object,
     amxc_string_t path;
     const amxd_object_t* current = object;
     const char* sep = NULL;
+    char* str_path = NULL;
     int sep_length = 0;
 
     if((flags & AMXD_OBJECT_REGEXP) == AMXD_OBJECT_REGEXP) {
@@ -195,16 +196,14 @@ static char* amxd_object_build_path(const amxd_object_t* object,
         current = amxd_object_get_parent(current);
     }
 
-    if(amxc_string_text_length(&path) == 0) {
-        amxc_string_clean(&path);
-        return NULL;
-    }
-
     if((flags & AMXD_OBJECT_TERMINATE) == AMXD_OBJECT_TERMINATE) {
         amxc_string_append(&path, sep, sep_length);
     }
 
-    return amxc_string_take_buffer(&path);
+    str_path = amxc_string_take_buffer(&path);
+    amxc_string_clean(&path);
+
+    return str_path;
 }
 
 static amxd_object_t* amxd_object_is_supported_impl(amxd_object_t* object,

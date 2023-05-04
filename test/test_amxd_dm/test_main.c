@@ -73,6 +73,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_dm_add_root_object),
         cmocka_unit_test(test_amxd_dm_remove_root_object),
         cmocka_unit_test(test_amxd_dm_root_object_signals),
+        cmocka_unit_test(test_amxd_dm_error_string),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

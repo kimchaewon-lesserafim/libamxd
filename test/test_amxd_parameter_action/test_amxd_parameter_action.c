@@ -229,3 +229,77 @@ void test_amxd_param_remove_action_cb(UNUSED void** state) {
     amxc_var_clean(&value);
     amxd_dm_clean(&dm);
 }
+
+void test_amxd_param_disable_action_cb(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_param_t* param = NULL;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    template = test_build_dm();
+    object = amxd_object_get_child(template, "child");
+    param = amxd_object_get_param_def(object, "child_param2");
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_read, amxd_action_param_test_cb, NULL), 0);
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_write, amxd_action_param_test_cb, NULL), 0);
+
+    expected_reason = action_param_read;
+    expected_priv = NULL;
+    status = amxd_status_ok;
+    called = 0;
+
+    expected_obj = object;
+    expected_param = param;
+    assert_int_equal(amxd_object_get_param(object, "child_param2", &value), status);
+    assert_int_equal(amxc_var_type_of(&value), AMXC_VAR_ID_CSTRING);
+    assert_string_equal(amxc_var_constcast(cstring_t, &value), "Test Data");
+
+    amxd_param_enable_action_cb(param, action_param_read, amxd_action_param_test_cb, false);
+    amxd_param_enable_action_cb(param, action_param_write, amxd_action_param_test_cb, false);
+
+    assert_int_equal(amxd_object_get_param(object, "child_param2", &value), 0);
+    assert_int_equal(amxc_var_type_of(&value), AMXC_VAR_ID_BOOL);
+    assert_true(amxc_var_constcast(bool, &value) == false);
+
+    assert_int_equal(called, 1);
+
+    amxd_param_enable_action_cb(NULL, action_param_read, amxd_action_param_test_cb, false);
+    amxd_param_enable_action_cb(param, action_param_write, NULL, false);
+    amxd_param_enable_action_cb(param, action_param_write, amxd_action_param_test_cb, false);
+    amxd_param_enable_action_cb(param, action_param_validate, amxd_action_param_test_cb, false);
+
+    amxc_var_clean(&value);
+    amxd_dm_clean(&dm);
+}
+
+void test_amxd_param_action_data(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_param_t* param = NULL;
+    amxc_var_t* data = NULL;
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+    amxc_var_new(&data);
+
+    template = test_build_dm();
+    object = amxd_object_get_child(template, "child");
+    param = amxd_object_get_param_def(object, "child_param2");
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+    assert_int_equal(amxd_param_add_action_cb(param, action_param_read, amxd_action_param_test_cb, NULL), 0);
+
+    amxd_param_set_action_cb_data(param, action_param_read, amxd_action_param_test_cb, data);
+    assert_ptr_equal(amxd_param_get_action_cb_data(param, action_param_read, amxd_action_param_test_cb), data);
+    assert_ptr_equal(amxd_param_get_action_cb_data(param, action_param_write, amxd_action_param_test_cb), NULL);
+
+    amxd_param_set_action_cb_data(NULL, action_param_read, amxd_action_param_test_cb, data);
+    amxd_param_set_action_cb_data(param, action_param_read, NULL, data);
+    amxd_param_set_action_cb_data(param, action_param_write, amxd_action_param_test_cb, data);
+
+    amxc_var_clean(&value);
+    amxc_var_delete(&data);
+    amxd_dm_clean(&dm);
+}

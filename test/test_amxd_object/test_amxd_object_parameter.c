@@ -919,6 +919,15 @@ void test_amxd_object_get_params_filtered(UNUSED void** state) {
     ht_params = amxc_var_constcast(amxc_htable_t, &params);
     assert_int_equal(amxc_htable_size(ht_params), 1);
 
+    amxd_param_unset_flag(param, "bart");
+    assert_false(amxd_param_has_flag(param, "bart"));
+    rv = amxd_object_get_params_filtered(object, &params,
+                                         "'bart' in flags", amxd_dm_access_private);
+    assert_int_equal(rv, 0);
+    assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_HTABLE);
+    ht_params = amxc_var_constcast(amxc_htable_t, &params);
+    assert_int_equal(amxc_htable_size(ht_params), 0);
+
     rv = amxd_object_get_params_filtered(object, &params,
                                          "name starts with 'child'", amxd_dm_access_private);
     assert_int_equal(rv, 0);
@@ -987,5 +996,88 @@ void test_amxd_object_get_params_invalid_expr_filter(UNUSED void** state) {
     assert_int_equal(amxc_var_type_of(&params), AMXC_VAR_ID_NULL);
 
     amxc_var_clean(&params);
+    amxd_dm_clean(&dm);
+}
+
+void test_amxd_object_parameter_flags(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+
+    assert_int_equal(amxd_object_new(&object, amxd_object_template, "test_object"), 0);
+    assert_int_equal(amxd_param_new(&param, "test_param", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(object, param), 0);
+
+    amxd_param_set_flag(param, "test_flag");
+    assert_true(amxd_param_has_flag(param, "test_flag"));
+    amxd_param_unset_flag(param, "test_flag");
+    assert_false(amxd_param_has_flag(param, "test_flag"));
+
+    amxd_param_set_flag(NULL, "test_flag");
+    amxd_param_set_flag(param, NULL);
+    amxd_param_set_flag(param, "");
+
+    assert_false(amxd_param_has_flag(NULL, "test_flag"));
+    assert_false(amxd_param_has_flag(param, NULL));
+    assert_false(amxd_param_has_flag(param, ""));
+
+    amxd_param_unset_flag(NULL, "test_flag");
+    amxd_param_unset_flag(param, NULL);
+    amxd_param_unset_flag(param, "");
+
+    amxd_object_delete(&object);
+}
+
+void test_amxd_object_set(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* object = NULL;
+    amxd_status_t status = amxd_status_ok;
+
+    char* txt = NULL;
+    amxc_ts_t ts;
+    amxc_ts_t* tsp = NULL;
+
+    amxc_ts_now(&ts);
+
+    template = test_build_dm();
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+    object = amxd_object_findf(instance, "child.");
+
+    assert_int_equal(amxd_object_set_value(csv_string_t, object, "child_param", "a,b,c"), 0);
+    assert_int_equal(amxd_object_set_value(ssv_string_t, object, "child_param", "a b c"), 0);
+    assert_int_equal(amxd_object_set_value(int8_t, object, "child_param", 1), 0);
+    assert_int_equal(amxd_object_set_value(uint8_t, object, "child_param", 2), 0);
+    assert_int_equal(amxd_object_set_value(int16_t, object, "child_param", 3), 0);
+    assert_int_equal(amxd_object_set_value(uint16_t, object, "child_param", 4), 0);
+    assert_int_equal(amxd_object_set_value(amxc_ts_t, object, "child_param", &ts), 0);
+
+    txt = amxd_object_get_value(cstring_t, object, "child_param", &status);
+    tsp = amxd_object_get_value(amxc_ts_t, object, "child_param", &status);
+
+    free(txt);
+    free(tsp);
+    amxd_dm_clean(&dm);
+}
+
+void test_amxd_object_get_helpers(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* object = NULL;
+    amxd_status_t status = amxd_status_ok;
+    amxc_ts_t ts;
+
+    amxc_ts_now(&ts);
+
+    template = test_build_dm();
+    assert_int_equal(amxd_object_new_instance(&instance, template, NULL, 0, NULL), 0);
+    object = amxd_object_findf(instance, "child.");
+
+    assert_int_equal(amxd_object_set_value(cstring_t, object, "child_param", "10"), 0);
+
+    assert_int_equal(amxd_object_get_value(int8_t, object, "child_param", &status), 10);
+    assert_int_equal(amxd_object_get_value(uint8_t, object, "child_param", &status), 10);
+    assert_int_equal(amxd_object_get_value(int16_t, object, "child_param", &status), 10);
+    assert_int_equal(amxd_object_get_value(uint16_t, object, "child_param", &status), 10);
+
     amxd_dm_clean(&dm);
 }

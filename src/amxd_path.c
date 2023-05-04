@@ -60,6 +60,7 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <ctype.h>
 #include <limits.h>
 #include <errno.h>
@@ -125,8 +126,6 @@ static bool amxd_build_path_common(amxc_string_t* path_part, amxc_var_t* path_pa
             amxc_string_reset(path_part);
             amxc_string_appendf(path_part, "%s", token);
             dot = !(*quotes) && !(*sb);
-        } else {
-            amxc_string_appendf(path_part, "%s", token);
         }
         break;
     default:
@@ -178,15 +177,13 @@ static amxd_path_type_t amxd_path_is(amxd_path_t* path) {
         if(has_ref_index) {
             char* endptr = NULL;
             path->ref_index = labs(strtol(path_str, &endptr, 0));
-            if(((errno == ERANGE) && ((path->ref_index == 0) || (path->ref_index == ULONG_MAX))) ||
-               ((errno != 0) && (path->ref_index == 0))) {
-                type = amxd_path_invalid;
-                goto exit;
-            }
-            if((endptr == path_str) || (*endptr != '\0')) {
-                type = amxd_path_invalid;
-                goto exit;
-            }
+            when_true_status(((errno == ERANGE) && ((path->ref_index == 0) || (path->ref_index == ULONG_MAX))) ||
+                             ((errno != 0) && (path->ref_index == 0)),
+                             exit,
+                             type = amxd_path_invalid);
+            when_true_status((endptr == path_str) || (*endptr != '\0'),
+                             exit,
+                             type = amxd_path_invalid);
             has_ref_index = false;
             continue;
         }
@@ -232,9 +229,7 @@ static amxd_path_type_t amxd_path_is(amxd_path_t* path) {
         type = amxd_path_invalid;
     }
 
-    if(type != amxd_path_reference) {
-        path->ref_index = 0;
-    }
+    path->ref_index = (type != amxd_path_reference)? 0:path->ref_index;
 
 exit:
     return type;
@@ -476,20 +471,12 @@ exit:
 }
 
 const char* amxd_path_get(amxd_path_t* path, int flags) {
-    size_t length = 0;
     const char* obj_path = NULL;
 
     when_null(path, exit)
     when_true(amxc_string_is_empty(&path->path), exit);
 
-    length = amxc_string_text_length(&path->path);
-    obj_path = amxc_string_get(&path->path, 0);
-
-    if(flags & AMXD_OBJECT_TERMINATE) {
-        if(obj_path[length - 1] != '.') {
-            amxc_string_append(&path->path, ".", 1);
-        }
-    } else {
+    if((flags & AMXD_OBJECT_TERMINATE) == 0) {
         amxc_string_trimr(&path->path, isdot);
     }
 

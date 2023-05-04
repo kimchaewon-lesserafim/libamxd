@@ -123,8 +123,8 @@ static amxd_param_t* amxd_create_counter_param(amxd_object_t* const container,
     param = amxd_object_get_param_def(container, name);
     if(param != NULL) {
         if(!amxd_param_is_attr_set(param, amxd_pattr_counter)) {
+            status = amxd_status_invalid_name;
             param = NULL;
-            goto exit;
         }
     } else {
         amxd_param_new(&param, name, AMXC_VAR_ID_UINT32);

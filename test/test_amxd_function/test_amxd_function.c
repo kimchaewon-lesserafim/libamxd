@@ -105,6 +105,19 @@ static amxd_status_t test_func2(amxd_object_t* object,
     return 0;
 }
 
+static amxd_status_t test_func3(amxd_object_t* object,
+                                amxd_function_t* func,
+                                amxc_var_t* args,
+                                amxc_var_t* ret) {
+    assert_ptr_not_equal(object, NULL);
+    assert_ptr_not_equal(func, NULL);
+    assert_ptr_not_equal(args, NULL);
+    assert_ptr_not_equal(ret, NULL);
+    assert_int_equal(amxc_var_type_of(args), AMXC_VAR_ID_HTABLE);
+
+    return amxd_function_call_base(func, object, args, ret);
+}
+
 void test_amxd_function_new_delete(UNUSED void** state) {
     amxd_function_t* function = NULL;
 
@@ -284,12 +297,58 @@ void test_amxd_function_get_base(UNUSED void** state) {
 
 void test_amxd_function_get_base_invalid(UNUSED void** state) {
     amxd_function_t* function = NULL;
+    amxd_object_t* object = NULL;
 
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "child"), 0);
     assert_int_equal(amxd_function_new(&function, "templ_func", AMXC_VAR_ID_CSTRING, test_func), 0);
+    assert_int_equal(amxd_object_add_function(object, function), 0);
+
+    amxc_llist_it_take(&object->derived_from);
+
     assert_ptr_equal(amxd_function_get_base(NULL), NULL);
     assert_ptr_equal(amxd_function_get_base(function), NULL);
 
     amxd_function_delete(&function);
+    amxd_object_delete(&object);
+}
+
+void test_amxd_can_call_base(UNUSED void** state) {
+    amxd_dm_t dm;
+    amxd_function_t* function = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* base_object = NULL;
+    amxc_var_t args;
+    amxc_var_t ret;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+
+    assert_int_equal(amxd_dm_init(&dm), 0);
+
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "child"), 0);
+    assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
+    assert_int_equal(amxd_function_new(&function, "_get", AMXC_VAR_ID_CSTRING, test_func3), 0);
+    assert_int_equal(amxd_object_add_function(object, function), 0);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxd_object_invoke_function(object, "_get", &args, &ret), 0);
+
+    base_object = amxd_object_get_base(object);
+    function = amxd_object_get_function(base_object, "_get");
+    assert_int_equal(amxd_function_set_impl(function, NULL), 0);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    assert_int_not_equal(amxd_object_invoke_function(object, "_get", &args, &ret), 0);
+
+    function = amxd_object_get_function(object, "_set");
+    assert_non_null(function);
+
+    assert_int_equal(amxd_function_set_impl(function, test_func3), 0);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    assert_int_not_equal(amxd_object_invoke_function(object, "_set", &args, &ret), 0);
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+    amxd_dm_clean(&dm);
 }
 
 void test_amxd_function_get_name_invalid(UNUSED void** state) {
@@ -428,6 +487,13 @@ void test_amxd_function_are_args_valid(UNUSED void** state) {
     assert_int_equal(amxd_object_invoke_function(object, "my_func", &args, &ret), 0);
     amxc_var_clean(&args);
 
+    assert_int_equal(amxd_function_new(&function, "my_func", AMXC_VAR_ID_CSTRING, test_func), 0);
+    assert_int_equal(amxd_function_new_arg(function, "arg1", AMXC_VAR_ID_ANY, NULL), 0);
+    assert_int_not_equal(amxd_function_arg_set_attr(function, "arg1", amxd_aattr_strict, true), 0);
+    assert_int_not_equal(amxd_function_arg_set_attrs(function, "arg1", SET_BIT(amxd_aattr_strict), true), 0);
+    assert_int_not_equal(amxd_function_new_arg(function, "arg2", AMXC_VAR_ID_CUSTOM_BASE + 20, NULL), 0);
+    amxd_function_delete(&function);
+
     amxd_object_delete(&object);
     amxc_var_clean(&def_val);
 }
@@ -465,11 +531,15 @@ void test_amxd_function_flags(UNUSED void** state) {
     amxd_function_set_flag(function, "async");
     assert_true(amxd_function_has_flag(function, "async"));
     assert_false(amxd_function_has_flag(function, "storage"));
+
+    assert_int_equal(amxd_function_describe(function, &ret), 0);
+    assert_non_null(GETP_ARG(&ret, "flags.0"));
+
     amxd_function_unset_flag(function, "async");
     assert_false(amxd_function_has_flag(function, "async"));
 
     amxc_var_clean(&args);
-
+    amxc_var_clean(&ret);
     amxd_object_delete(&object);
     amxc_var_clean(&def_val);
 }

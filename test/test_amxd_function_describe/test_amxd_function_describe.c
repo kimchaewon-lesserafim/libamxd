@@ -160,6 +160,8 @@ void test_amxd_can_describe_singleton_object(UNUSED void** state) {
     assert_non_null(singleton);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_public);
+    amxc_var_add_key(bool, &args, "functions", true);
     assert_int_equal(amxd_object_invoke_function(singleton, "_describe", &args, &retval), 0);
 
     assert_non_null(GET_ARG(&retval, "attributes"));

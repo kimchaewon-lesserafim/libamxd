@@ -129,6 +129,18 @@ int test_function_get_supported_setup(UNUSED void** state) {
     assert_int_equal(amxd_param_new(&param, "param1", AMXC_VAR_ID_CSTRING), 0);
     assert_int_equal(amxd_object_add_param(singleton, param), 0);
 
+    assert_int_equal(amxd_object_new(&singleton, amxd_object_singleton, "PrivateSubObject"), 0);
+    amxd_object_set_attr(singleton, amxd_oattr_private, true);
+    assert_int_equal(amxd_object_add_object(template, singleton), 0);
+    assert_int_equal(amxd_param_new(&param, "param1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(singleton, param), 0);
+
+    assert_int_equal(amxd_object_new(&singleton, amxd_object_singleton, "ProtectedSubObject"), 0);
+    amxd_object_set_attr(singleton, amxd_oattr_protected, true);
+    assert_int_equal(amxd_object_add_object(template, singleton), 0);
+    assert_int_equal(amxd_param_new(&param, "param1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(singleton, param), 0);
+
     // %persistent object Main.Singleton
     assert_int_equal(amxd_object_new(&singleton, amxd_object_singleton, "Singleton"), 0);
     amxd_object_set_attr(singleton, amxd_oattr_persistent, true);
@@ -283,6 +295,44 @@ void test_amxd_can_get_supported_template_object_parameters(UNUSED void** state)
     assert_string_equal(GETP_CHAR(&retval, "'Main.Template.{i}.SubObject.'.supported_params.0.param_name"), "param1");
     assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.SubObject.'.supported_params.0.type"));
     assert_int_equal(GETP_UINT32(&retval, "'Main.Template.{i}.SubObject.'.supported_params.0.type"), AMXC_VAR_ID_CSTRING);
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.ProtectedSubObject.'.supported_params.0.type"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Template.{i}.ProtectedSubObject.'.supported_params.0.type"), AMXC_VAR_ID_CSTRING);
+
+    amxc_var_clean(&retval);
+    amxc_var_clean(&args);
+}
+
+void test_amxd_can_get_supported_template_object_parameters_public_access(UNUSED void** state) {
+    amxd_object_t* templ = NULL;
+    amxc_var_t retval;
+    amxc_var_t args;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+
+    templ = amxd_dm_findf(&dm, "Main.Template");
+    assert_non_null(templ);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &args, "first_level_only", false);
+    amxc_var_add_key(bool, &args, "parameters", true);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_public);
+    assert_int_equal(amxd_object_invoke_function(templ, "_get_supported", &args, &retval), 0);
+
+    amxc_var_dump(&retval, STDOUT_FILENO);
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_params.0.param_name"));
+    assert_string_equal(GETP_CHAR(&retval, "'Main.Template.{i}.'.supported_params.0.param_name"), "param1");
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_params.0.type"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Template.{i}.'.supported_params.0.type"), AMXC_VAR_ID_CSTRING);
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_params.1.param_name"));
+    assert_string_equal(GETP_CHAR(&retval, "'Main.Template.{i}.'.supported_params.1.param_name"), "param2");
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.'.supported_params.1.type"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Template.{i}.'.supported_params.1.type"), AMXC_VAR_ID_UINT32);
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.SubObject.'.supported_params.0.param_name"));
+    assert_string_equal(GETP_CHAR(&retval, "'Main.Template.{i}.SubObject.'.supported_params.0.param_name"), "param1");
+    assert_non_null(GETP_ARG(&retval, "'Main.Template.{i}.SubObject.'.supported_params.0.type"));
+    assert_int_equal(GETP_UINT32(&retval, "'Main.Template.{i}.SubObject.'.supported_params.0.type"), AMXC_VAR_ID_CSTRING);
+    assert_null(GETP_ARG(&retval, "'Main.Template.{i}.ProtectedSubObject.'.supported_params.0.type"));
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);

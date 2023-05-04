@@ -68,6 +68,7 @@ void test_amxd_can_get_supported_singleton_object(void** state);
 void test_amxd_can_get_supported_template_object(void** state);
 void test_amxd_get_supported_instance_object_succeeds(void** state);
 void test_amxd_can_get_supported_template_object_parameters(void** state);
+void test_amxd_can_get_supported_template_object_parameters_public_access(void** state);
 void test_amxd_can_get_supported_template_object_parameters_first_level(void** state);
 void test_amxd_can_get_supported_template_object_events(void** state);
 void test_amxd_get_supported_can_use_rel_path(void** state);

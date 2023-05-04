@@ -97,3 +97,22 @@ void test_amxd_describe_function(UNUSED void** state) {
     amxc_var_clean(&retval);
     test_clean_dm();
 }
+
+void test_amxd_describe_function_check_exists(UNUSED void** state) {
+    amxd_object_t* template = NULL;
+    amxc_var_t retval;
+    amxc_var_t args;
+
+    amxc_var_init(&args);
+    amxc_var_init(&retval);
+
+    template = test_build_dm();
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &args, "exists", true);
+    assert_int_equal(amxd_object_invoke_function(template, "_describe", &args, &retval), 0);
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&retval);
+    test_clean_dm();
+}
