@@ -1,3 +1,10 @@
+libamxd (5.0.1) unstable; urgency=medium
+
+  * [unit-tests] Complete and extend unit tests
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 08 May 2023 07:25:08 +0000
+
 libamxd (5.0.0) unstable; urgency=medium
 
   * gsdm missing arguments for commands and events
