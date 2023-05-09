@@ -684,4 +684,9 @@ void test_cannot_get_invalid_parameter_path(UNUSED void** state) {
     assert_null(amxd_path_get_param_path(&path));
 
     amxd_path_clean(&path);
+
+    amxd_path_init(&path, "NetModel.Intf.['Device.Bridging.Bridge.1.' in InterfacePath]");
+    assert_string_equal(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), "NetModel.Intf.['Device.Bridging.Bridge.1.' in InterfacePath].");
+
+    amxd_path_clean(&path);
 }

@@ -471,12 +471,20 @@ exit:
 }
 
 const char* amxd_path_get(amxd_path_t* path, int flags) {
+    size_t length = 0;
     const char* obj_path = NULL;
 
     when_null(path, exit)
     when_true(amxc_string_is_empty(&path->path), exit);
 
-    if((flags & AMXD_OBJECT_TERMINATE) == 0) {
+    length = amxc_string_text_length(&path->path);
+    obj_path = amxc_string_get(&path->path, 0);
+
+    if(flags & AMXD_OBJECT_TERMINATE) {
+        if(obj_path[length - 1] != '.') {
+            amxc_string_append(&path->path, ".", 1);
+        }
+    } else {
         amxc_string_trimr(&path->path, isdot);
     }
 
