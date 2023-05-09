@@ -1,3 +1,9 @@
+libamxd (5.0.2) unstable; urgency=medium
+
+  * Fix regression in amxd_path api
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 09 May 2023 17:36:02 +0000
+
 libamxd (5.0.1) unstable; urgency=medium
 
   * [unit-tests] Complete and extend unit tests

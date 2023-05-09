@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.0.2 - 2023-05-09(17:36:01 +0000)
+
+### Fixes
+
+- Fix regression in amxd_path api
+
 ## Release v5.0.1 - 2023-05-08(07:25:07 +0000)
 
 ### Fixes
