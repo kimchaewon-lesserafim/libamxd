@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.1.0 - 2023-05-25(15:39:23 +0000)
+
+### New
+
+- [USP] Add specific error codes for get instances
+
 ## Release v5.0.4 - 2023-05-24(14:30:53 +0000)
 
 ### Fixes
