@@ -93,6 +93,12 @@ static const char* amxd_error_str[] = {
     "out of memory",
     "invalid recursion detected",
     "invalid path",
+    "invalid expression",
+    "permission denied",
+    "not supported",
+    "not in instantiated data model",
+    "not a template object",
+    "timeout",
     "last",
 };
 
@@ -132,7 +138,7 @@ exit:
 }
 
 const char* amxd_status_string(const amxd_status_t status) {
-    if((status >= 0) && (status < amxd_status_last)) {
+    if((status >= 0) && (status <= amxd_status_last)) {
         return amxd_error_str[status];
     }
 

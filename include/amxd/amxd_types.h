@@ -108,6 +108,7 @@ typedef enum _amxd_status {
     amxd_status_not_supported,
     amxd_status_not_instantiated,
     amxd_status_not_a_template,
+    amxd_status_timeout,
     amxd_status_last
 } amxd_status_t;
 

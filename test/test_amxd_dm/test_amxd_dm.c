@@ -189,4 +189,5 @@ void test_amxd_dm_error_string(UNUSED void** state) {
     assert_string_equal(amxd_status_string(amxd_status_ok), "ok");
     assert_string_equal(amxd_status_string(amxd_status_invalid_action), "invalid action");
     assert_string_equal(amxd_status_string(amxd_status_last + 1), "unknown error");
+    assert_string_equal(amxd_status_string(amxd_status_last), "last");
 }
