@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.1.1 - 2023-05-31(12:04:11 +0000)
+
+### Fixes
+
+- [AMX] Ambiorix should return the same error codes regardless of the used bus
+
 ## Release v5.1.0 - 2023-05-25(15:39:23 +0000)
 
 ### New

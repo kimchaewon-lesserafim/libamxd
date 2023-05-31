@@ -1,3 +1,9 @@
+libamxd (5.1.1) unstable; urgency=medium
+
+  * [AMX] Ambiorix should return the same error codes regardless of the used bus
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 31 May 2023 12:04:11 +0000
+
 libamxd (5.1.0) unstable; urgency=medium
 
   * [USP] Add specific error codes for get instances
