@@ -252,7 +252,7 @@ static void amxd_trans_add_validate(amxd_trans_t* trans,
     if(val_info != NULL) {
         amxc_var_t* event_params = GET_ARG(val_info->event_data, "parameters");
         amxc_var_for_each(var, GET_ARG(data, "parameters")) {
-            amxc_var_set_key(event_params, amxc_var_key(var), var, AMXC_VAR_FLAG_UPDATE);
+            amxc_var_set_key(event_params, amxc_var_key(var), var, AMXC_VAR_FLAG_DEFAULT);
         }
         free(object_path);
     } else {

@@ -772,3 +772,52 @@ void test_amxd_transaction_changed_event(UNUSED void** state) {
     test_clean_dm();
 }
 
+void test_amxd_transaction_revert(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_dm_t* dm = NULL;
+    amxd_object_t* object = NULL;
+    amxc_var_t value;
+
+    test_build_dm();
+    amxc_var_init(&value);
+
+    dm = test_get_dm();
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    amxd_trans_select_pathf(&transaction, "Top2.");
+    amxd_trans_set_value(cstring_t, &transaction, "TextA", "Test1");
+    amxd_trans_select_pathf(&transaction, ".TObject.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_set_value(cstring_t, &transaction, "Text", "Test");
+    amxd_trans_select_pathf(&transaction, ".^.^.");
+    amxd_trans_set_value(cstring_t, &transaction, "TextB", "Test2");
+
+    assert_int_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
+
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    amxd_trans_select_pathf(&transaction, "Top2.");
+    amxd_trans_set_value(cstring_t, &transaction, "TextA", "Test10");
+    amxd_trans_select_pathf(&transaction, ".TObject.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_set_value(cstring_t, &transaction, "Text", "Test10");
+    amxd_trans_select_pathf(&transaction, ".^.^.");
+    amxd_trans_set_value(cstring_t, &transaction, "ERROR", "Test2");
+
+    assert_int_not_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
+
+    object = amxd_dm_findf(dm, "Top2.");
+    amxd_object_get_param(object, "TextA", &value);
+    assert_string_equal(GET_CHAR(&value, NULL), "Test1");
+
+    amxd_trans_clean(&transaction);
+
+    amxc_var_clean(&value);
+    test_clean_dm();
+}
