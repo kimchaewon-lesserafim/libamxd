@@ -580,7 +580,11 @@ void PRIVATE amxd_dm_event(const char* signal,
         while(hit) {
             amxc_var_t* part = amxc_var_from_htable_it(hit);
             const char* key = amxc_htable_it_get_key(hit);
-            amxc_var_set_key(&signal_data, key, part, AMXC_VAR_FLAG_DEFAULT);
+            if(GET_ARG(&signal_data, key) == NULL) {
+                amxc_var_set_key(&signal_data, key, part, AMXC_VAR_FLAG_DEFAULT);
+            } else {
+                amxc_var_delete(&part);
+            }
             hit = amxc_htable_get_first(table_data);
         }
     } else {
