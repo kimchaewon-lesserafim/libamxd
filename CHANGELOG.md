@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.1.2 - 2023-06-14(20:43:32 +0000)
+
+### Fixes
+
+- Failing transactions not fully cleaned
+
+### Other
+
+- Issue: ambiorix/libraries/libamxd#153 Sending an object event with object, eobject or path in the event data causes never ending loop
+
 ## Release v5.1.1 - 2023-05-31(12:04:11 +0000)
 
 ### Fixes

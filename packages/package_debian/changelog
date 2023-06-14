@@ -1,3 +1,10 @@
+libamxd (5.1.2) unstable; urgency=medium
+
+  * Failing transactions not fully cleaned
+  * Issue: ambiorix/libraries/libamxd#153 Sending an object event with object, eobject or path in the event data causes never ending loop
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 14 Jun 2023 20:43:33 +0000
+
 libamxd (5.1.1) unstable; urgency=medium
 
   * [AMX] Ambiorix should return the same error codes regardless of the used bus
