@@ -211,8 +211,9 @@ void amxd_fetch_item(amxc_var_t* const full_data,
 
     } else if(amxc_var_type_of(item_data) == AMXC_VAR_ID_HTABLE) {
         const amxc_htable_t* src_table = amxc_var_constcast(amxc_htable_t, item_data);
+        amxc_htable_it_t* it = NULL;
         amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
-        amxc_htable_it_t* it = amxc_htable_get_first(src_table);
+        it = amxc_htable_get_first(src_table);
         while(it) {
             const char* key = amxc_htable_it_get_key(it);
             amxc_htable_insert(&data->data.vm, key, it);
@@ -226,8 +227,9 @@ amxd_function_t* amxd_object_get_self_func(const amxd_object_t* const object,
     amxd_function_t* func = NULL;
 
     amxc_llist_for_each(it, (&object->functions)) {
+        const char* func_name = NULL;
         func = amxc_llist_it_get_data(it, amxd_function_t, it);
-        const char* func_name = amxd_function_get_name(func);
+        func_name = amxd_function_get_name(func);
         if(strcmp(func_name, name) == 0) {
             break;
         }

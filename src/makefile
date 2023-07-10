@@ -29,9 +29,9 @@ CFLAGS += -Werror -Wall -Wextra -Wformat=2 -Wshadow -Wwrite-strings  \
           -fPIC -g3 $(addprefix -I ,$(INCDIRS))
 
 ifeq ($(CC_NAME),g++)
-    CFLAGS += -std=c++2a
+    CFLAGS += -std=c++2a 
 else
-	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=c11
+	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wdeclaration-after-statement -Wnested-externs -std=c11
 endif
 
 LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC -lamxc -lamxp

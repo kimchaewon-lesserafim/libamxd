@@ -320,10 +320,11 @@ typedef enum _amxd_fattr_id {
                                  no access to it, the object will not be visible
                                  in introspection.*/
     amxd_fattr_protected,   /**< The method is protected. External clients (webui,
-                                 usp controlleers, ...) can not call this method.
+                                 usp controllers, ...) can not call this method.
                                  Other process on the system can call the method.
                              */
-    amxd_fattr_max = amxd_fattr_protected
+    amxd_fattr_async,       /**< Indicate that this function is handled asynchronously*/
+    amxd_fattr_max = amxd_fattr_async
 } amxd_fattr_id_t;
 
 typedef struct _amxd_func_attr {
@@ -332,6 +333,7 @@ typedef struct _amxd_func_attr {
                                      // REMARK: functions on singleton objects should ignore these flags
     uint32_t priv : 1;               // function is private - not visible to remote clients
     uint32_t prot : 1;               // not visible from external sources (web-ui, usp, ...)
+    uint32_t async : 1;              // function is handled asynchronously
 } amxd_func_attr_t;
 
 /**

@@ -383,17 +383,21 @@ void test_amxd_function_attributes(UNUSED void** state) {
 
     assert_int_equal(amxd_function_set_attrs(function, SET_BIT(amxd_fattr_template) |
                                              SET_BIT(amxd_fattr_instance) |
-                                             SET_BIT(amxd_fattr_private), false), 0);
+                                             SET_BIT(amxd_fattr_private) |
+                                             SET_BIT(amxd_fattr_async), false), 0);
     assert_false(amxd_function_is_attr_set(function, amxd_fattr_template));
     assert_false(amxd_function_is_attr_set(function, amxd_fattr_instance));
     assert_false(amxd_function_is_attr_set(function, amxd_fattr_private));
+    assert_false(amxd_function_is_attr_set(function, amxd_fattr_async));
 
     assert_int_equal(amxd_function_set_attrs(function, SET_BIT(amxd_fattr_template) |
                                              SET_BIT(amxd_fattr_instance) |
-                                             SET_BIT(amxd_fattr_private), true), 0);
+                                             SET_BIT(amxd_fattr_private) |
+                                             SET_BIT(amxd_fattr_async), true), 0);
     assert_true(amxd_function_is_attr_set(function, amxd_fattr_template));
     assert_true(amxd_function_is_attr_set(function, amxd_fattr_instance));
     assert_true(amxd_function_is_attr_set(function, amxd_fattr_private));
+    assert_true(amxd_function_is_attr_set(function, amxd_fattr_async));
 
     assert_int_equal(amxd_function_set_attrs(function, SET_BIT(amxd_fattr_template) |
                                              SET_BIT(amxd_fattr_instance) |
@@ -405,7 +409,7 @@ void test_amxd_function_attributes(UNUSED void** state) {
     assert_int_not_equal(amxd_function_set_attrs(function, SET_BIT(amxd_fattr_template) |
                                                  SET_BIT(amxd_fattr_instance) |
                                                  SET_BIT(amxd_fattr_private) |
-                                                 SET_BIT(4), false), 0);
+                                                 SET_BIT(5), false), 0);
     assert_int_not_equal(amxd_function_set_attrs(NULL, SET_BIT(amxd_fattr_template) |
                                                  SET_BIT(amxd_fattr_instance) |
                                                  SET_BIT(amxd_fattr_private), true), 0);

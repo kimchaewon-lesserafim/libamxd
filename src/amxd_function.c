@@ -135,6 +135,7 @@ static uint32_t amxd_function_get_attributes(const amxd_function_t* const func) 
     attributes |= func->attr.instance << amxd_fattr_instance;
     attributes |= func->attr.priv << amxd_fattr_private;
     attributes |= func->attr.prot << amxd_fattr_protected;
+    attributes |= func->attr.async << amxd_fattr_async;
 
     return attributes;
 }
@@ -145,6 +146,7 @@ static void amxd_function_set_attributes(amxd_function_t* const func,
     func->attr.instance = IS_BIT_SET(attr, amxd_fattr_instance);
     func->attr.priv = IS_BIT_SET(attr, amxd_fattr_private);
     func->attr.prot = IS_BIT_SET(attr, amxd_fattr_protected);
+    func->attr.async = IS_BIT_SET(attr, amxd_fattr_async);
 }
 
 amxd_status_t amxd_function_new(amxd_function_t** func,
@@ -348,6 +350,7 @@ uint32_t amxd_function_get_attrs(const amxd_function_t* const func) {
     attributes |= func->attr.instance << amxd_fattr_instance;
     attributes |= func->attr.priv << amxd_fattr_private;
     attributes |= func->attr.prot << amxd_fattr_protected;
+    attributes |= func->attr.async << amxd_fattr_async;
 
 exit:
     return attributes;
@@ -424,6 +427,7 @@ amxd_status_t amxd_function_describe(amxd_function_t* const func,
         "instance",
         "private",
         "protected",
+        "asynchronous",
     };
 
     when_null(func, exit);

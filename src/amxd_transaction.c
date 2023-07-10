@@ -237,8 +237,9 @@ static void amxd_trans_add_validate(amxd_trans_t* trans,
     size_t path_len = strlen(object_path);
 
     amxc_llist_for_each(it, (&trans->validate)) {
+        size_t length = 0;
         val_info = amxc_llist_it_get_data(it, validate_t, it);
-        size_t length = strlen(val_info->path);
+        length = strlen(val_info->path);
         if(length <= path_len) {
             if((length == path_len) &&
                ( strcmp(object_path, val_info->path) == 0) &&

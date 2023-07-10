@@ -149,9 +149,11 @@ amxd_status_t amxd_object_add_function(amxd_object_t* const object,
     when_true(amxd_object_is_attr_set(object, amxd_oattr_locked), exit);
 
     amxc_llist_for_each(it, (&object->functions)) {
+        const char* object_func_name = NULL;
+        const char* func_name = NULL;
         object_func = amxc_llist_it_get_data(it, amxd_function_t, it);
-        const char* object_func_name = amxd_function_get_name(object_func);
-        const char* func_name = amxd_function_get_name(func);
+        object_func_name = amxd_function_get_name(object_func);
+        func_name = amxd_function_get_name(func);
         if(strcmp(func_name, object_func_name) == 0) {
             break;
         }

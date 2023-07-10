@@ -702,9 +702,9 @@ exit:
 char* amxd_path_build_supported_path(amxd_path_t* path) {
     amxc_string_t sup_path;
     char* supported = NULL;
-    amxc_string_init(&sup_path, 0);
     char* endptr = NULL;
 
+    amxc_string_init(&sup_path, 0);
     when_null(path, exit);
 
     amxc_var_for_each(path_part, (&path->parts)) {

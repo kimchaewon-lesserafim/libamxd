@@ -115,6 +115,8 @@ static void amxd_describe_func_usp(amxc_var_t* func_data,
     amxc_var_t* in_args = NULL;
 
     amxc_string_append(name, "()", 2);
+    amxc_var_add_key(uint32_t, retval, "command_type",
+                     GETP_BOOL(func_data, "attributes.asynchronous")? 2:1);
     amxc_var_add_key(cstring_t, retval, "command_name", amxc_string_get(name, 0));
     out_args = amxc_var_add_key(amxc_llist_t, retval, "output_arg_names", NULL);
     in_args = amxc_var_add_key(amxc_llist_t, retval, "input_arg_names", NULL);

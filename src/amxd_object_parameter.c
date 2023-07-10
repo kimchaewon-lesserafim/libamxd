@@ -112,9 +112,11 @@ amxd_status_t amxd_object_add_param(amxd_object_t* const object,
     when_failed(retval, exit);
 
     amxc_llist_for_each(it, (&object->parameters)) {
+        const char* object_param_name = NULL;
+        const char* param_name = NULL;
         object_param = amxc_llist_it_get_data(it, amxd_param_t, it);
-        const char* object_param_name = amxd_param_get_name(object_param);
-        const char* param_name = amxd_param_get_name(param);
+        object_param_name = amxd_param_get_name(object_param);
+        param_name = amxd_param_get_name(param);
         if(strcmp(param_name, object_param_name) == 0) {
             retval = amxd_status_duplicate;
             goto exit;
@@ -155,8 +157,9 @@ amxd_param_t* amxd_object_get_param_def(const amxd_object_t* const object,
     when_true(object->type == amxd_object_root, exit);
 
     amxc_llist_for_each(it, (&object->parameters)) {
+        const char* param_name = NULL;
         param = amxc_llist_it_get_data(it, amxd_param_t, it);
-        const char* param_name = amxd_param_get_name(param);
+        param_name = amxd_param_get_name(param);
         if(strcmp(param_name, name) == 0) {
             break;
         }

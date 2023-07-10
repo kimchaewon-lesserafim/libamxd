@@ -70,15 +70,21 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static amxd_status_t amxd_descibe_object_impl(amxd_object_t* object,
-                                              UNUSED const amxc_var_t* args,
-                                              amxc_var_t* const retval) {
+static amxd_status_t amxd_describe_object_impl(amxd_object_t* object,
+                                               UNUSED const amxc_var_t* args,
+                                               amxc_var_t* const retval) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* data = NULL;
     uint32_t obj_type = amxd_object_get_type(object);
     amxd_object_t* parent = amxd_object_get_parent(object);
     char* path = NULL;
     char* obj = NULL;
+    static const char* attr_name[] = {
+        "read-only", "persistent", "private", "locked", "protected"
+    };
+    static const char* type_name[] = {
+        "root", "singleton", "template", "instance", "mib", "invalid",
+    };
 
     if(amxd_object_get_type(object) == amxd_object_instance) {
         path = amxd_object_get_path(parent,
@@ -91,13 +97,6 @@ static amxd_status_t amxd_descibe_object_impl(amxd_object_t* object,
         obj = amxd_object_get_path(object,
                                    AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
     }
-
-    static const char* attr_name[] = {
-        "read-only", "persistent", "private", "locked", "protected"
-    };
-    static const char* type_name[] = {
-        "root", "singleton", "template", "instance", "mib", "invalid",
-    };
 
     amxc_var_add_key(cstring_t,
                      retval,
@@ -342,7 +341,7 @@ amxd_status_t amxd_action_object_describe(amxd_object_t* object,
                      status = amxd_status_object_not_found);
 
     amxc_var_set_type(retval, AMXC_VAR_ID_HTABLE);
-    amxd_descibe_object_impl(object, args, retval);
+    amxd_describe_object_impl(object, args, retval);
 
     for(uint32_t i = 0; i < 5; i++) {
         if(amxd_must_add(args, parts[i].name, object)) {
