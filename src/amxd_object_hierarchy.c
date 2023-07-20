@@ -266,15 +266,32 @@ exit:
 }
 
 amxd_dm_t* amxd_object_get_dm(const amxd_object_t* const object) {
-    amxd_object_t* root = NULL;
+    amxd_object_t* parent = NULL;
     amxd_dm_t* dm = NULL;
 
-    if(amxd_object_get_type(object) != amxd_object_root) {
-        root = amxd_object_get_root(object);
-        when_null(root, exit);
-        dm = amxc_container_of(root, amxd_dm_t, object);
-    } else {
+    when_null(object, exit);
+
+    if(amxd_object_get_type(object) == amxd_object_mib) {
+        when_null(object->it.llist, exit);
+        dm = amxc_container_of(object->it.llist, amxd_dm_t, mibs);
+        goto exit;
+    } else if(amxd_object_get_type(object) == amxd_object_root) {
         dm = amxc_container_of(object, amxd_dm_t, object);
+        goto exit;
+    }
+
+    parent = amxd_object_get_parent(object);
+    while(parent != NULL &&
+          parent->type != amxd_object_mib &&
+          parent->type != amxd_object_root) {
+        parent = amxd_object_get_parent(parent);
+    }
+
+    if(amxd_object_get_type(parent) == amxd_object_mib) {
+        when_null(parent->it.llist, exit);
+        dm = amxc_container_of(parent->it.llist, amxd_dm_t, mibs);
+    } else if(amxd_object_get_type(parent) == amxd_object_root) {
+        dm = amxc_container_of(parent, amxd_dm_t, object);
     }
 
 exit:

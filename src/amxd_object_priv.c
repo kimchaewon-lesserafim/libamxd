@@ -72,6 +72,7 @@
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_object_expression.h>
+#include <amxd/amxd_object_event.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_dm_functions.h>
 
@@ -331,6 +332,20 @@ amxd_status_t amxd_object_copy_funcs(amxd_object_t* const dst,
     retval = amxd_status_ok;
 exit:
     return retval;
+}
+
+amxd_status_t amxd_object_copy_events(amxd_object_t* const dst,
+                                      const amxd_object_t* const src) {
+    amxc_var_for_each(data, &src->events) {
+        amxc_var_t* new_data = NULL;
+        const char* name = amxc_var_key(data);
+
+        amxc_var_new(&new_data);
+        amxc_var_copy(new_data, data);
+        amxd_object_add_event_ext(dst, name, new_data);
+    }
+
+    return amxd_status_ok;
 }
 
 amxd_status_t amxd_object_copy_mib_names(amxd_object_t* const dst,

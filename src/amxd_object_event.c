@@ -411,7 +411,7 @@ void amxd_object_remove_event(amxd_object_t* const object,
     amxc_var_delete(&event);
 }
 
-amxc_var_t* amxd_object_new_event_data(amxd_object_t* const object,
+amxc_var_t* amxd_object_new_event_data(const amxd_object_t* object,
                                        const char* event_name) {
     amxc_var_t* data = NULL;
 
@@ -419,6 +419,20 @@ amxc_var_t* amxd_object_new_event_data(amxd_object_t* const object,
     when_str_empty(event_name, exit);
 
     data = amxc_var_get_key(&object->events, event_name, AMXC_VAR_FLAG_COPY);
+    when_not_null(data, exit);
+
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        object = amxd_object_get_parent(object);
+    } else {
+        object = amxd_object_get_base(object);
+    }
+    while(object != NULL) {
+        data = amxc_var_get_key(&object->events, event_name, AMXC_VAR_FLAG_COPY);
+        if(data != NULL) {
+            break;
+        }
+        object = amxd_object_get_base(object);
+    }
 
 exit:
     return data;

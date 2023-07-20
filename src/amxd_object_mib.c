@@ -119,6 +119,15 @@ static void amxd_object_remove_mib_objects(amxd_object_t* const object,
     }
 }
 
+static void amxd_object_remove_mib_events(amxd_object_t* const object,
+                                          amxd_object_t* const mib) {
+    amxc_var_for_each(data, (&mib->events)) {
+        const char* name = amxc_var_key(data);
+        amxc_var_t* event = amxc_var_get_key(&object->events, name, AMXC_VAR_FLAG_DEFAULT);
+        amxc_var_delete(&event);
+    }
+}
+
 static void amxd_object_clear_mib(amxd_object_t* const object,
                                   const char* mib_name) {
     amxc_array_it_t* ait = amxc_array_get_first(&object->mib_names);
@@ -256,6 +265,7 @@ amxd_status_t amxd_object_add_mib(amxd_object_t* const object,
     amxd_object_send_add_objects(object, mib);
     amxd_object_copy_params(object, mib);
     amxd_object_copy_funcs(object, mib);
+    amxd_object_copy_events(object, mib);
 
     mib_name = amxd_object_get_name(mib, AMXD_OBJECT_NAMED);
     amxd_object_send_mib(object, mib_name, true);
@@ -287,6 +297,7 @@ amxd_status_t amxd_object_remove_mib(amxd_object_t* const object,
     amxd_object_remove_mib_params(object, mib);
     amxd_object_remove_mib_functions(object, mib);
     amxd_object_remove_mib_objects(object, mib);
+    amxd_object_remove_mib_events(object, mib);
     amxd_object_clear_mib(object, mib_name);
 
     status = amxd_status_ok;

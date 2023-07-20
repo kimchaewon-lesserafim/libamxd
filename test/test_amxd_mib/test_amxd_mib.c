@@ -75,6 +75,7 @@
 #include <amxd/amxd_common.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_object_event.h>
 #include <amxd/amxd_parameter.h>
 #include <amxd/amxd_function.h>
 #include <amxd/amxd_action.h>
@@ -706,6 +707,75 @@ void test_mib_events(UNUSED void** state) {
     while(amxp_signal_read() == 0) {
     }
     assert_int_equal(counter, 0);
+
+    amxd_dm_clean(&dm);
+}
+
+void test_can_fetch_dm_from_mib(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_param_t* param = NULL;
+    amxd_object_t* object = NULL;
+
+    test_build_dm();
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib1"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    assert_int_equal(amxd_param_new(&param, "MibParam1", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(mib, param), 0);
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "MibSubObject"), 0);
+    assert_int_equal(amxd_object_add_object(mib, object), 0);
+
+    assert_null(amxd_object_get_dm(mib));
+
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+
+    assert_ptr_equal(&dm, amxd_object_get_dm(mib));
+    assert_ptr_equal(&dm, amxd_object_get_dm(object));
+
+    amxd_dm_clean(&dm);
+}
+
+void test_can_declare_event_in_mib(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_param_t* param = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* instance = NULL;
+    amxc_var_t* event = NULL;
+
+    test_build_dm();
+
+    object = amxd_dm_findf(&dm, "TestObject.TemplObject");
+    assert_ptr_not_equal(object, NULL);
+    assert_int_equal(amxd_object_new_instance(&instance, object, NULL, 0, NULL), 0);
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib1"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    assert_int_equal(amxd_param_new(&param, "MibParam1", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(mib, param), 0);
+    assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "MibSubObject"), 0);
+    assert_int_equal(amxd_object_add_object(mib, object), 0);
+
+    assert_null(amxd_object_get_dm(mib));
+
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+    assert_int_equal(amxd_object_add_event_ext(mib, "Event1!", NULL), 0);
+    assert_int_equal(amxd_object_add_event_ext(object, "Event2!", NULL), 0);
+
+    assert_int_equal(amxd_object_add_mib(instance, "TestMib1"), 0);
+    event = amxd_object_new_event_data(instance, "Event1!");
+    assert_non_null(event);
+    free(event);
+    object = amxd_object_findf(instance, "MibSubObject");
+    assert_non_null(object);
+    event = amxd_object_new_event_data(object, "Event2!");
+    assert_non_null(event);
+    free(event);
+
+    assert_int_equal(amxd_object_remove_mib(instance, "TestMib1"), 0);
+    event = amxd_object_new_event_data(instance, "Event1!");
+    assert_null(event);
 
     amxd_dm_clean(&dm);
 }

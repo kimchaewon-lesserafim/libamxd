@@ -77,57 +77,75 @@ typedef struct _get_supported_args {
     amxd_dm_access_t access;
 } get_supported_args_t;
 
-void PRIVATE amxd_object_free_func_it(amxc_llist_it_t* it);
+PRIVATE
+void amxd_object_free_func_it(amxc_llist_it_t* it);
 
-const char* PRIVATE amxd_object_template_get_alias(amxc_var_t* templ_params,
-                                                   amxc_var_t* values);
+PRIVATE
+const char* amxd_object_template_get_alias(amxc_var_t* templ_params,
+                                           amxc_var_t* values);
 
-amxd_status_t PRIVATE amxd_object_init(amxd_object_t* const object,
-                                       const amxd_object_type_t type,
-                                       const char* name,
-                                       amxc_var_t* templ_params,
-                                       amxc_var_t* values);
+PRIVATE
+amxd_status_t amxd_object_init(amxd_object_t* const object,
+                               const amxd_object_type_t type,
+                               const char* name,
+                               amxc_var_t* templ_params,
+                               amxc_var_t* values);
+PRIVATE
+void amxd_object_destroy_handlers(amxd_object_t* const object);
 
-void PRIVATE amxd_object_destroy_handlers(amxd_object_t* const object);
+PRIVATE
+void amxd_object_clean(amxd_object_t* const object);
 
-void PRIVATE amxd_object_clean(amxd_object_t* const object);
+PRIVATE
+amxd_object_t* amxd_object_find_internal(amxd_object_t* const object,
+                                         bool* key_path,
+                                         amxd_path_t* path,
+                                         amxd_status_t* status);
 
-amxd_object_t* PRIVATE amxd_object_find_internal(amxd_object_t* const object,
-                                                 bool* key_path,
-                                                 amxd_path_t* path,
-                                                 amxd_status_t* status);
+PRIVATE
+amxd_status_t amxd_object_resolve_internal(amxd_object_t* const object,
+                                           bool* key_path,
+                                           amxc_llist_t* paths,
+                                           amxd_path_t* path);
 
-amxd_status_t PRIVATE amxd_object_resolve_internal(amxd_object_t* const object,
-                                                   bool* key_path,
-                                                   amxc_llist_t* paths,
-                                                   amxd_path_t* path);
+PRIVATE
+void amxd_fetch_item(amxc_var_t* const full_data,
+                     const char* item,
+                     amxc_var_t* const data);
 
-void PRIVATE amxd_fetch_item(amxc_var_t* const full_data,
-                             const char* item,
-                             amxc_var_t* const data);
+PRIVATE
+amxd_function_t* amxd_object_get_self_func(const amxd_object_t* const object,
+                                           const char* name);
 
-amxd_function_t* PRIVATE amxd_object_get_self_func(const amxd_object_t* const object,
-                                                   const char* name);
+PRIVATE
+amxd_status_t amxd_object_copy_params(amxd_object_t* const dst,
+                                      const amxd_object_t* const src);
 
-amxd_status_t PRIVATE amxd_object_copy_params(amxd_object_t* const dst,
-                                              const amxd_object_t* const src);
+PRIVATE
+amxd_status_t amxd_object_copy_funcs(amxd_object_t* const dst,
+                                     const amxd_object_t* const src);
 
-amxd_status_t PRIVATE amxd_object_copy_funcs(amxd_object_t* const dst,
-                                             const amxd_object_t* const src);
+PRIVATE
+amxd_status_t amxd_object_copy_events(amxd_object_t* const dst,
+                                      const amxd_object_t* const src);
 
-amxd_status_t PRIVATE amxd_object_copy_mib_names(amxd_object_t* const dst,
-                                                 const amxd_object_t* const src);
+PRIVATE
+amxd_status_t amxd_object_copy_mib_names(amxd_object_t* const dst,
+                                         const amxd_object_t* const src);
 
-amxd_status_t PRIVATE amxd_object_copy_children(amxd_object_t* const dst,
-                                                const amxd_object_t* const src);
+PRIVATE
+amxd_status_t amxd_object_copy_children(amxd_object_t* const dst,
+                                        const amxd_object_t* const src);
 
-amxd_status_t PRIVATE amxd_object_derive(amxd_object_t** object,
-                                         amxd_object_t* const base,
-                                         amxd_object_t* const parent);
+PRIVATE
+amxd_status_t amxd_object_derive(amxd_object_t** object,
+                                 amxd_object_t* const base,
+                                 amxd_object_t* const parent);
 
-amxd_status_t PRIVATE amxd_object_build_key_expr(amxc_var_t* const templ_params,
-                                                 amxp_expr_t** expr,
-                                                 const amxc_htable_t* const data);
+PRIVATE
+amxd_status_t amxd_object_build_key_expr(amxc_var_t* const templ_params,
+                                         amxp_expr_t** expr,
+                                         const amxc_htable_t* const data);
 
 #ifdef __cplusplus
 }

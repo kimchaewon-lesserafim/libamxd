@@ -83,6 +83,8 @@ int main(void) {
         cmocka_unit_test(test_add_mib_to_template),
         cmocka_unit_test(test_mib_not_removed_when_not_added),
         cmocka_unit_test(test_mib_events),
+        cmocka_unit_test(test_can_fetch_dm_from_mib),
+        cmocka_unit_test(test_can_declare_event_in_mib),
         cmocka_unit_test(test_add_mib_object_can_be_read_using_name_path),
         cmocka_unit_test(test_object_get_mibs),
     };

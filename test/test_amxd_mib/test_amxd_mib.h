@@ -77,6 +77,8 @@ void test_add_mib_using_transaction(void** state);
 void test_add_mib_to_template(void** state);
 void test_mib_not_removed_when_not_added(void** state);
 void test_mib_events(void** state);
+void test_can_fetch_dm_from_mib(void** state);
+void test_can_declare_event_in_mib(void** state);
 void test_add_mib_object_can_be_read_using_name_path(void** state);
 void test_object_get_mibs(void** state);
 

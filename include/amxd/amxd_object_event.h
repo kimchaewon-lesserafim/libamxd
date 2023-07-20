@@ -573,7 +573,7 @@ void amxd_object_remove_event(amxd_object_t* const object,
    @return
    A pointer to a amxc_var_t structure or a NULL pointer if no such event was defined.
  */
-amxc_var_t* amxd_object_new_event_data(amxd_object_t* const object,
+amxc_var_t* amxd_object_new_event_data(const amxd_object_t* object,
                                        const char* event_name);
 
 #ifdef __cplusplus
