@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.0.3 - 2023-08-18(11:09:47 +0000)
+
+### Fixes
+
+- Add documentation about data model modules - extensions
+
 ## Release v6.0.2 - 2023-07-25(06:55:16 +0000)
 
 ### Fixes

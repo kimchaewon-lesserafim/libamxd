@@ -1,3 +1,9 @@
+libamxd (6.0.3) unstable; urgency=medium
+
+  * Add documentation about data model modules - extensions
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 18 Aug 2023 11:09:47 +0000
+
 libamxd (6.0.2) unstable; urgency=medium
 
   * It is not possible to declare events in a mib
