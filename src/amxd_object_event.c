@@ -252,11 +252,10 @@ exit:
     return;
 }
 
-void amxd_object_send_del_inst(amxd_object_t* instance, bool trigger) {
-    when_null(instance, exit);
-    when_true(amxd_object_get_type(instance) != amxd_object_instance, exit);
+void amxd_object_send_del_object(amxd_object_t* object, bool trigger) {
+    when_null(object, exit);
 
-    amxd_object_hierarchy_walk(instance,
+    amxd_object_hierarchy_walk(object,
                                amxd_direction_down_reverse,
                                amxd_object_event_filter,
                                amxd_object_send_event_del,

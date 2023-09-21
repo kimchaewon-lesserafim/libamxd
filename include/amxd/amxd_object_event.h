@@ -253,6 +253,8 @@ void amxd_object_trigger_add_inst(amxd_object_t* instance) {
     amxd_object_send_add_inst(instance, true);
 }
 
+void amxd_object_send_del_object(amxd_object_t* object, bool trigger);
+
 /**
    @ingroup amxd_object_event
    @brief
@@ -305,7 +307,10 @@ void amxd_object_trigger_add_inst(amxd_object_t* instance) {
    @param instance The instance that is going to be deleted.
    @param trigger when set to true, call callback functions immediately.
  */
-void amxd_object_send_del_inst(amxd_object_t* instance, bool trigger);
+AMXD_INLINE
+void amxd_object_send_del_inst(amxd_object_t* instance, bool trigger) {
+    amxd_object_send_del_object(instance, trigger);
+}
 
 /**
    @ingroup amxd_object_event
@@ -320,7 +325,7 @@ void amxd_object_send_del_inst(amxd_object_t* instance, bool trigger);
  */
 AMXD_INLINE
 void amxd_object_emit_del_inst(amxd_object_t* instance) {
-    amxd_object_send_del_inst(instance, false);
+    amxd_object_send_del_object(instance, false);
 }
 
 /**
@@ -336,7 +341,7 @@ void amxd_object_emit_del_inst(amxd_object_t* instance) {
  */
 AMXD_INLINE
 void amxd_object_trigger_del_inst(amxd_object_t* instance) {
-    amxd_object_send_del_inst(instance, true);
+    amxd_object_send_del_object(instance, true);
 }
 
 /**

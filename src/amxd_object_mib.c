@@ -74,6 +74,7 @@
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_dm_functions.h>
 #include <amxd/amxd_mib.h>
+#include <amxd/amxd_object_event.h>
 
 #include "amxd_priv.h"
 #include "amxd_dm_priv.h"
@@ -180,6 +181,16 @@ static void amxd_object_send_add_objects(amxd_object_t* object,
         amxd_object_t* child = amxd_object_get(object, name);
         amxd_dm_event("dm:object-added", child, NULL, false);
         amxd_object_send_add_objects(child, base);
+    }
+}
+
+static void amxd_object_send_del_objects(amxd_object_t* object,
+                                         amxd_object_t* mib) {
+    amxc_llist_for_each(it, (&mib->objects)) {
+        amxd_object_t* base = amxc_llist_it_get_data(it, amxd_object_t, it);
+        const char* name = amxd_object_get_name(base, AMXD_OBJECT_NAMED);
+        amxd_object_t* child = amxd_object_get(object, name);
+        amxd_object_send_del_object(child, false);
     }
 }
 
@@ -296,6 +307,7 @@ amxd_status_t amxd_object_remove_mib(amxd_object_t* const object,
     amxd_object_send_mib(object, mib_name, false);
     amxd_object_remove_mib_params(object, mib);
     amxd_object_remove_mib_functions(object, mib);
+    amxd_object_send_del_objects(object, mib);
     amxd_object_remove_mib_objects(object, mib);
     amxd_object_remove_mib_events(object, mib);
     amxd_object_clear_mib(object, mib_name);
