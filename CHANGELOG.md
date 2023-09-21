@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.0.7 - 2023-09-21(11:07:47 +0000)
+
+### Fixes
+
+- Subscriptions on mib objects not correctly removed
+- Fix license headers in files
+
 ## Release v6.0.6 - 2023-09-14(18:27:05 +0000)
 
 ### Changes
