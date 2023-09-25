@@ -1,3 +1,10 @@
+libamxd (6.0.8) unstable; urgency=medium
+
+  * [PRPL][SAFRAN] Wan is not up after reset, only after additional reboot
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 25 Sep 2023 05:59:19 +0000
+
 libamxd (6.0.7) unstable; urgency=medium
 
   * Subscriptions on mib objects not correctly removed

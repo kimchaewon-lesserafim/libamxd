@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.0.8 - 2023-09-25(05:59:18 +0000)
+
+### Fixes
+
+- [PRPL][SAFRAN] Wan is not up after reset, only after additional reboot
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v6.0.7 - 2023-09-21(11:07:47 +0000)
 
 ### Fixes
