@@ -198,10 +198,11 @@ exit:
     return rv;
 }
 
-amxd_status_t amxd_function_deferred_done(uint64_t call_id,
-                                          amxd_status_t status,
-                                          amxc_var_t* out_args,
-                                          amxc_var_t* ret) {
+static amxd_status_t amxd_function_deferred_done_impl(uint64_t call_id,
+                                                      amxd_status_t status,
+                                                      amxc_var_t* out_args,
+                                                      amxc_var_t* ret,
+                                                      bool now) {
     amxd_status_t rv = amxd_status_unknown_error;
     amxc_var_t sig_data;
     amxd_deferred_ctx_t* call = amxd_find_deferred(call_id);
@@ -209,6 +210,7 @@ amxd_status_t amxd_function_deferred_done(uint64_t call_id,
     amxc_var_init(&sig_data);
 
     when_null(call, exit);
+    when_null_status(call->cb, exit, rv = amxd_status_ok);
 
     amxc_var_set_type(&sig_data, AMXC_VAR_ID_HTABLE);
     if(ret != NULL) {
@@ -221,15 +223,36 @@ amxd_status_t amxd_function_deferred_done(uint64_t call_id,
     }
     amxc_var_add_key(uint32_t, &sig_data, "status", status);
 
-    amxp_sigmngr_deferred_call(NULL, call->cb, &sig_data, call->caller_priv);
-    amxd_delete_deferred(&call->it);
+    if(now) {
+        call->cb(&sig_data, call->caller_priv);
+    } else {
+        amxp_sigmngr_deferred_call(NULL, call->cb, &sig_data, call->caller_priv);
+    }
 
     rv = amxd_status_ok;
 
 exit:
+    if(call != NULL) {
+        amxd_delete_deferred(&call->it);
+    }
     amxc_var_clean(&sig_data);
     return rv;
 }
+
+amxd_status_t amxd_function_deferred_done(uint64_t call_id,
+                                          amxd_status_t status,
+                                          amxc_var_t* out_args,
+                                          amxc_var_t* ret) {
+    return amxd_function_deferred_done_impl(call_id, status, out_args, ret, false);
+}
+
+amxd_status_t amxd_function_deferred_call_done(uint64_t call_id,
+                                               amxd_status_t status,
+                                               amxc_var_t* out_args,
+                                               amxc_var_t* ret) {
+    return amxd_function_deferred_done_impl(call_id, status, out_args, ret, true);
+}
+
 
 static CONSTRUCTOR void amxd_function_deferred_init(void) {
     amxc_llist_init(&deferred);

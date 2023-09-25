@@ -260,6 +260,10 @@ exit:
     return;
 }
 
+void amxd_object_send_del_inst(amxd_object_t* instance, bool trigger) {
+    amxd_object_send_del_object(instance, trigger);
+}
+
 void amxd_object_send_changed(amxd_object_t* object,
                               amxc_var_t* params,
                               bool trigger) {

@@ -582,7 +582,9 @@ amxd_status_t amxd_function_set_deferred_cb(uint64_t call_id,
    When the result is available, a callee can finish the deferred method by calling
    this function. It must provide the final status and the return value.
 
-   This will trigger the callback function registered by the caller.
+   This will trigger the callback function registered by the caller. The callback
+   function will be called from the eventloop, in other words the callback
+   function is scheduled to be called and is not called immediately.
 
    @param call_id The id of the deferred function.
    @param status The final status of the RPC method
@@ -597,6 +599,31 @@ amxd_status_t amxd_function_deferred_done(uint64_t call_id,
                                           amxd_status_t status,
                                           amxc_var_t* out_args,
                                           amxc_var_t* ret);
+
+/**
+   @ingroup amxd_rpc_methods
+   @brief
+   Finishes a deferred method and removes the deferred function context
+
+   When the result is available, a callee can finish the deferred method by calling
+   this function. It must provide the final status and the return value.
+
+   This will trigger the callback function registered by the caller. The callback
+   function will be called immediately.
+
+   @param call_id The id of the deferred function.
+   @param status The final status of the RPC method
+   @param out_args Out arguments if any (can be NULL)
+   @param ret The return value of the RPC method
+
+   @return
+   amxd_status_ok if the reply was sent or another status when an error has
+   occured.
+ */
+amxd_status_t amxd_function_deferred_call_done(uint64_t call_id,
+                                               amxd_status_t status,
+                                               amxc_var_t* out_args,
+                                               amxc_var_t* ret);
 /**
    @ingroup amxd_rpc_methods
    @brief
