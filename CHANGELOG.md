@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.0.9 - 2023-10-09(06:28:39 +0000)
+
+### Fixes
+
+- amxb_describe() returning non expected results over the pcb bus
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v6.0.8 - 2023-09-25(05:59:18 +0000)
 
 ### Fixes

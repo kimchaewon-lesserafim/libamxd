@@ -1,3 +1,10 @@
+libamxd (6.0.9) unstable; urgency=medium
+
+  * amxb_describe() returning non expected results over the pcb bus
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 09 Oct 2023 06:28:40 +0000
+
 libamxd (6.0.8) unstable; urgency=medium
 
   * [PRPL][SAFRAN] Wan is not up after reset, only after additional reboot
