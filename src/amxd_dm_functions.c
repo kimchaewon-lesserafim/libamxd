@@ -123,14 +123,15 @@ amxd_status_t amxd_object_func_describe(amxd_object_t* object,
     amxc_var_take_it(var_rel_path);
     if((rel_path != NULL) && (*rel_path != 0)) {
         object = amxd_object_findf(object, "%s", rel_path);
-        when_null_status(object, exit, retval = amxd_status_object_not_found);
     }
 
     if((exists != NULL) && amxc_var_dyncast(bool, exists)) {
         retval = amxd_status_ok;
-        amxc_var_set(bool, ret, true);
+        amxc_var_set(bool, ret, object != NULL);
         goto exit;
     }
+
+    when_null_status(object, exit, retval = amxd_status_object_not_found);
 
     retval = amxd_dm_invoke_action(object,
                                    NULL,
@@ -139,6 +140,7 @@ amxd_status_t amxd_object_func_describe(amxd_object_t* object,
                                    ret);
 
 exit:
+
     amxc_var_delete(&var_rel_path);
     return retval;
 }
