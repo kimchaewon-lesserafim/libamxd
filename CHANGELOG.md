@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.0.10 - 2023-10-12(11:45:18 +0000)
+
+### Fixes
+
+- [PRPL OJO NOKIA][GMAP] The GMap server crashes when a new wired device, like an IP printer or IP camera, is plugged in.
+
 ## Release v6.0.9 - 2023-10-09(06:28:39 +0000)
 
 ### Fixes

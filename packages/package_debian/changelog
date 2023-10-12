@@ -1,3 +1,9 @@
+libamxd (6.0.10) unstable; urgency=medium
+
+  * [PRPL OJO NOKIA][GMAP] The GMap server crashes when a new wired device, like an IP printer or IP camera, is plugged in.
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 12 Oct 2023 11:45:18 +0000
+
 libamxd (6.0.9) unstable; urgency=medium
 
   * amxb_describe() returning non expected results over the pcb bus
