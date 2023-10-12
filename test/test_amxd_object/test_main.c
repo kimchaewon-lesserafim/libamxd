@@ -81,6 +81,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_object_get_dm),
         cmocka_unit_test(test_amxd_object_get_child),
         cmocka_unit_test(test_amxd_object_get_instance),
+        cmocka_unit_test(test_amxd_object_get_instance_difficult_alias_name),
         cmocka_unit_test(test_amxd_object_get),
         cmocka_unit_test(test_amxd_object_find),
         cmocka_unit_test(test_amxd_object_findf),

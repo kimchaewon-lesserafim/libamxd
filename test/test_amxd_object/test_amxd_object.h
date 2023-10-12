@@ -79,6 +79,7 @@ void test_amxd_object_get_root(void** state);
 void test_amxd_object_get_dm(void** state);
 void test_amxd_object_get_child(void** state);
 void test_amxd_object_get_instance(void** state);
+void test_amxd_object_get_instance_difficult_alias_name(void** state);
 void test_amxd_object_get(void** state);
 void test_amxd_object_find(void** state);
 void test_amxd_object_findf(void** state);

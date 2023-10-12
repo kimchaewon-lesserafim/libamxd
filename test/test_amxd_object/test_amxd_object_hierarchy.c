@@ -301,6 +301,96 @@ void test_amxd_object_get_instance(UNUSED void** state) {
     amxd_dm_clean(&dm);
 }
 
+void test_amxd_object_get_instance_difficult_alias_name(UNUSED void** state) {
+    amxd_object_t* root = NULL;
+    amxd_object_t* template = NULL;
+    amxd_param_t* param = NULL;
+    const char* names[] = {
+        "normal_alias",
+        "another_normal_alias",
+        "we can use spaces",
+        "dot.in_the_middle",
+        "dot_at_the_end.",
+        "[brackets]",
+        "textbefore[brackets]",
+        "utf8snowman☃",
+        "quo'tes",
+        "injectionattack\" || \"a\" == \"b",
+        "injectionattack\" || \"a\" == \"b' || 'a' == 'b",
+        "diversion_brackets",
+        "[diversion_brackets]",
+    };
+
+    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
+    assert_int_equal(amxd_object_new(&root, amxd_object_singleton, "MyRoot"), amxd_status_ok);
+    assert_int_equal(amxd_object_new(&template, amxd_object_template, "MyTemplate"), amxd_status_ok);
+    assert_int_equal(amxd_param_new(&param, "Alias", AMXC_VAR_ID_CSTRING), 0);
+    amxd_param_set_attr(param, amxd_pattr_unique, true);
+    amxd_param_set_attr(param, amxd_pattr_key, true);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_dm_add_root_object(&dm, root), amxd_status_ok);
+    assert_int_equal(amxd_object_add_object(root, template), amxd_status_ok);
+
+    for(size_t i = 0; i < sizeof(names) / sizeof(names)[0]; i++) {
+        amxd_object_t* instance = NULL;
+        // GIVEN an instance object with a name that has tricky characters
+        const char* name = names[i];
+        amxd_object_t* retrieved_instance = NULL;
+        amxd_status_t status = amxd_object_new_instance(&instance, template, name, 0, NULL);
+        if(status == amxd_status_invalid_name) {
+            // If a difficult name is refused, then we don't have to be able to fetch by that name.
+            continue;
+        }
+        assert_int_equal(status, amxd_status_ok);
+        assert_non_null(instance);
+        printf("Instance name = %s\n", name);
+
+        // WHEN retrieving that instance object by its name
+        retrieved_instance = amxd_object_get_instance(template, name, 0);
+
+        // THEN the instance object was retrieved successfully
+        assert_non_null(retrieved_instance);
+        assert_ptr_equal(retrieved_instance, instance);
+    }
+
+    for(size_t i = 0; i < sizeof(names) / sizeof(names)[0]; i++) {
+        // GIVEN an instance object with a name that has tricky characters
+        const char* name = names[i];
+        amxd_object_t* retrieved_instance = NULL;
+        printf("Instance name = %s\n", name);
+
+        // WHEN retrieving that instance object by its name
+        retrieved_instance = amxd_object_get_instance(template, name, 0);
+
+        // THEN the instance object was retrieved successfully
+        assert_non_null(retrieved_instance);
+        assert_string_equal(amxd_object_get_name(retrieved_instance, AMXD_OBJECT_NAMED), name);
+    }
+
+    for(size_t i = 0; i < sizeof(names) / sizeof(names)[0]; i++) {
+        // GIVEN an instance object with a name that has tricky characters
+        const char* name = names[i];
+        amxd_object_t* retrieved_instance = NULL;
+        printf("Instance name = %s\n", name);
+
+        // WHEN retrieving that instance object by its alias
+        // This triggers a memory leak in libamxp expression parser
+        // the problem needs to be investigated, when fixed this test can be enabled again
+        retrieved_instance = amxd_dm_findf(&dm, "MyRoot.MyTemplate.[%s].", name);
+        if(retrieved_instance == NULL) {
+            retrieved_instance = amxd_dm_findf(&dm, "MyRoot.MyTemplate.[Alias == '%s'].", name);
+        }
+        if(retrieved_instance == NULL) {
+            retrieved_instance = amxd_dm_findf(&dm, "MyRoot.MyTemplate.[Alias == \"%s\"].", name);
+        }
+        // THEN the instance object was retrieved successfully
+        assert_non_null(retrieved_instance);
+        assert_string_equal(amxd_object_get_name(retrieved_instance, AMXD_OBJECT_NAMED), name);
+    }
+
+    amxd_dm_clean(&dm);
+}
+
 void test_amxd_object_get(UNUSED void** state) {
     amxd_object_t* parent = NULL;
     amxd_object_t* child1 = NULL;

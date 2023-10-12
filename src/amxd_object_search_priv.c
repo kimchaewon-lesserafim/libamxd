@@ -91,6 +91,9 @@ amxd_object_t* amxd_template_find(amxd_object_t* const object,
     int offset = 0;
     char* endptr = NULL;
 
+    if(path[length - 1] == '.') {
+        length--;
+    }
     if(path[0] == '[') {
         offset = 1;
         length -= 2;
@@ -105,10 +108,13 @@ amxd_object_t* amxd_template_find(amxd_object_t* const object,
     if((endptr != path) && ((*endptr == '.') || (*endptr == '\0') || (*endptr == ']'))) {
         result = amxd_object_get_instance(object, NULL, index);
     } else {
-        result = amxd_object_get_instance(object, path, 0);
+        char* copy_path = strdup(path + offset);
+        copy_path[length] = 0;
+        result = amxd_object_get_instance(object, copy_path, 0);
         if(result != NULL) {
             *key_path = true;
         }
+        free(copy_path);
     }
     if(result == NULL) {
         *status = amxd_status_object_not_found;

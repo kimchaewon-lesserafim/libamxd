@@ -328,17 +328,19 @@ amxd_object_t* amxd_object_get_instance(const amxd_object_t* object,
     int offset = 0;
     when_null(object, exit);
 
-    if((name != NULL) && (name[0] != 0) && (name[0] != '[')) {
+    if((name != NULL) && (name[0] != 0)) {
+        amxd_param_t* alias_param = amxd_object_get_param_def(object, "Alias");
         length = strlen(name);
-        if(name[length - 1] == '.') {
-            length--;
+        if(alias_param == NULL) {
+            if(name[length - 1] == '.') {
+                length--;
+            }
+            if(name[0] == '[') {
+                length = strlen(name);
+                length -= 2;
+                offset = 1;
+            }
         }
-    }
-
-    if((name != NULL) && (name[0] == '[')) {
-        length = strlen(name);
-        length -= 2;
-        offset = 1;
     }
 
     amxc_llist_for_each(it, (&object->instances)) {
