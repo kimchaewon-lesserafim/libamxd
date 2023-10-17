@@ -1,3 +1,9 @@
+libamxd (6.0.11) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 17 Oct 2023 13:28:39 +0000
+
 libamxd (6.0.10) unstable; urgency=medium
 
   * [PRPL OJO NOKIA][GMAP] The GMap server crashes when a new wired device, like an IP printer or IP camera, is plugged in.
