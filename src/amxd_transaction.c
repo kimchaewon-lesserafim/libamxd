@@ -61,6 +61,7 @@
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_object_event.h>
 #include <amxd/amxd_transaction.h>
+#include <amxd/amxd_path.h>
 
 #include "amxd_assert.h"
 
@@ -173,14 +174,43 @@ static amxd_object_t* amxd_trans_select_instance(amxd_object_t* object,
     return amxd_object_get_instance(object, name, index);
 }
 
+static void amxd_trans_store_all_params(amxd_object_t* object,
+                                        const char* param,
+                                        amxc_var_t* revert_params) {
+    amxc_var_t temp;
+    amxd_path_t param_path;
+    amxc_string_t p;
+
+    amxc_string_init(&p, 0);
+    amxd_path_init(&param_path, param);
+    amxc_var_init(&temp);
+
+    object = amxd_object_findf(object, "%s", amxd_path_get(&param_path, AMXD_OBJECT_TERMINATE));
+    amxc_var_set_type(&temp, AMXC_VAR_ID_HTABLE);
+    amxd_object_get_params_filtered(object,
+                                    &temp,
+                                    "attributes.volatile==false",
+                                    amxd_dm_access_private);
+    amxc_var_for_each(t, &temp) {
+        amxc_string_setf(&p,
+                         "%s%s",
+                         amxd_path_get(&param_path, AMXD_OBJECT_TERMINATE),
+                         amxd_path_get_param(&param_path));
+        amxc_var_set_key(revert_params,
+                         amxc_string_get(&p, 0),
+                         t,
+                         AMXC_VAR_FLAG_DEFAULT | AMXC_VAR_FLAG_UPDATE);
+    }
+    amxc_string_clean(&p);
+    amxd_path_clean(&param_path);
+    amxc_var_clean(&temp);
+
+}
+
 static void amxd_trans_revert_write(amxd_object_t* object,
                                     amxd_trans_t* rollback,
                                     amxc_var_t* data) {
-    const char* param_fields[] = {
-        "parameters",
-        "oparameters",
-        NULL
-    };
+    const char* param_fields[] = { "parameters", "oparameters", NULL };
     amxd_trans_action_t* action = amxd_trans_new_action(rollback, action_object_write);
     amxc_var_t* revert_params = NULL;
     amxc_var_t* params = NULL;
@@ -191,17 +221,17 @@ static void amxd_trans_revert_write(amxd_object_t* object,
     while(param_fields[index] != NULL) {
         params = GET_ARG(data, param_fields[index]);
         amxc_var_for_each(param, params) {
-            amxd_param_t* param_def = amxd_object_get_param_def(object, amxc_var_key(param));
+            amxd_param_t* param_def = NULL;
+            if(GET_ARG(revert_params, amxc_var_key(param)) != NULL) {
+                continue;
+            }
+            param_def = amxd_object_get_param_def(object, amxc_var_key(param));
             if(param_def == NULL) {
-                amxc_var_set_type(revert_params, AMXC_VAR_ID_HTABLE);
-                amxd_object_get_params_filtered(object,
-                                                revert_params,
-                                                "attributes.volatile==false",
-                                                amxd_dm_access_private);
-                break;
+                amxd_trans_store_all_params(object, amxc_var_key(param), revert_params);
+                continue;
             }
             if(!amxd_param_is_attr_set(param_def, amxd_pattr_variable)) {
-                amxc_var_set_key(revert_params, param_def->name, &param_def->value, AMXC_VAR_FLAG_COPY);
+                amxc_var_set_key(revert_params, amxc_var_key(param), &param_def->value, AMXC_VAR_FLAG_COPY);
             }
         }
         index++;
@@ -366,6 +396,39 @@ static void amxd_trans_revert(amxd_trans_t* trans, amxd_dm_t* dm) {
     amxd_trans_collect_garbage(trans, dm);
 }
 
+static void amxd_trans_emit_changed(UNUSED amxd_object_t* object, amxc_var_t* params) {
+    amxd_path_t path;
+    amxc_var_t objects;
+
+    amxc_var_init(&objects);
+    amxc_var_set_type(&objects, AMXC_VAR_ID_HTABLE);
+
+    amxd_path_init(&path, NULL);
+
+    amxc_var_for_each(param, params) {
+        amxc_var_t* obj_params = NULL;
+        const char* rel_obj_path = NULL;
+
+        amxd_path_setf(&path, false, "%s", amxc_var_key(param));
+        rel_obj_path = amxd_path_get(&path, AMXD_OBJECT_TERMINATE);
+        obj_params = GET_ARG(&objects, rel_obj_path);
+
+        if(obj_params == NULL) {
+            obj_params = amxc_var_add_key(amxc_htable_t, &objects, rel_obj_path, NULL);
+        }
+
+        amxc_var_set_key(obj_params, amxd_path_get_param(&path), param, AMXC_VAR_FLAG_DEFAULT);
+    }
+
+    amxc_var_for_each(object_params, &objects) {
+        amxd_object_t* rel_obj = amxd_object_findf(object, "%s", amxc_var_key(object_params));
+        amxd_object_emit_changed(rel_obj, object_params);
+    }
+
+    amxd_path_clean(&path);
+    amxc_var_clean(&objects);
+}
+
 static amxd_status_t amxd_trans_validate_objects(amxd_trans_t* trans,
                                                  amxd_dm_t* dm) {
     amxd_status_t status = amxd_status_ok;
@@ -391,9 +454,9 @@ static amxd_status_t amxd_trans_validate_objects(amxd_trans_t* trans,
         } else if(val->reason == action_object_del_inst) {
             amxd_object_emit_del_inst(object);
         } else if(val->reason == action_object_write) {
-            amxc_var_t* params = amxc_var_get_path(val->event_data, "parameters", AMXC_VAR_FLAG_DEFAULT);
+            amxc_var_t* params = GET_ARG(val->event_data, "parameters");
             if(params != NULL) {
-                amxd_object_emit_changed(object, params);
+                amxd_trans_emit_changed(object, params);
             }
         }
 

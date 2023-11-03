@@ -137,6 +137,7 @@ static amxd_status_t amxd_action_set_value(amxd_object_t* object,
 
     param = amxd_object_get_param_def(object, name);
     when_null_status(param, exit, status = amxd_status_parameter_not_found);
+    object = amxd_param_get_owner(param);
     obj_result = amxd_set_action_get_result(object, ret);
 
     status = amxd_can_set_parameter(object, param, ro, access);
@@ -151,7 +152,7 @@ static amxd_status_t amxd_action_set_value(amxd_object_t* object,
         goto exit;
     }
 
-    amxd_set_action_add_result(obj_result, name, amxd_param_get_type(param), value);
+    amxd_set_action_add_result(obj_result, amxd_param_get_name(param), amxd_param_get_type(param), value);
 
 exit:
     return status;

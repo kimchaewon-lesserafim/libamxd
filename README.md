@@ -4,7 +4,7 @@
 
 ## Introduction
 
-`Libamxd` is a library providing generic API for managing a data model.
+`Lib_amxd` is a library providing generic API for managing a data model.
 
 ## Building, installing and testing
 
@@ -36,7 +36,7 @@ You could install all tools needed for testing and developing on your local mach
     Pull the image:
 
     ```bash
-    docker pull softathome/oss-dbg:latest
+    docker pull registry.gitlab.com/soft.at.home/docker/oss-dbg:latest
     ```
 
     Before launching the container, you should create a directory which will be shared between your local machine and the container.
@@ -48,8 +48,10 @@ You could install all tools needed for testing and developing on your local mach
     Launch the container:
 
     ```bash
-    docker run -ti -d --name oss-dbg --restart always --cap-add=SYS_PTRACE --sysctl net.ipv6.conf.all.disable_ipv6=1 -e "USER=$USER" -e "UID=$(id -u)" -e "GID=$(id -g)" -v ~/amx_project/:/home/$USER/amx_project/ softathome/oss-dbg:latest
+    docker run -ti -d --name oss-dbg --restart always --cap-add=SYS_PTRACE --sysctl net.ipv6.conf.all.disable_ipv6=1 -e "USER=$USER" -e "UID=$(id -u)" -e "GID=$(id -g)" -v ~/amx_project/:/home/$USER/amx_project/ registry.gitlab.com/soft.at.home/docker/oss-dbg:latest
     ```
+
+    If you are using vpn, you need to add `--dns 192.168.16.10 --dns 192.168.16.11` to the docker run command.
 
     The `-v` option bind mounts the local directory for the ambiorix project in the container, at the exact same place.
     The `-e` options create environment variables in the container. These variables are used to create a user name with exactly the same user id and group id in the container as on your local host (user mapping).
@@ -64,18 +66,28 @@ You could install all tools needed for testing and developing on your local mach
 
 #### Prerequisites
 
-- [libamxc](https://gitlab.com/soft.at.home/ambiorix/libraries/libamxc) - Generic C api for common data containers
-- [libamxp](https://gitlab.com/soft.at.home/ambiorix/libraries/libamxp) - Common patterns implementation
+- [libamxc](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxc) - Generic C api for common data containers
+- [libamxp](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxp) - Common patterns implementation
+
+---
+Dependency graph - libraries needed by libamxd.
+For graph simplicity direct dependencies which are also an indirect dependency are not shown.
+
+```mermaid
+graph TD;
+  libamxd-->libamxp-->libamxc
+```
+---
 
 #### Build libamxd
 
 1. Clone the git repository
 
-    To be able to build it, you need the source code. So open the directory just created for the ambiorix project and clone this library in it.
+    To be able to build it, you need the source code. So open the directory just created for the ambiorix project and clone this library in it (on your local machine).
 
     ```bash
     cd ~/amx_project/libraries/
-    git clone https://gitlab.com/soft.at.home/ambiorix/libraries/libamxd.git
+    git clone git@gitlab.com:prpl-foundation/components/ambiorix/libraries/libamxd.git
     ``` 
 
 1. Install dependencies
@@ -91,10 +103,24 @@ You could install all tools needed for testing and developing on your local mach
 
 1. Build it
 
+
     ```bash
     cd ~/amx_project/libraries/libamxd
     make
     ```
+
+1. Build API documentation
+
+   All public API functions are documented with doxygen tags. To generate the documentation (in html format) doxygen must be installed.
+
+   ```bash
+    cd ~/amx_project/libraries/libamxd
+    make doc
+   ```
+
+   The documentation will be available in `./output/doc/doxy-html/`. Open the file `./output/doc/doxy-html/index.html` in your favorite browser.
+
+   Another option is to open the public header files, the documentation is available there as well.
 
 ### Installing
 
@@ -104,7 +130,7 @@ You can install your own compiled version easily in the container by running the
 
 ```bash
 cd ~/amx_project/libraries/libamxd
-sudo make install
+sudo -E make install
 ```
 
 #### Using package

@@ -200,7 +200,7 @@ static void amxd_build_param_changed(const char* name,
 
     new_value = amxc_var_get_pathf(values,
                                    AMXC_VAR_FLAG_DEFAULT,
-                                   "%s",
+                                   "'%s'",
                                    name);
 
     data_param = amxc_var_add_new_key(data, name);
@@ -283,14 +283,14 @@ void amxd_object_send_changed(amxd_object_t* object,
         amxd_param_t* param_def = amxd_object_get_param_def(object, amxc_var_key(ovalue));
         if(param_def == NULL) {
             amxc_var_set_type(&values, AMXC_VAR_ID_HTABLE);
-            amxd_object_get_params_filtered(object,
+            amxd_object_get_params_filtered(amxd_param_get_owner(param_def),
                                             &values,
                                             "attributes.volatile==false",
                                             amxd_dm_access_protected);
             break;
         }
         if(!amxd_param_is_attr_set(param_def, amxd_pattr_variable)) {
-            amxc_var_set_key(&values, param_def->name, &param_def->value, AMXC_VAR_FLAG_COPY);
+            amxc_var_set_key(&values, amxc_var_key(ovalue), &param_def->value, AMXC_VAR_FLAG_COPY);
         }
     }
 

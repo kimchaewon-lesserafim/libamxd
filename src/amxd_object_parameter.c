@@ -66,6 +66,7 @@
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_parameter.h>
+#include <amxd/amxd_path.h>
 
 #include "amxd_priv.h"
 #include "amxd_assert.h"
@@ -145,22 +146,32 @@ exit:
 amxd_param_t* amxd_object_get_param_def(const amxd_object_t* const object,
                                         const char* name) {
     amxd_param_t* param = NULL;
+    amxd_path_t param_path;
+    amxd_object_t* real_obj = (amxd_object_t*) object;
+    const char* rel_path = NULL;
+
+    amxd_path_init(&param_path, name);
 
     when_null(object, exit);
     when_str_empty(name, exit);
     when_true(object->type == amxd_object_root, exit);
 
-    amxc_llist_for_each(it, (&object->parameters)) {
+    rel_path = amxd_path_get(&param_path, AMXD_OBJECT_TERMINATE);
+    real_obj = amxd_object_findf(real_obj, "%s", rel_path);
+    when_null(real_obj, exit);
+
+    amxc_llist_for_each(it, (&real_obj->parameters)) {
         const char* param_name = NULL;
         param = amxc_llist_it_get_data(it, amxd_param_t, it);
         param_name = amxd_param_get_name(param);
-        if(strcmp(param_name, name) == 0) {
+        if(strcmp(param_name, amxd_path_get_param(&param_path)) == 0) {
             break;
         }
         param = NULL;
     }
 
 exit:
+    amxd_path_clean(&param_path);
     return param;
 }
 

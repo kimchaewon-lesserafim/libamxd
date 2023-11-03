@@ -610,6 +610,10 @@ void test_amxd_transaction_apply(UNUSED void** state) {
     amxd_trans_set_value(cstring_t, &transaction, "Text", "Hi Back");
     amxd_trans_select_pathf(&transaction, ".TChild");
     amxd_trans_set_value(cstring_t, &transaction, "Text", "Sub Hi");
+    amxd_trans_select_pathf(&transaction, ".^.^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_set_value(cstring_t, &transaction, "Text", "Hi Back Again");
+    amxd_trans_set_value(cstring_t, &transaction, "TChild.Text", "Sub Hi Again");
 
     amxd_trans_dump(&transaction, STDOUT_FILENO, false);
     assert_int_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
@@ -617,7 +621,7 @@ void test_amxd_transaction_apply(UNUSED void** state) {
     amxd_trans_clean(&transaction);
 
     obj = amxd_dm_findf(test_get_dm(), "Top2.TObject");
-    assert_int_equal(amxd_object_get_instance_count(obj), 2);
+    assert_int_equal(amxd_object_get_instance_count(obj), 3);
 
     inst = amxd_dm_findf(test_get_dm(), "Top2.TObject.1");
     assert_ptr_not_equal(inst, NULL);
@@ -653,7 +657,7 @@ void test_amxd_transaction_apply(UNUSED void** state) {
     amxd_trans_clean(&transaction);
 
     obj = amxd_dm_findf(test_get_dm(), "Top2.TObject");
-    assert_int_equal(amxd_object_get_instance_count(obj), 1);
+    assert_int_equal(amxd_object_get_instance_count(obj), 2);
     inst = amxd_dm_findf(test_get_dm(), "Top2.TObject.2");
     assert_ptr_not_equal(inst, NULL);
     text = amxd_object_get_value(cstring_t, inst, "Text", &status);
