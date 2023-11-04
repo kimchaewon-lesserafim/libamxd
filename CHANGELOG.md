@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.0.12 - 2023-11-04(20:36:35 +0000)
+
+### Changes
+
+- [CDROUTER][USP] usp_conformance_10_13 : Cannot add a new MQTT BulkData Profile
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v6.0.11 - 2023-10-17(13:28:38 +0000)
 
 ### Changes
