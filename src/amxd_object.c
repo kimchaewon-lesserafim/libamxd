@@ -171,10 +171,11 @@ void amxd_object_free(amxd_object_t** object) {
 
     when_null(counter, exit);
 
-    if (object_type == amxd_object_instance)
+    if (object_type == amxd_object_instance) {
         amxd_param_counter_update(counter);
-    else if (object_type == amxd_object_template)
+    } else if (object_type == amxd_object_template) {
         amxd_param_delete(&counter);
+    }
 
 exit:
     return;
