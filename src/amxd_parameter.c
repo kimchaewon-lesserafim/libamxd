@@ -211,9 +211,7 @@ amxd_status_t amxd_param_counter_update(amxd_param_t* counter) {
     amxd_object_t* owner = NULL;
     amxd_object_t* counted = NULL;
     const char* template_path = NULL;
-    amxc_var_t count;
     amxc_var_t old_values;
-    amxc_var_t* old_value = NULL;
 
     when_null(counter, exit);
     when_true(!amxd_param_is_attr_set(counter, amxd_pattr_counter), exit);
@@ -222,17 +220,14 @@ amxd_status_t amxd_param_counter_update(amxd_param_t* counter) {
     template_path = (const char*) counter->priv;
     counted = amxd_object_findf(owner, "%s", template_path);
     when_null(counted, exit);
-    amxc_var_init(&count);
     amxc_var_init(&old_values);
     amxc_var_set_type(&old_values, AMXC_VAR_ID_HTABLE);
-    old_value = amxc_var_add_key(uint32_t,
-                                 &old_values,
-                                 amxd_param_get_name(counter), 0);
-    amxd_param_get_value(counter, old_value);
-    amxc_var_set(uint32_t, &count, amxd_object_get_instance_count(counted));
-    amxd_param_set_value(counter, &count);
+    amxc_var_add_key(uint32_t,
+                     &old_values,
+                     amxd_param_get_name(counter), 
+                     GET_UINT32(&counter->value, NULL));
+    amxc_var_set(uint32_t, &counter->value, amxd_object_get_instance_count(counted));
     amxd_object_send_changed(owner, &old_values, false);
-    amxc_var_clean(&count);
     amxc_var_clean(&old_values);
 
     status = amxd_status_ok;
