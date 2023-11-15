@@ -176,7 +176,7 @@ exit:
 }
 
 static const char* amxd_param_get_counted_object_name(const amxd_param_t* const param) {
-    return param == NULL ? NULL : param->priv;
+    return param == NULL ? NULL : (const char* )param->priv;
 }
 
 amxd_param_t* amxd_object_get_param_counter_by_counted_object(const amxd_object_t* const object) {
