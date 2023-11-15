@@ -72,9 +72,8 @@ amxd_param_counter_destroy(UNUSED amxd_object_t* const object,
                            amxd_action_t reason,
                            UNUSED const amxc_var_t* const args,
                            amxc_var_t* const retval,
-                           void* priv) {
+                           UNUSED void* priv) {
     amxd_status_t status = amxd_status_ok;
-    amxd_dm_t* dm = (amxd_dm_t*) priv;
 
     when_null(param, exit);
     when_true_status(reason != action_param_destroy,
@@ -82,11 +81,6 @@ amxd_param_counter_destroy(UNUSED amxd_object_t* const object,
                      status = amxd_status_function_not_implemented);
 
     if(amxd_param_is_attr_set(param, amxd_pattr_counter)) {
-        if(dm != NULL) {
-            amxp_slot_disconnect_with_priv(&dm->sigmngr,
-                                           amxd_param_counter_slot,
-                                           param);
-        }
         free(param->priv);
     }
     amxc_var_clean(retval);

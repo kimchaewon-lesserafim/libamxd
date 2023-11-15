@@ -151,6 +151,21 @@ amxd_status_t amxd_object_add_param(amxd_object_t* const object,
 amxd_param_t* amxd_object_get_param_def(const amxd_object_t* const object,
                                         const char* name);
 
+
+/**
+   @ingroup amxd_object_get_param_counter_by_counted_object
+   @brief
+   Gets a parameter definition associated with a counted object
+
+   @param object pointer to a data model object representing the counted object
+
+   @return
+   a pointer to a parameter definition or NULL if no parameter definition is
+   found for the given counted object.
+ */
+amxd_param_t* amxd_object_get_param_counter_by_counted_object(const amxd_object_t* const object);
+
+
 /**
    @ingroup amxd_object_parameters
    @brief

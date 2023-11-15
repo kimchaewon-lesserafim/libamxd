@@ -113,6 +113,8 @@ amxd_status_t amxd_param_validate(amxd_param_t* const param,
 amxd_status_t amxd_param_describe(amxd_param_t* const param,
                                   amxc_var_t* const value);
 
+amxd_status_t amxd_param_counter_update(amxd_param_t* counter);
+
 #ifdef __cplusplus
 }
 #endif
