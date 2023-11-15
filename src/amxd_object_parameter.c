@@ -182,9 +182,11 @@ static const char* amxd_param_get_counted_object_name(const amxd_param_t* const 
 amxd_param_t* amxd_object_get_param_counter_by_counted_object(const amxd_object_t* const object) {
     amxd_param_t* param = NULL;
     amxd_object_t* container = NULL;
-    amxd_object_t* template = NULL;
+    const amxd_object_t* template = object;
 
     when_null(object, exit);
+    when_false(amxd_object_get_type(object) == amxd_object_instance ||
+               amxd_object_get_type(object) == amxd_object_template, exit);
 
     if (amxd_object_get_type(object) == amxd_object_instance) {
         template = amxd_object_get_parent(object);
@@ -192,24 +194,20 @@ amxd_param_t* amxd_object_get_param_counter_by_counted_object(const amxd_object_
         when_null(template, exit);
         when_true(amxd_object_get_type(template) != amxd_object_template, exit);
     }
-    else if (amxd_object_get_type(object) == amxd_object_template) {
-        template = (amxd_object_t*) object;
-    }
-    else {
-        goto exit;
-    }
 
     container = amxd_object_get_parent(template);
 
     when_null(container, exit);
     when_true(container->type == amxd_object_root, exit);
-    when_true(!((amxd_object_get_type(container) == amxd_object_instance) || (amxd_object_get_type(container) == amxd_object_singleton)), exit);
+    when_false((amxd_object_get_type(container) == amxd_object_instance) || 
+               (amxd_object_get_type(container) == amxd_object_singleton), exit);
 
     amxc_llist_for_each(it, (&container->parameters)) {
         const char* counted_object_name = NULL;
         param = amxc_llist_it_get_data(it, amxd_param_t, it);
         counted_object_name = amxd_param_get_counted_object_name(param);
-        if(counted_object_name && (strcmp(counted_object_name, amxd_object_get_name(template, AMXD_OBJECT_NAMED)) == 0) &&
+        if(counted_object_name != NULL && 
+           (strcmp(counted_object_name, amxd_object_get_name(template, AMXD_OBJECT_NAMED)) == 0) &&
             amxd_param_is_attr_set(param, amxd_pattr_counter)) {
             break;
         }
