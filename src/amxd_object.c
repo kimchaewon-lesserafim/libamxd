@@ -150,32 +150,17 @@ exit:
     return param;
 }
 
-static void amxd_object_activate_counter(amxd_object_t* const container,
-                                         amxd_object_t* const counted,
-                                         amxd_param_t* param) {
-    amxd_dm_t* dm = amxd_object_get_dm(container);
-    amxc_string_t expression;
-    char* path = NULL;
-
-    amxc_string_init(&expression, 0);
-    when_null(dm, exit);
-
-    path = amxd_object_get_path(counted, AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
-    amxc_string_setf(&expression, "object == \"%s\"", path);
-    amxp_slot_connect(&dm->sigmngr, "dm:instance-added", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
-    amxp_slot_connect(&dm->sigmngr, "dm:instance-removed", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
-    amxp_slot_connect(&dm->sigmngr, "dm:object-removed", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
-    amxp_slot_connect(&dm->sigmngr, "app:start", amxc_string_get(&expression, 0), amxd_param_counter_slot, param);
-
-exit:
-    free(path);
-    amxc_string_clean(&expression);
-    return;
-}
-
 void amxd_object_free(amxd_object_t** object) {
+    amxd_object_type_t object_type;
+    amxd_param_t* counter = NULL;
+
     when_null(object, exit);
     when_null((*object), exit);
+
+    object_type = amxd_object_get_type(*object);
+    if((object_type == amxd_object_instance) || (object_type == amxd_object_template)) {
+        counter = amxd_object_get_param_counter_by_counted_object(*object);
+    }
 
     amxd_object_clean((*object));
 
@@ -184,6 +169,14 @@ void amxd_object_free(amxd_object_t** object) {
     }
 
     *object = NULL;
+
+    when_null(counter, exit);
+
+    if(object_type == amxd_object_instance) {
+        amxd_param_counter_update(counter);
+    } else if(object_type == amxd_object_template) {
+        amxd_param_delete(&counter);
+    }
 
 exit:
     return;
@@ -378,11 +371,8 @@ amxd_status_t amxd_object_set_counter(amxd_object_t* const object,
     when_null(param, exit);
 
     if((amxd_object_get_type(container) == amxd_object_instance) ||
-       ( amxd_object_get_type(container) == amxd_object_singleton)) {
-        amxd_object_activate_counter(container, object, param);
-
-        status = amxd_status_ok;
-    } else if(amxd_object_get_type(container) == amxd_object_template) {
+       (amxd_object_get_type(container) == amxd_object_singleton) ||
+       (amxd_object_get_type(container) == amxd_object_template)) {
         status = amxd_status_ok;
     }
 

@@ -250,6 +250,7 @@ static amxd_status_t amxd_object_instantiate(amxd_object_t** object,
                                              amxc_var_t* tmp_values) {
     amxd_status_t retval = amxd_status_unknown_error;
     uint32_t attrs = 0;
+    amxd_param_t* counter = NULL;
 
     *object = (amxd_object_t*) calloc(1, sizeof(amxd_object_t));
     when_null((*object), exit);
@@ -266,6 +267,10 @@ static amxd_status_t amxd_object_instantiate(amxd_object_t** object,
     retval = amxd_object_copy_params((*object), templ);
     when_failed(retval, exit);
     retval = amxd_object_copy_mib_names((*object), templ);
+
+    counter = amxd_object_get_param_counter_by_counted_object(*object);
+    when_null(counter, exit);
+    amxd_param_counter_update(counter);
 
 exit:
     if(*object != NULL) {

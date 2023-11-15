@@ -198,10 +198,6 @@ static amxd_status_t amxd_param_set_attributes(amxd_param_t* const param,
 
     is_counter = param->attr.counter == 1 ? true : false;
     if(was_counter && !is_counter) {
-        amxd_dm_t* dm = amxd_object_get_dm(amxd_param_get_owner(param));
-        amxp_slot_disconnect_with_priv(&dm->sigmngr,
-                                       amxd_param_counter_slot,
-                                       param);
         free(param->priv);
         param->priv = NULL;
     }
@@ -210,42 +206,34 @@ exit:
     return status;
 }
 
-void PRIVATE amxd_param_counter_slot(const char* const sig_name,
-                                     UNUSED const amxc_var_t* const data,
-                                     void* const priv) {
-    amxd_param_t* counter = (amxd_param_t*) priv;
-    amxd_object_t* owner = amxd_param_get_owner(counter);
-    amxd_dm_t* dm = amxd_object_get_dm(owner);
+amxd_status_t amxd_param_counter_update(amxd_param_t* counter) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxd_object_t* owner = NULL;
     amxd_object_t* counted = NULL;
+    const char* template_path = NULL;
+    amxc_var_t old_values;
 
-    when_null(dm, exit);
     when_null(counter, exit);
+    when_true(!amxd_param_is_attr_set(counter, amxd_pattr_counter), exit);
 
-    if(strcmp(sig_name, "dm:object-removed") == 0) {
-        amxd_param_delete(&counter);
-    } else {
-        amxc_var_t count;
-        amxc_var_t old_values;
-        amxc_var_t* old_value = NULL;
-        const char* template_path = (const char*) counter->priv;
-        counted = amxd_object_findf(owner, "%s", template_path);
-        when_null(counted, exit);
-        amxc_var_init(&count);
-        amxc_var_init(&old_values);
-        amxc_var_set_type(&old_values, AMXC_VAR_ID_HTABLE);
-        old_value = amxc_var_add_key(uint32_t,
-                                     &old_values,
-                                     amxd_param_get_name(counter), 0);
-        amxd_param_get_value(counter, old_value);
-        amxc_var_set(uint32_t, &count, amxd_object_get_instance_count(counted));
-        amxd_param_set_value(counter, &count);
-        amxd_object_send_changed(owner, &old_values, false);
-        amxc_var_clean(&count);
-        amxc_var_clean(&old_values);
-    }
+    owner = amxd_param_get_owner(counter);
+    template_path = (const char*) counter->priv;
+    counted = amxd_object_findf(owner, "%s", template_path);
+    when_null(counted, exit);
+    amxc_var_init(&old_values);
+    amxc_var_set_type(&old_values, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t,
+                     &old_values,
+                     amxd_param_get_name(counter),
+                     GET_UINT32(&counter->value, NULL));
+    amxc_var_set(uint32_t, &counter->value, amxd_object_get_instance_count(counted));
+    amxd_object_send_changed(owner, &old_values, false);
+    amxc_var_clean(&old_values);
+
+    status = amxd_status_ok;
 
 exit:
-    return;
+    return status;
 }
 
 amxd_status_t amxd_param_new(amxd_param_t** param,

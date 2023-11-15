@@ -96,11 +96,6 @@ amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
 
 void PRIVATE amxd_param_free(amxd_param_t** param);
 
-
-void PRIVATE amxd_param_counter_slot(const char* const sig_name,
-                                     const amxc_var_t* const data,
-                                     void* const priv);
-
 amxd_status_t PRIVATE amxd_param_counter_destroy(amxd_object_t* const object,
                                                  amxd_param_t* const param,
                                                  amxd_action_t reason,
