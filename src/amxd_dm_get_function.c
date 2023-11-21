@@ -108,8 +108,8 @@ static void amxd_get_subobject(amxd_object_t* const object,
     when_false(amxd_action_can_access_object(amxd_object_get_attrs(object), access), exit);
     path = amxd_object_get_path(object, AMXD_OBJECT_TERMINATE | flags);
     sub_obj = amxc_var_add_key(amxc_htable_t, data->response, path, NULL);
-    when_true(amxd_object_get_type(object) == amxd_object_template &&
-              !data->include_templates, exit);
+    when_true_status(amxd_object_get_type(object) == amxd_object_template &&
+                     !data->include_templates, exit, amxc_var_delete(&sub_obj));
 
     data->status = amxd_dm_invoke_action(object, NULL, action_object_read, data->args, sub_obj);
     if(data->status != amxd_status_ok) {
