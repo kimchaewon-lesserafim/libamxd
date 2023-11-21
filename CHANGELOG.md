@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.0.15 - 2023-11-21(14:51:41 +0000)
+
+### Fixes
+
+- [AMX] Only return objects that contain the parameter
+
 ## Release v6.0.14 - 2023-11-21(11:32:36 +0000)
 
 ### Fixes
