@@ -74,6 +74,7 @@ typedef struct _amxd_get {
     bool template_only;
     bool include_templates;
     amxd_status_t status;
+    bool has_params;
 } amxd_get_t;
 
 static bool amxd_get_filter(amxd_object_t* const object,
@@ -108,8 +109,12 @@ static void amxd_get_subobject(amxd_object_t* const object,
     when_false(amxd_action_can_access_object(amxd_object_get_attrs(object), access), exit);
     path = amxd_object_get_path(object, AMXD_OBJECT_TERMINATE | flags);
     sub_obj = amxc_var_add_key(amxc_htable_t, data->response, path, NULL);
-    when_true_status(amxd_object_get_type(object) == amxd_object_template &&
-                     !data->include_templates, exit, amxc_var_delete(&sub_obj));
+    if(amxd_object_get_type(object) == amxd_object_template) {
+        if(data->has_params) {
+            amxc_var_delete(&sub_obj);
+        }
+        when_false(data->include_templates, exit);
+    }
 
     data->status = amxd_dm_invoke_action(object, NULL, action_object_read, data->args, sub_obj);
     if(data->status != amxd_status_ok) {
@@ -144,7 +149,8 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
         .key_path = key_path,
         .template_only = template_only,
         .include_templates = GET_BOOL(args, "templates"),
-        .status = amxd_status_ok
+        .status = amxd_status_ok,
+        .has_params = has_params
     };
 
     if(depth < 0) {
