@@ -283,7 +283,12 @@ amxd_status_t amxd_path_prepend(amxd_path_t* path, const char* extension);
    @brief
    Returns the path stored in the amxd_path_t structure.
 
-   Returns the path as a string that is stored in the amxd_path_t structure.
+   Returns the object path as a string that is stored in the amxd_path_t structure.
+
+   When the amxd_path_t structure contains a parameter path, this function will
+   only return the object path without the parameter name.
+
+   When the full parameter path is needed use @ref amxd_path_get_param_path
 
    @param path amxd_path_t struct containing a path
    @param flags bitmap of flags. Currently only AMXD_OBJECT_TERMINATE is supported.
