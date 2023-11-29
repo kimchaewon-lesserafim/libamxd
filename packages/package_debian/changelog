@@ -1,3 +1,12 @@
+libamxd (6.1.0) unstable; urgency=medium
+
+  * Add posibility for action handlers to provide a description
+  * tr181-usermanagement segfault during startup
+  * Update and extend documentation
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DE HERDT <peter.deherdt@softathome.com>  Wed, 29 Nov 2023 18:28:02 +0000
+
 libamxd (6.0.15) unstable; urgency=medium
 
   * [AMX] Only return objects that contain the parameter

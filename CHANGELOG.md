@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.1.0 - 2023-11-29(18:28:01 +0000)
+
+### New
+
+- Add posibility for action handlers to provide a description
+
+### Fixes
+
+- tr181-usermanagement segfault during startup
+- Update and extend documentation
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v6.0.15 - 2023-11-21(14:51:41 +0000)
 
 ### Fixes
