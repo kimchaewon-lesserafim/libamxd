@@ -96,9 +96,9 @@ static const char* amxd_error_str[] = {
     "last",
 };
 
-amxd_dm_cb_t* PRIVATE amxd_get_action(const amxc_llist_t* const cb_fns,
-                                      const amxd_action_t reason,
-                                      amxd_action_fn_t fn) {
+amxd_dm_cb_t* amxd_get_action(const amxc_llist_t* const cb_fns,
+                              const amxd_action_t reason,
+                              amxd_action_fn_t fn) {
     amxd_dm_cb_t* cb = NULL;
     amxc_llist_for_each(it, cb_fns) {
         cb = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);
@@ -137,4 +137,23 @@ const char* amxd_status_string(const amxd_status_t status) {
     }
 
     return amxd_error_str[1];
+}
+
+amxd_status_t amxd_action_describe_action(amxd_action_t reason,
+                                          amxc_var_t* const retval,
+                                          const char* description,
+                                          void* priv) {
+    amxd_status_t status = amxd_status_function_not_implemented;
+    amxc_var_t* var_description = NULL;
+    amxc_var_t* data = (amxc_var_t*) priv;
+
+    when_true(reason != action_describe_action, exit);
+    when_false(amxc_var_type_of(retval) == AMXC_VAR_ID_HTABLE, exit);
+
+    var_description = amxc_var_add_new_key(retval, description);
+    amxc_var_copy(var_description, data);
+    status = amxd_status_ok;
+
+exit:
+    return status;
 }

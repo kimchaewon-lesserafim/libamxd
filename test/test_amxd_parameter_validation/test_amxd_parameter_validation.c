@@ -117,7 +117,12 @@ void test_amxd_param_validate_min(UNUSED void** state) {
     param = amxd_object_get_param_def(object, "Text");
     amxc_var_set(cstring_t, &value, "abcdefghij");
     amxd_param_set_value(param, &value);
+    assert_int_equal(amxd_param_describe(param, &value), 0);
+    assert_null(GETP_ARG(&value, "validate"));
     assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_minimum, data), 0);
+    assert_int_equal(amxd_param_describe(param, &value), 0);
+    amxc_var_dump(&value, STDOUT_FILENO);
+    assert_non_null(GETP_ARG(&value, "validate.check_minimum_length"));
 
     amxc_var_set(cstring_t, &value, "");
     assert_int_not_equal(amxd_param_set_value(param, &value), 0);
@@ -197,14 +202,16 @@ void test_amxd_param_validate_max(UNUSED void** state) {
     amxc_var_t* data;
     amxc_var_t value;
 
+    amxc_var_init(&value);
     amxc_var_new(&data);
     amxc_var_set(uint32_t, data, 10);
 
     object = test_build_dm();
     param = amxd_object_get_param_def(object, "Text");
     assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_maximum, data), 0);
+    assert_int_equal(amxd_param_describe(param, &value), 0);
+    assert_non_null(GETP_ARG(&value, "validate.check_maximum_length"));
 
-    amxc_var_init(&value);
     assert_int_not_equal(amxd_param_validate(param, &value), 0);
     amxc_var_set(cstring_t, &value, "abcde");
     assert_int_equal(amxd_param_validate(param, &value), 0);
@@ -276,6 +283,7 @@ void test_amxd_param_validate_range_table(UNUSED void** state) {
     amxc_var_t* data;
     amxc_var_t value;
 
+    amxc_var_init(&value);
     amxc_var_new(&data);
     amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, data, "min", 10);
@@ -284,8 +292,9 @@ void test_amxd_param_validate_range_table(UNUSED void** state) {
     object = test_build_dm();
     param = amxd_object_get_param_def(object, "Text");
     assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_range, data), 0);
+    assert_int_equal(amxd_param_describe(param, &value), 0);
+    assert_non_null(GETP_ARG(&value, "validate.check_range"));
 
-    amxc_var_init(&value);
     assert_int_not_equal(amxd_param_validate(param, &value), 0);
     amxc_var_set(cstring_t, &value, "abcde");
     assert_int_not_equal(amxd_param_validate(param, &value), 0);
@@ -449,6 +458,7 @@ void test_amxd_param_validate_enum(UNUSED void** state) {
 
     object = test_build_dm();
 
+    amxc_var_init(&value);
     amxc_var_new(&data);
     amxc_var_set_type(data, AMXC_VAR_ID_LIST);
     amxc_var_add(int32_t, data, 10);
@@ -458,8 +468,9 @@ void test_amxd_param_validate_enum(UNUSED void** state) {
 
     param = amxd_object_get_param_def(object, "Number");
     assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_enum, data), 0);
+    assert_int_equal(amxd_param_describe(param, &value), 0);
+    assert_non_null(GETP_ARG(&value, "validate.check_enum"));
 
-    amxc_var_init(&value);
     assert_int_not_equal(amxd_param_validate(param, &value), 0);
     amxc_var_set(uint64_t, &value, 5);
     assert_int_not_equal(amxd_param_validate(param, &value), 0);
@@ -544,13 +555,16 @@ void test_amxd_param_validate_reference(UNUSED void** state) {
     for(i = 0; i < 2; i++) {
         object = test_build_dm();
 
+        amxc_var_init(&value);
         amxc_var_new(&data);
         amxc_var_set(cstring_t, data, data_list[i]);
 
         param = amxd_object_get_param_def(object, "Text");
         assert_int_equal(amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_is_in, data), 0);
+        assert_int_equal(amxd_param_describe(param, &value), 0);
+        assert_non_null(GETP_ARG(&value, "validate.check_is_in"));
 
-        amxc_var_init(&value);
+        amxc_var_clean(&value); // reset value to NULL variant
         assert_int_not_equal(amxd_param_validate(param, &value), 0);
         amxc_var_set(cstring_t, &value, "universe");
         assert_int_equal(amxd_param_validate(param, &value), 0);

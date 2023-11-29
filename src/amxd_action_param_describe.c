@@ -58,11 +58,53 @@
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_common.h>
 #include <amxd/amxd_dm.h>
+#include <amxd/amxd_object.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_parameter.h>
 
 #include "amxd_priv.h"
 #include "amxd_assert.h"
+
+static void amxd_param_describe_actions(amxd_object_t* object,
+                                        amxd_param_t* param,
+                                        amxc_var_t* actions,
+                                        amxd_action_t action) {
+    amxc_llist_t* cb_fns = &param->cb_fns;
+    amxd_object_t* super = NULL;
+    amxd_param_t* super_param = NULL;
+
+    when_null(object, exit);
+    when_null(param, exit);
+
+    amxc_llist_for_each(it, cb_fns) {
+        amxd_dm_cb_t* cb_fn = amxc_llist_it_get_data(it, amxd_dm_cb_t, it);
+        if(cb_fn->reason != action) {
+            continue;
+        }
+        cb_fn->fn(object, param, action_describe_action, NULL, actions, cb_fn->priv);
+    }
+
+    when_false(amxc_htable_is_empty(amxc_var_constcast(amxc_htable_t, actions)), exit);
+
+    if(amxd_object_get_type(object) == amxd_object_instance) {
+        super = amxd_object_get_parent(object);
+    } else {
+        super = (object->derived_from.llist == NULL) ?
+            NULL :
+            amxc_container_of(object->derived_from.llist,
+                              amxd_object_t,
+                              derived_objects);
+    }
+    if(super != NULL) {
+        super_param = amxd_object_get_param_def(object, amxd_param_get_name(param));
+        if(super_param != NULL) {
+            amxd_param_describe_actions(super, super_param, actions, action);
+        }
+    }
+
+exit:
+    return;
+}
 
 void amxd_param_build_description(amxc_var_t* description,
                                   const char* name,
@@ -94,7 +136,6 @@ void amxd_param_build_description(amxc_var_t* description,
             }
         }
     }
-
 }
 
 amxd_status_t amxd_action_param_describe(amxd_object_t* object,
@@ -105,6 +146,7 @@ amxd_status_t amxd_action_param_describe(amxd_object_t* object,
                                          UNUSED void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* value = NULL;
+    amxc_var_t* constraints = NULL;
 
     when_null(param, exit);
     when_null(retval, exit);
@@ -118,6 +160,12 @@ amxd_status_t amxd_action_param_describe(amxd_object_t* object,
                                  amxd_param_get_type(param),
                                  amxd_param_get_attrs(param),
                                  param->flags);
+
+    constraints = amxc_var_add_key(amxc_htable_t, retval, "validate", NULL);
+    amxd_param_describe_actions(object, param, constraints, action_param_validate);
+    if(amxc_htable_is_empty(amxc_var_constcast(amxc_htable_t, constraints))) {
+        amxc_var_delete((&constraints));
+    }
 
     if((GET_ARG(args, "no-param-value") == NULL) || !GET_BOOL(args, "no-param-value")) {
         value = amxc_var_get_key(retval, "value", AMXC_VAR_FLAG_DEFAULT);

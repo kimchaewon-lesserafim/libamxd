@@ -186,8 +186,8 @@ static bool is_key_in_template(const amxd_object_t* object,
             amxd_object_get_type(object) == amxd_object_template);
 }
 
-amxc_var_t* PRIVATE amxd_resolve_param_ref(amxd_object_t* obj,
-                                           amxc_var_t* ref) {
+amxc_var_t* amxd_resolve_param_ref(amxd_object_t* obj,
+                                   amxc_var_t* ref) {
     amxd_object_t* ref_object = NULL;
     amxd_param_t* ref_param = NULL;
     amxc_var_t* ref_value = NULL;
@@ -281,6 +281,9 @@ amxd_status_t amxd_action_param_check_range(amxd_object_t* object,
         goto exit;
     }
 
+    status = amxd_action_describe_action(reason, retval, "check_range", priv);
+    when_true(status == amxd_status_ok, exit);
+
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
 
@@ -304,8 +307,19 @@ amxd_status_t amxd_action_param_check_minimum(amxd_object_t* object,
                                               void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* data = (amxc_var_t*) priv;
+    const char* name = "check_minimum";
 
+    when_null_status(param, exit, status = amxd_status_parameter_not_found);
     when_null_status(data, exit, status = amxd_status_invalid_value);
+
+    if((amxc_var_type_of(&param->value) == AMXC_VAR_ID_CSTRING) ||
+       (amxc_var_type_of(&param->value) == AMXC_VAR_ID_CSV_STRING) ||
+       (amxc_var_type_of(&param->value) == AMXC_VAR_ID_SSV_STRING)) {
+        name = "check_minimum_length";
+    }
+    status = amxd_action_describe_action(reason, retval, name, priv);
+    when_true(status == amxd_status_ok, exit);
+
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
 
@@ -326,8 +340,20 @@ amxd_status_t amxd_action_param_check_maximum(amxd_object_t* object,
                                               void* priv) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* data = (amxc_var_t*) priv;
+    const char* name = "check_maximum";
 
+    when_null_status(param, exit, status = amxd_status_parameter_not_found);
     when_null_status(data, exit, status = amxd_status_invalid_value);
+
+    if((amxc_var_type_of(&param->value) == AMXC_VAR_ID_CSTRING) ||
+       (amxc_var_type_of(&param->value) == AMXC_VAR_ID_CSV_STRING) ||
+       (amxc_var_type_of(&param->value) == AMXC_VAR_ID_SSV_STRING)) {
+        name = "check_maximum_length";
+    }
+
+    status = amxd_action_describe_action(reason, retval, name, priv);
+    when_true(status == amxd_status_ok, exit);
+
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
 
@@ -355,6 +381,9 @@ amxd_status_t amxd_action_param_check_enum(amxd_object_t* object,
     when_true_status(amxc_var_type_of(data) != AMXC_VAR_ID_LIST,
                      exit,
                      status = amxd_status_invalid_type);
+
+    status = amxd_action_describe_action(reason, retval, "check_enum", priv);
+    when_true(status == amxd_status_ok, exit);
 
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
@@ -389,8 +418,10 @@ amxd_status_t amxd_action_param_check_is_in(amxd_object_t* object,
                      exit,
                      status = amxd_status_invalid_type);
 
-    status =
-        amxd_action_param_validate(object, param, reason, args, retval, priv);
+    status = amxd_action_describe_action(reason, retval, "check_is_in", priv);
+    when_true(status == amxd_status_ok, exit);
+
+    status = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(status, exit);
 
     when_true_status(is_key_in_template(object, param), exit, status = amxd_status_ok);

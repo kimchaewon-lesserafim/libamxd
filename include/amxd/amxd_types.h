@@ -124,6 +124,7 @@ typedef enum _amxd_action {
     action_object_del_inst, // verify instance can be deleted
     action_object_destroy,  // remove and clean up an object (any)
     action_object_add_mib,  // extend the object with a known mib
+    action_describe_action, // describe the action itself
 } amxd_action_t;
 
 /**

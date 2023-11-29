@@ -69,6 +69,10 @@ const char* amxd_status_string(const amxd_status_t status);
 
 bool amxd_name_is_valid(const char* name);
 
+amxd_status_t amxd_action_describe_action(amxd_action_t reason,
+                                          amxc_var_t* const retval,
+                                          const char* description,
+                                          void* priv);
 #ifdef __cplusplus
 }
 #endif
