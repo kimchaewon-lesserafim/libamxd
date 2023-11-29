@@ -69,6 +69,7 @@
 #include <amxd/amxd_path.h>
 
 #include "amxd_priv.h"
+#include "amxd_dm_priv.h"
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
@@ -226,6 +227,7 @@ exit:
 amxd_object_t* amxd_object_get_parent(const amxd_object_t* const object) {
     amxd_object_t* parent = NULL;
     when_null(object, exit);
+    when_true(amxd_object_is_base(object), exit);
     when_true(object->type == amxd_object_mib, exit);
     when_null(object->it.llist, exit);
 
@@ -242,6 +244,7 @@ exit:
 amxd_object_t* amxd_object_get_root(const amxd_object_t* const object) {
     amxd_object_t* root = NULL;
     when_null(object, exit);
+    when_true(amxd_object_is_base(object), exit);
     when_true(object->type == amxd_object_mib, exit);
 
     root = amxd_object_get_parent(object);
@@ -264,6 +267,7 @@ amxd_dm_t* amxd_object_get_dm(const amxd_object_t* const object) {
     amxd_dm_t* dm = NULL;
 
     when_null(object, exit);
+    when_true(amxd_object_is_base(object), exit);
 
     if(amxd_object_get_type(object) == amxd_object_mib) {
         when_null(object->it.llist, exit);
@@ -398,8 +402,11 @@ amxd_object_t* amxd_object_findf(amxd_object_t* const object,
     amxd_path_init(&path, NULL);
 
     when_null(object, exit);
-    dm = amxd_object_get_dm(object);
     when_str_empty(rel_path, exit);
+
+    if(!amxd_object_is_base(object)) {
+        dm = amxd_object_get_dm(object);
+    }
 
     va_start(args, rel_path);
     status = amxd_path_vsetf(&path, true, rel_path, args);
@@ -428,6 +435,7 @@ amxd_status_t amxd_object_resolve_pathf(amxd_object_t* object,
     amxd_path_init(&path, NULL);
 
     when_null(object, exit);
+    when_true(amxd_object_is_base(object), exit);
     when_str_empty(rel_path, exit);
 
     va_start(args, rel_path);
@@ -455,6 +463,7 @@ amxd_status_t amxd_object_resolve_pathf_ext(amxd_object_t* object,
 
     when_null(key_path, exit);
     when_null(object, exit);
+    when_true(amxd_object_is_base(object), exit);
     when_str_empty(rel_path, exit);
 
     *key_path = false;
@@ -475,6 +484,7 @@ char* amxd_object_get_path(const amxd_object_t* object,
                            const uint32_t flags) {
     char* path = NULL;
     when_null(object, exit);
+    when_true(amxd_object_is_base(object), exit);
     when_null(amxd_object_get_name(object, flags), exit);
 
     path = amxd_object_build_path(object, NULL, flags);
@@ -489,7 +499,10 @@ char* amxd_object_get_rel_path(const amxd_object_t* child,
 
     char* path = NULL;
     when_null(child, exit);
+    when_true(amxd_object_is_base(child), exit);
     when_null(parent, exit);
+    when_true(amxd_object_is_base(parent), exit);
+
     when_true(!amxd_object_is_child_of(child, parent), exit);
     when_null(amxd_object_get_name(child, flags), exit);
 
@@ -503,7 +516,9 @@ bool amxd_object_is_child_of(const amxd_object_t* const child,
                              const amxd_object_t* const parent) {
     amxd_object_t* upper = NULL;
     when_null(child, exit);
+    when_true(amxd_object_is_base(child), exit);
     when_null(parent, exit);
+    when_true(amxd_object_is_base(parent), exit);
 
     upper = amxd_object_get_parent(child);
     while(upper != NULL) {
@@ -541,13 +556,16 @@ void amxd_object_for_all(amxd_object_t* object,
                          amxd_mobject_cb_t fn,
                          void* priv) {
     amxc_llist_t paths;
-    amxd_dm_t* dm = amxd_object_get_dm(object);
+    amxd_dm_t* dm = NULL;
 
     amxc_llist_init(&paths);
 
     when_null(object, exit);
+    when_true(amxd_object_is_base(object), exit);
     when_null(fn, exit);
     when_str_empty(rel_spath, exit);
+
+    dm = amxd_object_get_dm(object);
 
     amxd_object_resolve_pathf(object, &paths, "%s", rel_spath);
 
@@ -575,6 +593,8 @@ bool amxd_object_is_supported(amxd_object_t* object,
     amxc_llist_init(&paths);
 
     when_null(object, exit);
+    when_true(amxd_object_is_base(object), exit);
+
     retval = true;
     when_str_empty(req_path, exit);
 
