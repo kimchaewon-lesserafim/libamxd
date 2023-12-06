@@ -25,36 +25,17 @@ This kind of extension is the easiest to achieve, as no coding is required, when
 
 To be able to add extra object or parameter definitions to an existing data model, without the need to modify the core data model definition, two steps need to be done:
 
-1. Prepare the core (base) data model. The base data model must be able to load extra definition files, which may or may not be present. All that needs to be done is provide an optional include in the main odl file of the application/service.
-2. Define your data model extension.
+1. Create a sub-directory "extensions" in directory where the core data model definitions are installed
+2. Define your data model extension and install them in the sub-directory.
 
-#### Prepare The Base Data Model.
-
-First of all make sure that the core data model definition can support data model definition extensions. For this the main odl file needs to be modified so it also loads all odl files in a certain directory. Typically the data model definition files are stored in the directory `/etc/amx/<NAME>/` where `<NAME>` is the name of the application/service that is providing the data model. By adding an optional include in the odl file which is referring to a subdirectory in the base directory, the service/application will load all odl files available in that subdirectory or none if the directory doesn't exist or is empty. 
-
-A typical main odl file will look like: (`...` is used as a placeholder here)
-
-```
-%config {
-    ...
-}
-
-import "${name}.so" as "${name}";
-
-include "${definition_file}";
-#include "extensions/";
-
-%define {
-    ...
-}
-```
-
-In the above example the service/application's data model functional implementation is loaded using the `import`, the data model definition itself is loaded by including the definition file. After that the optional include `#include "extensions/";` is added. As it is an optional include it will not fail when the directory doesn't exist or is empty. If the directory exists and contains odl files, they will be loaded in alphabetical order.
+All odl files installed in the "extensions" directory will be loaded in alphabetical order, after the core odl files are loaded.
 
 ---
 > **NOTE**<br>
 > When one of the odl files in the subdirectory contains an error, loading will fail.
 ---
+
+The directory from which data model extensions are loaded can be configured with the configuration option `extensions-dir`. By default this option is set to `${prefix}${cfg-dir}/extensions/`. 
 
 #### Define The Extension(s).
 
@@ -84,7 +65,6 @@ And this main odl file `/etc/amx/greeter/greeter.odl`
 }
 
 include "${definition_file}";
-#include "extensions/";
 ```
 
 A data model provider can now be launched using `amxrt`.
@@ -164,6 +144,7 @@ For more information and full syntax overview of the keyword `select` read the [
 - Extending a multi-instance object will not impact already created instances:
   That is, the existing instances will not be modified when a multi-instance object (template) object is modified. If it is needed that all instances are extended, make sure that data model extensions are loaded before the instances are created.
 - It is possible to extend instances, but this is not recommended. Extending a single (or some instances) and not all, will create TR-181 (and USP) incompatibilities. USP controllers will not be able to cope with the fact that not all instances have the same parameters and/or sub-objects.
+
 ### Functional Data Model Extensions
 
 Although non-functional data model extensions can be used to extend an existing data model and allow data model clients to store and retrieve extra information in the data model, the data model provider will not use these extensions. Often extra functionality is also needed in the data model provider.
@@ -172,6 +153,7 @@ Two main categories of functional data model extensions or data model modules ca
 
 1. Data model extensions (modules) that provide common functionality. These modules provide functionality that could be used by many data model providers.  
 2. Data model extensions (modules) that provide extra custom functionality that can only be used by one single data model provider. These are often used to add project/customer specific functionality to a specific data model provider.
+
 #### Common Data Model Extensions
 
 A common data model extension can provide extra functionality that can be used by many data model providers. This functionality can be (but is not limited to):
@@ -211,7 +193,6 @@ file: `/etc/amx/greeter/greeter.odl`
 import "mod-dmext.so" as "dmext";
 
 include "${definition_file}";
-#include "extensions/";
 ```
 
 file: `/etc/amx/greeter/greeter_definition.odl`
@@ -242,7 +223,6 @@ file: `/etc/amx/greeter/greeter.odl`
 }
 
 include "${definition_file}";
-#include "extensions/";
 ```
 
 file: `/etc/amx/greeter/greeter_definition.odl`
@@ -414,7 +394,6 @@ file: `/etc/amx/greeter/greeter.odl`
 }
 
 include "${definition_file}";
-#include "extensions/";
 ```
 
 file: `/etc/amx/greeter/extensions/history_timestamp.odl`
