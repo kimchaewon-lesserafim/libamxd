@@ -331,14 +331,14 @@ void test_amxd_can_call_base(UNUSED void** state) {
     function = amxd_object_get_function(base_object, "_get");
     assert_int_equal(amxd_function_set_impl(function, NULL), 0);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_not_equal(amxd_object_invoke_function(object, "_get", &args, &ret), 0);
+    assert_int_not_equal(amxd_object_invoke_function(object, "_get()", &args, &ret), 0);
 
     function = amxd_object_get_function(object, "_set");
     assert_non_null(function);
 
     assert_int_equal(amxd_function_set_impl(function, test_func3), 0);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_not_equal(amxd_object_invoke_function(object, "_set", &args, &ret), 0);
+    assert_int_not_equal(amxd_object_invoke_function(object, "_set()", &args, &ret), 0);
 
     amxc_var_clean(&args);
     amxc_var_clean(&ret);

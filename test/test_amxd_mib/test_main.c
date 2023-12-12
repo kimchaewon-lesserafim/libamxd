@@ -63,6 +63,7 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_can_define_and_store_mib),
         cmocka_unit_test(test_can_add_remove_mib_to_from_object),
+        cmocka_unit_test(test_can_add_remove_mib_to_from_object2),
         cmocka_unit_test(test_can_add_multiple_mibs),
         cmocka_unit_test(test_add_mib_fails_when_duplicates),
         cmocka_unit_test(test_add_mib_fails_when_object_not_in_dm),

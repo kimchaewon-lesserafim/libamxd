@@ -71,6 +71,10 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
+static int is_brace(int c) {
+    return ((c == '(') || (c == ')'));
+}
+
 static bool amxd_object_can_invoke_function(const amxd_object_t* const object,
                                             const amxd_function_t* const func) {
     bool retval = false;
@@ -206,27 +210,35 @@ exit:
 amxd_function_t* amxd_object_get_function(const amxd_object_t* const object,
                                           const char* name) {
     amxd_function_t* func = NULL;
+    amxc_string_t normalized;
+
+    amxc_string_init(&normalized, 0);
 
     when_null(object, exit);
     when_str_empty(name, exit);
 
-    func = amxd_object_get_self_func(object, name);
+    amxc_string_setf(&normalized, "%s", name);
+    amxc_string_trimr(&normalized, is_brace);
+
+    func = amxd_object_get_self_func(object, amxc_string_get(&normalized, 0));
 
     when_not_null(func, exit);
 
     if(amxd_object_get_type(object) == amxd_object_instance) {
-        func = amxd_object_get_function(amxd_object_get_parent(object), name);
+        func = amxd_object_get_function(amxd_object_get_parent(object), amxc_string_get(&normalized, 0));
     } else {
         if(amxc_llist_it_is_in_list(&object->derived_from)) {
             amxd_object_t* super = NULL;
             super = amxc_container_of(object->derived_from.llist,
                                       amxd_object_t,
                                       derived_objects);
-            func = amxd_object_get_function(super, name);
+            func = amxd_object_get_function(super, amxc_string_get(&normalized, 0));
         }
     }
 
 exit:
+    amxc_string_clean(&normalized);
+
     return func;
 }
 

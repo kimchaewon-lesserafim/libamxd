@@ -235,14 +235,18 @@ amxd_status_t amxd_template_add_all_instances(amxd_object_t* object,
                                               bool* key_path,
                                               amxc_llist_t* paths,
                                               amxc_llist_it_t* part) {
-    amxd_status_t status = amxd_status_ok;
+    amxd_status_t status = amxd_status_object_not_found;
+    uint32_t count = 0;
     amxd_object_for_each(instance, it, object) {
         amxd_object_t* instance = amxc_container_of(it, amxd_object_t, it);
         status = amxd_resolve_add_path_or_continue(instance, key_path, paths, part->next);
-        when_failed(status, exit);
+        if(status == amxd_status_ok) {
+            count++;
+        }
     }
 
-exit:
+    status = count > 0? amxd_status_ok:amxd_status_object_not_found;
+
     return status;
 }
 

@@ -199,6 +199,12 @@ void test_can_define_and_store_mib(UNUSED void** state) {
     amxd_dm_clean(&dm);
 }
 
+static int count_objects(UNUSED amxd_object_t* templ, UNUSED amxd_object_t* obj, void* priv) {
+    int* count = (int*) priv;
+    *count = *count + 1;
+    return 1;
+}
+
 void test_can_add_remove_mib_to_from_object(UNUSED void** state) {
     amxd_object_t* mib = NULL;
     amxd_object_t* object = NULL;
@@ -229,6 +235,10 @@ void test_can_add_remove_mib_to_from_object(UNUSED void** state) {
     assert_int_not_equal(amxd_object_add_mib(object, "TestMib"), 0);
     assert_true(amxd_object_has_mib(object, "TestMib"));
 
+    int count = 0;
+    amxd_object_for_all(object, "MibObject", count_objects, &count);
+    assert_int_equal(count, 1);
+
     assert_int_equal(amxd_object_remove_mib(object, "TestMib"), 0);
     assert_false(amxd_object_has_mib(object, "TestMib"));
     assert_ptr_equal(amxd_object_get_param_def(object, "MibParam1"), NULL);
@@ -245,6 +255,74 @@ void test_can_add_remove_mib_to_from_object(UNUSED void** state) {
     mibobject = amxd_object_get_child(object, "MibObject");
     amxd_object_delete(&mibobject);
     assert_int_equal(amxd_object_remove_mib(object, "TestMib"), 0);
+
+    amxd_dm_clean(&dm);
+}
+
+void test_can_add_remove_mib_to_from_object2(UNUSED void** state) {
+    amxd_object_t* mib = NULL;
+    amxd_object_t* object = NULL;
+    amxd_object_t* mibobject = NULL;
+    amxd_object_t* template = NULL;
+    amxd_object_t* template2 = NULL;
+    amxd_object_t* child = NULL;
+    amxd_object_t* child2 = NULL;
+    amxd_object_t* child3 = NULL;
+    amxd_param_t* param = NULL;
+    amxd_param_t* instParam = NULL;
+    amxd_function_t* func = NULL;
+
+    object = test_build_dm();
+
+    assert_int_equal(amxd_mib_new(&mib, "TestMib"), 0);
+    assert_ptr_not_equal(mib, NULL);
+    assert_int_equal(amxd_object_get_type(mib), amxd_object_mib);
+    assert_int_equal(amxd_param_new(&param, "MibParam1", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(mib, param), 0);
+    assert_int_equal(amxd_function_new(&func, "MibFunc1", AMXC_VAR_ID_NULL, NULL), 0);
+    assert_int_equal(amxd_object_add_function(mib, func), 0);
+    assert_int_equal(amxd_object_new(&template, amxd_object_template, "MibObject"), 0);
+    assert_int_equal(amxd_object_add_object(mib, template), 0);
+    assert_int_equal(amxd_param_new(&instParam, "InstParam1", AMXC_VAR_ID_UINT32), 0);
+    assert_int_equal(amxd_object_add_param(template, instParam), 0);
+
+    assert_int_equal(amxd_dm_store_mib(&dm, mib), 0);
+
+    assert_int_equal(amxd_object_new(&template2, amxd_object_template, "Templ"), 0);
+    assert_int_equal(amxd_object_add_object(object, template2), 0);
+    assert_int_equal(amxd_object_new_instance(&child2, amxd_object_get_child(object, "Templ"), "TestInst1", 0, NULL), 0);
+    assert_int_equal(amxd_object_new_instance(&child3, amxd_object_get_child(object, "Templ"), "TestInst2", 0, NULL), 0);
+
+    assert_int_equal(amxd_object_add_mib(child2, "TestMib"), 0);
+    assert_true(amxd_object_has_mib(child2, "TestMib"));
+    assert_ptr_not_equal(amxd_object_get_param_def(child2, "MibParam1"), NULL);
+    assert_ptr_not_equal(amxd_object_get_function(child2, "MibFunc1"), NULL);
+    assert_ptr_not_equal(amxd_object_get_child(child2, "MibObject"), NULL);
+    assert_int_not_equal(amxd_object_add_mib(child2, "TestMib"), 0);
+    assert_true(amxd_object_has_mib(child2, "TestMib"));
+
+    assert_int_equal(amxd_object_new_instance(&child, amxd_object_get_child(child2, "MibObject"), "MibInst1", 0, NULL), 0);
+
+    int count = 0;
+    amxd_object_for_all(object, "Templ.*.MibObject.[InstParam1==0].", count_objects, &count);
+    assert_int_equal(count, 1);
+
+    assert_int_equal(amxd_object_remove_mib(child2, "TestMib"), 0);
+    assert_false(amxd_object_has_mib(child2, "TestMib"));
+    assert_ptr_equal(amxd_object_get_param_def(child2, "MibParam1"), NULL);
+    assert_ptr_equal(amxd_object_get_function(child2, "MibFunc1"), NULL);
+    assert_ptr_equal(amxd_object_get_child(child2, "MibObject"), NULL);
+    assert_int_equal(amxd_object_remove_mib(child2, "TestMib"), 0);
+
+    assert_int_equal(amxd_object_add_mib(child2, "TestMib"), 0);
+    assert_int_not_equal(amxd_object_add_mib(child2, "TestMib"), 0);
+    func = amxd_object_get_function(child2, "MibFunc1");
+    amxd_function_delete(&func);
+    param = amxd_object_get_param_def(child2, "MibParam1");
+    amxd_param_delete(&param);
+    mibobject = amxd_object_get_child(child2, "MibObject");
+    amxd_object_delete(&mibobject);
+    assert_int_equal(amxd_object_remove_mib(child2, "TestMib"), 0);
 
     amxd_dm_clean(&dm);
 }

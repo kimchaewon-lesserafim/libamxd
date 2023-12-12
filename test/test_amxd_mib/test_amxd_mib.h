@@ -57,6 +57,7 @@
 
 void test_can_define_and_store_mib(void** state);
 void test_can_add_remove_mib_to_from_object(void** state);
+void test_can_add_remove_mib_to_from_object2(void** state);
 void test_can_add_multiple_mibs(void** state);
 void test_add_mib_fails_when_duplicates(void** state);
 void test_add_mib_fails_when_object_not_in_dm(void** state);
