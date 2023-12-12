@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.1.2 - 2023-12-12(09:31:45 +0000)
+
+### Fixes
+
+- [AMX] Make it possible to _exec functions with braces
+
 ## Release v6.1.1 - 2023-12-06(12:33:51 +0000)
 
 ### Changes

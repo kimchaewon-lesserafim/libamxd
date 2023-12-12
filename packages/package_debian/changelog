@@ -1,3 +1,9 @@
+libamxd (6.1.2) unstable; urgency=medium
+
+  * [AMX] Make it possible to _exec functions with braces
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 12 Dec 2023 09:31:45 +0000
+
 libamxd (6.1.1) unstable; urgency=medium
 
   * Add and update documentation
