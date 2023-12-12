@@ -245,8 +245,8 @@ amxd_status_t amxd_template_add_all_instances(amxd_object_t* object,
         }
     }
 
-    status = (count > 0 || amxc_llist_is_empty(&object->instances)) ? 
-             amxd_status_ok:amxd_status_object_not_found;
+    status = (count > 0 || amxc_llist_is_empty(&object->instances)) ?
+        amxd_status_ok:amxd_status_object_not_found;
 
     return status;
 }
