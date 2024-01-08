@@ -65,6 +65,7 @@ int main(void) {
         cmocka_unit_test(test_amxd_object_delete),
         cmocka_unit_test(test_amxd_object_delete_with_cb),
         cmocka_unit_test(test_amxd_object_destroy_cb_order),
+        cmocka_unit_test(test_amxd_object_destroy_root),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

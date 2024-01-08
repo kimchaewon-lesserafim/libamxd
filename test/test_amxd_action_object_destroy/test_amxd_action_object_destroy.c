@@ -241,3 +241,19 @@ void test_amxd_object_destroy_cb_order(UNUSED void** state) {
 
     amxd_dm_clean(&dm);
 }
+
+void test_amxd_object_destroy_root(UNUSED void** state) {
+    static amxd_dm_t dm;
+    amxd_object_t* root = NULL;
+
+    // GIVEN a datamodel with a destroy handler on the root object
+    assert_int_equal(amxd_dm_init(&dm), 0);
+    root = amxd_dm_get_root(&dm);
+    amxd_object_add_action_cb(root, action_object_destroy, check_callback_order, NULL);
+
+    // EXPECT the destroy callbacks will be called
+    expect_value(check_callback_order, path, NULL);
+
+    // WHEN cleaning the datamodel
+    amxd_dm_clean(&dm);
+}

@@ -366,6 +366,7 @@ void amxd_dm_clean(amxd_dm_t* dm) {
     when_null(dm, exit);
 
     amxd_dm_cancel_deferred(dm);
+    amxd_dm_invoke_action_impl(&dm->object.cb_fns, &dm->object, NULL, action_object_destroy, NULL, NULL);
     amxd_object_clean(&dm->object);
     amxp_sigmngr_clean(&dm->sigmngr);
     amxc_llist_clean(&dm->mibs, amxd_dm_free_mib_object_it);
