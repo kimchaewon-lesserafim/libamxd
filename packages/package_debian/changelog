@@ -1,3 +1,9 @@
+libamxd (6.2.0) unstable; urgency=medium
+
+  * call destroy callback on root object destruction
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 08 Jan 2024 14:09:08 +0000
+
 libamxd (6.1.4) unstable; urgency=medium
 
 

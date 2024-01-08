@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.2.0 - 2024-01-08(14:09:08 +0000)
+
+### Other
+
+- call destroy callback on root object destruction
+
 ## Release v6.1.4 - 2023-12-12(20:20:48 +0000)
 
 ## Release v6.1.3 - 2023-12-12(20:15:36 +0000)
