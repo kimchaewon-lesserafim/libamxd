@@ -120,8 +120,7 @@ exit:
 static void amxd_object_instance_sig_data(amxd_object_t* object,
                                           amxc_var_t* data) {
     amxc_var_t* params = NULL;
-    amxc_var_init(data);
-    amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
+
     amxc_var_add_key(uint32_t, data, "index", object->index);
     amxc_var_add_key(cstring_t, data, "name", object->name);
     params = amxc_var_add_key(amxc_htable_t, data, "parameters", NULL);
@@ -164,30 +163,44 @@ static void amxd_object_send_event_add(amxd_object_t* const object,
                                        UNUSED int32_t depth,
                                        void* priv) {
     bool* trigger = (bool*) priv;
+    amxc_var_t data;
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+
     if(amxd_object_get_type(object) == amxd_object_instance) {
-        amxc_var_t data;
         amxd_object_t* templ = amxd_object_get_parent(object);
         amxd_object_instance_sig_data(object, &data);
         amxd_dm_event("dm:instance-added", templ, &data, *trigger);
-        amxc_var_clean(&data);
     } else {
-        amxd_dm_event("dm:object-added", object, NULL, *trigger);
+        amxc_var_t* params = amxc_var_add_key(amxc_htable_t, &data, "parameters", NULL);
+        amxd_object_get_params_filtered(object, params, "attributes.volatile == false", amxd_dm_access_protected);
+        amxd_dm_event("dm:object-added", object, &data, *trigger);
     }
+
+    amxc_var_clean(&data);
 }
 
 static void amxd_object_send_event_del(amxd_object_t* const object,
                                        UNUSED int32_t depth,
                                        void* priv) {
     bool* trigger = (bool*) priv;
+    amxc_var_t data;
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+
     if(amxd_object_get_type(object) == amxd_object_instance) {
-        amxc_var_t data;
         amxd_object_t* templ = amxd_object_get_parent(object);
         amxd_object_instance_sig_data(object, &data);
         amxd_dm_event("dm:instance-removed", templ, &data, *trigger);
-        amxc_var_clean(&data);
     } else {
-        amxd_dm_event("dm:object-removed", object, NULL, *trigger);
+        amxc_var_t* params = amxc_var_add_key(amxc_htable_t, &data, "parameters", NULL);
+        amxd_object_get_params_filtered(object, params, "attributes.volatile == false", amxd_dm_access_protected);
+        amxd_dm_event("dm:object-removed", object, &data, *trigger);
     }
+
+    amxc_var_clean(&data);
 }
 
 static void amxd_build_param_changed(const char* name,
