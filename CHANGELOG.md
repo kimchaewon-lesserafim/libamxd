@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.3.0 - 2024-01-18(12:49:30 +0000)
+
+### Changes
+
+- [ambiorix][synchronization]The synchronization library must also synchronize sub-objects when an instance is added
+
 ## Release v6.2.1 - 2024-01-10(10:44:10 +0000)
 
 ### Changes
