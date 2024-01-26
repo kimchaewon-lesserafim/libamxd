@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.4.0 - 2024-01-26(06:21:06 +0000)
+
+### Other
+
+- [Ambiorix] Amxb_set and amxb_del should return more info about each parameter
+
 ## Release v6.3.0 - 2024-01-18(12:49:30 +0000)
 
 ### Changes

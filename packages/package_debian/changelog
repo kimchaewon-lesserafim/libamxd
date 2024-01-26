@@ -1,3 +1,9 @@
+libamxd (6.4.0) unstable; urgency=medium
+
+  * [Ambiorix] Amxb_set and amxb_del should return more info about each parameter
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 26 Jan 2024 06:21:06 +0000
+
 libamxd (6.3.0) unstable; urgency=medium
 
   * [ambiorix][synchronization]The synchronization library must also synchronize sub-objects when an instance is added
