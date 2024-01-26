@@ -136,7 +136,12 @@ static amxd_status_t amxd_action_set_value(amxd_object_t* object,
     amxd_status_t status = amxd_status_unknown_error;
 
     param = amxd_object_get_param_def(object, name);
-    when_null_status(param, exit, status = amxd_status_parameter_not_found);
+    if(param == NULL) {
+        obj_result = amxd_set_action_get_result(object, ret);
+        amxd_set_action_add_error(obj_result, name, required, amxd_status_parameter_not_found);
+        status = amxd_status_parameter_not_found;
+        goto exit;
+    }
     object = amxd_param_get_owner(param);
     obj_result = amxd_set_action_get_result(object, ret);
 

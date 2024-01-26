@@ -180,11 +180,21 @@ static void amxd_trans_store_all_params(amxd_object_t* object,
     amxc_var_t temp;
     amxd_path_t param_path;
     amxc_string_t p;
+    const char* path = "";
 
     amxc_string_init(&p, 0);
     amxd_path_init(&param_path, param);
     amxc_var_init(&temp);
 
+    path = amxd_path_get(&param_path, AMXD_OBJECT_TERMINATE);
+
+    if(path != NULL) {
+        if((strlen(path) <= 1) && (path[0] == '.')) {
+            path = "";
+        }
+    } else {
+        path = "";
+    }
     object = amxd_object_findf(object, "%s", amxd_path_get(&param_path, AMXD_OBJECT_TERMINATE));
     amxc_var_set_type(&temp, AMXC_VAR_ID_HTABLE);
     amxd_object_get_params_filtered(object,
@@ -194,8 +204,11 @@ static void amxd_trans_store_all_params(amxd_object_t* object,
     amxc_var_for_each(t, &temp) {
         amxc_string_setf(&p,
                          "%s%s",
-                         amxd_path_get(&param_path, AMXD_OBJECT_TERMINATE),
-                         amxd_path_get_param(&param_path));
+                         path,
+                         amxc_var_key(t));
+        if(GET_ARG(revert_params, amxc_string_get(&p, 0)) != NULL) {
+            continue;
+        }
         amxc_var_set_key(revert_params,
                          amxc_string_get(&p, 0),
                          t,
@@ -204,7 +217,6 @@ static void amxd_trans_store_all_params(amxd_object_t* object,
     amxc_string_clean(&p);
     amxd_path_clean(&param_path);
     amxc_var_clean(&temp);
-
 }
 
 static void amxd_trans_revert_write(amxd_object_t* object,
