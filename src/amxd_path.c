@@ -234,7 +234,10 @@ static amxd_status_t amxd_path_take_param(amxd_path_t* path) {
     amxc_llist_it_t* last = amxc_llist_get_last(&path->parts.data.vl);
     amxc_var_t* last_part = amxc_var_from_llist_it(last);
     const char* name = amxc_var_constcast(cstring_t, last_part);
-    int length = strlen(name);
+    int length = 0;
+
+    when_str_empty(name, exit);
+    length = strlen(name);
 
     if(name[length - 1] != '.') {
         path->param = amxc_var_take(cstring_t, last_part);
