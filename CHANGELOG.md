@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.4.1 - 2024-02-06(11:44:03 +0000)
+
+### Other
+
+- Crash pwhm on lb6
+
 ## Release v6.4.0 - 2024-01-26(06:21:06 +0000)
 
 ### Other
