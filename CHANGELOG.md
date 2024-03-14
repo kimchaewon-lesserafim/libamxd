@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.4.2 - 2024-03-14(21:51:56 +0000)
+
+### Other
+
+- Datamodel application generic performance improvement
+
 ## Release v6.4.1 - 2024-02-06(11:44:03 +0000)
 
 ### Other
