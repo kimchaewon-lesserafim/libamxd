@@ -256,7 +256,7 @@ amxd_status_t amxd_template_add_matching_instances(amxd_object_t* object,
                                                    bool* key_path,
                                                    amxc_llist_t* paths,
                                                    amxc_llist_it_t* part) {
-    amxd_status_t status = amxd_status_ok;
+    amxd_status_t status = amxd_status_object_not_found;
     amxc_var_t* var_part = amxc_var_from_llist_it(part);
     char* txt_part = amxc_var_dyncast(cstring_t, var_part);
     amxd_object_t* tmp = NULL;

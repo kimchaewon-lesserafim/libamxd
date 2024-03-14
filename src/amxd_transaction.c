@@ -670,17 +670,12 @@ amxd_status_t amxd_trans_select_object(amxd_trans_t* const trans,
     amxd_trans_action_t* action = NULL;
 
     when_null(trans, exit);
+    when_null(object, exit);
 
     full_path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     action = amxd_trans_new_action(trans, action_any);
     when_null(action, exit);
-    when_null(amxc_var_add_key(cstring_t,
-                               &action->data,
-                               "path",
-                               full_path),
-              exit);
-
-    when_null(object, exit);
+    when_null(amxc_var_add_key(cstring_t, &action->data, "path", full_path), exit);
 
     status = amxd_status_ok;
 

@@ -75,11 +75,11 @@ static bool amxd_build_path_common(amxc_string_t* path_part, amxc_var_t* path_pa
     switch(token[0]) {
     case '"':
     case '\'':
-        amxc_string_appendf(path_part, "%s", token);
+        amxc_string_append(path_part, token, 1);
         (*quotes) = !(*quotes);
         break;
     case '*':
-        amxc_string_appendf(path_part, "%s", token);
+        amxc_string_append(path_part, token, 1);
         if(!(*quotes)) {
             amxc_var_add(cstring_t, path_parts, amxc_string_get(path_part, 0));
             amxc_string_reset(path_part);
@@ -89,10 +89,10 @@ static bool amxd_build_path_common(amxc_string_t* path_part, amxc_var_t* path_pa
         if(!(*quotes)) {
             *sb = true;
         }
-        amxc_string_appendf(path_part, "%s", token);
+        amxc_string_append(path_part, token, 1);
         break;
     case ']':
-        amxc_string_appendf(path_part, "%s", token);
+        amxc_string_append(path_part, token, 1);
         if(!(*quotes)) {
             amxc_var_add(cstring_t, path_parts, amxc_string_get(path_part, 0));
             amxc_string_reset(path_part);
@@ -101,16 +101,16 @@ static bool amxd_build_path_common(amxc_string_t* path_part, amxc_var_t* path_pa
         break;
     case '{':
         *cb = true;
-        amxc_string_appendf(path_part, "%s", token);
+        amxc_string_append(path_part, token, 1);
         break;
     case '}':
-        amxc_string_appendf(path_part, "%s", token);
+        amxc_string_append(path_part, token, 1);
         amxc_var_add(cstring_t, path_parts, amxc_string_get(path_part, 0));
         amxc_string_reset(path_part);
         *cb = false;
         break;
     case '.':
-        amxc_string_appendf(path_part, "%s", token);
+        amxc_string_append(path_part, token, 1);
         dot = !(*quotes) && !(*sb);
         break;
     case '+':
@@ -118,12 +118,14 @@ static bool amxd_build_path_common(amxc_string_t* path_part, amxc_var_t* path_pa
         if(!(*quotes) && !(*sb)) {
             amxc_var_add(cstring_t, path_parts, amxc_string_get(path_part, 0));
             amxc_string_reset(path_part);
-            amxc_string_appendf(path_part, "%s", token);
+            amxc_string_append(path_part, token, 1);
             dot = !(*quotes) && !(*sb);
+        } else if(*sb) {
+            amxc_string_append(path_part, token, 1);
         }
         break;
     default:
-        amxc_string_appendf(path_part, "%s", token);
+        amxc_string_append(path_part, token, 1);
         break;
     }
     return dot;
@@ -148,7 +150,7 @@ static amxc_string_split_status_t amxd_build_path_parts(amxc_llist_t* all,
                 amxc_string_reset(&path_part);
             }
         } else {
-            amxc_string_appendf(&path_part, "%s", txt_part);
+            amxc_string_append(&path_part, amxc_string_get(part, 0), amxc_string_text_length(part));
         }
     }
     if(amxc_string_text_length(&path_part) > 0) {
