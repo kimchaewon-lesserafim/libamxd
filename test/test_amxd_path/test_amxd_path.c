@@ -340,7 +340,7 @@ void test_build_search_path_from_supported_path(UNUSED void** state) {
     assert_string_equal(search_path, "Device.WiFi.AccessPoint.*.AssociatedDevice.");
     free(search_path);
 
-    assert_int_equal(amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.1.AssociatedDevice.{i}."), 0);;
+    assert_int_equal(amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.1.AssociatedDevice.{i}."), 0);
     amxc_var_dump(&path.parts, STDOUT_FILENO);
     search_path = amxd_path_build_search_path(&path);
     assert_string_equal(search_path, "Device.WiFi.AccessPoint.1.AssociatedDevice.*.");

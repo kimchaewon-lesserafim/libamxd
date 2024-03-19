@@ -753,7 +753,7 @@ char* amxd_path_build_search_path(amxd_path_t* path) {
 
         amxc_string_append(&search_path, path_str, strlen(path_str));
     }
-    if(path->param) {
+    if(path->param != NULL) {
         if((path->param[0] == '{')) {
             amxc_string_append(&search_path, "*.", 2);
         } else {
