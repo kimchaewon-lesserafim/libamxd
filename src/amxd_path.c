@@ -740,17 +740,11 @@ char* amxd_path_build_search_path(amxd_path_t* path) {
     when_null(path, exit);
 
     amxc_var_for_each(path_part, (&path->parts)) {
-        int length = 0;
         const char* path_str = amxc_var_constcast(cstring_t, path_part);
         if((path_str[0] == '{')) {
-            amxc_string_append(&search_path, "*.", 2);
+            amxc_string_append(&search_path, "*", 1);
             continue;
         }
-        length = strlen(path_str);
-        if((path_str[0] == '.') && (length == 1)) {
-            continue;
-        }
-
         amxc_string_append(&search_path, path_str, strlen(path_str));
     }
     if(path->param != NULL) {
