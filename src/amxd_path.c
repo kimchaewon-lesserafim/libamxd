@@ -732,6 +732,41 @@ exit:
     return supported;
 }
 
+char* amxd_path_build_search_path(amxd_path_t* path) {
+    amxc_string_t search_path;
+    char* search = NULL;
+
+    amxc_string_init(&search_path, 0);
+    when_null(path, exit);
+
+    amxc_var_for_each(path_part, (&path->parts)) {
+        int length = 0;
+        const char* path_str = amxc_var_constcast(cstring_t, path_part);
+        if((path_str[0] == '{')) {
+            amxc_string_append(&search_path, "*.", 2);
+            continue;
+        }
+        length = strlen(path_str);
+        if((path_str[0] == '.') && (length == 1)) {
+            continue;
+        }
+
+        amxc_string_append(&search_path, path_str, strlen(path_str));
+    }
+    if(path->param) {
+        if((path->param[0] == '{')) {
+            amxc_string_append(&search_path, "*.", 2);
+        } else {
+            amxc_string_append(&search_path, path->param, strlen(path->param));
+        }
+    }
+
+exit:
+    search = amxc_string_take_buffer(&search_path);
+    amxc_string_clean(&search_path);
+    return search;
+}
+
 uint32_t amxd_path_get_depth(const amxd_path_t* const path) {
     uint32_t level = 0;
 

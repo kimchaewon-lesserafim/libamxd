@@ -330,6 +330,31 @@ void test_build_supported_path_from_search_path(UNUSED void** state) {
     amxd_path_clean(&path);
 }
 
+void test_build_search_path_from_supported_path(UNUSED void** state) {
+    amxd_path_t path;
+    char* search_path = NULL;
+
+    assert_int_equal(amxd_path_init(&path, "Device.WiFi.AccessPoint.{i}.AssociatedDevice."), 0);
+    amxc_var_dump(&path.parts, STDOUT_FILENO);
+    search_path = amxd_path_build_search_path(&path);
+    assert_string_equal(search_path, "Device.WiFi.AccessPoint.*.AssociatedDevice.");
+    free(search_path);
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.1.AssociatedDevice.{i}.");
+    amxc_var_dump(&path.parts, STDOUT_FILENO);
+    search_path = amxd_path_build_search_path(&path);
+    assert_string_equal(search_path, "Device.WiFi.AccessPoint.1.AssociatedDevice.*.");
+    free(search_path);
+
+    amxd_path_setf(&path, false, "Device.WiFi.AccessPoint.1.AssociatedDevice.{i}.MACAddress");
+    amxc_var_dump(&path.parts, STDOUT_FILENO);
+    search_path = amxd_path_build_search_path(&path);
+    assert_string_equal(search_path, "Device.WiFi.AccessPoint.1.AssociatedDevice.*.MACAddress");
+    free(search_path);
+
+    amxd_path_clean(&path);
+}
+
 void test_is_invalid_path(UNUSED void** state) {
     amxd_path_t path;
 

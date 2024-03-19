@@ -65,6 +65,7 @@ void test_can_split_empty_path(void** state);
 void test_is_supported_path(void** state);
 void test_can_clean_supported_path(void** state);
 void test_build_supported_path_from_search_path(void** state);
+void test_build_search_path_from_supported_path(void** state);
 void test_is_invalid_path(void** state);
 void test_get_fixed_part(void** state);
 void test_get_first(void** state);

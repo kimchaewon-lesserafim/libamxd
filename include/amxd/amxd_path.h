@@ -478,6 +478,23 @@ char* amxd_path_build_supported_path(amxd_path_t* path);
 /**
    @ingroup amxd_path
    @brief
+   Creates the search path representation of the given supported path.
+
+   Replaces each '{i}' placeholder into '*' wildcard.
+
+   @note
+   The returned string must be freed when not needed anymore.
+
+   @param path amxd_path_t struct containing a path
+
+   @return
+   The search path representation.
+ */
+char* amxd_path_build_search_path(amxd_path_t* path);
+
+/**
+   @ingroup amxd_path
+   @brief
    Calculates the depth of the path
 
    Calculates the depth of the path. This is the depth of the hierarchy of the
