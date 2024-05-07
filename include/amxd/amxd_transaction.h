@@ -335,6 +335,12 @@ amxd_status_t amxd_trans_select_object(amxd_trans_t* trans,
    transaction will combine these as one write action on the selected
    object.
 
+   When invalid paranmeters are set, an invalid transaction is created. This
+   function will return an error and the @ref amxd_trans_apply will also fail.
+   Invalid parameters are:
+   - parameters with no name (empty string or NULL pointer as param_name)
+   - parameters with no value (NULL pointer as value).
+
    @param trans pointer to a transaction object
    @param param_name name of the parameter
    @param value the new value
