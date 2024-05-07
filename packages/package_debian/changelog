@@ -1,3 +1,9 @@
+libamxd (6.5.1) unstable; urgency=medium
+
+  * [amxd] amxd_trans_set_param with NULL value makes the amxd_trans_apply failIgnore null variants
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 07 May 2024 09:57:02 +0000
+
 libamxd (6.5.0) unstable; urgency=medium
 
 

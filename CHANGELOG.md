@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.5.1 - 2024-05-07(09:57:02 +0000)
+
+### Other
+
+- [amxd] amxd_trans_set_param with NULL value makes the amxd_trans_apply failIgnore null variants
+
 ## Release v6.5.0 - 2024-03-19(17:00:32 +0000)
 
 ## Release v6.4.2 - 2024-03-14(21:51:56 +0000)
