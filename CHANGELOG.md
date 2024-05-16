@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.5.2 - 2024-05-16(11:36:44 +0000)
+
+### Fixes
+
+- - amxd_dm_invoke_action_impl missing test before the callback call (fn)
+
 ## Release v6.5.1 - 2024-05-07(09:57:02 +0000)
 
 ### Other
