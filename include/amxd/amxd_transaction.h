@@ -656,7 +656,7 @@ amxd_status_t amxd_trans_set_double(amxd_trans_t* const trans,
 static inline
 amxd_status_t amxd_trans_set_amxc_ts_t(amxd_trans_t* const trans,
                                        const char* name,
-                                       amxc_ts_t* value) {
+                                       const amxc_ts_t* value) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t new_value;
 

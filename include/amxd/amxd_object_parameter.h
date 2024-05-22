@@ -403,7 +403,7 @@ amxd_status_t amxd_object_set_double(amxd_object_t* const object,
 
 amxd_status_t amxd_object_set_amxc_ts_t(amxd_object_t* const object,
                                         const char* name,
-                                        amxc_ts_t* value);
+                                        const amxc_ts_t* value);
 
 char* amxd_object_get_cstring_t(amxd_object_t* const object,
                                 const char* name,

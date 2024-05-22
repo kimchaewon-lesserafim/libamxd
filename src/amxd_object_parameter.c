@@ -510,7 +510,7 @@ amxd_status_t amxd_object_set_double(amxd_object_t* const object,
 
 amxd_status_t amxd_object_set_amxc_ts_t(amxd_object_t* const object,
                                         const char* name,
-                                        amxc_ts_t* value) {
+                                        const amxc_ts_t* value) {
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t new_value;
 
