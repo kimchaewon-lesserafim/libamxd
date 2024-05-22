@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.5.3 - 2024-05-22(16:18:41 +0000)
+
+### Other
+
+- [amx] Improve Ambiorix const correctness
+
 ## Release v6.5.2 - 2024-05-16(11:36:44 +0000)
 
 ### Fixes
