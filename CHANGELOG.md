@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.5.4 - 2024-06-20(08:06:01 +0000)
+
+### Other
+
+- [TR181-Device]Bidirectional communication support between UBUS and IMTP
+
 ## Release v6.5.3 - 2024-05-22(16:18:41 +0000)
 
 ### Other
