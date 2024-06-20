@@ -262,11 +262,18 @@ exit:
     return;
 }
 
-static void amxd_dm_invoke_action_start(UNUSED amxd_object_t* object,
+static void amxd_dm_invoke_action_start(amxd_object_t* object,
                                         UNUSED amxd_param_t* param,
                                         amxd_action_t reason) {
     switch(reason) {
     case action_object_destroy:
+        if(amxd_object_get_type(object) == amxd_object_instance) {
+            amxc_var_t path;
+            amxc_var_init(&path);
+            amxc_var_push(cstring_t, &path, amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE));
+            amxp_sigmngr_trigger_signal(NULL, "dm:deletion-start", &path);
+            amxc_var_clean(&path);
+        }
         amxd_object_destroy_handlers(object);
         break;
     default:

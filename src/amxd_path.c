@@ -620,10 +620,10 @@ char* amxd_path_get_supported_path(amxd_path_t* path) {
     amxc_var_for_each(path_part, (&path->parts)) {
         int length = 0;
         const char* path_str = amxc_var_constcast(cstring_t, path_part);
-        if(path_str[0] == '{') {
-            continue;
-        }
-        if(isdigit(path_str[0])) {
+        if((path_str[0] == '{') ||
+           (path_str[0] == '*') ||
+           (path_str[0] == '[') ||
+           isdigit(path_str[0])) {
             continue;
         }
         length = strlen(path_str);
