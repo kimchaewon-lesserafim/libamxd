@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.5.5 - 2024-06-28(07:42:24 +0000)
+
+### Other
+
+- Key parameters without read-only in definition are write-once and must be reported as read-write in gsdm
+
 ## Release v6.5.4 - 2024-06-20(08:06:01 +0000)
 
 ### Other

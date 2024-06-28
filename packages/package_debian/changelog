@@ -1,3 +1,9 @@
+libamxd (6.5.5) unstable; urgency=medium
+
+  * Key parameters without read-only in definition are write-once and must be reported as read-write in gsdm
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 28 Jun 2024 07:42:24 +0000
+
 libamxd (6.5.4) unstable; urgency=medium
 
   * [TR181-Device]Bidirectional communication support between UBUS and IMTP
