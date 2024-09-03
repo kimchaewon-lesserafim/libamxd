@@ -605,6 +605,7 @@ void test_amxd_object_get_path(UNUSED void** state) {
     child2 = amxd_object_findf(child1, ".sub-child.");
     assert_non_null(child2);
     assert_int_equal(amxd_object_resolve_pathf(child1, &paths, ".sub2-child."), 0);
+    assert_int_not_equal(amxd_object_resolve_pathf(child1, &paths, ".999."), 0);
 
     assert_ptr_equal(amxd_object_get_path(NULL, 0), NULL);
     amxc_llist_clean(&paths, amxc_string_list_it_free);

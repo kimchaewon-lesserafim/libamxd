@@ -182,6 +182,21 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
                 parent = amxd_object_get_parent(parent);
             }
             object = highest;
+        } else {
+            amxd_object_t* parent = amxd_object_get_parent(object);
+            amxd_object_t* current = object;
+            while(parent != NULL) {
+                if((amxd_object_get_type(current) == amxd_object_template) &&
+                   (amxd_object_get_type(parent) == amxd_object_template)) {
+                    data.status = amxd_status_invalid_path;
+                    break;
+                }
+                current = parent;
+                parent = amxd_object_get_parent(current);
+            }
+            if(data.status != amxd_status_ok) {
+                break;
+            }
         }
 
         if(!amxd_action_verify_access(object, access)) {

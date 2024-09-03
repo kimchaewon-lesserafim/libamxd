@@ -73,6 +73,8 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
+static amxd_object_t* amxd_object_is_supported_impl(amxd_object_t* object, amxd_path_t* path);
+
 static void amxd_object_hierarchy_up(amxd_object_t* const object,
                                      amxd_object_filter_fn_t filter,
                                      amxd_object_cb_fn_t cb,
@@ -201,9 +203,38 @@ static char* amxd_object_build_path(const amxd_object_t* object,
     return str_path;
 }
 
+static amxd_object_t* amxd_object_is_supported_in_mib(amxd_dm_t* dm,
+                                                      const char* part,
+                                                      amxd_path_t* path) {
+    amxd_object_t* object = NULL;
+    amxd_path_t current;
+    amxd_path_init(&current, amxd_path_get(path, AMXD_OBJECT_TERMINATE));
+
+    when_true(amxc_llist_is_empty(&dm->mibs), exit);
+    // check if there is a mib that provides the object.
+    // if a mib is found then it is supported
+    amxc_llist_for_each(it, (&dm->mibs)) {
+        amxd_object_t* mib = amxc_llist_it_get_data(it, amxd_object_t, it);
+        amxd_path_setf(path, false, "%s", amxd_path_get(&current, AMXD_OBJECT_TERMINATE));
+        object = amxd_object_get(mib, part);
+        if(object == NULL) {
+            continue;
+        }
+        object = amxd_object_is_supported_impl(object, path);
+        if(object != NULL) {
+            break;
+        }
+    }
+
+exit:
+    amxd_path_clean(&current);
+    return object;
+}
+
 static amxd_object_t* amxd_object_is_supported_impl(amxd_object_t* object,
                                                     amxd_path_t* path) {
     char* part = NULL;
+    amxd_dm_t* dm = amxd_object_get_dm(object);
 
     if(amxd_object_get_type(object) == amxd_object_template) {
         part = amxd_path_get_first(path, true);
@@ -216,9 +247,13 @@ static amxd_object_t* amxd_object_is_supported_impl(amxd_object_t* object,
     }
     when_null(part, exit);
     object = amxd_object_get(object, part);
-    free(part);
-    when_null(object, exit);
-    object = amxd_object_is_supported_impl(object, path);
+    if(object == NULL) {
+        object = amxd_object_is_supported_in_mib(dm, part, path);
+        free(part);
+    } else {
+        free(part);
+        object = amxd_object_is_supported_impl(object, path);
+    }
 
 exit:
     return object;
@@ -285,11 +320,13 @@ amxd_dm_t* amxd_object_get_dm(const amxd_object_t* const object) {
         parent = amxd_object_get_parent(parent);
     }
 
-    if(amxd_object_get_type(parent) == amxd_object_mib) {
-        when_null(parent->it.llist, exit);
-        dm = amxc_container_of(parent->it.llist, amxd_dm_t, mibs);
-    } else if(amxd_object_get_type(parent) == amxd_object_root) {
-        dm = amxc_container_of(parent, amxd_dm_t, object);
+    if(parent != NULL) {
+        if(amxd_object_get_type(parent) == amxd_object_mib) {
+            when_null(parent->it.llist, exit);
+            dm = amxc_container_of(parent->it.llist, amxd_dm_t, mibs);
+        } else if(amxd_object_get_type(parent) == amxd_object_root) {
+            dm = amxc_container_of(parent, amxd_dm_t, object);
+        }
     }
 
 exit:

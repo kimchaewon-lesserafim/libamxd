@@ -314,6 +314,26 @@ amxd_status_t amxd_object_resolve_instances(amxd_object_t* const object,
 }
 
 static
+amxd_object_t* amxd_object_is_mib_object(amxd_dm_t* dm, const char* name) {
+    amxd_object_t* object = NULL;
+
+    when_null(dm, exit);
+    when_true(amxc_llist_is_empty(&dm->mibs), exit);
+    // check if there is a mib that provides the object.
+    // if a mib is found then it is supported
+    amxc_llist_for_each(it, (&dm->mibs)) {
+        amxd_object_t* mib = amxc_llist_it_get_data(it, amxd_object_t, it);
+        object = amxd_object_get(mib, name);
+        if(object != NULL) {
+            break;
+        }
+    }
+
+exit:
+    return object;
+}
+
+static
 amxd_status_t amxd_object_resolve_next(amxd_object_t* const object,
                                        bool* key_path,
                                        amxc_llist_t* paths,
@@ -344,12 +364,19 @@ amxd_status_t amxd_object_resolve_next(amxd_object_t* const object,
         break;
     default:
         if(amxd_object_get_type(result) == amxd_object_template) {
+            char* endptr = NULL;
+            uint64_t index = strtoll(str_part, &endptr, 0);
             result = amxd_object_find(result, key_path, str_part, &status);
-            if(result == NULL) {
+            // if nothing found and an index is provided, no error must be returned.
+            if((result == NULL) && (index == 0)) {
                 status = amxd_status_ok;
             }
         } else {
             result = amxd_object_find(result, key_path, str_part, &status);
+            // if nothing found but object is provided by a mib, no error must be returned
+            if(amxd_object_is_mib_object(amxd_object_get_dm(object), str_part) != NULL) {
+                status = amxd_status_ok;
+            }
         }
         if(result != NULL) {
             status = amxd_resolve_add_path_or_continue(result, key_path, paths, part->next);
