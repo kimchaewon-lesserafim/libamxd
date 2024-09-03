@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.5.6 - 2024-09-03(13:45:00 +0000)
+
+### Other
+
+- Include mibs when checking for supported objects
+
 ## Release v6.5.5 - 2024-06-28(07:42:24 +0000)
 
 ### Other
