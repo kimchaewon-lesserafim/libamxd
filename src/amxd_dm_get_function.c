@@ -194,7 +194,7 @@ static amxd_status_t amxd_get_fill_response(amxd_dm_t* dm,
                 current = parent;
                 parent = amxd_object_get_parent(current);
             }
-            if(data.status != amxd_status_ok) {
+            if(data.status == amxd_status_invalid_path) {
                 break;
             }
         }
