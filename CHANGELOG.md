@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.5.7 - 2024-09-13(08:55:00 +0000)
+
+### Other
+
+- Error in fetching a parameter recursively using search or wildcard path
+
 ## Release v6.5.6 - 2024-09-03(13:45:00 +0000)
 
 ### Other

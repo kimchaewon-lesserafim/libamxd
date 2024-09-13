@@ -1,3 +1,9 @@
+libamxd (6.5.7) unstable; urgency=medium
+
+  * Error in fetching a parameter recursively using search or wildcard path
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 13 Sep 2024 08:55:01 +0000
+
 libamxd (6.5.6) unstable; urgency=medium
 
   * Include mibs when checking for supported objects
