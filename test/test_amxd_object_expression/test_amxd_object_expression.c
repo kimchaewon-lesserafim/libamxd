@@ -269,7 +269,7 @@ void test_can_start_path_with_dot_in_expr(UNUSED void** state) {
     amxd_object_t* object = NULL;
     amxp_expr_t expression;
 
-    assert_int_equal(amxp_expr_init(&expression, ".ChildObject2.3.Param3==2020"), 0);
+    assert_int_equal(amxp_expr_init(&expression, ".ChildObject1.Param3==666"), 0);
     object = amxd_dm_findf(&dm, "MyObject");
     assert_true(amxd_object_matches_expr(object, &expression));
     amxp_expr_clean(&expression);

@@ -362,8 +362,8 @@ typedef enum _amxd_pattr_id {
     amxd_pattr_key,
     amxd_pattr_unique,
     amxd_pattr_protected,
-    amxd_pattr_mutable,
-    amxd_pattr_max = amxd_pattr_mutable
+    amxd_pattr_write_once,
+    amxd_pattr_max = amxd_pattr_write_once
 } amxd_pattr_id_t;
 
 typedef struct _amxd_param_attr {
@@ -375,12 +375,11 @@ typedef struct _amxd_param_attr {
     uint32_t persistent : 1;         // parameter is persistent and should be stored in local
                                      // storage when the containing object is saved
     uint32_t variable : 1;           // the parameter is volatile, no events are send
-                                     // rw funcs must be set
     uint32_t counter : 1;            // the parameter is an instance counter
     uint32_t key : 1;                // the parameter is a key parameter
     uint32_t unique : 1;             // Can only be set in combination with the key attribute
     uint32_t prot : 1;               // Not visible from external sources (web-ui, usp, ...)
-    uint32_t changeable : 1;         // Indicates that the key parameter can be changed
+    uint32_t write_once : 1;         // Indicates that the parameter can only be set once
 } amxd_param_attr_t;
 
 struct _amxd_parameter {

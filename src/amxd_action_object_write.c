@@ -163,32 +163,39 @@ exit:
     return status;
 }
 
-bool PRIVATE amxd_param_is_unique(amxd_object_t* const templ,
-                                  amxd_object_t* const current,
-                                  amxd_param_t* const param,
-                                  const amxc_var_t* const value) {
-    bool unique = true;
-    if(amxd_param_is_attr_set(param, amxd_pattr_unique) &&
-       !amxd_param_is_attr_set(param, amxd_pattr_key)) {
-        const char* pname = amxd_param_get_name(param);
-        char* v = amxc_var_dyncast(cstring_t, value);
-        amxd_object_t* instance = amxd_object_findf(templ, "[%s == '%s']", pname, v);
-        free(v);
-        if((instance != NULL) && (instance != current)) {
-            unique = false;
+// If key values are provided in the args first verify if no duplicates are going to be created
+static amxd_status_t amxd_action_set_verify_keys(amxd_object_t* object, const amxc_var_t* args) {
+    amxd_status_t status = amxd_status_ok;
+    amxc_var_t* params = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
+    amxc_var_t* oparams = amxc_var_get_key(args, "oparameters", AMXC_VAR_FLAG_DEFAULT);
+    amxc_var_t data;
+    amxc_var_init(&data);
+
+    when_false(amxd_object_get_type(object) == amxd_object_instance, exit);
+    amxd_object_get_key_params(object, &data, amxd_dm_access_private);
+    amxc_var_for_each(param, &data) {
+        const char* name = amxc_var_key(param);
+        amxc_var_t* new_value = amxc_var_get_key(params, name, AMXC_VAR_FLAG_DEFAULT);
+        if(new_value != NULL) {
+            amxc_var_copy(param, new_value);
         }
-
+        new_value = amxc_var_get_key(oparams, name, AMXC_VAR_FLAG_DEFAULT);
+        // key parameters are not allowed to be set as optional parameter
+        when_not_null_status(new_value, exit, status = amxd_status_invalid_value);
     }
+    status = is_instance_unique(object, &data);
 
-    return unique;
+exit:
+    amxc_var_clean(&data);
+    return status;
 }
 
-amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
-                                             amxd_dm_access_t access,
-                                             bool ro,
-                                             const amxc_var_t* values,
-                                             amxc_var_t* ret,
-                                             bool required) {
+amxd_status_t amxd_action_set_values(amxd_object_t* const object,
+                                     amxd_dm_access_t access,
+                                     bool ro,
+                                     const amxc_var_t* values,
+                                     amxc_var_t* ret,
+                                     bool required) {
     amxd_status_t status = amxd_status_ok;
 
     amxc_var_for_each(value, values) {
@@ -243,6 +250,8 @@ amxd_status_t amxd_action_object_write(amxd_object_t* const object,
     set_read_only = GET_BOOL(args, "set_read_only");
 
     if(amxd_action_verify_access(object, access)) {
+        status = amxd_action_set_verify_keys(object, args);
+        when_failed(status, exit);
         params = amxc_var_get_key(args, "parameters", AMXC_VAR_FLAG_DEFAULT);
         if(params != NULL) {
             when_true_status(amxc_var_type_of(params) != AMXC_VAR_ID_HTABLE,

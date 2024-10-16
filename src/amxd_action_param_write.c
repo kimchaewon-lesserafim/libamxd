@@ -66,6 +66,26 @@
 #include "amxd_priv.h"
 #include "amxd_assert.h"
 
+static bool amxd_param_is_unique(amxd_object_t* const templ,
+                                 amxd_object_t* const current,
+                                 amxd_param_t* const param,
+                                 const amxc_var_t* const value) {
+    bool unique = true;
+    if(amxd_param_is_attr_set(param, amxd_pattr_unique) &&
+       !amxd_param_is_attr_set(param, amxd_pattr_key)) {
+        const char* pname = amxd_param_get_name(param);
+        char* v = amxc_var_dyncast(cstring_t, value);
+        amxd_object_t* instance = amxd_object_findf(templ, "[%s == '%s']", pname, v);
+        free(v);
+        if((instance != NULL) && (instance != current)) {
+            unique = false;
+        }
+
+    }
+
+    return unique;
+}
+
 amxd_status_t amxd_action_param_write(amxd_object_t* object,
                                       amxd_param_t* param,
                                       amxd_action_t reason,
@@ -79,14 +99,6 @@ amxd_status_t amxd_action_param_write(amxd_object_t* object,
                      exit,
                      status = amxd_status_function_not_implemented);
 
-    // key parameters are immutable, they can be written once, unless
-    // marked as mutable key
-    // so if the read-only attribute is not set the parameter can be changed,
-    when_true_status((amxd_param_is_attr_set(param, amxd_pattr_key) &&
-                      amxd_param_is_attr_set(param, amxd_pattr_read_only)),
-                     exit,
-                     status = amxd_status_invalid_attr);
-
     if(amxd_object_get_type(object) == amxd_object_instance) {
         when_false_status(amxd_param_is_unique(amxd_object_get_parent(object), object, param, args),
                           exit,
@@ -99,9 +111,8 @@ amxd_status_t amxd_action_param_write(amxd_object_t* object,
                        exit,
                        status = amxd_status_invalid_value);
 
-    // key parameters are immutable, once written they can not be changed
-    if(amxd_param_is_attr_set(param, amxd_pattr_key) &&
-       !amxd_param_is_attr_set(param, amxd_pattr_mutable)) {
+    if(amxd_param_is_attr_set(param, amxd_pattr_write_once) &&
+       (amxd_object_get_type(object) != amxd_object_template)) {
         param->attr.read_only = 1;
     }
     status = amxd_status_ok;
@@ -133,8 +144,7 @@ amxd_status_t amxd_param_set_value(amxd_param_t* const param,
 
 exit:
     if((retval != amxd_status_ok) &&
-       ( param != NULL) &&
-       !amxc_var_is_null(&backup)) {
+       ( param != NULL) && !amxc_var_is_null(&backup)) {
         amxc_var_copy(&param->value, &backup);
     }
     amxc_var_clean(&backup);

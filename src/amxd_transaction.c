@@ -448,10 +448,9 @@ static amxd_status_t amxd_trans_validate_objects(amxd_trans_t* trans,
     amxc_llist_for_each(it, (&trans->validate)) {
         validate_t* val = amxc_llist_it_get_data(it, validate_t, it);
         amxd_object_t* object = amxd_dm_findf(dm, "%s", val->path);
+        int32_t depth = val->reason != action_object_write ? INT32_MAX : 0;
         if(val->reason != action_object_del_inst) {
-            status = amxd_object_validate(object,
-                                          val->reason != action_object_write ?
-                                          INT32_MAX : 0);
+            status = amxd_object_validate(object, depth);
             if(status != amxd_status_ok) {
                 goto exit;
             }
@@ -759,6 +758,11 @@ amxd_status_t amxd_trans_add_inst(amxd_trans_t* const trans,
                                name == NULL ? "" : name),
               exit);
 
+    when_null(amxc_var_add_key(amxc_htable_t,
+                               (&action->data),
+                               "parameters",
+                               NULL),
+              exit);
     status = amxd_status_ok;
 
 exit:

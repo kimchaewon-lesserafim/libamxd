@@ -76,39 +76,44 @@ typedef struct _list_parts {
 #define GET_FIELD(var, field) \
     amxc_var_get_path(var, field, AMXC_VAR_FLAG_DEFAULT)
 
-amxd_dm_cb_t* PRIVATE amxd_get_action(const amxc_llist_t* const cb_fns,
-                                      const amxd_action_t reason,
-                                      amxd_action_fn_t fn);
+PRIVATE
+amxd_dm_cb_t* amxd_get_action(const amxc_llist_t* const cb_fns,
+                              const amxd_action_t reason,
+                              amxd_action_fn_t fn);
 
-void PRIVATE amxd_function_arg_clean(amxd_func_arg_t* const arg);
+PRIVATE
+void amxd_function_arg_clean(amxd_func_arg_t* const arg);
 
-bool PRIVATE amxd_param_is_unique(amxd_object_t* const templ,
-                                  amxd_object_t* const current,
-                                  amxd_param_t* const param,
-                                  const amxc_var_t* const value);
+PRIVATE
+amxd_status_t amxd_action_set_values(amxd_object_t* const object,
+                                     amxd_dm_access_t access,
+                                     bool ro,
+                                     const amxc_var_t* values,
+                                     amxc_var_t* retval,
+                                     bool required);
 
-amxd_status_t PRIVATE amxd_action_set_values(amxd_object_t* const object,
-                                             amxd_dm_access_t access,
-                                             bool ro,
-                                             const amxc_var_t* values,
-                                             amxc_var_t* retval,
-                                             bool required);
+PRIVATE
+void amxd_param_free(amxd_param_t** param);
 
-void PRIVATE amxd_param_free(amxd_param_t** param);
+PRIVATE
+amxd_status_t amxd_param_counter_destroy(amxd_object_t* const object,
+                                         amxd_param_t* const param,
+                                         amxd_action_t reason,
+                                         const amxc_var_t* const args,
+                                         amxc_var_t* const retval,
+                                         void* priv);
 
-amxd_status_t PRIVATE amxd_param_counter_destroy(amxd_object_t* const object,
-                                                 amxd_param_t* const param,
-                                                 amxd_action_t reason,
-                                                 const amxc_var_t* const args,
-                                                 amxc_var_t* const retval,
-                                                 void* priv);
+PRIVATE
+amxc_var_t* amxd_resolve_param_ref(amxd_object_t* object,
+                                   amxc_var_t* ref);
 
-amxc_var_t* PRIVATE amxd_resolve_param_ref(amxd_object_t* object,
-                                           amxc_var_t* ref);
+PRIVATE
+bool amxd_must_add(const amxc_var_t* const args,
+                   const char* name,
+                   amxd_object_t* object);
 
-bool PRIVATE amxd_must_add(const amxc_var_t* const args,
-                           const char* name,
-                           amxd_object_t* object);
+PRIVATE
+amxd_status_t is_instance_unique(amxd_object_t* object, amxc_var_t* data);
 
 
 #ifdef __cplusplus

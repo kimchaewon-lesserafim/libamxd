@@ -113,7 +113,7 @@ void amxd_param_build_description(amxc_var_t* description,
                                   amxc_var_t* flags) {
     static const char* attr_name[] = {
         "template", "instance", "private", "read-only", "persistent",
-        "volatile", "counter", "key", "unique", "protected", "mutable"
+        "volatile", "counter", "key", "unique", "protected", "write-once"
     };
     amxc_var_t* subvar = NULL;
     amxc_var_set_type(description, AMXC_VAR_ID_HTABLE);

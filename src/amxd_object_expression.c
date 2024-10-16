@@ -75,18 +75,22 @@
 #include "amxd_object_priv.h"
 #include "amxd_assert.h"
 
-static char* amxd_key_expr_get_value(const amxc_htable_t* const data,
+static char* amxd_key_expr_get_value(amxc_var_t* const param,
+                                     const amxc_htable_t* const data,
                                      const char* name) {
     char* value = NULL;
     amxc_htable_it_t* hit = NULL;
     amxc_var_t* ht_data = NULL;
 
     hit = amxc_htable_get(data, name);
-    when_null(hit, exit);
-    ht_data = amxc_var_from_htable_it(hit);
-    value = amxc_var_dyncast(cstring_t, ht_data);
+    if(hit != 0) {
+        ht_data = amxc_var_from_htable_it(hit);
+        value = amxc_var_dyncast(cstring_t, ht_data);
+    } else {
+        ht_data = amxc_var_get_key(param, "value", AMXC_VAR_FLAG_DEFAULT);
+        value = amxc_var_dyncast(cstring_t, ht_data);
+    }
 
-exit:
     return value;
 }
 
@@ -106,7 +110,7 @@ static amxd_status_t amxd_build_key_expr_string(amxc_var_t* const templ_params,
         if(!amxc_var_constcast(bool, GET_FIELD(param, "attributes.key"))) {
             continue;
         }
-        value = amxd_key_expr_get_value(data, name);
+        value = amxd_key_expr_get_value(param, data, name);
         when_null_status(value, exit, status = amxd_status_missing_key);
         if(amxc_var_constcast(bool, GET_FIELD(param, "attributes.unique"))) {
             if((unique_lop[0] == ')') && (key_lop[0] == '&')) {

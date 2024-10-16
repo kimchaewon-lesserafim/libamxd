@@ -298,6 +298,59 @@ exit:
     return status;
 }
 
+amxd_status_t amxd_action_object_assign_default_keys(amxd_object_t* object,
+                                                     amxd_param_t* param,
+                                                     amxd_action_t reason,
+                                                     const amxc_var_t* const args,
+                                                     amxc_var_t* const retval,
+                                                     void* priv) {
+    amxd_status_t status = amxd_status_unknown_error;
+    const amxc_var_t* values = (amxc_var_t*) priv;
+    amxc_var_t* params = GET_ARG(args, "parameters");
+    // If an index is provided in the args or retval, use this one
+    uint32_t index = GET_UINT32(args, "index") == 0 ? GET_UINT32(retval, "index") :
+        GET_UINT32(args, "index");
+    // If there is no index in the args or retval, take the next index
+    uint32_t new_index = index == 0 ? (object->last_index + 1) : index;
+    amxc_string_t index_str;
+
+    amxc_string_init(&index_str, 0);
+    amxc_string_setf(&index_str, "%d", new_index);
+
+    when_true_status(reason != action_object_add_inst,
+                     exit,
+                     status = amxd_status_function_not_implemented);
+
+    amxc_string_init(&index_str, 0);
+    amxc_string_setf(&index_str, "%d", new_index);
+
+    when_true_status(reason != action_object_add_inst,
+                     exit,
+                     status = amxd_status_function_not_implemented);
+
+    amxc_var_for_each(value, values) {
+        const char* key = amxc_var_key(value);
+        if(amxc_var_type_of(value) == AMXC_VAR_ID_CSTRING) {
+            const char* fmt = GET_CHAR(value, NULL);
+            amxc_string_t default_value;
+            amxc_string_init(&default_value, 0);
+            amxc_string_setf(&default_value, "%s", fmt);
+            amxc_string_replace(&default_value, "{i}", amxc_string_get(&index_str, 0), UINT32_MAX);
+            amxc_var_add_key(cstring_t, params, key, amxc_string_get(&default_value, 0));
+            amxc_string_clean(&default_value);
+        } else {
+            amxc_var_set_key(params, key, value, AMXC_VAR_FLAG_COPY);
+        }
+    }
+
+    status = amxd_action_object_add_inst(object, param, reason, args, retval, NULL);
+
+exit:
+    amxc_string_clean(&index_str);
+    return status;
+}
+
+
 amxd_status_t amxd_object_add_instance(amxd_object_t** instance,
                                        amxd_object_t* templ,
                                        const char* name,
