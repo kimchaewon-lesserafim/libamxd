@@ -1,3 +1,9 @@
+libamxd (6.6.0) unstable; urgency=medium
+
+  * Clarification: AMX non function key behaviour while doing GSDM.
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 16 Oct 2024 10:13:07 +0000
+
 libamxd (6.5.7) unstable; urgency=medium
 
   * Error in fetching a parameter recursively using search or wildcard path
