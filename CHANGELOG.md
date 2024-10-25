@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.6.1 - 2024-10-25(05:54:01 +0000)
+
+### Other
+
+- [LCM] The first DU instance gets renamed (but not in dm)
+
 ## Release v6.6.0 - 2024-10-16(10:13:06 +0000)
 
 ### Other
