@@ -197,7 +197,7 @@ amxd_status_t amxd_object_new(amxd_object_t** object,
     *object = (amxd_object_t*) calloc(1, sizeof(amxd_object_t));
     when_null((*object), exit);
 
-    retval = amxd_object_init(*object, type, name, NULL, NULL);
+    retval = amxd_object_init(*object, type, name);
     when_failed(retval, exit);
 
 exit:

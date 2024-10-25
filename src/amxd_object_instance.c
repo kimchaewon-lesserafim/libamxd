@@ -245,16 +245,14 @@ exit:
 static amxd_status_t amxd_object_instantiate(amxd_object_t** object,
                                              amxd_object_t* templ,
                                              const char* name,
-                                             uint32_t index,
-                                             amxc_var_t* templ_params,
-                                             amxc_var_t* tmp_values) {
+                                             uint32_t index) {
     amxd_status_t retval = amxd_status_unknown_error;
     uint32_t attrs = 0;
     amxd_param_t* counter = NULL;
 
     *object = (amxd_object_t*) calloc(1, sizeof(amxd_object_t));
     when_null((*object), exit);
-    retval = amxd_object_init(*object, amxd_object_instance, name, templ_params, tmp_values);
+    retval = amxd_object_init(*object, amxd_object_instance, name);
     when_true(retval != amxd_status_ok, exit);
     retval = amxd_object_instance_set_index_name((*object), templ, name, index);
     when_true(retval != amxd_status_ok, exit);
@@ -378,7 +376,7 @@ amxd_status_t amxd_object_new_instance(amxd_object_t** object,
     when_failed(retval, exit);
     retval = amxd_object_instance_validate_id(templ, &name, index, &templ_params, tmp_values);
     when_failed(retval, exit);
-    retval = amxd_object_instantiate(object, templ, name, index, &templ_params, tmp_values);
+    retval = amxd_object_instantiate(object, templ, name, index);
     when_failed(retval, exit);
     if(values == NULL) {
         retval = amxd_action_set_values((*object), amxd_dm_access_protected, true,

@@ -81,9 +81,7 @@ const char* amxd_object_template_get_alias(amxc_var_t* templ_params,
 PRIVATE
 amxd_status_t amxd_object_init(amxd_object_t* const object,
                                const amxd_object_type_t type,
-                               const char* name,
-                               amxc_var_t* templ_params,
-                               amxc_var_t* values);
+                               const char* name);
 PRIVATE
 void amxd_object_destroy_handlers(amxd_object_t* const object);
 

@@ -129,20 +129,11 @@ exit:
 
 amxd_status_t amxd_object_init(amxd_object_t* const object,
                                const amxd_object_type_t type,
-                               const char* name,
-                               amxc_var_t* templ_params,
-                               amxc_var_t* values) {
+                               const char* name) {
     amxd_status_t retval = amxd_status_unknown_error;
 
     amxd_object_init_base(object, type);
 
-    if(amxd_object_get_type(object) == amxd_object_instance) {
-        const char* alias = amxd_object_template_get_alias(templ_params, values);
-        if((alias != NULL) && (alias[0] != 0)) {
-            object->name = strdup(alias);
-            when_null(object->name, exit);
-        }
-    }
     if(object->name == NULL) {
         if((name != NULL) && (name[0] != 0)) {
             object->name = strdup(name);

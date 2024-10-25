@@ -52,8 +52,13 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 #include "amxd_priv.h"
 
@@ -303,6 +308,21 @@ static amxd_status_t amxd_dm_invoke_action_end(amxd_object_t* object,
             amxd_dm_cleanup_add_inst(object, retval);
         }
         break;
+    case action_param_write:
+        if((status == amxd_status_ok) && (amxd_object_get_type(object) == amxd_object_instance)) {
+            const char* name = amxd_param_get_name(param);
+            bool is_key = amxd_param_is_attr_set(param, amxd_pattr_key) &&
+                amxd_param_is_attr_set(param, amxd_pattr_unique);
+            if((name != NULL) && is_key && (strcmp(name, "Alias") == 0)) {
+                const char* alias = GET_CHAR(&param->value, NULL);
+                if((alias == NULL) || (isdigit((alias[0])) != 0) || (alias[0] == 0)) {
+                    new_status = amxd_status_invalid_name;
+                } else {
+                    free(object->name);
+                    object->name = strdup(alias);
+                }
+            }
+        }
     default:
         break;
     }
@@ -345,7 +365,7 @@ amxd_status_t amxd_dm_init(amxd_dm_t* dm) {
 
     amxd_init_base();
 
-    when_failed(amxd_object_init(&dm->object, amxd_object_root, NULL, NULL, NULL), exit);
+    when_failed(amxd_object_init(&dm->object, amxd_object_root, NULL), exit);
     when_failed(amxp_sigmngr_init(&dm->sigmngr), exit);
     when_failed(amxc_llist_init(&dm->mibs), exit);
     when_failed(amxc_llist_init(&dm->deferred), exit);
