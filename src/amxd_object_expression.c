@@ -173,16 +173,20 @@ amxp_expr_status_t amxd_object_expr_get_field(UNUSED amxp_expr_t* expr,
                                               void* priv) {
     amxp_expr_status_t status = amxp_expr_status_unknown_error;
     amxd_object_t* object = (amxd_object_t*) priv;
-    amxd_path_t object_path;
-    const char* op = NULL;
-    const char* param = NULL;
+    char* op = NULL;
+    char* param = NULL;
 
-    when_failed_status(amxd_path_init(&object_path, path),
-                       exit,
-                       status = amxp_expr_status_field_not_found);
+    when_null(path, exit);
+    op = strdup(path);
 
-    op = amxd_path_get(&object_path, AMXD_OBJECT_TERMINATE);
-    param = amxd_path_get_param(&object_path);
+    param = strrchr(op, '.');
+    if(param != NULL) {
+        param[0] = 0;
+        param++;
+    } else {
+        param = op;
+        op = NULL;
+    }
 
     if(op != NULL) {
         if(op[0] == '.') {
@@ -202,7 +206,11 @@ amxp_expr_status_t amxd_object_expr_get_field(UNUSED amxp_expr_t* expr,
     }
 
 exit:
-    amxd_path_clean(&object_path);
+    if(op == NULL) {
+        free(param);
+    } else {
+        free(op);
+    }
     return status;
 }
 
