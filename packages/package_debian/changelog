@@ -1,3 +1,9 @@
+libamxd (6.7.0) unstable; urgency=medium
+
+  * Improve data model mamagement functions
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 11 Dec 2024 07:23:24 +0000
+
 libamxd (6.6.2) unstable; urgency=medium
 
   * Optimizations in ambiorix libraries

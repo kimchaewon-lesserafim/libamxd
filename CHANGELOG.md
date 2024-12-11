@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.7.0 - 2024-12-11(07:23:23 +0000)
+
+### Other
+
+- Improve data model mamagement functions
+
 ## Release v6.6.2 - 2024-11-05(12:36:23 +0000)
 
 ### Other
