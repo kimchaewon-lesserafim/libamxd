@@ -79,29 +79,6 @@ static void amxd_object_validate_impl(amxd_object_t* const object,
                                     NULL);
 }
 
-amxd_status_t is_instance_unique(amxd_object_t* object, amxc_var_t* data) {
-    amxd_object_t* matching_obj = NULL;
-    amxd_status_t retval = amxd_status_ok;
-    amxd_object_t* templ = amxd_object_get_parent(object);
-    amxp_expr_t* expr = NULL;
-
-    amxd_object_new_key_expr(templ, &expr, data);
-
-    // if no key parameters are defined in the template object the expression will be NULL
-    when_null(expr, exit);
-
-    matching_obj = amxd_object_find_instance(templ, expr);
-    if(matching_obj == object) {
-        matching_obj = amxd_object_find_next_instance(matching_obj, expr);
-    }
-    when_true_status(matching_obj != NULL, exit, retval = amxd_status_duplicate);
-
-exit:
-    amxp_expr_delete(&expr);
-
-    return retval;
-}
-
 amxd_status_t amxd_action_object_validate(amxd_object_t* const object,
                                           UNUSED amxd_param_t* const p,
                                           amxd_action_t reason,
@@ -114,15 +91,7 @@ amxd_status_t amxd_action_object_validate(amxd_object_t* const object,
                      exit,
                      status = amxd_status_function_not_implemented);
 
-    if(amxd_object_get_type(object) == amxd_object_instance) {
-        amxc_var_t data;
-        amxc_var_init(&data);
-        amxd_object_get_key_params(object, &data, amxd_dm_access_private);
-        status = is_instance_unique(object, &data);
-        amxc_var_clean(&data);
-    } else {
-        status = amxd_status_ok;
-    }
+    status = amxd_status_ok;
 
 exit:
     return status;

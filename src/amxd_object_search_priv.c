@@ -388,15 +388,82 @@ exit:
     return status;
 }
 
+static
+uint32_t find_bracket_end(amxc_string_t* path, uint32_t pos) {
+    char* buffer = path->buffer;
+    bool squote = false;
+    bool dquote = false;
+
+    for(; pos < path->last_used; pos++) {
+        switch(buffer[pos]) {
+        case '\'':
+            if(dquote) {
+                break;
+            }
+            squote = !squote;
+            break;
+        case '"':
+            if(squote) {
+                break;
+            }
+            dquote = !dquote;
+            break;
+        case ']':
+            if(dquote || squote) {
+                break;
+            }
+            goto exit;
+            break;
+        default:
+            break;
+        }
+    }
+
+exit:
+    return pos;
+}
+
+static
+char* next_token(amxc_string_t* path, uint32_t* pos) {
+    char* token = NULL;
+    char* buffer = path->buffer;
+
+    token = buffer + *pos;
+    for(; token != NULL && *pos < path->last_used; (*pos)++) {
+        switch(buffer[*pos]) {
+        case '.':
+            buffer[*pos] = 0;
+            if(token[0] == 0) {
+                token = buffer + *pos + 1;
+            } else {
+                (*pos)++;
+                goto exit;
+            }
+            break;
+        case '[':
+            *pos = find_bracket_end(path, (*pos)++);
+            if(buffer[*pos] != ']') {
+                token = NULL;
+            }
+        default:
+            break;
+        }
+    }
+
+exit:
+    return token;
+}
+
 amxd_object_t* amxd_object_find_internal(amxd_object_t* const object,
                                          bool* key_path,
-                                         amxd_path_t* path,
+                                         amxc_string_t* path,
                                          amxd_status_t* status) {
     amxd_object_t* result = object;
     char* str_part = NULL;
+    uint32_t pos = 0;
 
-    amxc_var_for_each(var, (&path->parts)) {
-        str_part = amxc_var_take(cstring_t, var);
+    str_part = next_token(path, &pos);
+    while(str_part != NULL && str_part[0] != 0) {
         switch(str_part[0]) {
         case '*':
             *status = amxd_status_invalid_path;
@@ -425,11 +492,14 @@ amxd_object_t* amxd_object_find_internal(amxd_object_t* const object,
             result = amxd_object_find(result, key_path, str_part, status);
             break;
         }
-        amxc_var_push(cstring_t, var, str_part);
-
         when_null(result, exit);
+        str_part = next_token(path, &pos);
     }
 
+    if(str_part == NULL) {
+        result = NULL;
+        *status = amxd_status_invalid_path;
+    }
 exit:
     return result;
 }

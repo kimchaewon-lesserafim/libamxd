@@ -112,10 +112,6 @@ bool amxd_must_add(const amxc_var_t* const args,
                    const char* name,
                    amxd_object_t* object);
 
-PRIVATE
-amxd_status_t is_instance_unique(amxd_object_t* object, amxc_var_t* data);
-
-
 #ifdef __cplusplus
 }
 #endif

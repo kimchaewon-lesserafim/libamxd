@@ -55,10 +55,12 @@
 #include <stdlib.h>
 
 #include "amxd_priv.h"
+#include "amxd_object_priv.h"
 
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_action.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_object_expression.h>
 #include <amxd/amxd_path.h>
 
 #include "amxd_assert.h"
@@ -161,6 +163,29 @@ static amxd_status_t amxd_action_set_value(amxd_object_t* object,
 
 exit:
     return status;
+}
+
+static amxd_status_t is_instance_unique(amxd_object_t* object, amxc_var_t* data) {
+    amxd_object_t* matching_obj = NULL;
+    amxd_status_t retval = amxd_status_ok;
+    amxd_object_t* templ = amxd_object_get_parent(object);
+    amxp_expr_t* expr = NULL;
+
+    amxd_object_new_key_expr(templ, &expr, data);
+
+    // if no key parameters are defined in the template object the expression will be NULL
+    when_null(expr, exit);
+
+    matching_obj = amxd_object_find_instance(templ, expr);
+    if(matching_obj == object) {
+        matching_obj = amxd_object_find_next_instance(matching_obj, expr);
+    }
+    when_true_status(matching_obj != NULL, exit, retval = amxd_status_duplicate);
+
+exit:
+    amxp_expr_delete(&expr);
+
+    return retval;
 }
 
 // If key values are provided in the args first verify if no duplicates are going to be created

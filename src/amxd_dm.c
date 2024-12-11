@@ -499,12 +499,12 @@ amxd_object_t* amxd_dm_findf(amxd_dm_t* const dm,
                              ...) {
     amxd_object_t* object = NULL;
     amxd_object_t* root_obj = NULL;
-    amxd_status_t status = amxd_status_ok;
-    amxd_path_t path;
+    int status = 0;
+    amxc_string_t path;
     va_list args;
     bool key_path = false;
 
-    amxd_path_init(&path, NULL);
+    amxc_string_init(&path, 0);
 
     when_null(dm, exit);
     root_obj = amxd_dm_get_root(dm);
@@ -512,15 +512,15 @@ amxd_object_t* amxd_dm_findf(amxd_dm_t* const dm,
     when_str_empty_status(abs_path, exit, object = root_obj);
 
     va_start(args, abs_path);
-    status = amxd_path_vsetf(&path, true, abs_path, args);
+    status = amxc_string_vsetf(&path, abs_path, args);
     va_end(args);
-    dm->status = status;
+    dm->status = status != 0? amxd_status_invalid_path : amxd_status_ok;
     when_failed(status, exit);
 
     object = amxd_object_find_internal(root_obj, &key_path, &path, &dm->status);
 
 exit:
-    amxd_path_clean(&path);
+    amxc_string_clean(&path);
     return object;
 }
 

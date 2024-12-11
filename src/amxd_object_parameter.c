@@ -165,10 +165,8 @@ amxd_param_t* amxd_object_get_param_def(const amxd_object_t* const object,
     }
 
     amxc_llist_for_each(it, (&real_obj->parameters)) {
-        const char* param_name = NULL;
         param = amxc_llist_it_get_data(it, amxd_param_t, it);
-        param_name = amxd_param_get_name(param);
-        if(strcmp(param_name, (real_param == NULL)? name:real_param) == 0) {
+        if(strcmp(param->name, (real_param == NULL)? name:real_param) == 0) {
             break;
         }
         param = NULL;

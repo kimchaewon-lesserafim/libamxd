@@ -340,10 +340,7 @@ amxd_status_t amxd_path_init(amxd_path_t* path,
     path->reason = NULL;
     path->param = NULL;
 
-    if(object_path != NULL) {
-        when_failed(amxc_string_setf(&path->path, "%s", object_path), exit);
-    }
-
+    amxc_string_set(&path->path, object_path);
     status = amxd_path_validate(path);
 
 exit:

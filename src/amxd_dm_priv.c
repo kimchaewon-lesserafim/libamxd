@@ -555,42 +555,44 @@ void PRIVATE amxd_dm_event(const char* signal,
     char* path = NULL;
     char* epath = NULL;
     char* index_path = NULL;
-    amxc_var_t signal_data;
+    amxc_var_t* signal_data = NULL;
 
     when_null(dm, exit);
+
+    amxc_var_new(&signal_data);
+    when_null(signal_data, exit);
 
     path = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_TERMINATE);
     epath = amxd_object_get_path(object, AMXD_OBJECT_NAMED | AMXD_OBJECT_EXTENDED | AMXD_OBJECT_TERMINATE);
     index_path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
-    amxc_var_init(&signal_data);
 
-    amxc_var_set_type(&signal_data, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &signal_data, "object", path);
-    amxc_var_add_key(cstring_t, &signal_data, "path", index_path);
-    amxc_var_add_key(cstring_t, &signal_data, "eobject", epath);
+    amxc_var_set_type(signal_data, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, signal_data, "object", path);
+    amxc_var_add_key(cstring_t, signal_data, "path", index_path);
+    amxc_var_add_key(cstring_t, signal_data, "eobject", epath);
     if(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE) {
         const amxc_htable_t* table_data = amxc_var_constcast(amxc_htable_t, data);
         amxc_htable_it_t* hit = amxc_htable_get_first(table_data);
         while(hit) {
             amxc_var_t* part = amxc_var_from_htable_it(hit);
             const char* key = amxc_htable_it_get_key(hit);
-            if(GET_ARG(&signal_data, key) == NULL) {
-                amxc_var_set_key(&signal_data, key, part, AMXC_VAR_FLAG_DEFAULT);
+            if(GET_ARG(signal_data, key) == NULL) {
+                amxc_var_set_key(signal_data, key, part, AMXC_VAR_FLAG_DEFAULT);
             } else {
                 amxc_var_delete(&part);
             }
             hit = amxc_htable_get_first(table_data);
         }
     } else {
-        amxc_var_set_key(&signal_data, "data", data, AMXC_VAR_FLAG_COPY);
+        amxc_var_set_key(signal_data, "data", data, AMXC_VAR_FLAG_COPY);
     }
     if(trigger) {
-        amxp_sigmngr_trigger_signal(&dm->sigmngr, signal, &signal_data);
+        amxp_sigmngr_trigger_signal(&dm->sigmngr, signal, signal_data);
     } else {
-        amxp_sigmngr_emit_signal(&dm->sigmngr, signal, &signal_data);
+        amxp_sigmngr_emit_signal_take(&dm->sigmngr, signal, &signal_data);
     }
 
-    amxc_var_clean(&signal_data);
+    amxc_var_delete(&signal_data);
     free(path);
     free(epath);
     free(index_path);

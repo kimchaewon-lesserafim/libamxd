@@ -120,13 +120,32 @@ exit:
 static void amxd_object_instance_sig_data(amxd_object_t* object,
                                           amxc_var_t* data) {
     amxc_var_t* params = NULL;
+    amxc_var_t* keys = NULL;
 
     amxc_var_add_key(uint32_t, data, "index", object->index);
     amxc_var_add_key(cstring_t, data, "name", object->name);
     params = amxc_var_add_key(amxc_htable_t, data, "parameters", NULL);
-    amxd_object_get_params_filtered(object, params, "attributes.volatile == false", amxd_dm_access_protected);
-    params = amxc_var_add_key(amxc_htable_t, data, "keys", NULL);
-    amxd_object_get_key_params(object, params, amxd_dm_access_protected);
+    keys = amxc_var_add_key(amxc_htable_t, data, "keys", NULL);
+
+    if(!amxd_object_has_action(object, action_object_read)) {
+        amxd_object_for_each(parameter, it, object) {
+            amxd_param_t* param = amxc_container_of(it, amxd_param_t, it);
+            uint32_t attrs = amxd_param_get_attrs(param);
+            amxc_var_t* param_event_value = NULL;
+            if(IS_BIT_SET(attrs, amxd_pattr_variable)) {
+                continue;
+            }
+            param_event_value = amxc_var_add_new_key(params, param->name);
+            amxc_var_copy(param_event_value, &param->value);
+            if(IS_BIT_SET(attrs, amxd_pattr_key)) {
+                param_event_value = amxc_var_add_new_key(keys, param->name);
+                amxc_var_copy(param_event_value, &param->value);
+            }
+        }
+    } else {
+        amxd_object_get_params_filtered(object, params, "attributes.volatile == false", amxd_dm_access_protected);
+        amxd_object_get_key_params(object, keys, amxd_dm_access_protected);
+    }
 }
 
 static bool amxd_object_event_filter(amxd_object_t* const object,
@@ -211,10 +230,7 @@ static void amxd_build_param_changed(const char* name,
     amxc_var_t* data_param = NULL;
     int result = 0;
 
-    new_value = amxc_var_get_pathf(values,
-                                   AMXC_VAR_FLAG_DEFAULT,
-                                   "'%s'",
-                                   name);
+    new_value = GET_ARG(values, name);
 
     data_param = amxc_var_add_new_key(data, name);
     amxc_var_set_type(data_param, AMXC_VAR_ID_HTABLE);

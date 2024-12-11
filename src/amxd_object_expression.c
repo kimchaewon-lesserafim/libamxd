@@ -140,9 +140,30 @@ exit:
     return status;
 }
 
-amxd_status_t PRIVATE amxd_object_build_key_expr(amxc_var_t* const templ_params,
-                                                 amxp_expr_t** expr,
-                                                 const amxc_htable_t* const data) {
+amxd_status_t amxd_object_new_key_expr(amxd_object_t* const templ,
+                                       amxp_expr_t** expr,
+                                       const amxc_var_t* const data) {
+    amxd_status_t status = amxd_status_unknown_error;
+    const amxc_htable_t* ht_data = NULL;
+    amxc_var_t params;
+
+    amxc_var_init(&params);
+    when_null(data, exit);
+    when_true(amxc_var_type_of(data) != AMXC_VAR_ID_HTABLE, exit);
+    when_true(amxd_object_get_type(templ) != amxd_object_template, exit);
+
+    when_failed(amxd_object_describe_key_params(templ, &params, amxd_dm_access_public), exit);
+    ht_data = amxc_var_constcast(amxc_htable_t, data);
+    status = amxd_object_build_key_expr(&params, expr, ht_data);
+
+exit:
+    amxc_var_clean(&params);
+    return status;
+}
+
+amxd_status_t amxd_object_build_key_expr(amxc_var_t* const templ_params,
+                                         amxp_expr_t** expr,
+                                         const amxc_htable_t* const data) {
     amxd_status_t status = amxd_status_unknown_error;
     amxp_expr_status_t expr_status = amxp_expr_status_ok;
     amxc_string_t str_expr;
@@ -211,27 +232,6 @@ exit:
     } else {
         free(op);
     }
-    return status;
-}
-
-amxd_status_t amxd_object_new_key_expr(amxd_object_t* const templ,
-                                       amxp_expr_t** expr,
-                                       const amxc_var_t* const data) {
-    amxd_status_t status = amxd_status_unknown_error;
-    const amxc_htable_t* ht_data = NULL;
-    amxc_var_t params;
-
-    amxc_var_init(&params);
-    when_null(data, exit);
-    when_true(amxc_var_type_of(data) != AMXC_VAR_ID_HTABLE, exit);
-    when_true(amxd_object_get_type(templ) != amxd_object_template, exit);
-
-    when_failed(amxd_object_describe_key_params(templ, &params, amxd_dm_access_public), exit);
-    ht_data = amxc_var_constcast(amxc_htable_t, data);
-    status = amxd_object_build_key_expr(&params, expr, ht_data);
-
-exit:
-    amxc_var_clean(&params);
     return status;
 }
 

@@ -91,7 +91,7 @@ void amxd_object_clean(amxd_object_t* const object);
 PRIVATE
 amxd_object_t* amxd_object_find_internal(amxd_object_t* const object,
                                          bool* key_path,
-                                         amxd_path_t* path,
+                                         amxc_string_t* path,
                                          amxd_status_t* status);
 
 PRIVATE

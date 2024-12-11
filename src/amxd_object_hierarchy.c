@@ -137,7 +137,10 @@ static void amxd_path_prepend_instance(const amxd_object_t* object,
             }
         }
         if((flags & AMXD_OBJECT_INDEXED) == AMXD_OBJECT_INDEXED) {
-            amxc_string_prependf(path, "%" PRId32, object->index);
+            char buf[AMXC_INTEGER_UINT32_MAX_DIGITS];
+            char* last = amxc_uint32_to_buf(object->index, buf);
+            size_t len = ((char*) last) - ((char*) &buf);
+            amxc_string_prepend(path, buf, len);
         } else {
             amxc_string_prepend(path, name, length);
         }
@@ -168,7 +171,7 @@ static char* amxd_object_build_path(const amxd_object_t* object,
         sep_length = 1;
     }
 
-    amxc_string_init(&path, 64);
+    amxc_string_init(&path, 128);
 
     while(current != stop &&
           amxd_object_get_name(current, flags) != NULL) {
@@ -432,11 +435,12 @@ amxd_object_t* amxd_object_findf(amxd_object_t* const object,
     amxd_object_t* result = NULL;
     amxd_dm_t* dm = NULL;
     amxd_status_t status = amxd_status_ok;
-    amxd_path_t path;
+    amxc_string_t path;
+    int rv = 0;
     va_list args;
     bool key_path = false;
 
-    amxd_path_init(&path, NULL);
+    amxc_string_init(&path, 0);
 
     when_null(object, exit);
     when_str_empty(rel_path, exit);
@@ -446,9 +450,9 @@ amxd_object_t* amxd_object_findf(amxd_object_t* const object,
     }
 
     va_start(args, rel_path);
-    status = amxd_path_vsetf(&path, true, rel_path, args);
+    rv = amxc_string_vsetf(&path, rel_path, args);
     va_end(args);
-    when_failed(status, exit);
+    when_failed(rv, exit);
 
     result = amxd_object_find_internal(object, &key_path, &path, &status);
 
@@ -456,7 +460,7 @@ exit:
     if(dm != NULL) {
         dm->status = status;
     }
-    amxd_path_clean(&path);
+    amxc_string_clean(&path);
     return result;
 }
 
