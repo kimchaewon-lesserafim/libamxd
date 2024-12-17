@@ -269,11 +269,9 @@ amxd_status_t amxd_object_get_param(amxd_object_t* const object,
     def = amxd_object_get_param_def(object, name);
     if(def != NULL) {
         if(!amxd_param_has_action(def, action_param_read)) {
-            if(!amxd_object_has_action(object, action_object_read)) {
-                amxc_var_copy(value, &def->value);
-                retval = amxd_status_ok;
-                goto exit;
-            }
+            amxc_var_copy(value, &def->value);
+            retval = amxd_status_ok;
+            goto exit;
         }
     }
 
