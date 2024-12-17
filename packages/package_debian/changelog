@@ -1,3 +1,9 @@
+libamxd (6.7.1) unstable; urgency=medium
+
+  * Custom action handlers must be used when available in creating pcb reply messages
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 17 Dec 2024 11:04:39 +0000
+
 libamxd (6.7.0) unstable; urgency=medium
 
   * Improve data model mamagement functions
