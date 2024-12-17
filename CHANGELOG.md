@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.7.2 - 2024-12-17(22:45:43 +0000)
+
+### Other
+
+- Custom action handlers must be used when available in creating pcb reply messages
+
 ## Release v6.7.1 - 2024-12-17(11:04:39 +0000)
 
 ### Other
