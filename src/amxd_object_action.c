@@ -160,7 +160,7 @@ bool amxd_object_has_action(amxd_object_t* const object, const amxd_action_t rea
     when_null(object, exit);
 
     while(super != NULL) {
-        cb = amxd_get_action(&object->cb_fns, reason, NULL);
+        cb = amxd_get_action(&super->cb_fns, reason, NULL);
         if(cb != NULL) {
             has_cb = true;
             break;
