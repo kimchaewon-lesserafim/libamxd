@@ -350,7 +350,7 @@ void test_amxd_set_partial(UNUSED void** state) {
     assert_non_null(singleton);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(uint32_t, &args, "access", 100);
+    amxc_var_add_key(uint32_t, &args, "access", 0);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "param1", "TEST");
     amxc_var_add_key(uint32_t, params, "param2", 1024);
@@ -384,7 +384,7 @@ void test_amxd_set_fails_if_not_partial(UNUSED void** state) {
     assert_non_null(singleton);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(uint32_t, &args, "access", 100);
+    amxc_var_add_key(uint32_t, &args, "access", 0);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "param1", "TEST");
     amxc_var_add_key(uint32_t, params, "param2", 1024);
@@ -416,7 +416,7 @@ void test_amxd_set_optional(UNUSED void** state) {
     assert_non_null(singleton);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_protected);
+    amxc_var_add_key(uint32_t, &args, "access", amxd_dm_access_public);
     params = amxc_var_add_key(amxc_htable_t, &args, "oparameters", NULL);
     amxc_var_add_key(cstring_t, params, "param1", "TEST");
     amxc_var_add_key(uint32_t, params, "param2", 1024);

@@ -197,7 +197,7 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
             }
             continue;
         }
-        if(((attributes & param_attrs) == 0) && (param_attrs != 0)) {
+        if((attributes & param_attrs) != attributes) {
             continue;
         }
         if(params && !in_filter_list) {
@@ -300,7 +300,7 @@ amxd_status_t amxd_action_object_read(amxd_object_t* const object,
     }
 
     temp = GET_ARG(args, "attributes");
-    attributes = temp == NULL? 0xFFFFFFFF : GET_UINT32(temp, NULL);
+    attributes = temp == NULL? 0 : GET_UINT32(temp, NULL);
 
     status = amxd_action_get_values(object, access, attributes, params, f, retval);
 

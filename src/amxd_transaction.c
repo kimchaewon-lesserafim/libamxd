@@ -67,6 +67,7 @@
 
 typedef struct _validate {
     char* path;
+    amxd_object_t* object;
     amxd_action_t reason;
     amxc_var_t* event_data;
     amxc_llist_it_t it;
@@ -293,11 +294,15 @@ static void amxd_trans_add_validate(amxd_trans_t* trans,
         }
         free(object_path);
     } else {
-        val_info = (validate_t*) calloc(1, sizeof(validate_t));
+        val_info = (validate_t*) malloc(sizeof(validate_t));
         when_null(val_info, exit);
         val_info->path = object_path;
+        val_info->object = object;
         val_info->reason = reason;
         val_info->event_data = data;
+        val_info->it.llist = NULL;
+        val_info->it.next = NULL;
+        val_info->it.prev = NULL;
         amxc_llist_append(&trans->validate, &val_info->it);
     }
 
@@ -408,7 +413,7 @@ static void amxd_trans_revert(amxd_trans_t* trans, amxd_dm_t* dm) {
     amxd_trans_collect_garbage(trans, dm);
 }
 
-static void amxd_trans_emit_changed(UNUSED amxd_object_t* object, amxc_var_t* params) {
+static void amxd_trans_emit_changed(amxd_object_t* object, amxc_var_t* params) {
     amxd_path_t path;
     amxc_var_t objects;
 
@@ -433,7 +438,10 @@ static void amxd_trans_emit_changed(UNUSED amxd_object_t* object, amxc_var_t* pa
     }
 
     amxc_var_for_each(object_params, &objects) {
-        amxd_object_t* rel_obj = amxd_object_findf(object, "%s", amxc_var_key(object_params));
+        amxd_object_t* rel_obj = object;
+        if(strcmp(amxc_var_key(object_params), ".") != 0) {
+            rel_obj = amxd_object_findf(object, "%s", amxc_var_key(object_params));
+        }
         amxd_object_emit_changed(rel_obj, object_params);
     }
 
@@ -447,10 +455,9 @@ static amxd_status_t amxd_trans_validate_objects(amxd_trans_t* trans,
 
     amxc_llist_for_each(it, (&trans->validate)) {
         validate_t* val = amxc_llist_it_get_data(it, validate_t, it);
-        amxd_object_t* object = amxd_dm_findf(dm, "%s", val->path);
         int32_t depth = val->reason != action_object_write ? INT32_MAX : 0;
         if(val->reason != action_object_del_inst) {
-            status = amxd_object_validate(object, depth);
+            status = amxd_object_validate(val->object, depth);
             if(status != amxd_status_ok) {
                 goto exit;
             }
@@ -459,15 +466,14 @@ static amxd_status_t amxd_trans_validate_objects(amxd_trans_t* trans,
 
     amxc_llist_for_each(it, (&trans->validate)) {
         validate_t* val = amxc_llist_it_get_data(it, validate_t, it);
-        amxd_object_t* object = amxd_dm_findf(dm, "%s", val->path);
         if(val->reason == action_object_add_inst) {
-            amxd_object_emit_add_inst(object);
+            amxd_object_emit_add_inst(val->object);
         } else if(val->reason == action_object_del_inst) {
-            amxd_object_emit_del_inst(object);
+            amxd_object_emit_del_inst(val->object);
         } else if(val->reason == action_object_write) {
             amxc_var_t* params = GET_ARG(val->event_data, "parameters");
             if(params != NULL) {
-                amxd_trans_emit_changed(object, params);
+                amxd_trans_emit_changed(val->object, params);
             }
         }
 
@@ -544,7 +550,7 @@ amxd_status_t amxd_trans_new(amxd_trans_t** trans) {
     amxd_status_t status = amxd_status_unknown_error;
     when_null(trans, exit);
 
-    *trans = (amxd_trans_t*) calloc(1, sizeof(amxd_trans_t));
+    *trans = (amxd_trans_t*) malloc(sizeof(amxd_trans_t));
     when_null((*trans), exit);
 
     status = amxd_trans_init(*trans);
