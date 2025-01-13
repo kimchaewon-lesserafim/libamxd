@@ -84,10 +84,9 @@ static amxd_status_t amxd_can_set_parameter(const amxd_object_t* const object,
                      exit,
                      status = amxd_status_parameter_not_found);
     when_true_status(amxd_param_is_attr_set(param, amxd_pattr_read_only) &&
-                     !(set_read_only || access >= amxd_dm_access_protected),
+                     !set_read_only,
                      exit,
                      status = amxd_status_read_only);
-
 exit:
     return status;
 }
