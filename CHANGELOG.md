@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.7.5 - 2025-01-27(11:39:10 +0000)
+
+### Other
+
+- [Netdev] NetDev.Link.*.Neigh object deletion doesn't work properly
+
 ## Release v6.7.4 - 2025-01-13(17:29:17 +0000)
 
 ### Other

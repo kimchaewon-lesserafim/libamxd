@@ -1,3 +1,9 @@
+libamxd (6.7.5) unstable; urgency=medium
+
+  * [Netdev] NetDev.Link.*.Neigh object deletion doesn't work properly
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 27 Jan 2025 11:39:10 +0000
+
 libamxd (6.7.4) unstable; urgency=medium
 
   * adapt synt to prpl-foundation
