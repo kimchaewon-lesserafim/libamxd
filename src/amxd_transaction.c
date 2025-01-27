@@ -279,9 +279,10 @@ static void amxd_trans_add_validate(amxd_trans_t* trans,
         length = strlen(val_info->path);
         if(length <= path_len) {
             if((length == path_len) &&
-               ( strcmp(object_path, val_info->path) == 0) &&
-               ( val_info->reason == action_object_write)) {
-                break;
+               ( strcmp(object_path, val_info->path) == 0)) {
+                if((reason == action_object_write) && (val_info->reason == action_object_write)) {
+                    break;
+                }
             }
         }
         val_info = NULL;
