@@ -84,9 +84,11 @@ static void amxd_describe_object_usp(amxc_var_t* object_data,
 }
 
 static void amxd_describe_param_usp(amxc_var_t* param_data,
-                                    amxc_var_t* retval) {
+                                    amxc_var_t* retval,
+                                    amxc_var_t* keysets) {
     amxc_var_t* attrs = GET_ARG(param_data, "attributes");
     amxc_var_t* name = GET_ARG(param_data, "name");
+    amxc_var_t* combined = GETI_ARG(keysets, 0);
     uint32_t param_type = GET_UINT32(param_data, "type_id");
 
     amxc_var_set_key(retval, "param_name", name, AMXC_VAR_FLAG_DEFAULT);
@@ -97,6 +99,14 @@ static void amxd_describe_param_usp(amxc_var_t* param_data,
     }
     amxc_var_add_key(uint32_t, retval, "type", param_type);
     amxc_var_add_key(uint32_t, retval, "value_change", GET_BOOL(attrs, "volatile")? 2:1);
+    if(GET_BOOL(attrs, "key")) {
+        if(GET_BOOL(attrs, "unique")) {
+            amxc_var_t* keyset = amxc_var_add(amxc_llist_t, keysets, NULL);
+            amxc_var_add(cstring_t, keyset, GET_CHAR(name, NULL));
+        } else {
+            amxc_var_add(cstring_t, combined, GET_CHAR(name, NULL));
+        }
+    }
 
     amxc_var_delete(&attrs);
 }
@@ -150,9 +160,15 @@ static void amxd_get_supported_add_data(amxd_object_t* const object,
         const amxc_var_t* params = GET_ARG(&object_data, "parameters");
         amxc_var_t* usp_params
             = amxc_var_add_key(amxc_llist_t, data, "supported_params", NULL);
+        amxc_var_t* keysets
+            = amxc_var_add_key(amxc_llist_t, data, "key_sets", NULL);
+        amxc_var_t* combined = amxc_var_add(amxc_llist_t, keysets, NULL);
         amxc_var_for_each(param, params) {
             amxc_var_t* usp_param = amxc_var_add(amxc_htable_t, usp_params, NULL);
-            amxd_describe_param_usp(param, usp_param);
+            amxd_describe_param_usp(param, usp_param, keysets);
+        }
+        if(amxc_llist_is_empty(amxc_var_constcast(amxc_llist_t, combined))) {
+            amxc_var_delete(&combined);
         }
     }
 
