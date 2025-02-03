@@ -1,3 +1,9 @@
+libamxd (6.7.7) unstable; urgency=medium
+
+  * [libamxd]Search object with index returns wrong object
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 03 Feb 2025 08:31:38 +0000
+
 libamxd (6.7.6) unstable; urgency=medium
 
   * USP 1.4: GSDM should contain unique keys

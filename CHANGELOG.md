@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.7.7 - 2025-02-03(08:31:38 +0000)
+
+### Other
+
+- [libamxd]Search object with index returns wrong object
+
 ## Release v6.7.6 - 2025-01-28(11:20:29 +0000)
 
 ### Other
