@@ -164,6 +164,12 @@ amxd_object_t* amxd_template_find_instance(amxd_object_t* templ,
     if(tmp != NULL) {
         result = tmp;
         goto exit;
+    } else if(str_part[0] == '[') {
+        char* endptr = NULL;
+        strtoll(str_part + 1, &endptr, 0);
+        if(*endptr == ']') {
+            goto exit;
+        }
     }
 
     when_true(*status != amxd_status_object_not_found, exit);
