@@ -67,6 +67,7 @@ typedef struct _get_supported_args {
     bool params;
     bool events;
     bool first_lvl;
+    bool key_sets;
     amxc_var_t* ret;
     amxd_dm_access_t access;
 } get_supported_args_t;
