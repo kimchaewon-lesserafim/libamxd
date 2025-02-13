@@ -232,6 +232,9 @@ static amxd_status_t amxd_object_add_get_supported_func(amxd_object_t* object) {
     retval = amxd_function_new_arg(func, "events", AMXC_VAR_ID_BOOL, &def_val);
     amxd_function_arg_set_attr(func, "events", amxd_aattr_in, true);
     when_failed(retval, exit);
+    retval = amxd_function_new_arg(func, "keysets", AMXC_VAR_ID_BOOL, &def_val);
+    amxd_function_arg_set_attr(func, "keysets", amxd_aattr_in, true);
+    when_failed(retval, exit);
     amxc_var_set(cstring_t, &def_val, "");
     retval = amxd_function_new_arg(func, "rel_path", AMXC_VAR_ID_CSTRING, &def_val);
     amxd_function_arg_set_attr(func, "rel_path", amxd_aattr_in, true);
