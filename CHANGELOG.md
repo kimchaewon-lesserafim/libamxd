@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.7.8 - 2025-02-13(08:29:56 +0000)
+
+### Other
+
+- USP 1.4: GSDM should contain unique keys
+
 ## Release v6.7.7 - 2025-02-03(08:31:38 +0000)
 
 ### Other
