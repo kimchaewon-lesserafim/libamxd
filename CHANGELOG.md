@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.7.9 - 2025-03-27(07:07:28 +0000)
+
+### Other
+
+- build hosttools in openwrt environment iso distillery
+
 ## Release v6.7.8 - 2025-02-13(08:29:56 +0000)
 
 ### Other

@@ -1,3 +1,9 @@
+libamxd (6.7.9) unstable; urgency=medium
+
+  * build hosttools in openwrt environment iso distillery
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 27 Mar 2025 07:07:29 +0000
+
 libamxd (6.7.8) unstable; urgency=medium
 
   * USP 1.4: GSDM should contain unique keys
