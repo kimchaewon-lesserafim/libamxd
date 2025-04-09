@@ -130,13 +130,13 @@ amxd_status_t amxd_param_set_value(amxd_param_t* const param,
     amxc_var_init(&backup);
 
     when_null(param, exit);
+
+    retval = amxd_param_validate(param, value);
+    when_failed(retval, exit);
     retval = amxc_var_compare(value, &param->value, &result) == 0 ?
         amxd_status_ok : amxd_status_unknown_error;
     // When the value is not changed, just leave
     when_true(retval == amxd_status_ok && result == 0, exit);
-
-    retval = amxd_param_validate(param, value);
-    when_failed(retval, exit);
     amxc_var_copy(&backup, &param->value);
 
     object = amxd_param_get_owner(param);

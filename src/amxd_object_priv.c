@@ -107,26 +107,6 @@ void amxd_object_free_func_it(amxc_llist_it_t* it) {
     amxd_function_delete(&func);
 }
 
-const char* amxd_object_template_get_alias(amxc_var_t* templ_params,
-                                           amxc_var_t* values) {
-    amxc_var_t* alias_def = GET_FIELD(templ_params, "Alias");
-    amxc_var_t* alias_val = GET_FIELD(values, "Alias");
-    const char* alias_name = NULL;
-
-    when_null(alias_def, exit);
-    when_true(!amxc_var_constcast(bool,
-                                  GET_FIELD(alias_def, "attributes.key")),
-              exit);
-    when_true(!amxc_var_constcast(bool,
-                                  GET_FIELD(alias_def, "attributes.unique")),
-              exit);
-
-    alias_name = amxc_var_constcast(cstring_t, alias_val);
-
-exit:
-    return alias_name;
-}
-
 amxd_status_t amxd_object_init(amxd_object_t* const object,
                                const amxd_object_type_t type,
                                const char* name) {
