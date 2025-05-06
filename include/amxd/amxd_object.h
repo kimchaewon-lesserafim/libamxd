@@ -516,10 +516,8 @@ amxd_status_t amxd_object_add_instance(amxd_object_t** object,
    @brief
    Invokes the destroy handler(s) of the object.
 
-   This method doesn't remove the object from the data model.
-
-   To remove the object, including the subtree, and free all allocated memory
-   use @ref amxd_object_free
+   This method removes the object, including the subtree, from the data model
+   by calling @ref amxd_object_free, which will also free all allocated memory.
 
    @note
    Deleting an instance with this function will not generate events. If events
