@@ -1,3 +1,9 @@
+libamxd (6.7.10) unstable; urgency=medium
+
+  * [AMX] Improve documentation of libamxd
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 06 May 2025 12:37:40 +0000
+
 libamxd (6.7.9) unstable; urgency=medium
 
   * build hosttools in openwrt environment iso distillery

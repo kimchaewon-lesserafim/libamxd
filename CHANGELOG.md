@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.7.10 - 2025-05-06(12:37:39 +0000)
+
+### Other
+
+- [AMX] Improve documentation of libamxd
+
 ## Release v6.7.9 - 2025-03-27(07:07:28 +0000)
 
 ### Other
