@@ -372,7 +372,7 @@ amxd_status_t amxd_object_describe(amxd_object_t* const object,
     amxc_var_add_key(uint32_t, &args, "access", access);
 
     if(flags & (AMXD_OBJECT_KEY_PARAM)) {
-        uint32_t attributes = flags & AMXD_OBJECT_KEY_PARAM ? SET_BIT(amxd_pattr_key) : 0;
+        uint32_t attributes = SET_BIT(amxd_pattr_key) | SET_BIT(amxd_pattr_unique);
         amxc_var_add_key(uint32_t, &args, "attributes", attributes);
     }
 
