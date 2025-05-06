@@ -202,7 +202,19 @@ exit:
     return status;
 }
 
-void test_amxd_object_add(UNUSED void** state) {
+int test_amxd_object_add_setup(void** state) {
+    *state = test_build_dm();
+
+    return 0;
+}
+
+int test_amxd_object_add_teardown(UNUSED void** state) {
+    amxd_dm_clean(&dm);
+
+    return 0;
+}
+
+void test_amxd_object_add(void** state) {
     amxd_object_t* template = NULL;
     amxd_object_t* instance = NULL;
     amxc_var_t retval;
@@ -212,7 +224,7 @@ void test_amxd_object_add(UNUSED void** state) {
     amxc_var_init(&args);
     amxc_var_init(&retval);
 
-    template = test_build_dm();
+    template = (amxd_object_t*) (*state);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
@@ -300,14 +312,13 @@ void test_amxd_object_add(UNUSED void** state) {
 
     amxc_var_clean(&args);
     amxc_var_clean(&retval);
-    amxd_dm_clean(&dm);
 }
 
-void test_does_not_segfault_when_add_inst_action_is_misbehaving(UNUSED void** state) {
+void test_does_not_segfault_when_add_inst_action_is_misbehaving(void** state) {
     amxd_object_t* template = NULL;
     amxd_trans_t transaction;
 
-    template = test_build_dm();
+    template = (amxd_object_t*) (*state);
     amxd_object_add_action_cb(template, action_object_add_inst, misbehaving_add_instance_action, NULL);
 
     amxd_trans_init(&transaction);
@@ -316,14 +327,11 @@ void test_does_not_segfault_when_add_inst_action_is_misbehaving(UNUSED void** st
     assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
 
     amxd_trans_clean(&transaction);
-    amxd_dm_clean(&dm);
 }
 
 void test_instance_add_fails_when_invalid_values_provided(UNUSED void** state) {
     amxd_trans_t transaction;
     amxd_object_t* object = NULL;
-
-    test_build_dm();
 
     amxd_trans_init(&transaction);
     amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate");
@@ -365,13 +373,10 @@ void test_instance_add_fails_when_invalid_values_provided(UNUSED void** state) {
     assert_null(object);
 
     amxd_trans_clean(&transaction);
-    amxd_dm_clean(&dm);
 }
 
 void test_instance_add_fails_when_max_instances_reached(UNUSED void** state) {
     amxd_trans_t transaction;
-
-    test_build_dm();
 
     amxd_trans_init(&transaction);
     amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate");
@@ -393,13 +398,23 @@ void test_instance_add_fails_when_max_instances_reached(UNUSED void** state) {
     assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
 
     amxd_trans_clean(&transaction);
-    amxd_dm_clean(&dm);
+}
+
+void test_instance_add_fails_when_creating_instance_with_default_value_for_unique_parameter_twice(UNUSED void** state) {
+    amxd_trans_t transaction;
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), amxd_status_duplicate);
+
+    amxd_trans_clean(&transaction);
 }
 
 void test_instance_add_fails_when_max_instances_reached_with_param_ref(UNUSED void** state) {
     amxd_trans_t transaction;
-
-    test_build_dm();
 
     amxd_trans_init(&transaction);
     amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate2");
@@ -415,14 +430,11 @@ void test_instance_add_fails_when_max_instances_reached_with_param_ref(UNUSED vo
     assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
 
     amxd_trans_clean(&transaction);
-    amxd_dm_clean(&dm);
 }
 
 void test_instance_index_overflow(UNUSED void** state) {
     amxd_trans_t transaction;
     amxd_object_t* instance = 0;
-
-    test_build_dm();
 
     amxd_trans_init(&transaction);
     amxd_trans_select_pathf(&transaction, "MyRoot.");
@@ -452,5 +464,4 @@ void test_instance_index_overflow(UNUSED void** state) {
     assert_non_null(instance);
 
     amxd_trans_clean(&transaction);
-    amxd_dm_clean(&dm);
 }
