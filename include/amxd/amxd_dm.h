@@ -164,7 +164,7 @@ amxd_object_t* amxd_dm_get_mib(amxd_dm_t* const dm,
    @note
    There is not need to keep a pointer to objects that are added to the data
    model, using functions @ref amxd_object_get and @ref amxd_object_findf it
-   is posisble to retrieve the object pointers at any time.
+   is possible to retrieve the object pointers at any time.
 
    @param dm the pointer to the data model structure
    @param object the pointer to an object
@@ -241,7 +241,7 @@ amxd_status_t amxd_dm_resolve_pathf_ext(amxd_dm_t* const dm,
 
    @note
    - For all object deleted signals, it is not possible to retrieve the object.
-   The object will be removed and deleted when the signal is recieved.
+   The object will be removed and deleted when the signal is received.
    - To be able to get the data model signals, you need to have an event loop and
    connect to the signals you are interested in.
 
@@ -257,7 +257,7 @@ const char* amxd_dm_signal_get_path(amxd_dm_t* const dm,
 /**
    @ingroup amxd_dm
    @brief
-   Get the object from a data model using the path in the recieved signal
+   Get the object from a data model using the path in the received signal
 
    The data model emits amxp signals (see libamxp) for different kind of
    events, like object added, object deleted, ...
@@ -270,7 +270,7 @@ const char* amxd_dm_signal_get_path(amxd_dm_t* const dm,
 
    @note
    - For all object deleted signals, it is not possible to retrieve the object.
-   The object will be removed and deleted when the signal is recieved.
+   The object will be removed and deleted when the signal is received.
    - To be able to get the data model signals, you need to have an event loop and
    connect to the signals you are interested in.
 

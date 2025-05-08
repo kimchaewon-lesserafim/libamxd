@@ -170,7 +170,7 @@ amxd_status_t amxd_function_copy(amxd_function_t** dest,
    @brief
    Get the object pointer of the object containing the function definition
 
-   When using a derived object, the object containing the function defintion
+   When using a derived object, the object containing the function definition
    can be different than the object where the function definition pointer
    was retrieved from.
 
@@ -222,7 +222,7 @@ amxd_function_t* amxd_function_get_base(const amxd_function_t* const func);
 
    @return
    amxd_status_ok when function was successful, or an other status when an error
-   occured
+   occurred
  */
 amxd_status_t amxd_function_call_base(const amxd_function_t* const func,
                                       amxd_object_t* const object,
@@ -471,7 +471,7 @@ amxd_status_t amxd_function_set_impl(amxd_function_t* const func,
    This function is mainly intended for introspection.
 
    @param func pointer to a function definition
-   @param value variant where the RPC method defintion can be stored
+   @param value variant where the RPC method definition can be stored
 
    @return
    amxd_status_ok when the function implementation is set, or another status when
@@ -593,7 +593,7 @@ amxd_status_t amxd_function_set_deferred_cb(uint64_t call_id,
 
    @return
    amxd_status_ok if the reply was send or another status when an error has
-   occured.
+   occurred.
  */
 amxd_status_t amxd_function_deferred_done(uint64_t call_id,
                                           amxd_status_t status,
@@ -618,7 +618,7 @@ amxd_status_t amxd_function_deferred_done(uint64_t call_id,
 
    @return
    amxd_status_ok if the reply was sent or another status when an error has
-   occured.
+   occurred.
  */
 amxd_status_t amxd_function_deferred_call_done(uint64_t call_id,
                                                amxd_status_t status,
@@ -762,7 +762,7 @@ bool amxd_function_arg_is_attr_set(const amxd_function_t* const func,
    This function is mainly intended for introspection.
 
    @param arg pointer to a argument definition
-   @param value variant where the argument defintion can be stored
+   @param value variant where the argument definition can be stored
 
    @return
    amxd_status_ok when the function implementation is set, or another status when

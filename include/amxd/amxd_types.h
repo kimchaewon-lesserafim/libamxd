@@ -229,7 +229,7 @@ typedef struct _amxd_object_attr {
 struct _amxd_object {
     amxc_llist_it_t it;                // it.list pointer points to parent object in dm tree
                                        // depending on type the list pointer is pointing to
-                                       // objects (singelton & templates)
+                                       // objects (singleton & templates)
                                        // instances (instance object)
                                        // data model mibs list
 
@@ -242,7 +242,7 @@ struct _amxd_object {
 
     amxc_llist_t objects;              // list of children in dm tree
     amxc_llist_t instances;            // list of instances - only used for template objects
-    amxc_llist_t functions;            // list of functions - for derived objects only overides
+    amxc_llist_t functions;            // list of functions - for derived objects only overrides
     amxc_llist_t parameters;           // list of parameters
 
     amxc_llist_t derived_objects;      // list of derived objects
@@ -291,7 +291,7 @@ typedef struct _amxd_arg_attr {
     uint32_t in : 1;                    // in argument
     uint32_t out : 1;                   // out argument
     uint32_t mandatory : 1;             // mandatory argument
-    uint32_t strict : 1;                // strict typed (incomming value type must match defined type)
+    uint32_t strict : 1;                // strict typed (incoming value type must match defined type)
 } amxd_arg_attr_t;
 
 typedef struct _amxd_func_arg {
@@ -369,7 +369,7 @@ typedef enum _amxd_pattr_id {
 typedef struct _amxd_param_attr {
     uint32_t templ : 1;              // parameter is available in template objects
     uint32_t instance : 1;           // parameter is available in instance objects
-                                     // REMARK: parametes in singleton objects should ignore these flags
+                                     // REMARK: parameters in singleton objects should ignore these flags
     uint32_t priv : 1;               // parameter is private - not visible to remote clients
     uint32_t read_only : 1;          // parameter is read-only for remote clients
     uint32_t persistent : 1;         // parameter is persistent and should be stored in local

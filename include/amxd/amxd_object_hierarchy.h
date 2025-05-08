@@ -77,7 +77,7 @@ extern "C"
    data model is easy when using the function @ref amxd_object_hierarchy_walk.
 
    Using a filter function certain objects can be filtered out of the result.
-   The filter function must match this singature and will be called for
+   The filter function must match this signature and will be called for
    each object. If the filter function returns false, the object is filtered
    out, including all child or instance objects underneath it.
 
@@ -196,11 +196,11 @@ amxd_status_t amxd_object_add_object(amxd_object_t* const parent,
    amxd_object_findf can be used.
 
    @code{.c}
-       // assume that curobj = "Ethernet.Interace.1"
+       // assume that curobj = "Ethernet.Interface.1"
        // going up to levels can be done like:
        amxd_object_t *pp = amxd_object_get_parent(amxd_object_get_parent(curobj));
 
-       // alternativly use amxd_object_findf
+       // alternatively use amxd_object_findf
        amxd_object_t *pp = amxd_object_findf(curobj, "^.^.");
    @endcode
 
@@ -255,7 +255,7 @@ amxd_dm_t* amxd_object_get_dm(const amxd_object_t* const object);
    @brief
    Get a child of the object
 
-   Searches in the list of childeren for a child with the given name.
+   Searches in the list of children for a child with the given name.
 
    @note
    If this function is called using a template object pointer it is not
@@ -279,7 +279,7 @@ amxd_object_t* amxd_object_get_child(const amxd_object_t* object,
 
    Searches in the list of instances for an instance with the given name or index
 
-   This function only works on tempalte objects, for all other object types
+   This function only works on template objects, for all other object types
    this function always returns a NULL pointer.
 
    @note
@@ -315,12 +315,12 @@ amxd_object_t* amxd_object_get_instance(const amxd_object_t* object,
    matching object.
 
    If the object pointer given is pointing to a template object the instances
-   are searched first. If the name starts with a digit (0 - 9), it is asumed
+   are searched first. If the name starts with a digit (0 - 9), it is assumed
    that the name contains an index, and the search on the instances is done using
    the indexes.
    If no instance is found, the search continues in the list of child objects.
 
-   For all other object types only the list of childeren is searched.
+   For all other object types only the list of children is searched.
 
    @param object the object pointer
    @param name the child or instance name
@@ -348,7 +348,7 @@ amxd_object_t* amxd_object_get(const amxd_object_t* object,
 
    Wildcard and search criteria can only be specified on instance objects.
 
-   Spaces in the path are ingored.
+   Spaces in the path are ignored.
 
    Indexes or object names can be used to address instance objects.
 
@@ -363,7 +363,7 @@ amxd_object_t* amxd_object_get(const amxd_object_t* object,
 
    @return
    Returns the object pointer of the found object or NULL if no matching
-   object is found or mulitple matching objects are found.
+   object is found or multiple matching objects are found.
  */
 amxd_object_t* amxd_object_findf(amxd_object_t* object,
                                  const char* rel_path,
@@ -383,7 +383,7 @@ amxd_object_t* amxd_object_findf(amxd_object_t* object,
 
    Wildcard and search criteria can only be specified on instance objects.
 
-   Spaces in the path are ingored.
+   Spaces in the path are ignored.
 
    Indexes or object names can be used to address instance objects.
 
@@ -414,7 +414,7 @@ amxd_status_t amxd_object_resolve_pathf(amxd_object_t* object,
 
    Wildcard and search criteria can only be specified on instance objects.
 
-   Spaces in the path are ingored.
+   Spaces in the path are ignored.
 
    Indexes or object names can be used to address instance objects.
 
@@ -440,9 +440,9 @@ amxd_status_t amxd_object_resolve_pathf_ext(amxd_object_t* object,
 
    For instances the name or index is used depending on the flags given,
    @ref AMXD_OBJECT_INDEXED or @ref AMXD_OBJECT_NAMED, these flags are mutually
-   exlusive. If both are given the index path is returned.
+   exclusive. If both are given the index path is returned.
 
-   To make clear that a part of the path is refering to an instance object,
+   To make clear that a part of the path is referring to an instance object,
    the flag @ref AMXD_OBJECT_EXTENDED can be used to put the name or index
    of the instance object between square brackets.
 
@@ -478,9 +478,9 @@ char* amxd_object_get_path(const amxd_object_t* object, const uint32_t flags);
 
    For instances the name or index is used depending on the flags given,
    @ref AMXD_OBJECT_INDEXED or @ref AMXD_OBJECT_NAMED, these flags are mutually
-   exlusive. If both are given the index path is returned.
+   exclusive. If both are given the index path is returned.
 
-   To make clear that a part of the path is refering to an instance object,
+   To make clear that a part of the path is referring to an instance object,
    the flag @ref AMXD_OBJECT_EXTENDED can be used to put the name or index
    of the instance object between square brackets.
 
@@ -581,7 +581,7 @@ void amxd_object_hierarchy_walk(amxd_object_t* const object,
 
    @param object pointer to the start object
    @param rel_spath search path, used to match the objects, is relative to the start object
-   @param fn the task calback function
+   @param fn the task callback function
    @param priv private data pointer, is passed to the callback function as is
  */
 void amxd_object_for_all(amxd_object_t* object,
