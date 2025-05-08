@@ -364,7 +364,7 @@ char* amxd_path_get_last(amxd_path_t* path, bool remove);
    Gets the fixed part of the path.
 
    The fixed part of a path is the path starting from the beginning until a
-   wildcard or seearch expression.
+   wildcard or search expression.
 
    If the path doesn't contain a wildcard or search expression the full path
    is returned.

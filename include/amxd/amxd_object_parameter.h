@@ -77,7 +77,7 @@ extern "C"
    This helper macro sets a value for a certain parameter
 
    @param type the data type, must be a valid parameter type,
-               or must be convertable to a valid parameter type
+               or must be convertible to a valid parameter type
    @param object pointer to a data model object
    @param name parameter name
    @param value the new value, must match the given type
@@ -109,7 +109,7 @@ extern "C"
 
    Adding the parameter definition to an object fails when:
    - The parameter definition was already added to an object
-   - The @ref amxd_oattr_locked atrtribute was set on the object
+   - The @ref amxd_oattr_locked attribute was set on the object
    - The parameter definition is a key parameter and the object is a mult-instance
      object with instances, is an instance object, is a singleton object,  is
      a mib definition.
@@ -243,7 +243,7 @@ amxd_status_t amxd_object_set_params(amxd_object_t* const object,
    protected parameters.
 
    The default implementation of the @ref action_object_read will fetch the real
-   value of the paranmeter.
+   value of the parameter.
 
    The @ref action_object_read implementation can be overriden.
 
@@ -289,7 +289,7 @@ const amxc_var_t* amxd_object_get_param_value(const amxd_object_t* const object,
    protected parameters, depending on the provided access value.
 
    The default implementation of the @ref action_object_read will fetch the real
-   value of the paranmeters.
+   value of the parameters.
 
    The @ref action_object_read implementation can be overriden.
 

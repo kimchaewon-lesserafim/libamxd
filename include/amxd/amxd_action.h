@@ -96,7 +96,7 @@ extern "C"
    object (aka the template object) and its parameters. When an instance has been
    created it is possible to set specific action implementation(s) for that instance.
 
-   Invoking actions recursivly (that is invoking actions from within an action) is
+   Invoking actions recursively (that is invoking actions from within an action) is
    subject to some restrictions. As a general rule it is not possible to invoke
    actions recursively with the following exceptions:
 
@@ -141,7 +141,7 @@ extern "C"
    @return
    - amxd_status_ok if successful.
    - amxd_status_function_not_implemented if called for the wrong reason
-   - amxd_status_unknown_error if an error occured
+   - amxd_status_unknown_error if an error occurred
  */
 amxd_status_t amxd_action_param_read(amxd_object_t* object,
                                      amxd_param_t* param,
@@ -180,7 +180,7 @@ amxd_status_t amxd_action_param_read(amxd_object_t* object,
    @return
    - amxd_status_ok if successful.
    - amxd_status_function_not_implemented if called for the wrong reason
-   - amxd_status_unknown_error if an error occured
+   - amxd_status_unknown_error if an error occurred
  */
 amxd_status_t amxd_action_param_read_hidden_value(amxd_object_t* object,
                                                   amxd_param_t* param,
@@ -559,7 +559,7 @@ amxd_status_t amxd_action_param_describe(amxd_object_t* object,
    as it will be deleted from memory and removed from the data model.
 
    When adding private data to the parameter pointer, this action provides you
-   with the possiblity to do some clean-up (like deleting the private data).
+   with the possibility to do some clean-up (like deleting the private data).
 
    The default implementation is doing nothing.
 
@@ -855,7 +855,7 @@ amxd_status_t amxd_action_object_del_inst(amxd_object_t* const object,
    as it will be deleted from memory and removed from the data model.
 
    When adding private data to the object pointer, this action provides you
-   with the possiblity to do some clean-up (like deleting the private data).
+   with the possibility to do some clean-up (like deleting the private data).
 
    The default implementation is doing nothing.
 

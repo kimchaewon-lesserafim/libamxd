@@ -179,7 +179,7 @@ extern "C"
    @ingroup amxd_data_model_types
 
    @brief
-   Path format flag - set name or index of instrance objects between '[' and  ']'
+   Path format flag - set name or index of instance objects between '[' and  ']'
 
    This flag can be used in these functions:
    - @ref amxd_object_get_path
@@ -193,7 +193,7 @@ extern "C"
    @brief
    Path format flag - create path that can be used as regular expression
 
-   Using this flag will make sure that all dots are excaped.
+   Using this flag will make sure that all dots are escaped.
 
    This flag can be used in these functions:
    - @ref amxd_object_get_path
@@ -339,7 +339,7 @@ extern "C"
    Allocates memory for a new data model object and initializes the object.
 
    The following object types can be created with this function:
-   - singelton objects
+   - singleton objects
    - template objects
    - mib objects
 
@@ -389,7 +389,7 @@ amxd_status_t amxd_object_new(amxd_object_t** object,
 
    If the object was in a data model tree, it is removed from that tree.
 
-   If the object has childeren (or instances) all these are freed and removed
+   If the object has children (or instances) all these are freed and removed
    as well.
 
    @param object pointer to an object pointer.
@@ -422,8 +422,8 @@ void amxd_object_free(amxd_object_t** object);
    The name and index (if given) must be unique in the context of the template
    object - no other instance can exist with the same name or index.
 
-   The instance inherts all attributes, all parameters (except template only
-   paramters) and all functions (except template only functions) of the
+   The instance inherits all attributes, all parameters (except template only
+   parameters) and all functions (except template only functions) of the
    template object .
 
    The newly created object will have as parent the template object.
@@ -436,9 +436,9 @@ void amxd_object_free(amxd_object_t** object);
    @param name A valid object name or NULL.  The name of each object in the
                hierarchy MUST start with a letter or underscore, and subsequent
                characters MUST be letters, digits, underscores or hyphens.'
-   @param index A uinique index or 0
+   @param index A unique index or 0
    @param values A variant containing a hash table with at least all the values
-                 for key parameters. These are used to verify that the innstance
+                 for key parameters. These are used to verify that the instance
                  is unique.
 
    @return
@@ -496,7 +496,7 @@ amxd_status_t amxd_object_new_instance(amxd_object_t** object,
    @param name A valid object name or NULL.  The name of each object in the
                hierarchy MUST start with a letter or underscore, and subsequent
                characters MUST be letters, digits, underscores or hyphens.'
-   @param index A uinique index or 0
+   @param index A unique index or 0
    @param values A variant containing a hash table with at least all the values
                  for key parameters. These values will be used to set the
                  parameter values.
