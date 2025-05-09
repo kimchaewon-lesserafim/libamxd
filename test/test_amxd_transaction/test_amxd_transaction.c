@@ -189,12 +189,97 @@ static amxd_status_t amxd_action_test_add_inst(amxd_object_t* const object,
     return status;
 }
 
+static bool test_instance_is_created(amxd_object_t* const object, amxc_var_t* data) {
+    bool retval = false;
+
+    when_false(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE, exit);
+    when_null(GET_ARG(data, "index"), exit);
+    when_null(amxd_object_get_instance(object, NULL, GET_UINT32(data, "index")), exit);
+
+    retval = true;
+
+exit:
+    return retval;
+}
+
+static amxd_status_t amxd_action_test_rotate(amxd_object_t* const object,
+                                             amxd_param_t* const p,
+                                             amxd_action_t reason,
+                                             const amxc_var_t* const args,
+                                             amxc_var_t* const retval,
+                                             UNUSED void* priv) {
+    amxd_status_t status = amxd_status_unknown_error;
+    bool is_created = false;
+    uint32_t count = 0;
+    uint32_t max = 5;
+
+    when_true_status(reason != action_object_add_inst, exit, status = amxd_status_function_not_implemented);
+
+    is_created = test_instance_is_created(object, retval);
+    count = amxc_llist_size(&object->instances);
+    if(is_created) {
+        count--;
+        status = amxd_status_ok;
+    } else {
+        status = amxd_action_object_add_inst(object, p, reason, args, retval, NULL);
+    }
+
+    if((count >= max) && (status == amxd_status_ok)) {
+        amxc_llist_it_t* it = amxc_llist_get_first(&object->instances);
+        amxd_object_t* oldest = amxc_container_of(it, amxd_object_t, it);
+        amxd_object_delete(&oldest);
+    }
+
+exit:
+    return status;
+}
+
 void test_build_dm(void) {
     amxd_object_t* object = NULL;
     amxd_object_t* template = NULL;
     amxd_param_t* param = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), 0);
+
+    /*
+       %define {
+        mib MObject {
+        }
+
+        object Top1 {
+            bool Enable;
+            uint32 Length;
+            string Text;
+            %read-only string ROText;
+        }
+
+        object Top2 {
+            string TextA;
+            string TextB;
+        }
+
+        object TObject[] {
+            on action add-inst call amxd_action_test_add_inst;
+            on action del-inst call amxd_action_test_del_inst;
+            bool Sticky;
+            string Text;
+
+            object TChild {
+                on action validate call amxd_action__test_validate;
+                string Text;
+            }
+
+            object TemplateChild[] {
+            }
+        }
+
+        object TObject2[] {
+            on action add-inst call amxd_action_test_rotate;
+            string Text;
+        }
+
+       }
+     */
 
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "Top1"), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, object), 0);
@@ -231,6 +316,12 @@ void test_build_dm(void) {
     assert_int_equal(amxd_object_add_action_cb(object, action_object_validate, amxd_action_test_validate, validate), 0);
     assert_int_equal(amxd_object_new(&object, amxd_object_template, "TemplateChild"), 0);
     assert_int_equal(amxd_object_add_object(template, object), 0);
+
+    assert_int_equal(amxd_object_new(&template, amxd_object_template, "TObject2"), 0);
+    assert_int_equal(amxd_dm_add_root_object(&dm, template), 0);
+    assert_int_equal(amxd_param_new(&param, "Text", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_object_add_action_cb(template, action_object_add_inst, amxd_action_test_rotate, addinst), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_mib, "MObject"), 0);
     assert_int_equal(amxd_param_new(&param, "Extra", AMXC_VAR_ID_BOOL), 0);
@@ -817,5 +908,161 @@ void test_amxd_transaction_revert(UNUSED void** state) {
     amxd_trans_clean(&transaction);
 
     amxc_var_clean(&value);
+    test_clean_dm();
+}
+
+void test_amxd_transaction_add_instance_action_with_possible_delete(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_dm_t* dm = NULL;
+    amxd_object_t* object = NULL;
+
+    test_build_dm();
+
+    dm = test_get_dm();
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "TObject2.");
+    assert_non_null(object);
+
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    amxd_trans_select_pathf(&transaction, "TObject2.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "TObject2.1.");
+    assert_non_null(object);
+    object = amxd_dm_findf(dm, "TObject2.2.");
+    assert_non_null(object);
+    object = amxd_dm_findf(dm, "TObject2.3.");
+    assert_non_null(object);
+    object = amxd_dm_findf(dm, "TObject2.4.");
+    assert_non_null(object);
+
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    amxd_trans_select_pathf(&transaction, "TObject2.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "TObject2.1.");
+    assert_null(object);
+    object = amxd_dm_findf(dm, "TObject2.2.");
+    assert_non_null(object);
+    object = amxd_dm_findf(dm, "TObject2.3.");
+    assert_non_null(object);
+    object = amxd_dm_findf(dm, "TObject2.4.");
+    assert_non_null(object);
+    object = amxd_dm_findf(dm, "TObject2.5.");
+    assert_non_null(object);
+    object = amxd_dm_findf(dm, "TObject2.6.");
+    assert_non_null(object);
+
+    test_clean_dm();
+}
+
+void test_amxd_transaction_add_instance_action_with_delete(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_dm_t* dm = NULL;
+    amxd_object_t* object = NULL;
+
+    test_build_dm();
+
+    dm = test_get_dm();
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "TObject2.");
+    assert_non_null(object);
+
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    amxd_trans_select_pathf(&transaction, "TObject2.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "TObject2.1.");
+    assert_null(object);
+    object = amxd_dm_findf(dm, "TObject2.2.");
+    assert_non_null(object);
+    object = amxd_dm_findf(dm, "TObject2.3.");
+    assert_non_null(object);
+    object = amxd_dm_findf(dm, "TObject2.4.");
+    assert_non_null(object);
+    object = amxd_dm_findf(dm, "TObject2.5.");
+    assert_non_null(object);
+    object = amxd_dm_findf(dm, "TObject2.6.");
+    assert_non_null(object);
+
+    test_clean_dm();
+}
+
+void test_amxd_transaction_add_and_del_same_instance(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_dm_t* dm = NULL;
+    amxd_object_t* object = NULL;
+
+    test_build_dm();
+
+    dm = test_get_dm();
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "TObject2.");
+    assert_non_null(object);
+
+    assert_int_equal(amxd_trans_init(&transaction), 0);
+    amxd_trans_select_pathf(&transaction, "TObject2.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, "TObject2.");
+    amxd_trans_del_inst(&transaction, 2, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "TObject2.1.");
+    assert_non_null(object);
+    object = amxd_dm_findf(dm, "TObject2.2.");
+    assert_null(object);
+    object = amxd_dm_findf(dm, "TObject2.3.");
+    assert_non_null(object);
+
     test_clean_dm();
 }
