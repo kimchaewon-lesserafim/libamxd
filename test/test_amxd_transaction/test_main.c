@@ -78,6 +78,9 @@ int main(void) {
         cmocka_unit_test(test_amxd_transaction_can_add_mib),
         cmocka_unit_test(test_amxd_transaction_changed_event),
         cmocka_unit_test(test_amxd_transaction_revert),
+        cmocka_unit_test(test_amxd_transaction_add_instance_action_with_possible_delete),
+        cmocka_unit_test(test_amxd_transaction_add_instance_action_with_delete),
+        cmocka_unit_test(test_amxd_transaction_add_and_del_same_instance),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }
