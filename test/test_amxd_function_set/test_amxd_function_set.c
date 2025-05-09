@@ -221,12 +221,10 @@ void test_amxd_set_fails_if_unique_value_exists(UNUSED void** state) {
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(uint32_t, params, "param3", 2);
-    assert_int_not_equal(amxd_object_invoke_function(template, "_set", &args, &retval), 0);
+    assert_int_equal(amxd_object_invoke_function(template, "_set", &args, &retval), amxd_status_duplicate);
 
     amxc_var_dump(&retval, STDOUT_FILENO);
-    assert_non_null(GETP_ARG(&retval, "'Main.Template.1.'"));
-
-    assert_int_equal(amxc_var_type_of(&retval), AMXC_VAR_ID_HTABLE);
+    assert_null(GETP_ARG(&retval, "'Main.Template.1.'"));
 
     amxc_var_clean(&retval);
     amxc_var_clean(&args);

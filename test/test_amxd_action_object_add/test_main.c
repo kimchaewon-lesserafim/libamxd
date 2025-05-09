@@ -68,6 +68,8 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_instance_add_fails_when_creating_instance_with_default_value_for_unique_parameter_twice, test_amxd_object_add_setup, test_amxd_object_add_teardown),
         cmocka_unit_test_setup_teardown(test_instance_add_fails_when_max_instances_reached_with_param_ref, test_amxd_object_add_setup, test_amxd_object_add_teardown),
         cmocka_unit_test_setup_teardown(test_instance_index_overflow, test_amxd_object_add_setup, test_amxd_object_add_teardown),
+        cmocka_unit_test_setup_teardown(test_instance_set_default_key, test_amxd_object_add_setup, test_amxd_object_add_teardown),
+        cmocka_unit_test_setup_teardown(test_instance_keys_with_write_handler, test_amxd_object_add_setup, test_amxd_object_add_teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }
