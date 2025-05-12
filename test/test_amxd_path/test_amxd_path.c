@@ -715,3 +715,32 @@ void test_cannot_get_invalid_parameter_path(UNUSED void** state) {
 
     amxd_path_clean(&path);
 }
+
+void test_get_path_at(UNUSED void** state) {
+    amxd_path_t path;
+    const char* input_path = "Device.Bridging.Bridge.1.Name";
+    char* result = NULL;
+
+    amxd_path_init(&path, input_path);
+    result = amxd_path_get_at(&path, 0);
+    assert_string_equal(result, "Device.");
+    free(result);
+
+    result = amxd_path_get_at(&path, 1);
+    assert_string_equal(result, "Bridging.");
+    free(result);
+
+    result = amxd_path_get_at(&path, 2);
+    assert_string_equal(result, "Bridge.");
+    free(result);
+
+    result = amxd_path_get_at(&path, 3);
+    assert_string_equal(result, "1.");
+    free(result);
+
+    assert_null(amxd_path_get_at(&path, 4));
+    assert_null(amxd_path_get_at(&path, 999));
+    assert_null(amxd_path_get_at(NULL, 0));
+
+    amxd_path_clean(&path);
+}

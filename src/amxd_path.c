@@ -52,6 +52,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -827,5 +831,19 @@ char* amxd_path_get_param_path(amxd_path_t* path) {
 
 exit:
     amxc_string_clean(&param_path);
+    return result;
+}
+
+char* amxd_path_get_at(const amxd_path_t* const path, const unsigned int depth) {
+    char* result = NULL;
+    const char* tmp = NULL;
+
+    when_null(path, exit);
+
+    tmp = GETI_CHAR(&path->parts, depth);
+    when_str_empty(tmp, exit);
+    result = strdup(tmp);
+
+exit:
     return result;
 }
