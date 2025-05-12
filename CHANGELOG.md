@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.7.14 - 2025-05-12(13:04:56 +0000)
+
+### Other
+
+- Memory leak in amxd_build_key_expr_string
+
 ## Release v6.7.13 - 2025-05-09(13:21:25 +0000)
 
 ### Other

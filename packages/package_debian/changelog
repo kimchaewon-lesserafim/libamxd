@@ -1,3 +1,9 @@
+libamxd (6.7.14) unstable; urgency=medium
+
+  * Memory leak in amxd_build_key_expr_string
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 12 May 2025 13:04:57 +0000
+
 libamxd (6.7.13) unstable; urgency=medium
 
   * [dmext] max instances crashes
