@@ -116,14 +116,13 @@ static amxd_status_t amxd_build_key_expr_string(amxc_var_t* const templ_params,
             amxc_string_prependf(str_expr, "%s==\"%s\"%s", name, value, unique_lop);
             unique_lop = "||";
         } else {
-            if(!amxc_var_constcast(bool, GET_FIELD(param, "attributes.key"))) {
-                continue;
+            if(amxc_var_constcast(bool, GET_FIELD(param, "attributes.key"))) {
+                if((key_lop[0] == '(') && (unique_lop[0] == '|')) {
+                    key_lop = "||(";
+                }
+                amxc_string_appendf(str_expr, "%s%s==\"%s\"", key_lop, name, value);
+                key_lop = "&&";
             }
-            if((key_lop[0] == '(') && (unique_lop[0] == '|')) {
-                key_lop = "||(";
-            }
-            amxc_string_appendf(str_expr, "%s%s==\"%s\"", key_lop, name, value);
-            key_lop = "&&";
         }
         free(value);
     }
