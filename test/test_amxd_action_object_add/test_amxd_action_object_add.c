@@ -78,6 +78,18 @@
 #include <amxc/amxc_macros.h>
 static amxd_dm_t dm;
 
+static amxd_status_t amxd_test_action_object_describe(amxd_object_t* object,
+                                                      amxd_param_t* param,
+                                                      amxd_action_t reason,
+                                                      const amxc_var_t* const args,
+                                                      amxc_var_t* const retval,
+                                                      void* priv) {
+    amxc_var_t* attrs = GET_ARG(args, "attributes");
+    amxc_var_delete(&attrs);
+
+    return amxd_action_object_describe(object, param, reason, args, retval, priv);
+}
+
 static amxd_status_t test_cleanup_data(amxd_object_t* const object,
                                        amxd_param_t* const param,
                                        amxd_action_t reason,
@@ -129,6 +141,18 @@ static amxd_object_t* test_build_dm(void) {
     amxc_var_set(cstring_t, max_param, "MyRoot.Max");
 
     assert_int_equal(amxd_dm_init(&dm), 0);
+
+    assert_int_equal(amxd_object_new(&template, amxd_object_template, "MyTemplate3"), 0);
+    amxd_object_add_action_cb(template, action_object_describe, amxd_test_action_object_describe, NULL);
+    assert_int_equal(amxd_dm_add_root_object(&dm, template), 0);
+    assert_int_equal(amxd_param_new(&param, "key1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_param_new(&param, "key2", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_param_new(&param, "Text", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "MyRoot"), 0);
     assert_int_equal(amxd_param_new(&param, "Max", AMXC_VAR_ID_UINT32), 0);
@@ -307,6 +331,17 @@ void test_amxd_object_add(void** state) {
     amxc_var_add_key(bool, &args, "set_read_only", false);
     amxc_var_clean(&retval);
     assert_int_not_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
+    instance = amxd_object_get_instance(template, "MyTestInst3", 0);
+    assert_ptr_equal(instance, NULL);
+
+    template = amxd_dm_findf(&dm, "MyTemplate3.");
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "key1", "text-key1");
+    amxc_var_add_key(cstring_t, params, "key2", "text-key2");
+    amxc_var_add_key(cstring_t, params, "Text", "text");
+    amxc_var_clean(&retval);
+    assert_int_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
     instance = amxd_object_get_instance(template, "MyTestInst3", 0);
     assert_ptr_equal(instance, NULL);
 

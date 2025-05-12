@@ -431,8 +431,13 @@ void test_can_build_key_expression(UNUSED void** state) {
     amxc_var_set_type(&key_params, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &key_params, "Param1", "test");
     amxc_var_add_key(cstring_t, &key_params, "ParamExtra", "test");
+    amxc_var_add_key(bool, &key_params, "Param2", false);
+    amxc_var_add_key(uint32_t, &key_params, "Param3", 101);
     assert_int_equal(amxd_object_new_key_expr(object, &expr, &key_params), 0);
     assert_ptr_not_equal(expr, NULL);
+    printf("Key expression = %s\n", expr->expression);
+    fflush(stdout);
+    assert_string_equal(expr->expression, "(ParamExtra==\"test\"&&Param1==\"test\")");
     assert_false(amxd_object_has_matching_instances(object, expr));
 
     amxp_expr_delete(&expr);
@@ -443,6 +448,9 @@ void test_can_build_key_expression(UNUSED void** state) {
     amxc_var_add_key(cstring_t, &key_params, "ParamExtra", "TheKeyValue");
     assert_int_equal(amxd_object_new_key_expr(object, &expr, &key_params), 0);
     assert_ptr_not_equal(expr, NULL);
+    printf("Key expression = %s\n", expr->expression);
+    fflush(stdout);
+    assert_string_equal(expr->expression, "(ParamExtra==\"TheKeyValue\"&&Param1==\"TheKeyValue\")");
     assert_true(amxd_object_has_matching_instances(object, expr));
 
     amxp_expr_delete(&expr);
