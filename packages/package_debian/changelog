@@ -1,3 +1,9 @@
+libamxd (6.8.0) unstable; urgency=medium
+
+  * [libamxd] Add function to get part of path at certain index
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 13 May 2025 08:47:02 +0000
+
 libamxd (6.7.14) unstable; urgency=medium
 
   * Memory leak in amxd_build_key_expr_string
