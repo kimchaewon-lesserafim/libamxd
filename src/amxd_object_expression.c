@@ -110,11 +110,13 @@ static amxd_status_t amxd_build_key_expr_string(amxc_var_t* const templ_params,
         value = amxd_key_expr_get_value(param, data, name);
         when_null_status(value, exit, status = amxd_status_missing_key);
         if(amxc_var_constcast(bool, GET_FIELD(param, "attributes.unique"))) {
-            if((unique_lop[0] == ')') && (key_lop[0] == '&')) {
-                unique_lop = ")||";
+            if(amxc_var_constcast(bool, GET_FIELD(param, "attributes.key")) || (*value != 0)) {
+                if((unique_lop[0] == ')') && (key_lop[0] == '&')) {
+                    unique_lop = ")||";
+                }
+                amxc_string_prependf(str_expr, "%s==\"%s\"%s", name, value, unique_lop);
+                unique_lop = "||";
             }
-            amxc_string_prependf(str_expr, "%s==\"%s\"%s", name, value, unique_lop);
-            unique_lop = "||";
         } else {
             if(amxc_var_constcast(bool, GET_FIELD(param, "attributes.key"))) {
                 if((key_lop[0] == '(') && (unique_lop[0] == '|')) {
