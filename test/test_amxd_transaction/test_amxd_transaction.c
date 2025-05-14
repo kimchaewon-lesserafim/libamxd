@@ -275,7 +275,7 @@ void test_build_dm(void) {
 
         object TObject2[] {
             on action add-inst call amxd_action_test_rotate;
-            string Text;
+            %unique string Text;
         }
 
        }
@@ -320,6 +320,7 @@ void test_build_dm(void) {
     assert_int_equal(amxd_object_new(&template, amxd_object_template, "TObject2"), 0);
     assert_int_equal(amxd_dm_add_root_object(&dm, template), 0);
     assert_int_equal(amxd_param_new(&param, "Text", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_unique, true), 0);
     assert_int_equal(amxd_object_add_param(template, param), 0);
     assert_int_equal(amxd_object_add_action_cb(template, action_object_add_inst, amxd_action_test_rotate, addinst), 0);
 
