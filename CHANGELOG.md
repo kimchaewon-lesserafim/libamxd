@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v6.8.1 - 2025-05-14(07:40:45 +0000)
+
+### Other
+
+- [hosts] tr181-hosts unit tests fail due to libamxd v6.7.11
+
 ## Release v6.8.0 - 2025-05-13(08:47:01 +0000)
 
 ### Other
