@@ -1,3 +1,9 @@
+libamxd (6.8.2) unstable; urgency=medium
+
+  * Key parameters can be modified after they are verified
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 22 May 2025 07:42:26 +0000
+
 libamxd (6.8.1) unstable; urgency=medium
 
   * [hosts] tr181-hosts unit tests fail due to libamxd v6.7.11
