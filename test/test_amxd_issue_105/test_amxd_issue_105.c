@@ -98,6 +98,8 @@ int test_amxd_setup(UNUSED void** state) {
     amxd_param_set_attr(param, amxd_pattr_key, true);
     amxd_param_set_attr(param, amxd_pattr_unique, true);
     amxd_param_add_action_cb(param, action_param_validate, amxd_action_param_check_minimum, &validation_data);
+    // set a valid value in the multi-instance object
+    amxc_var_set(cstring_t, &param->value, "00000");
     assert_int_equal(amxd_object_add_param(template, param), 0);
 
     assert_int_equal(amxd_param_new(&param, "OtherParameter", AMXC_VAR_ID_CSTRING), 0);
