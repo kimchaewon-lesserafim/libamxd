@@ -1,3 +1,9 @@
+libamxd (6.8.3) unstable; urgency=medium
+
+  * tr181-bridging: The port state does not match the port state in NetDev.Link.<port>.
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 10 Jun 2025 09:20:03 +0000
+
 libamxd (6.8.2) unstable; urgency=medium
 
   * Key parameters can be modified after they are verified
