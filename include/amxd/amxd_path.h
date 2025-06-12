@@ -627,6 +627,26 @@ bool amxd_path_is_instance_path(const amxd_path_t* const path);
  */
 char* amxd_path_get_param_path(amxd_path_t* path);
 
+/**
+   @ingroup amxd_path
+   @brief
+   Get the part of the path at a certain depth
+
+   @note
+   Depth start from 0 and this function will only return parts of the object,
+   not the (optional) parameter.
+
+   @note
+   The returned string must be freed when not needed anymore.
+
+   @param path amxd_path_t struct containing a data model path
+   @param depth the depth to retrieve the part of the path from
+
+   @return
+   The requested part of the path in case of success, NULL otherwise
+ */
+char* amxd_path_get_at(const amxd_path_t* const path, const unsigned int depth);
+
 #ifdef __cplusplus
 }
 #endif

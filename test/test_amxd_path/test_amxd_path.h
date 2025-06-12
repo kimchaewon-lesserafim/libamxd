@@ -79,5 +79,6 @@ void test_can_parse_reference_path(void** state);
 void test_can_get_index_of_reference(void** state);
 void test_can_get_full_parameter_path(void** state);
 void test_cannot_get_invalid_parameter_path(void** state);
+void test_get_path_at(void** state);
 
 #endif // __TEST_AMXD_PATH_H__
