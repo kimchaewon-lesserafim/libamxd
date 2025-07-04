@@ -112,10 +112,10 @@ extern "C"
  */
 #define amxd_object_for_each(type, it, object) \
     for(amxc_llist_it_t* it = amxd_object_first_ ## type(object), \
-        * _next = amxc_llist_it_get_next(it); \
+        * _next##it = amxc_llist_it_get_next(it); \
         it; \
-        it = _next, \
-        _next = amxc_llist_it_get_next(it))
+        it = _next##it, \
+        _next##it = amxc_llist_it_get_next(it))
 
 
 /**
