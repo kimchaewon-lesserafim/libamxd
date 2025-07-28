@@ -67,16 +67,13 @@ typedef struct _get_supported_args {
     bool params;
     bool events;
     bool first_lvl;
+    bool key_sets;
     amxc_var_t* ret;
     amxd_dm_access_t access;
 } get_supported_args_t;
 
 PRIVATE
 void amxd_object_free_func_it(amxc_llist_it_t* it);
-
-PRIVATE
-const char* amxd_object_template_get_alias(amxc_var_t* templ_params,
-                                           amxc_var_t* values);
 
 PRIVATE
 amxd_status_t amxd_object_init(amxd_object_t* const object,
@@ -138,6 +135,12 @@ PRIVATE
 amxd_status_t amxd_object_build_key_expr(amxc_var_t* const templ_params,
                                          amxp_expr_t** expr,
                                          const amxc_htable_t* const data);
+
+PRIVATE
+amxd_status_t amxd_action_set_verify_keys(amxd_object_t* object,
+                                          const amxc_var_t* args,
+                                          bool* key_changed,
+                                          bool verify);
 
 #ifdef __cplusplus
 }

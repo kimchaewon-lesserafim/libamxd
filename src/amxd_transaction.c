@@ -457,6 +457,11 @@ static amxd_status_t amxd_trans_validate_objects(amxd_trans_t* trans,
     amxc_llist_for_each(it, (&trans->validate)) {
         validate_t* val = amxc_llist_it_get_data(it, validate_t, it);
         int32_t depth = val->reason != action_object_write ? INT32_MAX : 0;
+        val->object = amxd_dm_findf(dm, "%s", val->path);
+        if(val->object == NULL) {
+            amxc_llist_it_clean(it, amxd_trans_free_validate_it);
+            continue;
+        }
         if(val->reason != action_object_del_inst) {
             status = amxd_object_validate(val->object, depth);
             if(status != amxd_status_ok) {

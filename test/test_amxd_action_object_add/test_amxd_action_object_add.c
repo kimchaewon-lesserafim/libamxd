@@ -78,6 +78,22 @@
 #include <amxc/amxc_macros.h>
 static amxd_dm_t dm;
 
+static amxd_status_t amxd_test_action_object_describe(amxd_object_t* object,
+                                                      amxd_param_t* param,
+                                                      amxd_action_t reason,
+                                                      const amxc_var_t* const args,
+                                                      amxc_var_t* const retval,
+                                                      void* priv) {
+    amxc_var_t* attrs = GET_ARG(args, "attributes");
+    amxc_var_delete(&attrs);
+
+    return amxd_action_object_describe(object, param, reason, args, retval, priv);
+}
+
+static int is_dot(int c) {
+    return (c == '.') ? 1 : 0;
+}
+
 static amxd_status_t test_cleanup_data(amxd_object_t* const object,
                                        amxd_param_t* const param,
                                        amxd_action_t reason,
@@ -113,6 +129,52 @@ exit:
     return status;
 }
 
+static amxd_status_t test_update_key_value(amxd_object_t* object,
+                                           amxd_param_t* param,
+                                           amxd_action_t reason,
+                                           const amxc_var_t* const args,
+                                           amxc_var_t* const retval,
+                                           void* priv) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t paths;
+    amxc_string_t stripped_path;
+
+    amxc_string_init(&stripped_path, 0);
+    amxc_var_init(&paths);
+
+    when_null(param, exit);
+    when_true_status(reason != action_param_write, exit, status = amxd_status_function_not_implemented);
+
+    // convert string to list of strings
+    amxc_var_convert(&paths, args, AMXC_VAR_ID_CSV_STRING);
+    amxc_var_cast(&paths, AMXC_VAR_ID_LIST);
+
+    amxc_var_for_each(path, &paths) {
+        amxc_string_setf(&stripped_path, "%s", amxc_var_constcast(cstring_t, path));
+        amxc_string_trimr(&stripped_path, is_dot);
+        amxc_var_set(cstring_t, path, amxc_string_get(&stripped_path, 0));
+    }
+
+    // convert back to string, to be able to store it in the data model
+    amxc_var_cast(&paths, AMXC_VAR_ID_CSV_STRING);
+
+    status = amxd_action_param_write(object, param, reason, &paths, retval, priv);
+    when_failed(status, exit);
+
+    // This write action handler can remove the trailing dot from a ref path.
+    // To make clear what was written, the transformed data is stored back in
+    // the incoming argument. To be able to do that the const must be casted
+    // away. This is in general not a good thing to do, but it is safe to
+    // change the value of a amxc_var_t, the only side effect here is that all
+    // next write handlers get the new value.
+    amxc_var_convert((amxc_var_t*) args, &paths, amxc_var_type_of(args));
+
+exit:
+    amxc_string_clean(&stripped_path);
+    amxc_var_clean(&paths);
+    return status;
+}
+
 static amxd_object_t* test_build_dm(void) {
     amxd_object_t* object = NULL;
     amxd_object_t* template = NULL;
@@ -129,6 +191,59 @@ static amxd_object_t* test_build_dm(void) {
     amxc_var_set(cstring_t, max_param, "MyRoot.Max");
 
     assert_int_equal(amxd_dm_init(&dm), 0);
+
+    /*
+       object MyRoot {
+       uint32 Max;
+
+       object MyTemplate[] {
+        on action add-inst call amxd_action_object_add_inst 3;
+        on action destroy call test_cleanup_data;
+        uint32 param {
+           on action validate call amxd_action_param_check_minimum  10;
+           on action destroy call test_cleanup_data;
+        }
+        %unique uint32 uparam;
+       }
+
+       object MyTemplate2[] {
+        on action add-inst call amxd_action_object_add_inst "MyRoot.Max";
+        on action destroy call test_cleanup_data;
+       }
+       }
+
+       object MyTemplate3[] {
+       %key string key1;
+       %key string key2;
+       string Text;
+       }
+
+       object parent[] {
+       //on action add-inst call amxd_action_object_assign_default_keys { SomeKey = "Auto-{i}-Key" }
+       %template string templ_param;
+       bool inst_param;
+       %template %instance uint32 param;
+       %write-once %unqiue %key string SomeKey;
+
+       object child {
+        %private string child_param;
+        bool child_param2;
+        uint64 child_param3;
+       }
+       }
+     */
+
+    assert_int_equal(amxd_object_new(&template, amxd_object_template, "MyTemplate3"), 0);
+    amxd_object_add_action_cb(template, action_object_describe, amxd_test_action_object_describe, NULL);
+    assert_int_equal(amxd_dm_add_root_object(&dm, template), 0);
+    assert_int_equal(amxd_param_new(&param, "key1", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_param_new(&param, "key2", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_param_set_attr(param, amxd_pattr_key, true), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+    assert_int_equal(amxd_param_new(&param, "Text", AMXC_VAR_ID_CSTRING), 0);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
 
     assert_int_equal(amxd_object_new(&object, amxd_object_singleton, "MyRoot"), 0);
     assert_int_equal(amxd_param_new(&param, "Max", AMXC_VAR_ID_UINT32), 0);
@@ -202,7 +317,19 @@ exit:
     return status;
 }
 
-void test_amxd_object_add(UNUSED void** state) {
+int test_amxd_object_add_setup(void** state) {
+    *state = test_build_dm();
+
+    return 0;
+}
+
+int test_amxd_object_add_teardown(UNUSED void** state) {
+    amxd_dm_clean(&dm);
+
+    return 0;
+}
+
+void test_amxd_object_add(void** state) {
     amxd_object_t* template = NULL;
     amxd_object_t* instance = NULL;
     amxc_var_t retval;
@@ -212,7 +339,7 @@ void test_amxd_object_add(UNUSED void** state) {
     amxc_var_init(&args);
     amxc_var_init(&retval);
 
-    template = test_build_dm();
+    template = (amxd_object_t*) (*state);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
@@ -298,16 +425,26 @@ void test_amxd_object_add(UNUSED void** state) {
     instance = amxd_object_get_instance(template, "MyTestInst3", 0);
     assert_ptr_equal(instance, NULL);
 
+    template = amxd_dm_findf(&dm, "MyTemplate3.");
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(cstring_t, params, "key1", "text-key1");
+    amxc_var_add_key(cstring_t, params, "key2", "text-key2");
+    amxc_var_add_key(cstring_t, params, "Text", "text");
+    amxc_var_clean(&retval);
+    assert_int_equal(amxd_action_object_add_inst(template, NULL, action_object_add_inst, &args, &retval, NULL), 0);
+    instance = amxd_object_get_instance(template, "MyTestInst3", 0);
+    assert_ptr_equal(instance, NULL);
+
     amxc_var_clean(&args);
     amxc_var_clean(&retval);
-    amxd_dm_clean(&dm);
 }
 
-void test_does_not_segfault_when_add_inst_action_is_misbehaving(UNUSED void** state) {
+void test_does_not_segfault_when_add_inst_action_is_misbehaving(void** state) {
     amxd_object_t* template = NULL;
     amxd_trans_t transaction;
 
-    template = test_build_dm();
+    template = (amxd_object_t*) (*state);
     amxd_object_add_action_cb(template, action_object_add_inst, misbehaving_add_instance_action, NULL);
 
     amxd_trans_init(&transaction);
@@ -316,14 +453,11 @@ void test_does_not_segfault_when_add_inst_action_is_misbehaving(UNUSED void** st
     assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
 
     amxd_trans_clean(&transaction);
-    amxd_dm_clean(&dm);
 }
 
 void test_instance_add_fails_when_invalid_values_provided(UNUSED void** state) {
     amxd_trans_t transaction;
     amxd_object_t* object = NULL;
-
-    test_build_dm();
 
     amxd_trans_init(&transaction);
     amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate");
@@ -365,13 +499,10 @@ void test_instance_add_fails_when_invalid_values_provided(UNUSED void** state) {
     assert_null(object);
 
     amxd_trans_clean(&transaction);
-    amxd_dm_clean(&dm);
 }
 
 void test_instance_add_fails_when_max_instances_reached(UNUSED void** state) {
     amxd_trans_t transaction;
-
-    test_build_dm();
 
     amxd_trans_init(&transaction);
     amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate");
@@ -393,13 +524,23 @@ void test_instance_add_fails_when_max_instances_reached(UNUSED void** state) {
     assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
 
     amxd_trans_clean(&transaction);
-    amxd_dm_clean(&dm);
+}
+
+void test_instance_add_fails_when_creating_instance_with_default_value_for_unique_parameter_twice(UNUSED void** state) {
+    amxd_trans_t transaction;
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_select_pathf(&transaction, ".^");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), amxd_status_duplicate);
+
+    amxd_trans_clean(&transaction);
 }
 
 void test_instance_add_fails_when_max_instances_reached_with_param_ref(UNUSED void** state) {
     amxd_trans_t transaction;
-
-    test_build_dm();
 
     amxd_trans_init(&transaction);
     amxd_trans_select_pathf(&transaction, "MyRoot.MyTemplate2");
@@ -415,14 +556,11 @@ void test_instance_add_fails_when_max_instances_reached_with_param_ref(UNUSED vo
     assert_int_not_equal(amxd_trans_apply(&transaction, &dm), 0);
 
     amxd_trans_clean(&transaction);
-    amxd_dm_clean(&dm);
 }
 
 void test_instance_index_overflow(UNUSED void** state) {
     amxd_trans_t transaction;
     amxd_object_t* instance = 0;
-
-    test_build_dm();
 
     amxd_trans_init(&transaction);
     amxd_trans_select_pathf(&transaction, "MyRoot.");
@@ -452,5 +590,96 @@ void test_instance_index_overflow(UNUSED void** state) {
     assert_non_null(instance);
 
     amxd_trans_clean(&transaction);
-    amxd_dm_clean(&dm);
+}
+
+void test_instance_set_default_key(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* template = NULL;
+    amxd_param_t* param = NULL;
+
+    uint32_t index = 5;
+    amxc_var_t* def_key = NULL;
+    amxc_var_new(&def_key);
+    amxc_var_set_type(def_key, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, def_key, "SomeKey", "Auto-{i}-Key");
+
+    template = (amxd_object_t*) (*state);
+
+    //  add an unique key parameter to parent template object
+    amxd_object_add_action_cb(template, action_object_add_inst, amxd_action_object_assign_default_keys, (void*) def_key);
+    amxd_object_add_action_cb(template, action_object_destroy, test_cleanup_data, (void*) def_key);
+    assert_int_equal(amxd_param_new(&param, "SomeKey", AMXC_VAR_ID_CSTRING), 0);
+    amxd_param_set_attr(param, amxd_pattr_unique, true);
+    amxd_param_set_attr(param, amxd_pattr_key, true);
+    amxd_param_set_attr(param, amxd_pattr_write_once, true);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+
+    // Create an instance
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "parent.");
+    amxd_trans_add_inst(&transaction, index, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    amxd_trans_clean(&transaction);
+
+    // And retrieve it using the unique key
+    instance = amxd_dm_findf(&dm, "parent.[SomeKey=='Auto-%d-Key'].", index);
+    assert_non_null(instance);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "parent.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    amxd_trans_clean(&transaction);
+
+    instance = amxd_dm_findf(&dm, "parent.[SomeKey=='Auto-%d-Key'].", index + 1);
+    assert_non_null(instance);
+}
+
+void test_instance_keys_with_write_handler(UNUSED void** state) {
+    amxd_trans_t transaction;
+    amxd_object_t* instance = NULL;
+    amxd_object_t* template = NULL;
+    amxd_param_t* param = NULL;
+
+    template = (amxd_object_t*) (*state);
+
+    //  add an unique key parameter to parent template object with write handler
+    assert_int_equal(amxd_param_new(&param, "SomeKey", AMXC_VAR_ID_CSTRING), 0);
+    amxd_param_add_action_cb(param, action_param_write, test_update_key_value, NULL);
+    amxd_param_set_attr(param, amxd_pattr_unique, true);
+    amxd_param_set_attr(param, amxd_pattr_key, true);
+    assert_int_equal(amxd_object_add_param(template, param), 0);
+
+    // Create an instance
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "parent.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_set_value(cstring_t, &transaction, "SomeKey", "Device.Firewall.Service.1");
+    amxd_trans_select_pathf(&transaction, "parent.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    amxd_trans_set_value(cstring_t, &transaction, "SomeKey", "Device.Firewall.Service.2");
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    amxd_trans_clean(&transaction);
+
+    // And retrieve it using the unique key
+    instance = amxd_dm_findf(&dm, "parent.[SomeKey=='Device.Firewall.Service.1'].");
+    assert_non_null(instance);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "parent.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    // The write handler of the parameter will strip of the trailing dot, and will cause
+    // a duplicate key
+    amxd_trans_set_value(cstring_t, &transaction, "SomeKey", "Device.Firewall.Service.1.");
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), amxd_status_duplicate);
+    amxd_trans_clean(&transaction);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "parent.2.");
+    // The write handler of the parameter will strip of the trailing dot, and will cause
+    // a duplicate key
+    amxd_trans_set_value(cstring_t, &transaction, "SomeKey", "Device.Firewall.Service.1.");
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), amxd_status_duplicate);
+    amxd_trans_clean(&transaction);
 }

@@ -109,25 +109,6 @@ static void amxd_action_add_inst_build_retval(amxd_object_t* instance,
     free(object);
 }
 
-static amxd_status_t amxd_instance_validate_keys(amxd_object_t* instance) {
-    amxd_status_t status = amxd_status_ok;
-
-    amxd_object_for_each(parameter, it, instance) {
-        amxd_param_t* param = amxc_container_of(it, amxd_param_t, it);
-        if(IS_BIT_SET(amxd_param_get_attrs(param), amxd_pattr_key)) {
-            amxc_var_t value;
-            amxc_var_init(&value);
-            amxd_param_get_value(param, &value);
-            status = amxd_param_validate(param, &value);
-            amxc_var_clean(&value);
-            when_failed(status, exit);
-        }
-    }
-
-exit:
-    return status;
-}
-
 static amxd_status_t amxd_action_add_inst(amxd_object_t* const templ,
                                           const char* name,
                                           uint32_t index,
@@ -139,6 +120,7 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t* const templ,
     amxc_var_t templ_params;
     amxd_object_t* instance = NULL;
     amxp_expr_t* expr = NULL;
+    bool key_changed = true;
 
     amxc_var_init(&templ_params);
     when_true_status(amxd_object_get_type(templ) != amxd_object_template,
@@ -162,7 +144,7 @@ static amxd_status_t amxd_action_add_inst(amxd_object_t* const templ,
         goto exit;
     }
 
-    status = amxd_instance_validate_keys(instance);
+    status = amxd_action_set_verify_keys(instance, NULL, &key_changed, true);
     if(status != amxd_status_ok) {
         amxd_object_delete(&instance);
         goto exit;
@@ -265,13 +247,6 @@ amxd_status_t amxd_action_object_assign_default_keys(amxd_object_t* object,
     // If there is no index in the args or retval, take the next index
     uint32_t new_index = index == 0 ? (object->last_index + 1) : index;
     amxc_string_t index_str;
-
-    amxc_string_init(&index_str, 0);
-    amxc_string_setf(&index_str, "%d", new_index);
-
-    when_true_status(reason != action_object_add_inst,
-                     exit,
-                     status = amxd_status_function_not_implemented);
 
     amxc_string_init(&index_str, 0);
     amxc_string_setf(&index_str, "%d", new_index);

@@ -84,19 +84,33 @@ static void amxd_describe_object_usp(amxc_var_t* object_data,
 }
 
 static void amxd_describe_param_usp(amxc_var_t* param_data,
-                                    amxc_var_t* retval) {
+                                    amxc_var_t* retval,
+                                    amxc_var_t* keysets) {
     amxc_var_t* attrs = GET_ARG(param_data, "attributes");
     amxc_var_t* name = GET_ARG(param_data, "name");
     uint32_t param_type = GET_UINT32(param_data, "type_id");
 
-    amxc_var_set_key(retval, "param_name", name, AMXC_VAR_FLAG_DEFAULT);
-    if(GET_BOOL(attrs, "read-only")) {
-        amxc_var_add_key(uint32_t, retval, "access", 0);
-    } else {
-        amxc_var_add_key(uint32_t, retval, "access", 1);
+    if(retval != NULL) {
+        amxc_var_set_key(retval, "param_name", name, AMXC_VAR_FLAG_DEFAULT);
+        if(GET_BOOL(attrs, "read-only")) {
+            amxc_var_add_key(uint32_t, retval, "access", 0);
+        } else {
+            amxc_var_add_key(uint32_t, retval, "access", 1);
+        }
+        amxc_var_add_key(uint32_t, retval, "type", param_type);
+        amxc_var_add_key(uint32_t, retval, "value_change", GET_BOOL(attrs, "volatile")? 2:1);
     }
-    amxc_var_add_key(uint32_t, retval, "type", param_type);
-    amxc_var_add_key(uint32_t, retval, "value_change", GET_BOOL(attrs, "volatile")? 2:1);
+    if(keysets != NULL) {
+        amxc_var_t* combined = GETI_ARG(keysets, 0);
+        if(GET_BOOL(attrs, "key")) {
+            if(GET_BOOL(attrs, "unique")) {
+                amxc_var_t* keyset = amxc_var_add(amxc_llist_t, keysets, NULL);
+                amxc_var_add(cstring_t, keyset, GET_CHAR(name, NULL));
+            } else {
+                amxc_var_add(cstring_t, combined, GET_CHAR(name, NULL));
+            }
+        }
+    }
 
     amxc_var_delete(&attrs);
 }
@@ -134,7 +148,7 @@ static void amxd_get_supported_add_data(amxd_object_t* const object,
 
     amxc_var_init(&object_data);
     flags = AMXD_TEMPLATE_INFO;
-    if(sup->params) {
+    if(sup->params || sup->key_sets) {
         flags |= AMXD_OBJECT_PARAM;
     }
     if(sup->functions) {
@@ -146,13 +160,27 @@ static void amxd_get_supported_add_data(amxd_object_t* const object,
     amxd_object_describe(object, &object_data, flags, sup->access);
 
     amxd_describe_object_usp(&object_data, data);
-    if(sup->params) {
+    if(sup->params || sup->key_sets) {
         const amxc_var_t* params = GET_ARG(&object_data, "parameters");
-        amxc_var_t* usp_params
-            = amxc_var_add_key(amxc_llist_t, data, "supported_params", NULL);
+        amxc_var_t* usp_params = NULL;
+        amxc_var_t* keysets = NULL;
+        amxc_var_t* combined = NULL;
+
+        if(sup->params) {
+            usp_params = amxc_var_add_key(amxc_llist_t, data, "supported_params", NULL);
+        }
+        if(sup->key_sets) {
+            keysets = amxc_var_add_key(amxc_llist_t, data, "key_sets", NULL);
+            combined = amxc_var_add(amxc_llist_t, keysets, NULL);
+        }
+
         amxc_var_for_each(param, params) {
             amxc_var_t* usp_param = amxc_var_add(amxc_htable_t, usp_params, NULL);
-            amxd_describe_param_usp(param, usp_param);
+            amxd_describe_param_usp(param, usp_param, keysets);
+        }
+
+        if(amxc_llist_is_empty(amxc_var_constcast(amxc_llist_t, combined))) {
+            amxc_var_delete(&combined);
         }
     }
 
@@ -241,6 +269,7 @@ amxd_status_t amxd_object_func_get_supported(amxd_object_t* object,
     sup.params = GET_BOOL(args, "parameters");
     sup.events = GET_BOOL(args, "events");
     sup.first_lvl = GET_BOOL(args, "first_level_only");
+    sup.key_sets = GET_BOOL(args, "keysets");
     sup.access = (amxd_dm_access_t) GET_UINT32(args, "access");
     sup.ret = ret;
 

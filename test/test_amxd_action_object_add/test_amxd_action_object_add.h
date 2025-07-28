@@ -55,11 +55,17 @@
 #ifndef __TEST_AMXD_ACTION_OBJECT_ADD_H__
 #define __TEST_AMXD_ACTION_OBJECT_ADD_H__
 
+int test_amxd_object_add_setup(void** state);
+int test_amxd_object_add_teardown(void** state);
+
 void test_amxd_object_add(void** state);
 void test_does_not_segfault_when_add_inst_action_is_misbehaving(void** state);
 void test_instance_add_fails_when_invalid_values_provided(void** state);
 void test_instance_add_fails_when_max_instances_reached(void** state);
+void test_instance_add_fails_when_creating_instance_with_default_value_for_unique_parameter_twice(void** state);
 void test_instance_add_fails_when_max_instances_reached_with_param_ref(void** state);
 void test_instance_index_overflow(void** state);
+void test_instance_set_default_key(void** state);
+void test_instance_keys_with_write_handler(void** state);
 
 #endif // __TEST_AMXD_ACTION_OBJECT_ADD_H__

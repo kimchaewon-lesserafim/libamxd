@@ -75,13 +75,13 @@ extern "C"
    A transaction is a sequence of actions that needs to be performed on
    one or more objects.
 
-   The squence of actions (transaction) can be considered as an atomic operation.
+   The sequence of actions (transaction) can be considered as an atomic operation.
    Either all actions succeed or none is applied.
 
    Typically an object is selected to work on with @ref amxd_trans_select_pathf
    or @ref amxd_trans_select_object, and the a set of actions is added.
 
-   Adding action to a transaction have no effect immediatly. The actions are
+   Adding action to a transaction have no effect immediately. The actions are
    executed as soon as @ref amxd_trans_apply is called.
 
    When @ref amxd_trans_apply fails no changes are done.
@@ -136,7 +136,7 @@ typedef struct _amxd_transaction {
    This helper macro sets a value, using a type indicator
 
    @param type the data type, must be a valid parameter type,
-               or must be convertable to a valid parameter type
+               or must be convertible to a valid parameter type
    @param trans pointer to a transaction object
    @param name parameter name of the current selected object
    @param value the new value, must match the type
@@ -168,7 +168,7 @@ amxd_status_t amxd_trans_init(amxd_trans_t* const trans);
    @brief
    Cleans the transaction object.
 
-   After cleaning the transaction obnject, it is ready to be re-used.
+   After cleaning the transaction object, it is ready to be re-used.
 
    This function will reset all internal bookkeeping objects, but keeps
    the current selected object and the transaction attributes
@@ -241,7 +241,7 @@ void amxd_trans_delete(amxd_trans_t** trans);
 
    @param trans pointer to a transaction object
    @param attr one of @ref amxd_tattr_id_t
-   @param enable enable or disables the attrivbute
+   @param enable enable or disables the attribute
 
    @return
    amxd_status_ok if the attribute is set or unset.
@@ -272,7 +272,7 @@ amxd_status_t amxd_trans_set_attr(amxd_trans_t* trans,
    @param data the action data
 
    @return
-   amxd_status_ok when the atcion is added to the transaction.
+   amxd_status_ok when the action is added to the transaction.
  */
 amxd_status_t amxd_trans_add_action(amxd_trans_t* const trans,
                                     const amxd_action_t reason,
@@ -297,10 +297,10 @@ amxd_status_t amxd_trans_add_action(amxd_trans_t* const trans,
    symbol '^' can be used.
 
    @param trans pointer to a transaction object
-   @param path relative or abosule path, can be a search path
+   @param path relative or absolute path, can be a search path
 
    @return
-   amxd_status_ok when the select atcion is added to the transaction.
+   amxd_status_ok when the select action is added to the transaction.
  */
 amxd_status_t amxd_trans_select_pathf(amxd_trans_t* const trans,
                                       const char* path,
@@ -319,7 +319,7 @@ amxd_status_t amxd_trans_select_pathf(amxd_trans_t* const trans,
    @param object pointer to an object in the data model
 
    @return
-   amxd_status_ok when the select atcion is added to the transaction.
+   amxd_status_ok when the select action is added to the transaction.
  */
 amxd_status_t amxd_trans_select_object(amxd_trans_t* trans,
                                        const amxd_object_t* const object);
@@ -335,7 +335,7 @@ amxd_status_t amxd_trans_select_object(amxd_trans_t* trans,
    transaction will combine these as one write action on the selected
    object.
 
-   When invalid paranmeters are set, an invalid transaction is created. This
+   When invalid parameters are set, an invalid transaction is created. This
    function will return an error and the @ref amxd_trans_apply will also fail.
    Invalid parameters are:
    - parameters with no name (empty string or NULL pointer as param_name)
@@ -346,7 +346,7 @@ amxd_status_t amxd_trans_select_object(amxd_trans_t* trans,
    @param value the new value
 
    @return
-   amxd_status_ok when the set atcion is added to the transaction.
+   amxd_status_ok when the set action is added to the transaction.
  */
 amxd_status_t amxd_trans_set_param(amxd_trans_t* const trans,
                                    const char* param_name,
@@ -364,7 +364,7 @@ amxd_status_t amxd_trans_set_param(amxd_trans_t* const trans,
 
    @param trans pointer to a transaction object
    @param index the index for the instance, no other instance should exist with
-                this index, or 0 to automatically assing an index
+                this index, or 0 to automatically assign an index
    @param name name of the instance or NULL. If the multi-instance object
                contains a "Alias" parameter the name is stored in that
                parameter. No other instance of the selected multi-instance object
@@ -372,7 +372,7 @@ amxd_status_t amxd_trans_set_param(amxd_trans_t* const trans,
                NULL pointer for this argument
 
    @return
-   amxd_status_ok when the instance add atcion is added to the transaction.
+   amxd_status_ok when the instance add action is added to the transaction.
  */
 amxd_status_t amxd_trans_add_inst(amxd_trans_t* const trans,
                                   const uint32_t index,
@@ -405,7 +405,7 @@ amxd_status_t amxd_trans_add_inst(amxd_trans_t* const trans,
    @param name name of the instance that will be deleted or NULL.
 
    @return
-   amxd_status_ok when the instance add atcion is added to the transaction.
+   amxd_status_ok when the instance add action is added to the transaction.
  */
 amxd_status_t amxd_trans_del_inst(amxd_trans_t* const trans,
                                   const uint32_t index,

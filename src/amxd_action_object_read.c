@@ -197,7 +197,7 @@ static amxd_status_t amxd_action_get_values(amxd_object_t* const object,
             }
             continue;
         }
-        if((attributes & param_attrs) != attributes) {
+        if((attributes != 0) && ((attributes & param_attrs) == 0)) {
             continue;
         }
         if(params && !in_filter_list) {

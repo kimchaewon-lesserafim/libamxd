@@ -142,7 +142,7 @@ amxd_status_t amxd_object_change_function(amxd_object_t* const object,
 
    The returned RPC method can be removed from the object using
    @ref amxd_function_delete. If the object has derived objects, the method is
-   also removed from the derrived objects, unless it was overriden in the
+   also removed from the derived objects, unless it was overriden in the
    derived object using @ref amxd_object_change_function
 
    @param object the object pointer
@@ -192,7 +192,7 @@ amxd_status_t amxd_object_list_functions(amxd_object_t* const object,
    This function is mainly intended for introspection.
 
    @param object the object pointer
-   @param value variant where the RPC method defintions can be stored
+   @param value variant where the RPC method definitions can be stored
    @param access must be one of @ref amxd_dm_access_t
 
    @return
